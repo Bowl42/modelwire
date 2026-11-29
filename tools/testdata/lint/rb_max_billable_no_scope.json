@@ -1,0 +1,32 @@
+{
+  "description": "A per-channel rule with max_billable but no max_billable_per.",
+  "files": {
+    "acme/models/stt-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "stt-1",
+      "family": "f",
+      "display_name": "stt-1",
+      "tasks": ["speech_to_text"],
+      "dialects": ["test.transcriptions"],
+      "transcription": {"channels": {"max": 2, "billed": "each"}},
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {
+              "meter": "audio_in_duration",
+              "price": "0.006",
+              "per": "PT1M",
+              "applies_per": "channel",
+              "max_billable": "PT1H"
+            }
+          ],
+          "source": {"ref": "docs"}
+        }
+      ],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["stt-1.json: audio_in_duration applies per channel with max_billable but no max_billable_per"]
+}

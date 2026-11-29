@@ -1,0 +1,198 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-4.5-air",
+  "family": "glm-4.5",
+  "display_name": "GLM-4.5-Air",
+  "description": "106B total, 12B active; 高性价比 轻量级.",
+  "tasks": ["chat"],
+  "source": {"ref": "text-glm-4.5"},
+  "sources": [{"ref": "llm-glm-4.5"}, {"ref": "start-concept-param"}, {"ref": "new-releases"}],
+  "released_at": "2025-07-28",
+  "parameter_count": {"total": "106B", "active": "12B"},
+  "dialects": ["openai.chat_completions", "zhipu.chat_async"],
+  "text": {
+    "max_output_tokens": 98304,
+    "default_output_tokens": 65536,
+    "sources": [{"ref": "start-concept-param"}, {"ref": "model-overview"}],
+    "reasoning": true,
+    "as_published": {"context_window": "128K"}
+  },
+  "thinking": {
+    "control": "zhipu_thinking",
+    "can_turn_off": true,
+    "modes": [
+      {
+        "name": "enabled",
+        "thinks": "dynamic",
+        "default": true,
+        "note": "With thinking enabled the model decides whether to think (为模型自动判断是否思考)."
+      },
+      {"name": "disabled", "thinks": "no"}
+    ],
+    "carrier": "field",
+    "replay": {
+      "field": "reasoning_content",
+      "rules": [
+        {
+          "send": "used",
+          "note": "Preserved thinking: with thinking.clear_thinking false, earlier turns' reasoning_content is kept; it must be sent back complete, unmodified and in its original order, or results degrade and cache hits drop."
+        },
+        {
+          "send": "required",
+          "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+          "note": "Interleaved thinking with tools: reasoning content must be kept explicitly and returned together with the tool results (必须显式保留 Reasoning content，并在返回工具结果时一并返回)."
+        }
+      ],
+      "server_retention": "none",
+      "selected_by": {
+        "field": "thinking.clear_thinking",
+        "default": true,
+        "note": "true (default): the system ignores or removes reasoning_content of previous turns; false: keeps it (Preserved Thinking). On by default (false) on the Coding Plan endpoint, off by default on the standard API endpoint."
+      },
+      "source": {"ref": "guide-capabilities-thinking-mode"}
+    },
+    "source": {
+      "ref": "text-glm-4.5",
+      "note": "The GLM-4.5 series page: thinking.type enabled（动态）and disabled; 默认开启动态思考. The thinking page names GLM-4.5 only."
+    }
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {
+    "function": true,
+    "choice": false,
+    "forced_choice": false,
+    "server": [
+      {
+        "name": "web_search",
+        "types": ["web_search"],
+        "options": ["search_std", "search_pro", "search_pro_sogou", "search_pro_quark", "search_pro_jina"],
+        "note": "Web search in chat (tools type web_search): engines search_std, search_pro, search_pro_sogou, search_pro_quark on the China site, search_pro_jina on z.ai; count, search_domain_filter, search_recency_filter, content_size, result_sequence, search_result, require_search, search_prompt.",
+        "results_billed_as": "text_in"
+      },
+      {
+        "name": "knowledge_retrieval",
+        "types": ["retrieval"],
+        "note": "A knowledge base of the account (retrieval.knowledge_id, prompt_template)."
+      },
+      {"name": "mcp", "types": ["mcp"]}
+    ],
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "function-calling"}, {"ref": "api-issues"}]
+  },
+  "conversation": {"system": true},
+  "delivery": {"streaming": true, "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "llm-glm-4.5"}]},
+  "request_fields": {"temperature": true, "top_p": true, "do_sample": true, "stop": true, "max_tokens": true},
+  "recommended_sampling": {"temperature": "0.6", "top_p": "0.95"},
+  "structured_output": {
+    "formats": ["json_object"],
+    "sources": [
+      {"ref": "guide-capabilities-struct-output"},
+      {"ref": "guides-capabilities-struct-output"},
+      {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}
+    ]
+  },
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "note": "Implicit caching of repeated prefixes; retention is not published.",
+    "sources": [{"ref": "guide-capabilities-cache"}, {"ref": "guides-capabilities-cache"}, {"ref": "faq"}],
+    "recommended_min_tokens": 500
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "tables": [
+        {
+          "keys": ["input_tokens", "output_tokens"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（元/百万 Tokens）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（元/百万 Tokens）"},
+            {"meter": "cache_read", "per": 1000000, "label": "缓存命中（元/百万 Tokens）"}
+          ],
+          "rows": [
+            {"input_tokens": {"op": "<", "number": "32000"}, "output_tokens": {"op": "<", "number": "200"}, "cells": ["0.8", "2", "0.16"]},
+            {"input_tokens": {"op": "<", "number": "32000"}, "output_tokens": {"op": ">=", "number": "200"}, "cells": ["0.8", "6", "0.16"]}
+          ]
+        },
+        {
+          "keys": ["input_tokens"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（元/百万 Tokens）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（元/百万 Tokens）"},
+            {"meter": "cache_read", "per": 1000000, "label": "缓存命中（元/百万 Tokens）"}
+          ],
+          "rows": [{"input_tokens": {"op": ">=", "number": "32000"}, "cells": ["1.2", "8", "0.24"]}]
+        }
+      ],
+      "rules": [
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "缓存存储（元/百万 Tokens/小时）: 限时免费. The page does not show the standard price after the free period."
+        }
+      ],
+      "note": "Bands as printed: 输入 [0, 32K)，输出 [0, 0.2K); 输入 [0, 32K)，输出 ≥0.2K; 输入 [32K, 128K). The console pricing FAQ says the band figures are in thousands of tokens (单位为千tokens)."
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "rules": [
+        {"meter": "text_in", "price": "0.2", "per": 1000000},
+        {"meter": "cache_read", "price": "0.03", "per": 1000000},
+        {"meter": "text_out", "price": "1.1", "per": 1000000},
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "Cached Input Storage: Limited-time Free (no unit or later price printed)."
+        }
+      ],
+      "source": {"ref": "overview-pricing"}
+    }
+  ],
+  "sites": [
+    {
+      "site": "cn",
+      "constraints": [
+        {
+          "target": "request_fields.temperature",
+          "effect": "range",
+          "min": "0",
+          "max": "1",
+          "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+        },
+        {
+          "target": "request_fields.top_p",
+          "effect": "range",
+          "min": "0.01",
+          "max": "1",
+          "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+        },
+        {
+          "target": "request_fields.tool_choice",
+          "effect": "max_items",
+          "number": "1",
+          "note": "Default and only value auto.",
+          "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "function-calling"}]
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "sources": [{"ref": "chat-completion"}, {"ref": "llm-glm-4.5"}, {"ref": "overview-concept-param"}],
+      "text": {"sources": [{"ref": "llm-glm-4.5"}], "as_published": {"max_output_tokens": "96K"}},
+      "thinking": {
+        "source": {
+          "ref": "llm-glm-4.5",
+          "note": "The GLM-4.5 series page (GLM-4.5, -Air, -X, -AirX, -Flash): thinking.type enabled and disabled; by default, dynamic thinking is enabled."
+        }
+      },
+      "unknown": ["text.max_output_tokens", "text.default_output_tokens", "tools.choice", "tools.forced_choice", "tools.server"],
+      "note": "z.ai's core parameters page has no max_tokens row for the GLM-4.5 series; its series page states the maximum output only as 96K."
+    }
+  ]
+}

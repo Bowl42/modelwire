@@ -1,0 +1,127 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "deepseek", "id": "deepseek-v4-pro"},
+  "ids": [{"id": "deepseek-v4-pro"}],
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {
+      "site": "cn",
+      "regions": ["us-east-1"],
+      "scopes": ["global"],
+      "constraints": [{"target": "tools.server", "effect": "unavailable"}]
+    },
+    {
+      "site": "cn",
+      "regions": ["us-east-1"],
+      "scopes": ["us"],
+      "constraints": [{"target": "structured_output", "effect": "unavailable"}]
+    },
+    {
+      "site": "cn",
+      "regions": ["eu-central-1"],
+      "scopes": ["global"],
+      "constraints": [{"target": "tools.server", "effect": "unavailable"}]
+    },
+    {"site": "cn", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["ap-northeast-1"], "scopes": ["japan"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["global", "international"]},
+    {"site": "intl", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["ap-northeast-1"], "scopes": ["global", "japan"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1", "ap-northeast-1"],
+  "scopes": ["global", "international", "japan", "us"],
+  "text": {"context_window": 1000000, "max_input_tokens": 1000000, "max_output_tokens": 393216},
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": true, "server": [{"name": "web_search", "types": ["web_search"]}]},
+  "structured_output": {"available": true},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1024,
+    "max_breakpoints": 4,
+    "lookback_blocks": 20,
+    "breakpoint_fields": ["cache_control"],
+    "sources": [{"ref": "context-cache"}],
+    "lifetimes": [{"name": "ephemeral", "ttl": "PT5M", "default": true, "expiry": "sliding"}]
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["12", "24", "1"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["17.986", "35.972", "1.499"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["12", "24", "1"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["12", "24", "1"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["17.986", "35.972", "1.499"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["12", "24", "1"]}
+          ]
+        }
+      ],
+      "source": {"ref": "deepseek-v4-pro"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {"meter": "text_out", "per": 1000000, "label": "Output unit price (per million tokens)"}
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["2.400", "4.800"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["1.65", "3.301"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["1.65", "3.301"]},
+            {"region": "us-east-1", "scope": "international", "cells": ["2.400", "4.800"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["1.65", "3.301"]},
+            {"region": "ap-northeast-1", "scope": "japan", "cells": ["2.4", "4.8"]}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {"meter": "text_out", "per": 1000000, "label": "Output unit price (per million tokens)"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["1.65", "3.301"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "deepseek-v4-pro"},
+  "sources": [{"ref": "en-model-studio-model-pricing"}, {"ref": "zh-model-studio-model-pricing"}]
+}

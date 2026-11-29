@@ -1,0 +1,148 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wan2.5-i2v-preview",
+  "family": "wan2.5",
+  "display_name": "wan2.5-i2v-preview",
+  "tasks": ["video_generation"],
+  "description": "The upgraded Wan2.5 Preview image to video model, newly upgraded model architecture supports synchronized audio generation with visuals, enables 10-second long video generation, and offers enhanced instruction adherence, improved motion capabilities, and superior image quality.",
+  "source": {"ref": "en-model-studio-wan2-5-i2v"},
+  "sources": [
+    {"ref": "zh-model-studio-wan2-5-i2v"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-legacy-image-to-video-api-reference"}
+  ],
+  "lifecycle": "preview",
+  "dialects": ["dashscope.video_synthesis"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["text", "image", "audio"], "output": ["video", "audio"]},
+  "request_fields": {"input.prompt": true, "input.img_url": true, "input.audio_url": true},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（480P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.3", "0.6", "1"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（480P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.366962", "0.733924", "1.100886"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wan2-5-i2v"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(480P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(720P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(1080P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.043006", "0.086012", "0.143353"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(480P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(720P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(1080P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.05", "0.1", "0.15"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-wan2-5-i2v"}
+    }
+  ],
+  "video": {
+    "output_modes": [
+      {"input_type": "image", "resolution": "1080P"},
+      {"input_type": "image", "resolution": "480P"},
+      {"input_type": "image", "resolution": "720P"}
+    ]
+  }
+}

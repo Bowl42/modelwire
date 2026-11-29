@@ -1,0 +1,37 @@
+{
+    "anthropic_version": "bedrock-2023-05-31",
+    "anthropic_beta": [
+        "effort-2025-11-24"
+    ],
+    "max_tokens": 4096,
+    "output_config": {
+        "effort": "medium"
+    },
+    "system": "Reply concisely",
+    "messages": [
+        {
+            "role": "user",
+            "content": [
+                {
+                    "type": "text",
+                    "text": "Add context here that meets the minimum token requirement for your model.",
+                    "cache_control": {"type": "ephemeral", "ttl": "1h"}
+                },
+                {
+                    "type": "text",
+                    "text": "Describe the best way to learn programming."
+                }
+            ]
+        }
+    ],
+    "tools": [
+        {
+            "type": "custom",
+            "name": "calculator",
+            "description": "Evaluates an arithmetic expression.",
+            "input_schema": {"type": "object", "properties": {"expression": {"type": "string"}}, "required": ["expression"]}
+        }
+    ],
+    "tool_choice": {"type": "auto"},
+    "stop_sequences": ["\n\nHuman:"]
+}

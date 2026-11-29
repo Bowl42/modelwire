@@ -1,0 +1,72 @@
+{
+  "description": "A model list on an endpoint that serves a models dialect, naming a dialect of another kind, an unknown endpoint, an endpoint that does not serve the dialect, and a URL placeholder the endpoint lacks; a header required for a dialect the endpoint does not serve, twice.",
+  "files": {
+    "acme/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "acme",
+      "display_name": "Acme",
+      "url": "https://example.com/",
+      "families": [{"key": "f", "display_name": "F"}],
+      "sites": [
+        {
+          "key": "main",
+          "regions": ["us"],
+          "endpoints": [
+            {
+              "key": "api",
+              "base_url": "https://api.example.com/v1",
+              "dialects": ["openai.chat_completions", "test.speech", "test.transcriptions", "test.embeddings", "openai.models"],
+              "model_list": {"available": false, "source": {"ref": "docs"}}
+            },
+            {
+              "key": "a",
+              "base_url": "https://a.example.com/v1",
+              "dialects": ["openai.responses"],
+              "model_list": {"dialect": "openai.responses", "source": {"ref": "docs"}}
+            },
+            {
+              "key": "b",
+              "base_url": "https://b.example.com/v1",
+              "dialects": ["openai.responses"],
+              "model_list": {"dialect": "openai.models", "endpoint": "nowhere", "source": {"ref": "docs"}}
+            },
+            {
+              "key": "c",
+              "base_url": "https://c.example.com/v1",
+              "dialects": ["openai.responses"],
+              "model_list": {"dialect": "openai.models", "endpoint": "a", "source": {"ref": "docs"}}
+            },
+            {
+              "key": "d",
+              "base_url": "https://d.example.com/v1",
+              "dialects": ["openai.responses"],
+              "model_list": {
+                "url": "https://{region}.{project}.example.com/models",
+                "auth": [{"kind": "bearer"}],
+                "source": {"ref": "docs"}
+              },
+              "required_headers": [
+                {
+                  "name": "x-acme-beta",
+                  "value": "1",
+                  "dialects": ["openai.chat_completions"],
+                  "source": {"ref": "docs"}
+                },
+                {
+                  "name": "X-Acme-Beta",
+                  "value": "2",
+                  "dialects": ["openai.chat_completions"],
+                  "source": {"ref": "docs"}
+                }
+              ]
+            }
+          ],
+          "auth": [{"kind": "bearer"}],
+          "source": {"ref": "docs"}
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["model_list: the endpoint serves a models dialect itself", "openai.responses is not a dialect of kind models", "unknown endpoint nowhere", "endpoint a does not serve openai.models", "url has {region} but the endpoint has no regions", "url has {project}", "requires header x-acme-beta for openai.chat_completions, which it does not serve", "requires header X-Acme-Beta for openai.chat_completions, which it does not serve", "requires header X-Acme-Beta twice for openai.chat_completions"]
+}

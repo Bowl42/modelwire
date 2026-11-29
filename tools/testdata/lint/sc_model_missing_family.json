@@ -1,0 +1,15 @@
+{
+  "description": "A model file without its family (required).",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["model:  must have required property 'family'"]
+}

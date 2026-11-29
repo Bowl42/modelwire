@@ -1,0 +1,18 @@
+{
+      "model": "gemini-3.5-transcribe",
+      "input": [
+        {
+          "type": "audio",
+          "uri": "YOUR_FILE_URI",
+          "mime_type": "audio/mp3"
+        }
+      ],
+      "generation_config": {
+        "transcription_config": {
+          "mode": {
+            "type": "smart",
+            "source_text": "The meeting is at 2:00 PM tomorrow in building 42."
+          }
+        }
+      }
+    }

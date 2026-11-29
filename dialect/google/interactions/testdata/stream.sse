@@ -1,0 +1,87 @@
+event: interaction.created
+data: {"interaction":{"id":"v1_Stream01","status":"in_progress","object":"interaction","model":"gemini-4-hydrogen"},"event_type":"interaction.created"}
+
+event: interaction.status_update
+data: {"interaction_id":"v1_Stream01","status":"in_progress","event_type":"interaction.status_update"}
+
+event: step.start
+data: {"index":0,"step":{"signature":"","summary":[{"text":"**Evaluating the request**\n\nThe user wants the weather ","type":"text"}],"type":"thought"},"event_type":"step.start"}
+
+event: step.delta
+data: {"index":0,"delta":{"content":{"text":"near Mount Elbrus.","type":"text"},"type":"thought_summary"},"event_type":"step.delta"}
+
+event: step.delta
+data: {"index":0,"delta":{"signature":"EpoGCpcGAXLI2nx","type":"thought_signature"},"event_type":"step.delta"}
+
+event: step.stop
+data: {"index":0,"event_type":"step.stop"}
+
+event: step.start
+data: {"index":1,"step":{"id":"mkutnkgn","signature":"","type":"google_search_call"},"event_type":"step.start"}
+
+event: step.delta
+data: {"index":1,"delta":{"signature":"EqQBCgIYAhIM","type":"google_search_call","arguments":{"queries":["largest mountain in Europe"]}},"event_type":"step.delta"}
+
+event: step.stop
+data: {"index":1,"event_type":"step.stop"}
+
+event: step.start
+data: {"index":2,"step":{"call_id":"mkutnkgn","signature":"","type":"google_search_result"},"event_type":"step.start"}
+
+event: step.delta
+data: {"index":2,"delta":{"signature":"EqQBCgIYAhIN","type":"google_search_result","is_error":false,"result":[{"search_suggestions":"<!-- widget -->"}]},"event_type":"step.delta"}
+
+event: step.stop
+data: {"index":2,"event_type":"step.stop"}
+
+event: step.start
+data: {"index":3,"step":{"type":"model_output"},"event_type":"step.start"}
+
+event: step.delta
+data: {"index":3,"delta":{"text":"Mount Elbrus is the highest","type":"text"},"event_type":"step.delta"}
+
+event: step.delta
+data: {"index":3,"delta":{"text":" mountain in Europe.","type":"text"},"event_type":"step.delta"}
+
+event: step.delta
+data: {"index":3,"delta":{"type":"text_annotation_delta","annotations":[{"type":"url_citation","url":"https://example.com/elbrus","title":"example.com","start_index":0,"end_index":13}]},"event_type":"step.delta"}
+
+event: step.delta
+data: {"index":3,"delta":{"type":"image","mime_type":"image/jpeg","data":"/9j/4AAQSkZJRg=="},"event_type":"step.delta"}
+
+event: step.delta
+data: {"index":3,"delta":{"type":"hologram","data":"abc"},"event_type":"step.delta"}
+
+event: step.delta
+data: {"index":3,"delta":{"text":" Checking the weather.","type":"text"},"event_type":"step.delta"}
+
+event: step.stop
+data: {"index":3,"event_type":"step.stop"}
+
+event: step.start
+data: {"index":4,"step":{"id":"ktr5aysg","type":"function_call","name":"get_weather","arguments":{}},"event_type":"step.start"}
+
+event: step.delta
+data: {"index":4,"delta":{"arguments":"{\"location\":","type":"arguments_delta"},"event_type":"step.delta"}
+
+event: step.delta
+data: {"index":4,"delta":{"arguments":"\"Mount Elbrus, Russia\"}","type":"arguments_delta"},"event_type":"step.delta"}
+
+event: step.stop
+data: {"index":4,"event_type":"step.stop"}
+
+event: step.start
+data: {"index":5,"step":{"id":"ktr5aysh","type":"function_call","name":"get_time","arguments":{}},"event_type":"step.start"}
+
+event: step.delta
+data: {"index":5,"delta":{"signature":"FcSigStream","type":"thought_signature"},"event_type":"step.delta"}
+
+event: step.stop
+data: {"index":5,"event_type":"step.stop"}
+
+event: interaction.completed
+data: {"interaction":{"id":"v1_Stream01","status":"requires_action","usage":{"total_tokens":339,"total_input_tokens":138,"input_tokens_by_modality":[{"modality":"text","tokens":138}],"total_cached_tokens":30,"total_output_tokens":20,"total_tool_use_tokens":40,"total_thought_tokens":141},"created":"2026-05-12T17:24:26Z","updated":"2026-05-12T17:24:26Z","service_tier":"standard","object":"interaction","model":"gemini-4-hydrogen"},"event_type":"interaction.completed"}
+
+event: done
+data: [DONE]
+

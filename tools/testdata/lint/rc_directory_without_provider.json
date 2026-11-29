@@ -1,0 +1,16 @@
+{
+  "description": "A directory of models with no provider.json.",
+  "files": {
+    "stray/models/x.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "x",
+      "family": "f",
+      "display_name": "X",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["stray: directory without provider.json"]
+}

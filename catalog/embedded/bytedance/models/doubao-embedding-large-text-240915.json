@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "doubao-embedding-large-text-240915",
+  "family": "doubao-embedding",
+  "display_name": "Doubao Embedding Large Text (240915)",
+  "description": "Doubao-embedding 语义向量化模型: text to vectors for vector retrieval, Chinese and English input.",
+  "tasks": ["embedding"],
+  "source": {"ref": "1350667"},
+  "sources": [{"ref": "1302003"}],
+  "lifecycle": "deprecated",
+  "dates": {"announced_at": "2025-12-19T10:00:00+08:00", "end_of_sale_at": "2025-12-26T10:00:00+08:00"},
+  "migration": {
+    "suggested": ["doubao-embedding-vision-251215"],
+    "automatic": [
+      {
+        "outcome": "not_forced",
+        "note": "不强制切换. embedding 模型仅有 EOM 阶段，不涉及 EOS 阶段: no new endpoints after EOM; existing endpoints keep working."
+      }
+    ],
+    "sources": [{"ref": "1350667"}]
+  },
+  "dialects": ["openai.embeddings"],
+  "sites": [{"site": "ark"}],
+  "regions": ["cn-beijing"],
+  "modalities": {"input": ["text"]},
+  "embedding": {
+    "vector_types": ["float"],
+    "packings": ["json", "base64"],
+    "max_input_tokens": 4096,
+    "max_input_bytes": 100000,
+    "note": "对于 doubao-embdding 模型，每个列表元素（并非单次请求总数）最大输入token 数为 4096; 单条文本以 utf-8 编码，长度不超过 100,000 字节; 建议文本数量总token不超过4096，或者文本条数不超过4. The API page sits under 下线文档归档 (archived documentation). The request has no dimensions field.",
+    "sources": [{"ref": "1302003"}]
+  },
+  "note": "Unpriced: the model price list has no row for these models; the 文本向量模型 rows of the knowledge-base section price the knowledge-base service, not this API."
+}

@@ -1,0 +1,14 @@
+{
+  "description": "A source table key with a space and capitals (propertyNames).",
+  "files": {
+    "acme/sources.json": {
+      "$schema": "../../../schema/sources.schema.json",
+      "sources": {
+        "docs": {"url": "https://example.com/docs", "verified_at": "2026-11-20T00:00:00Z"},
+        "Home Page": {"url": "https://example.com/", "verified_at": "2026-11-20T00:00:00Z"}
+      }
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["sources: /sources property name must be valid"]
+}

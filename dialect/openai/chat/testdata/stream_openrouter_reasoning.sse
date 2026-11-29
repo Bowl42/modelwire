@@ -1,0 +1,10 @@
+data: {"id":"gen-1","object":"chat.completion.chunk","created":1793084907,"model":"anthropic/claude","choices":[{"index":0,"delta":{"role":"assistant","content":"","reasoning":"Let me think about this step by step...","reasoning_details":[{"type":"reasoning.text","text":"Let me think about this step by step...","signature":null,"id":"reasoning-text-1","format":"anthropic-claude-v1","index":0}]},"finish_reason":null}]}
+
+data: {"id":"gen-1","object":"chat.completion.chunk","created":1793084907,"model":"anthropic/claude","choices":[{"index":0,"delta":{"content":"","reasoning":" Done.","reasoning_details":[{"type":"reasoning.text","text":" Done.","signature":"sha256:abc123def456...","id":"reasoning-text-1","format":"anthropic-claude-v1","index":0}]},"finish_reason":null}]}
+
+data: {"id":"gen-1","object":"chat.completion.chunk","created":1793084907,"model":"anthropic/claude","choices":[{"index":0,"delta":{"content":"","reasoning_details":[{"type":"reasoning.encrypted","data":"eyJlbmNyeXB0ZWQiOiJ0cnVlIiwiY29udGVudCI6IltSRURBQ1RFRF0ifQ==","id":"reasoning-encrypted-1","format":"anthropic-claude-v1","index":1}]},"finish_reason":null}]}
+
+data: {"id":"gen-1","object":"chat.completion.chunk","created":1793084907,"model":"anthropic/claude","choices":[{"index":0,"delta":{"content":"Based on my analysis, I recommend the following approach..."},"finish_reason":null}]}
+
+data: {"id":"gen-1","object":"chat.completion.chunk","created":1793084907,"model":"anthropic/claude","choices":[{"index":0,"delta":{"content":""},"finish_reason":"stop"}],"usage":{"completion_tokens":2,"completion_tokens_details":{"reasoning_tokens":0},"cost":0.95,"cost_details":{"upstream_inference_cost":19},"prompt_tokens":194,"prompt_tokens_details":{"cached_tokens":0,"cache_write_tokens":100,"audio_tokens":0},"total_tokens":196}}
+

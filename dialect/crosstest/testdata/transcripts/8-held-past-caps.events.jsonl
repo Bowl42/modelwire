@@ -1,0 +1,8 @@
+{"type":"start","model":"m","text_source":"text"}
+{"type":"snapshot","text":"0123456789"}
+{"type":"snapshot","text":"01234567890123456789"}
+{"type":"segment","segment":{"id":"s0","text":"0123456789"}}
+{"type":"segment","segment":{"id":"s1","text":"0123456789"}}
+{"type":"segment","segment":{"id":"s2","text":"0123456789"}}
+{"type":"snapshot","text":"0123456789012345678901234567890123456789"}
+{"type":"end","response":{"text":"0123456789012345678901234567890123456789"}}

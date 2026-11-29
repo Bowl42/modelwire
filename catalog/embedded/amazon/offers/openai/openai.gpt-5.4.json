@@ -1,0 +1,159 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "openai", "id": "gpt-5.4-2026-03-05"},
+  "ids": [
+    {
+      "id": "openai.gpt-5.4",
+      "inference_geo": "in_region",
+      "endpoints": ["mantle_openai"],
+      "regions": ["us-east-1", "us-east-2", "us-west-2", "us-gov-west-1"]
+    },
+    {
+      "id": "us.openai.gpt-5.4",
+      "inference_geo": "us",
+      "endpoints": ["runtime_openai", "runtime"],
+      "regions": ["us-east-1", "us-east-2", "us-west-2"],
+      "undecided_regions": ["ca-central-1", "ca-west-1", "us-west-1"]
+    },
+    {
+      "id": "us-gov.openai.gpt-5.4",
+      "inference_geo": "us-gov",
+      "endpoints": ["runtime_openai", "runtime"],
+      "regions": ["us-gov-east-1", "us-gov-west-1"]
+    },
+    {
+      "id": "global.openai.gpt-5.4",
+      "inference_geo": "global",
+      "endpoints": ["runtime_openai", "runtime"],
+      "regions": ["us-east-1", "us-east-2", "us-west-2"],
+      "undecided_regions": ["af-south-1", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "ca-central-1", "ca-west-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "il-central-1", "me-central-1", "me-south-1", "mx-central-1", "sa-east-1", "us-west-1"]
+    }
+  ],
+  "source": {"ref": "model-card-openai-gpt-54.html"},
+  "sources": [{"ref": "prompt-caching.html"}, {"ref": "models-region-compatibility.html"}],
+  "lifecycle": "stable",
+  "released_at": "2026-06-01",
+  "dates": {"retires_not_before": "2027-06-01"},
+  "sites": [
+    {
+      "site": "bedrock",
+      "endpoints": ["runtime", "runtime_openai"],
+      "apis": [{"dialect": "openai.responses", "structured_output": {"formats": ["json_schema"]}}],
+      "note": "The card lists structured outputs (JSON Schema) on bedrock-runtime for the Responses API only."
+    },
+    {
+      "site": "bedrock",
+      "endpoints": ["mantle_openai"],
+      "tools": {"function": true},
+      "note": "The card lists client-side tool calling on bedrock-mantle; its bedrock-runtime list does not mention it."
+    }
+  ],
+  "dialects": ["openai.chat_completions", "openai.responses", "bedrock.converse"],
+  "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "af-south-1", "sa-east-1", "us-gov-east-1", "us-gov-west-1"],
+  "inference_geos": {
+    "values": ["in_region", "us", "us-gov", "global"],
+    "source": {"ref": "model-card-openai-gpt-54.html"},
+    "note": "Chosen by the model id: the bare id runs on bedrock-mantle in the Region the request is sent to; on bedrock-runtime the us., us-gov. profiles route within their geography, global. to any supported commercial Region."
+  },
+  "modalities": {"input": ["image", "text"], "output": ["text"]},
+  "text": {"context_window": 1050000, "shared_context_budget": true, "max_output_tokens": 128000},
+  "watermark": {"available": false},
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "min_tokens": 1024,
+    "sources": [{"ref": "prompt-caching.html"}],
+    "note": "Implicit caching of prompt prefixes of 1,024 tokens or longer, automatic, with no request parameters; cache writes have no additional fee. On bedrock-runtime only the Responses API caches; the card does not list prompt caching among the bedrock-mantle features, while the prompt caching page's GPT-5.5 example targets bedrock-mantle."
+  },
+  "delivery": {"streaming": true},
+  "constraints": [
+    {
+      "target": "cache",
+      "effect": "unavailable",
+      "when": [
+        {"attr": "endpoint", "op": "in", "strings": ["runtime", "runtime_openai"]},
+        {"attr": "dialect", "op": "is_not", "string": "openai.responses"}
+      ],
+      "note": "On bedrock-runtime implicit prompt caching is supported on the Responses API only."
+    },
+    {
+      "target": "tools.server",
+      "effect": "unavailable",
+      "when": [{"attr": "endpoint", "op": "in", "strings": ["runtime", "runtime_openai"]}],
+      "note": "The card's bedrock-runtime list: no server-side tool use. Its bedrock-mantle list offers server-side tool calling without naming the tools."
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "bedrock.converse",
+      "pdf": {"available": false},
+      "note": "Converse accepts text and image content blocks in user messages; document blocks are rejected (ValidationException), and so are image blocks inside a toolResult.",
+      "tools": {"result_images": false}
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "model-card-openai-gpt-54.html"},
+      "note": "Standard tier, as the card's tables state them: In-Region in the commercial Regions (short and long context; long-context rates apply to all input and output tokens of a request over 272K input tokens). The card prices no US or global cross-Region inference (us., us-gov., global. profiles), so those are unpriced. The card's 30-minute cache write cells are '—': the prompt caching page says cache writes have no additional fee on GPT-5.5 and earlier models, so no cache-write meter is priced. Priority and Flex are not supported. AWS GovCloud (US) prices are not written: the card's figures and the AWS Price List's differ (see conflicts).",
+      "tables": [
+        {
+          "when": [{"attr": "inference_geo", "op": "is", "string": "in_region"}],
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000},
+            {"meter": "cache_read", "per": 1000000},
+            {"meter": "text_out", "per": 1000000}
+          ],
+          "rows": [{"region": ["us-east-1", "us-east-2", "us-west-2"], "cells": ["2.75", "0.275", "16.50"]}]
+        },
+        {
+          "when": [
+            {"attr": "inference_geo", "op": "is", "string": "in_region"},
+            {"attr": "input_tokens", "number": "272000", "op": ">"}
+          ],
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000},
+            {"meter": "cache_read", "per": 1000000},
+            {"meter": "text_out", "per": 1000000}
+          ],
+          "rows": [{"region": ["us-east-1", "us-east-2", "us-west-2"], "cells": ["5.50", "0.55", "24.75"]}]
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "prices",
+      "detail": "AWS GovCloud (US) prices.",
+      "statements": [
+        {
+          "says": "AWS GovCloud (US-West), In-Region (bedrock-mantle), short context: input $3.375, cache read $0.3375, output $20.25 per 1M tokens.",
+          "source": {"ref": "model-card-openai-gpt-54.html"}
+        },
+        {
+          "says": "openai.gpt-5.4 mantle input tokens standard USD 3.30, cache read tokens 0.33, output tokens 19.80 per 1M tokens, in AWS GovCloud (US-East) and AWS GovCloud (US-West).",
+          "source": {"ref": "us-gov-west-1-index.json"}
+        }
+      ],
+      "written": "Neither: the model card and the AWS Price List give different AWS GovCloud (US) prices, and no page says which governs for these Regions (the Price List's disclaimer defers to the pricing pages on aws.amazon.com, which the model card is not); the GovCloud prices are left out."
+    },
+    {
+      "about": "ids",
+      "detail": "The source Regions of the model's ids, per endpoint and inference option.",
+      "statements": [
+        {
+          "says": "The Regional availability table(s) list Geo on bedrock-runtime: us-east-1, us-east-2, us-west-1, us-west-2, ca-central-1, ca-west-1, us-gov-east-1, us-gov-west-1; Global on bedrock-runtime: us-east-1, us-east-2, us-west-1, us-west-2, ca-central-1, ca-west-1, mx-central-1, eu-central-1, eu-central-2, eu-north-1, eu-south-1, eu-south-2, eu-west-1, eu-west-2, eu-west-3, ap-east-2, ap-northeast-1, ap-northeast-2, ap-northeast-3, ap-south-1, ap-south-2, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-southeast-4, ap-southeast-5, ap-southeast-6, ap-southeast-7, il-central-1, me-central-1, me-south-1, af-south-1, sa-east-1.",
+          "source": {"ref": "model-card-openai-gpt-54.html"}
+        },
+        {
+          "says": "Lists Geo (bedrock-runtime): us-east-1, us-east-2, us-west-2, us-gov-east-1, us-gov-west-1; Global (bedrock-runtime): us-east-1, us-east-2, us-west-2.",
+          "source": {"ref": "models-region-compatibility.html"}
+        }
+      ],
+      "written": "Neither: each id's regions are the source Regions both pages list for its endpoint and inference option; the Regions only one page lists are its undecided_regions."
+    }
+  ],
+  "note": "Offered and billed through AWS Marketplace; charges appear under the model provider. bedrock-mantle serves the model under /openai/v1 with server-side tool calling. Count tokens is not supported on bedrock-runtime; the card's bedrock-mantle feature list does not mention it. On bedrock-runtime requests must name a cross-Region inference profile (us., global., or us-gov. in the AWS GovCloud (US) Regions); in-Region inference is on bedrock-mantle only."
+}

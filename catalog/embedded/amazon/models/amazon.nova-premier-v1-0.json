@@ -1,0 +1,126 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "amazon.nova-premier-v1:0",
+  "family": "nova",
+  "tasks": ["chat"],
+  "display_name": "Amazon Nova Premier",
+  "description": "Most capable multimodal model for complex tasks. Comprehends diverse inputs including text, images, video, documents, and code.",
+  "source": {"ref": "what-is-nova.html"},
+  "sources": [{"ref": "batch-inference-supported.html"}, {"ref": "pricing"}],
+  "dialects": ["bedrock.converse", "bedrock.nova_messages"],
+  "sites": [
+    {
+      "site": "bedrock",
+      "ids": [
+        {
+          "id": "amazon.nova-premier-v1:0",
+          "inference_geo": "in_region",
+          "endpoints": ["runtime"],
+          "regions": ["us-east-1", "us-gov-west-1"],
+          "note": "The Nova user guide lists US East (N. Virginia) and AWS GovCloud (US-West); it does not say whether those use the bare id or the profile."
+        },
+        {
+          "id": "us.amazon.nova-premier-v1:0",
+          "inference_geo": "us",
+          "endpoints": ["runtime"],
+          "regions": ["us-east-1", "us-east-2", "us-west-2"],
+          "note": "The source Regions the batch page lists for the model's cross-Region inference profile."
+        }
+      ]
+    }
+  ],
+  "regions": ["us-east-1", "us-east-2", "us-west-2", "us-gov-west-1"],
+  "inference_geos": {
+    "values": ["in_region", "us"],
+    "source": {"ref": "what-is-nova.html"},
+    "note": "Chosen by the model id: the bare id runs in the Region the request is sent to; us. routes within the US geography."
+  },
+  "modes": [
+    {
+      "name": "priority",
+      "select": [
+        {"fields": {"serviceTier.type": "priority"}},
+        {"header": {"name": "x-amzn-bedrock-service-tier", "value": "priority"}}
+      ],
+      "note": "Fastest response times for a price premium. The pricing page prices this tier for the model. Converse takes serviceTier.type; InvokeModel the X-Amzn-Bedrock-Service-Tier header.",
+      "sources": [{"ref": "service-tiers-inference.html"}]
+    },
+    {
+      "name": "flex",
+      "select": [
+        {"fields": {"serviceTier.type": "flex"}},
+        {"header": {"name": "x-amzn-bedrock-service-tier", "value": "flex"}}
+      ],
+      "note": "Lower-cost access for flexible workloads. The pricing page prices this tier for the model. Converse takes serviceTier.type; InvokeModel the X-Amzn-Bedrock-Service-Tier header.",
+      "sources": [{"ref": "service-tiers-inference.html"}]
+    },
+    {
+      "name": "batch",
+      "select": [{"endpoint": "model-invocation-job"}],
+      "note": "A batch inference job (CreateModelInvocationJob, POST /model-invocation-job) with input and output in Amazon S3. The batch page lists the model for batch through cross-Region inference profiles in us-east-1, us-east-2, us-west-2.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    }
+  ],
+  "modalities": {"input": ["text", "image", "video"], "output": ["text"]},
+  "text": {"context_window": 1000000, "max_output_tokens": 10000},
+  "delivery": {"streaming": true},
+  "constraints": [
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [{"attr": "inference_geo", "op": "is", "string": "in_region"}],
+      "note": "The batch page lists no in-Region batch support for this model.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The Amazon Nova understanding-model tables on the pricing page: geographic cross-Region and in-Region inference, each with Standard, Priority, Flex and Batch tables, one price per source Region. Input modalities text, image and video share one input price. Regions the page gives no value for are not priced. Custom-model, Provisioned Throughput and model-customization prices on the page are not written.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [{"region": ["us-east-1", "us-east-2", "us-west-2"], "cells": ["2.50", "12.50"]}]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "priority"}],
+          "keys": ["region"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [{"region": ["us-east-1", "us-east-2", "us-west-2"], "cells": ["4.375", "21.875"]}]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "flex"}],
+          "keys": ["region"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [{"region": ["us-east-1", "us-east-2", "us-west-2"], "cells": ["1.25", "6.25"]}]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "keys": ["region"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [{"region": ["us-east-1", "us-east-2", "us-west-2"], "cells": ["1.25", "6.25"]}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "web_search", "per": 1000, "label": "Web Grounding: Price (per 1K requests)"}],
+          "rows": [{"region": ["us-east-1", "us-east-2", "us-west-2"], "cells": ["30.00"]}]
+        }
+      ]
+    }
+  ],
+  "note": "The Nova user guide lists the Regions as US East (N. Virginia) and AWS GovCloud (US-West), footnoted \"You can access this model in additional regions through cross-region inference: US East (Ohio), US West (Oregon), Europe (Stockholm), Europe (Ireland), Europe (Frankfurt), Europe (Paris), Asia Pacific (Tokyo), Asia Pacific (Singapore), Asia Pacific (Sydney), Asia Pacific (Seoul), and Asia Pacific (Mumbai)\"; it names the inference profile us.amazon.nova-premier-v1:0. The model is not on the models-at-a-glance page. Supported languages: 200+ (optimized for 15). Document support: PDF, CSV, DOC, DOCX, XLS, XLSX, HTML, TXT, MD. No fine-tuning, no Provisioned Throughput (the Nova user guide)."
+}

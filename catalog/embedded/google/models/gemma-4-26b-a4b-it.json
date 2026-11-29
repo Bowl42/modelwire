@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemma-4-26b-a4b-it",
+  "family": "gemma-4",
+  "tasks": ["chat"],
+  "display_name": "Gemma 4 26B A4B IT",
+  "description": "Our lightweight, state-of the art, open model built from the same technology that powers our Gemini models.",
+  "source": {"ref": "create-interaction"},
+  "sources": [{"ref": "interactions-overview"}, {"ref": "changelog"}, {"ref": "pricing"}, {"ref": "releases"}],
+  "open_weights": true,
+  "dialects": ["google.interactions"],
+  "constraints": [
+    {
+      "target": "model",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is_not", "string": "free"}],
+      "note": "The pricing page lists Gemma 4 as free of charge on the free tier and Not available on the paid tier.",
+      "sources": [{"ref": "pricing"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "rules": [
+        {"meter": ["text_in", "text_out", "cache_read", "cache_storage_token_hours"], "unpriced": true, "per": 1000000},
+        {
+          "meter": ["text_in", "text_out", "cache_read", "cache_storage_token_hours"],
+          "price": "0",
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {"meter": "google_search_queries", "unpriced": true, "per": 1000}
+      ],
+      "note": "Free tier: input, output and context caching free of charge; content is used to improve Google's products. Paid tier: not available. Tuning and Grounding with Google Search: not available on either tier."
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "display_name",
+      "statements": [
+        {
+          "says": "Gemma 4 26B A4B IT (the model enum of the Interactions API reference).",
+          "source": {"ref": "create-interaction"}
+        },
+        {"says": "Gemma 4 26B MoE IT (the supported models table).", "source": {"ref": "interactions-overview"}}
+      ],
+      "written": "Neither: the API reference's label is kept only because display_name is required; the pages give two names.",
+      "undecided": true
+    },
+    {
+      "about": "released_at",
+      "statements": [
+        {
+          "says": "Release notes, March 31, 2026: Release of Gemma 4 in E2B, E4B, 31B and 26B A4B sizes.",
+          "source": {"ref": "releases"}
+        },
+        {
+          "says": "April 2, 2026: Released gemma-4-26b-a4b-it and gemma-4-31b-it, available on AI Studio and through the Gemini API, as part of the Gemma 4 launch.",
+          "source": {"ref": "changelog"}
+        }
+      ],
+      "written": "Neither: released_at is not written; the changelog dates the model's availability on the Gemini API."
+    }
+  ]
+}

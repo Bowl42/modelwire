@@ -1,0 +1,121 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "tongyi-embedding-vision-flash",
+  "family": "tongyi-embedding",
+  "display_name": "tongyi-embedding-vision-flash",
+  "tasks": ["embedding"],
+  "description": "Embedding-Vision is a vision-centric multimodal embedding model powered by an LLM, featuring outstanding domain-specific performance and high cost-effectiveness in various domains (e.g., e-commerce, photo galleries, security, autonomous driving). With support for text, image, and video, it is applicable to downstream retrieval tasks, including text-to-image, image-to-image, text-to-video and video-to-video.",
+  "source": {"ref": "en-model-studio-tongyi-embedding-vision-flash"},
+  "sources": [
+    {"ref": "zh-model-studio-tongyi-embedding-vision-flash"},
+    {"ref": "en-model-studio-multimodal-embedding-api-reference"},
+    {"ref": "zh-model-studio-multimodal-embedding-api-reference"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "dialects": ["dashscope.multimodal_embedding"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "lifecycle": "stable",
+  "modalities": {"input": ["text", "image", "video"]},
+  "embedding": {
+    "dimensions": {"values": [768, 512, 256, 128, 64], "default": 768},
+    "fuses_parts": false,
+    "max_input_tokens": 1024,
+    "max_parts": {"image": 8},
+    "sources": [
+      {"ref": "en-model-studio-multimodal-embedding-api-reference"},
+      {"ref": "zh-model-studio-multimodal-embedding-api-reference"}
+    ]
+  },
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million input tokens): Text"},
+            {
+              "meter": ["image_in", "video_in"],
+              "per": 1000000,
+              "label": "Input unit price (per million input tokens): Image/Video"
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.09", "0.03"]}]
+        }
+      ],
+      "allowances": [
+        {
+          "meters": ["text_in", "image_in", "video_in"],
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "ap-southeast-1"}],
+          "note": "Free quota for new users: 1 million tokens; the meters draw on one total."
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）: 文本"},
+            {"meter": ["image_in", "video_in"], "per": 1000000, "label": "输入单价（每百万Token）: 图片/视频"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.15", "0.15"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）: 文本"},
+            {"meter": ["image_in", "video_in"], "per": 1000000, "label": "输入单价（每百万Token）: 图片/视频"}
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": [null, null]}]
+        }
+      ],
+      "allowances": [
+        {
+          "meters": ["text_in", "image_in", "video_in"],
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users: 1 million tokens; the meters draw on one total."
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "prices",
+      "statements": [
+        {
+          "says": "新加坡 | tongyi-embedding-vision-flash | ... | 0.00015元 (单价（每千输入Token）)",
+          "source": {"ref": "zh-model-studio-multimodal-embedding-api-reference"}
+        },
+        {
+          "says": "新加坡 部署范围：国际 | 图片输入 | 0.2 | 每百万tokens; 文本输入 | 0.6 | 每百万tokens",
+          "source": {"ref": "zh-model-studio-tongyi-embedding-vision-flash"}
+        }
+      ],
+      "written": "Neither: the China site's multimodal embedding API page and model page print different Singapore prices and neither says which governs; the Singapore cells are left unpriced.",
+      "detail": "cn.ap-southeast-1"
+    }
+  ]
+}

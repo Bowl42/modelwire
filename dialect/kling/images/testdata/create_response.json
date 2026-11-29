@@ -1,0 +1,12 @@
+{
+  "code": 0,
+  "message": "SUCCEED",
+  "request_id": "example-request-id",
+  "data": {
+    "id": "example-task-id",
+    "status": "submitted",
+    "create_time": 1790000000000,
+    "update_time": 1790000000000,
+    "external_id": "string"
+  }
+}

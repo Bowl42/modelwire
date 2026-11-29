@@ -1,0 +1,13 @@
+{
+  "model": "wanx-sketch-to-image-lite",
+  "input": {
+    "sketch_image_url": "https://help-static-aliyun-doc.aliyuncs.com/assets/img/zh-CN/6609471071/p743851.jpg",
+    "prompt": "一棵参天大树"
+  },
+  "parameters": {
+    "size": "768*768",
+    "n": 2,
+    "sketch_weight": 3,
+    "style": "<watercolor>"
+  }
+}

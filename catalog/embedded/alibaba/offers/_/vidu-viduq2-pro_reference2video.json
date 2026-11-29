@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "ids": [{"id": "vidu/viduq2-pro_reference2video"}],
+  "display_name": "vidu/viduq2-pro_reference2video",
+  "dialects": ["dashscope.video_synthesis"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "video": {
+    "output_modes": [
+      {"input_type": "text", "resolution": "1080P"},
+      {"input_type": "text", "resolution": "540P"},
+      {"input_type": "text", "resolution": "720P"}
+    ]
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "输出单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "540P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "输出单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "输出单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.25", "0.3125", "0.78125"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "zh-model-studio-model-pricing"}
+}

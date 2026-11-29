@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wanx2.1-t2i-turbo",
+  "family": "wan2.1",
+  "display_name": "wanx2.1-t2i-turbo",
+  "tasks": ["image_generation"],
+  "description": "Wanxiang 2.1 - Text-to-Image - Turbo. Accelerated generation speed with enhanced aesthetics, realism, and artistry. Maintains strong semantic understanding, style diversity, and 2MP resolution support. Includes smart prompt rewriting functionality.",
+  "source": {"ref": "en-model-studio-wanx2-1-t2i-turbo"},
+  "sources": [
+    {"ref": "zh-model-studio-wanx2-1-t2i-turbo"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image_synthesis"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}, {"site": "intl", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "modalities": {"input": ["text"], "output": ["image"]},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "图片生成"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.14"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wanx2-1-t2i-turbo"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "Output unit price"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.020070"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ]
+}

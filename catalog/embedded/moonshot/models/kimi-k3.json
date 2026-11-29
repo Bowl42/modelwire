@@ -1,0 +1,386 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "kimi-k3",
+  "family": "kimi-k3",
+  "display_name": "Kimi K3",
+  "description": "Kimi's previous-generation flagship and the first open-source 3T-class model (2.8 trillion parameters), with native visual understanding and a 1M-token context window, for long-horizon coding, knowledge work and deep reasoning.",
+  "source": {"ref": "platform.kimi.ai-docs-models"},
+  "sources": [
+    {"ref": "platform.kimi.com-docs-models"},
+    {"ref": "models-overview"},
+    {"ref": "api-chat"},
+    {"ref": "responses"},
+    {"ref": "messages"},
+    {"ref": "platform.kimi.ai-docs-pricing-chat"},
+    {"ref": "platform.kimi.com-docs-pricing-chat"},
+    {"ref": "platform.kimi.ai-docs-pricing-batch"},
+    {"ref": "platform.kimi.com-docs-pricing-batch"},
+    {"ref": "platform.kimi.ai-docs-guide-kimi-k3-quickstart"},
+    {"ref": "platform.kimi.com-docs-guide-kimi-k3-quickstart"},
+    {"ref": "platform-changelog"},
+    {"ref": "kimi-k3"},
+    {"ref": "main-license"}
+  ],
+  "released_at": "2026-07",
+  "open_weights": true,
+  "license": "Kimi K3 License",
+  "parameter_count": {"total": "2.8T", "active": "104B"},
+  "sites": [
+    {"site": "intl"},
+    {
+      "site": "cn",
+      "access_conditions": [
+        {
+          "kind": "top_up_at_least",
+          "amount": "10",
+          "currency": "CNY",
+          "note": "Callable after a top-up of at least 10 CNY (最低充值金额 10 元).",
+          "source": {"ref": "platform.kimi.com-docs-guide-kimi-k3-quickstart"}
+        }
+      ]
+    }
+  ],
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages"],
+  "modes": [
+    {
+      "name": "batch",
+      "note": "Batch API: JSONL input file (purpose batch, non-empty, up to 100MB) of /v1/chat/completions requests, one model per batch; not subject to real-time concurrency limits; a job that does not finish within completion_window expires. Cache hits are best-effort.",
+      "select": [{"endpoint": "v1/batches"}],
+      "window": {
+        "field": "completion_window",
+        "min": "PT12H",
+        "max": "P7D",
+        "note": "Formats like 12h, 1d, 3d; minimum 12h, maximum 7d."
+      },
+      "sources": [
+        {"ref": "batch-create"},
+        {"ref": "platform.kimi.ai-docs-guide-use-batch-api"},
+        {"ref": "platform.kimi.ai-docs-pricing-batch"}
+      ]
+    }
+  ],
+  "text": {
+    "context_window": 1048576,
+    "max_output_tokens": 1048576,
+    "default_output_tokens": 131072,
+    "reasoning": true,
+    "reasoning_counts_toward_output": true,
+    "output_over_context": "lowered",
+    "sources": [
+      {"ref": "api-chat"},
+      {"ref": "responses"},
+      {"ref": "use-thinking-models"},
+      {"ref": "platform.kimi.ai-docs-pricing-chat"}
+    ]
+  },
+  "thinking": {
+    "control": "moonshot_thinking",
+    "levels": [
+      {"name": "low", "anchor": "low"},
+      {"name": "high", "anchor": "high"},
+      {"name": "max", "anchor": "max", "default": true}
+    ],
+    "can_turn_off": false,
+    "carrier": "field",
+    "note": "Always thinks, with Preserved Thinking always on; the thinking field is not supported. Effort is reasoning_effort (Chat Completions), reasoning.effort (Responses) or output_config.effort (Messages). Switching levels invalidates prefix-cache hits; decide it before the session. reasoning_content always streams before content.",
+    "source": {"ref": "use-thinking-models"}
+  },
+  "tools": {
+    "function": true,
+    "choice": true,
+    "forced_choice": false,
+    "server": [],
+    "strict_default": true,
+    "sources": [{"ref": "use-tool-choice"}, {"ref": "models-overview"}, {"ref": "api-chat"}]
+  },
+  "structured_output": {
+    "formats": ["json_object", "json_schema"],
+    "schema_dialect": {
+      "name": "MFJS (Moonshot Flavored JSON Schema)",
+      "url": "https://github.com/MoonshotAI/walle/blob/main/docs/mfjs-spec.md"
+    },
+    "strict_default": true,
+    "sources": [{"ref": "response_format"}, {"ref": "api-chat"}]
+  },
+  "conversation": {
+    "system": true,
+    "assistant_prefill": true,
+    "sources": [
+      {"ref": "use-partial-mode-feature-of-kimi-api"},
+      {"ref": "messages"},
+      {"ref": "use-dynamic-tool-loading"}
+    ],
+    "inline_tools": true,
+    "mid_tool_changes": true
+  },
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "lifetimes": [
+      {"name": "5m", "ttl": "PT5M", "default": true, "expiry": "sliding", "field": "prompt_cache_options.ttl"},
+      {"name": "1h", "ttl": "PT1H", "expiry": "sliding", "field": "prompt_cache_options.ttl"}
+    ],
+    "routing": [{"field": "prompt_cache_key"}],
+    "note": "Prefixes are written and read automatically (Chat Completions and Responses: prompt_cache_options.mode implicit). A hit refreshes the entry for its original TTL; the TTL of an entry is fixed at its first write and new parts are written under it until the entry fully expires. The 5m and 1h caches do not share entries. Caches are isolated per organization and cannot be cleared by hand. The cache is stored in blocks; a part smaller than a full block is not written and is billed as a cache miss. Changing the reasoning effort invalidates prefix-cache hits; tool_choice and response_format do not.",
+    "sources": [
+      {"ref": "context-caching"},
+      {"ref": "api-chat"},
+      {"ref": "responses"},
+      {"ref": "models-overview"},
+      {"ref": "use-tool-choice"},
+      {"ref": "response_format"}
+    ]
+  },
+  "request_fields": {
+    "logprobs": true,
+    "top_logprobs": true,
+    "prediction": true,
+    "stop": true,
+    "safety_identifier": true,
+    "prompt_cache_key": true
+  },
+  "constraints": [
+    {
+      "target": "request_fields.temperature",
+      "effect": "default_only",
+      "default": "1",
+      "note": "Fixed at 1.0: passing any other value returns an error, so do not pass it.",
+      "sources": [{"ref": "models-overview"}]
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "default_only",
+      "default": "0.95",
+      "note": "Fixed at 0.95: passing any other value returns an error, so do not pass it.",
+      "sources": [{"ref": "models-overview"}]
+    },
+    {
+      "target": "request_fields.n",
+      "effect": "default_only",
+      "default": "1",
+      "note": "Fixed at 1: passing any other value returns an error, so do not pass it.",
+      "sources": [{"ref": "models-overview"}]
+    },
+    {
+      "target": "request_fields.presence_penalty",
+      "effect": "default_only",
+      "default": "0",
+      "note": "Fixed at 0: passing any other value returns an error, so do not pass it.",
+      "sources": [{"ref": "models-overview"}]
+    },
+    {
+      "target": "request_fields.frequency_penalty",
+      "effect": "default_only",
+      "default": "0",
+      "note": "Fixed at 0: passing any other value returns an error, so do not pass it.",
+      "sources": [{"ref": "models-overview"}]
+    },
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [{"attr": "account", "op": "has", "string": "zero_data_retention"}],
+      "note": "The Batch API does not support Zero Data Retention.",
+      "sources": [{"ref": "zero-data-retention"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tax": "excluded",
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {"meter": "cache_read", "per": 1000000, "label": "Cached Input"},
+            {"meter": "cache_write_5m", "per": 1000000, "label": "5m writes"},
+            {"meter": "cache_write_1h", "per": 1000000, "label": "1h writes"}
+          ],
+          "rows": [
+            {"mode": null, "cells": ["3.00", "15.00", "0.30", "3.00", "6.00"]},
+            {"mode": "batch", "cells": ["1.80", "9.00", "0.18", "1.80", "3.60"]}
+          ]
+        }
+      ],
+      "source": {"ref": "platform.kimi.ai-docs-pricing-chat"},
+      "note": "Cache writes are billed separately by TTL (5m, 1h); cached input is billed at the cache-hit price only, with no further write charge. Input tokens = uncached + cached + cache-write tokens. One price for all input tokens, text, image and video alike. No tiering by context length. Batch row from the Batch API pricing page: 60% of the standard price, cells as published; cache hits best-effort. Prices exclude applicable taxes.",
+      "sources": [{"ref": "platform.kimi.ai-docs-pricing-batch"}]
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {"meter": "cache_read", "per": 1000000, "label": "Cached Input"},
+            {"meter": "cache_write_5m", "per": 1000000, "label": "5m writes"},
+            {"meter": "cache_write_1h", "per": 1000000, "label": "1h writes"}
+          ],
+          "rows": [
+            {"mode": null, "cells": ["20.00", "100.00", "2.00", "20.00", "40.00"]},
+            {"mode": "batch", "cells": ["12.00", "60.00", "1.20", "12.00", "24.00"]}
+          ]
+        }
+      ],
+      "source": {"ref": "platform.kimi.com-docs-pricing-chat"},
+      "note": "Cache writes are billed separately by TTL (5m, 1h); cached input is billed at the cache-hit price only, with no further write charge. Input tokens = uncached + cached + cache-write tokens. One price for all input tokens, text, image and video alike. No tiering by context length. Batch row from the Batch API pricing page: 60% of the standard price, cells as published; cache hits best-effort.",
+      "sources": [{"ref": "platform.kimi.com-docs-pricing-batch"}]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "constraints": [
+        {
+          "target": "model",
+          "effect": "unavailable",
+          "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}],
+          "note": "Explicit cache breakpoints are not supported: a prompt_cache_breakpoint in content is rejected with HTTP 400.",
+          "sources": [{"ref": "api-chat"}, {"ref": "responses"}]
+        }
+      ],
+      "thinking": {
+        "replay": {
+          "field": "reasoning_content",
+          "rules": [
+            {
+              "send": "required",
+              "note": "Multi-turn conversations and tool calls must pass the complete assistant message returned by the API back as-is, reasoning_content and tool_calls included, not only content. What a request that leaves it out gets is not stated."
+            }
+          ],
+          "source": {"ref": "use-thinking-models"}
+        }
+      },
+      "sources": [{"ref": "api-chat"}]
+    },
+    {
+      "dialect": "openai.responses",
+      "modalities": {"input": ["text", "image"], "output": ["text"], "sources": [{"ref": "responses"}]},
+      "thinking": {
+        "replay": {
+          "rules": [
+            {
+              "send": "required",
+              "note": "Earlier reasoning goes back as reasoning input items (content reasoning_text takes precedence over summary); no encrypted reasoning."
+            }
+          ],
+          "source": {"ref": "responses"}
+        }
+      },
+      "image": {
+        "input_forms": ["base64"],
+        "detail_levels": [{"name": "auto"}, {"name": "low"}, {"name": "high"}, {"name": "original"}],
+        "note": "input_image takes a data URL (data:image/png;base64,...); public http(s) URLs are not supported.",
+        "sources": [{"ref": "responses"}]
+      },
+      "tools": {
+        "function": true,
+        "freeform": true,
+        "namespace": true,
+        "choice": true,
+        "forced_choice": false,
+        "server": [
+          {
+            "name": "web_search",
+            "types": ["web_search"],
+            "options": ["image_search"],
+            "note": "Runs on the server: it decides from the input whether to search, then injects the results. At most one per request. filters.allowed_domains up to 100; search_content_types text (default) and image (image_settings.max_results 1-10, default 3; caption). search_context_size, blocked_domains and filters.blocked_domains return invalid_request_error; user_location, external_web_access and indexed_web_access are ignored. Web search is being updated and is not recommended for production workflows in the near term."
+          }
+        ],
+        "sources": [
+          {"ref": "responses"},
+          {"ref": "platform.kimi.ai-docs-pricing-websearch"},
+          {"ref": "platform.kimi.ai-docs-guide-kimi-k3-1-pro-quickstart"}
+        ]
+      },
+      "structured_output": {"formats": ["json_schema"], "sources": [{"ref": "responses"}]},
+      "constraints": [
+        {
+          "target": "model",
+          "effect": "unavailable",
+          "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}],
+          "note": "Explicit cache breakpoints are not supported: a prompt_cache_breakpoint in content is rejected with HTTP 400.",
+          "sources": [{"ref": "api-chat"}, {"ref": "responses"}]
+        },
+        {
+          "target": "request_fields.tool_choice",
+          "effect": "not_value",
+          "value": "required",
+          "note": "The Responses API takes only auto (or null).",
+          "sources": [{"ref": "responses"}]
+        },
+        {
+          "target": "request_fields.tool_choice",
+          "effect": "not_value",
+          "value": "none",
+          "note": "The Responses API takes only auto (or null).",
+          "sources": [{"ref": "responses"}]
+        }
+      ],
+      "note": "Stateless: the response's store and background are always false, previous_response_id and conversation always null. Tools may be added mid-conversation with an additional_tools input item (role developer). include takes web_search_call.results and web_search_call.action.sources, only with web_search.",
+      "sources": [{"ref": "responses"}]
+    },
+    {
+      "dialect": "anthropic.messages",
+      "modalities": {"input": ["text", "image"], "output": ["text"], "sources": [{"ref": "messages"}]},
+      "thinking": {
+        "replay": {
+          "rules": [
+            {
+              "send": "required",
+              "note": "Pass the thinking blocks of the response (with signature) back unchanged inside the assistant message."
+            }
+          ],
+          "source": {"ref": "messages"}
+        }
+      },
+      "image": {
+        "input_forms": ["base64", "file_id"],
+        "input_formats": ["image/jpeg", "image/png", "image/gif", "image/webp"],
+        "note": "source type base64 (media_type and data) or url with an ms://<file_id> file reference; also inside tool_result content.",
+        "sources": [{"ref": "messages"}]
+      },
+      "tools": {
+        "function": true,
+        "choice": true,
+        "forced_choice": false,
+        "server": [],
+        "sources": [{"ref": "messages"}]
+      },
+      "structured_output": {"formats": ["json_schema"], "sources": [{"ref": "messages"}]},
+      "cache": {
+        "available": true,
+        "modes": ["automatic"],
+        "lifetimes": [
+          {"name": "5m", "ttl": "PT5M", "default": true, "expiry": "sliding", "field": "cache_control.ttl"},
+          {"name": "1h", "ttl": "PT1H", "expiry": "sliding", "field": "cache_control.ttl"}
+        ],
+        "routing": [{"field": "metadata.user_id"}],
+        "note": "cache_control works only at the top level (type ephemeral, ttl 5m or 1h); cache_control markers inside messages are ignored. Omitted: reads and writes use 5m. The other caching rules are those of the other dialects.",
+        "sources": [{"ref": "messages"}, {"ref": "context-caching"}]
+      },
+      "note": "max_tokens is required; stop_sequences up to 5, each at most 32 bytes; tool_choice auto, any or none (no named tool); tool names ^[a-zA-Z_][a-zA-Z0-9-_]{0,127}$ with an MFJS input_schema. The request has no thinking field; effort is output_config.effort. A last assistant message is continued (Partial Mode).",
+      "sources": [{"ref": "messages"}]
+    }
+  ],
+  "modalities": {"input": ["text", "image", "video"], "output": ["text"], "sources": [{"ref": "use-kimi-vision-model"}]},
+  "image": {
+    "input_forms": ["base64", "file_id"],
+    "input_formats": ["image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/heic", "image/heif"],
+    "note": "content must be an array of parts, not a serialized string. Images are image_url parts with a base64 data URL or an uploaded file (purpose image) as ms://<file_id>; public image URLs are not supported. No limit on the number of images, but the request body must not exceed 100M. SVG is rejected. Animated GIF and WebP may be decoded as video and billed as video tokens. Images and videos are tokenized dynamically (higher resolution, more tokens); resolutions above 4096x2160 cost more time without improving understanding.",
+    "sources": [{"ref": "use-kimi-vision-model"}, {"ref": "platform.kimi.ai-docs-api-files-upload"}]
+  },
+  "video": {
+    "input_forms": ["base64", "file_id"],
+    "input_formats": ["video/mp4", "video/mpeg", "video/mov", "video/avi", "video/x-flv", "video/mpg", "video/webm", "video/wmv", "video/3gpp"],
+    "recommended_max_resolution": "1920x1080",
+    "note": "video_url parts with an uploaded file (purpose video) as ms://<file_id>, or base64 (vision guide, Upload File); very large videos must be uploaded because of the request body limit. Videos are tokenized by key frames: more key frames and higher resolution, more tokens."
+  },
+  "note": "Built on Kimi Delta Attention (KDA, a hybrid linear attention) and Attention Residuals; a Mixture-of-Experts model activating 16 of 896 experts (Stable LatentMoE), 93 layers, vocabulary 160K, vision encoder MoonViT-V2 (401M). Weights released under the Kimi K3 License, with quantization-aware training to MXFP4 weights and MXFP8 activations. Released on the API in July 2026 (changelog). A flagship model: on the international site unlocked after a top-up of at least $1."
+}

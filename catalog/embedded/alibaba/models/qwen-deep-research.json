@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen-deep-research",
+  "family": "qwen-deep-research",
+  "display_name": "qwen-deep-research",
+  "tasks": ["chat"],
+  "source": {"ref": "en-model-studio-model-pricing"},
+  "sources": [{"ref": "zh-model-studio-model-pricing"}],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.text_generation"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}, {"site": "intl", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（每百万Token）"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["54", "163"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {"meter": "text_out", "per": 1000000, "label": "Output unit price (per million tokens)"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["7.742", "23.367"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ]
+}

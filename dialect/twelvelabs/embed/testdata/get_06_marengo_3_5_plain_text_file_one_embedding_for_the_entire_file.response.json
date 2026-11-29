@@ -1,0 +1,35 @@
+{
+  "_id": "6831add901f7b3d28476a1e7",
+  "status": "ready",
+  "data": [
+    {
+      "embedding": [
+        0.18,
+        0.42,
+        -0.09,
+        0.33
+      ],
+      "embedding_option": "text",
+      "embedding_scope": "asset"
+    }
+  ],
+  "created_at": "2026-04-15T10:29:19.968Z",
+  "updated_at": "2026-04-15T10:29:41.204Z",
+  "usage": {
+    "input_tokens": {
+      "text": 4820
+    },
+    "truncated": false
+  },
+  "metadata": {
+    "input_type": "document",
+    "embedding_dimension": 512,
+    "embedding_options": [
+      "text"
+    ],
+    "embedding_scopes": [
+      "asset"
+    ],
+    "input_url": "https://user-bucket.com/folder/release-notes.txt"
+  }
+}

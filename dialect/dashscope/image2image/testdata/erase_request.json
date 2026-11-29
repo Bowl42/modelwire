@@ -1,0 +1,1 @@
+{ "model": "image-erase-completion", "input": { "image_url": "http://xxx/input.png", "mask_url": "http://xxx/mask.png", "foreground_url": "http://xxx/foreground.png" }, "parameters":{ "dilate_flag":true } }

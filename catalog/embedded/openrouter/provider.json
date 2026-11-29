@@ -1,0 +1,418 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "openrouter",
+  "display_name": "OpenRouter",
+  "url": "https://openrouter.ai",
+  "sites": [
+    {
+      "key": "api",
+      "docs": "https://openrouter.ai/docs/api_reference/overview.md",
+      "endpoints": [
+        {
+          "key": "api",
+          "base_url": "https://openrouter.ai/api/v1",
+          "dialects": ["openai.audio_speech", "openai.audio_transcriptions", "openai.chat_completions", "openai.embeddings", "openai.images_generations", "openai.responses", "openrouter.images", "openrouter.models", "openrouter.videos"],
+          "note": "The OpenRouter Image API is mounted at both /api/v1/images and /api/v1/images/generations. The Responses API is stateless: requests that set store: true or a non-null previous_response_id are rejected with a 400 error. Also served here, in no dialect the registry names: /api/v1/completions (legacy text completions, not in the OpenAPI spec), /api/v1/batches and /api/alpha/extractions. Embeddings (POST /api/v1/embeddings, no streaming; GET /api/v1/embeddings/models lists the embedding models), text to speech (POST /api/v1/audio/speech, a raw audio byte stream in mp3 or pcm, no server-sent events; GET /api/v1/audio/speech/models lists the public speech models with their voices, formats and speed ranges) and speech to text (POST /api/v1/audio/transcriptions, JSON with base64 or URL audio, or OpenAI-style multipart/form-data with multipart uploads limited to 25 MB; response_format json or verbose_json, text, srt and vtt are rejected with a 400).",
+          "dialect_behavior": [
+            {
+              "dialect": "openai.audio_speech",
+              "field_defaults": [
+                {
+                  "field": "response_format",
+                  "value": "pcm",
+                  "note": "response_format: mp3 or pcm, \"Defaults to pcm\" (the speech guide). The OpenAPI spec: enum [mp3, pcm], default pcm.",
+                  "source": {"ref": "openapi.json"}
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "anthropic",
+          "base_url": "https://openrouter.ai/api",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "An OpenRouter API key (sk-or-v1- followed by 64 lowercase hexadecimal characters), an OpenRouter access token (a JWT valid for at most 15 minutes) or an OpenRouter sign-in (OIDC) access token. Some endpoints accept only an API key."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "An API key (not an access token), for clients built on the Anthropic SDK."
+            }
+          ],
+          "note": "The base URL an Anthropic SDK takes; requests go to /api/v1/messages."
+        }
+      ],
+      "auth": [
+        {
+          "kind": "bearer",
+          "note": "An OpenRouter API key (sk-or-v1- followed by 64 lowercase hexadecimal characters), an OpenRouter access token (a JWT valid for at most 15 minutes) or an OpenRouter sign-in (OIDC) access token. Some endpoints accept only an API key."
+        }
+      ],
+      "note": "Optional headers: HTTP-Referer identifies the calling app (required for app attribution); X-OpenRouter-Title (X-Title is still accepted) sets the app's display name; X-OpenRouter-Categories assigns up to 2 marketplace categories per request; X-OpenRouter-App-Visibility: hidden creates a new app hidden from public listings; x-session-id groups requests into a session. In-region routing on the Business and Enterprise plans: requests sent to https://eu.openrouter.ai or https://us.openrouter.ai are processed entirely within that region. Model ids are the author's slug and the model's slug (anthropic/claude-sonnet-4.5); suffixes such as :free, :batch, :nitro and :floor name variants.",
+      "source": {"ref": "api_reference-overview.md"},
+      "sources": [
+        {"ref": "authentication.md"},
+        {"ref": "compatibility.md"},
+        {"ref": "model-fallbacks.md"},
+        {"ref": "responses-overview.md"},
+        {"ref": "videos.md"},
+        {"ref": "app-attribution.md"},
+        {"ref": "provider-selection.md"},
+        {"ref": "model-variants-overview.md"},
+        {"ref": "openapi.json"},
+        {"ref": "models"},
+        {"ref": "embeddings.md"},
+        {"ref": "tts.md"},
+        {"ref": "stt.md"},
+        {"ref": "embeddings-models"}
+      ]
+    }
+  ],
+  "parameters": [
+    {
+      "name": "provider",
+      "input": "json",
+      "when": [
+        {
+          "attr": "dialect",
+          "op": "in",
+          "strings": ["openai.chat_completions", "openai.responses", "anthropic.messages", "openrouter.images", "openrouter.videos", "openai.embeddings", "openai.audio_speech", "openai.audio_transcriptions"]
+        }
+      ],
+      "note": "Provider routing preferences: order, only and ignore (lists of provider slugs), allow_fallbacks, require_parameters, data_collection, zdr, enforce_distillable_text, quantizations, sort, preferred_min_throughput, preferred_max_latency, max_price and options (provider-specific options keyed by provider slug; unrecognized keys are silently dropped). On openai.audio_speech the object takes order, only, ignore, allow_fallbacks, zdr, data_collection and options; on openai.audio_transcriptions zdr, data_collection and options (multipart: a JSON-encoded string), and the pages disagree on order, only, ignore and allow_fallbacks there (see conflicts)."
+    },
+    {
+      "name": "provider.order",
+      "input": "json",
+      "note": "An ordered list of provider slugs: the router tries the first provider in the list that supports the requested model, then the next. A slug has the shape provider[/variant][/region][/tier]; a base provider slug matches all eligible endpoints of that provider."
+    },
+    {
+      "name": "provider.only",
+      "input": "json",
+      "note": "A list of provider slugs to allow, merged with the account-wide allowed providers for this request."
+    },
+    {
+      "name": "provider.ignore",
+      "input": "json",
+      "note": "A list of provider slugs to skip, merged with the account-wide ignored providers for this request."
+    },
+    {
+      "name": "provider.allow_fallbacks",
+      "values": ["true", "false"],
+      "default": "true",
+      "note": "false: use only the primary (or the providers in order) and return the upstream error if it is unavailable."
+    },
+    {
+      "name": "provider.require_parameters",
+      "values": ["true", "false"],
+      "default": "false",
+      "note": "true: route only to providers that support every parameter of the request; otherwise providers receive only the parameters they support and ignore the rest."
+    },
+    {
+      "name": "provider.data_collection",
+      "values": ["allow", "deny"],
+      "default": "allow",
+      "note": "deny: use only providers that do not collect user data; allow also admits providers that store user data non-transiently and may train on it."
+    },
+    {"name": "provider.zdr", "values": ["true", "false"], "note": "true: route only to Zero Data Retention endpoints."},
+    {
+      "name": "provider.enforce_distillable_text",
+      "values": ["true", "false"],
+      "note": "true: route only to models whose author allows text distillation."
+    },
+    {
+      "name": "provider.quantizations",
+      "input": "json",
+      "note": "A list of quantization levels to filter providers by: int4, int8, fp4, mxfp4, nvfp4, fp6, fp8, mxfp8, fp16, bf16, fp32, unknown."
+    },
+    {
+      "name": "provider.sort",
+      "input": "json",
+      "note": "The sorting strategy when order is not set (no load balancing then): a string, price, throughput, latency or exacto, or an object with by and partition (model, the default, sorts within each model so fallback models remain fallbacks; none sorts all endpoints together)."
+    },
+    {
+      "name": "provider.preferred_min_throughput",
+      "input": "json",
+      "note": "Preferred minimum throughput in tokens per second: a number (applies to p50) or an object of percentile cutoffs (p50, p75, p90, p99). Endpoints below it are deprioritized, not excluded."
+    },
+    {
+      "name": "provider.preferred_max_latency",
+      "input": "json",
+      "note": "Preferred maximum latency in seconds: a number (applies to p50) or an object of percentile cutoffs (p50, p75, p90, p99). Endpoints above it are deprioritized, not excluded."
+    },
+    {
+      "name": "provider.max_price",
+      "input": "json",
+      "note": "The most the request may cost, as strings in USD: prompt and completion per million tokens, request per request, image per image, audio per audio unit."
+    },
+    {
+      "name": "provider.options",
+      "input": "json",
+      "note": "Provider-specific options keyed by provider slug; only the matched provider's options are forwarded."
+    },
+    {
+      "name": "models",
+      "input": "json",
+      "when": [
+        {
+          "attr": "dialect",
+          "op": "in",
+          "strings": ["openai.chat_completions", "openai.responses", "anthropic.messages"]
+        }
+      ],
+      "note": "A list of model ids to try in turn when the primary model's providers are down, rate-limited or refuse for content moderation. The request is priced at the model finally used, which the response's model field names. On anthropic.messages it cannot be combined with fallbacks."
+    },
+    {
+      "name": "fallbacks",
+      "input": "json",
+      "when": [{"attr": "dialect", "op": "is", "string": "anthropic.messages"}],
+      "note": "Up to 3 fallback models, each an object with only a model field, tried in order; OpenRouter maps them to its models routing (not Anthropic's server-side fallbacks). Cannot be combined with models."
+    },
+    {
+      "name": "route",
+      "values": ["fallback", "sort"],
+      "lifecycle": "deprecated",
+      "when": [
+        {
+          "attr": "dialect",
+          "op": "in",
+          "strings": ["openai.chat_completions", "openai.responses", "anthropic.messages"]
+        }
+      ],
+      "note": "Deprecated alias of provider.sort.partition: fallback maps to model, sort to none."
+    },
+    {
+      "name": "plugins",
+      "input": "json",
+      "when": [
+        {
+          "attr": "dialect",
+          "op": "in",
+          "strings": ["openai.chat_completions", "openai.responses", "anthropic.messages"]
+        }
+      ],
+      "note": "Plugins to run once on the request or response, each by id with its settings: alignment, armor, auto-beta-router, auto-router, context-compression, file-parser, fusion, jev-router, moderation, pareto-router, response-healing, switchyard-router, web (deprecated: use the openrouter:web_search server tool), web-fetch. Endpoints with a context length of 8,192 tokens or less use context-compression unless a request disables it."
+    },
+    {
+      "name": "session_id",
+      "input": "text",
+      "max_characters": 256,
+      "when": [
+        {
+          "attr": "dialect",
+          "op": "in",
+          "strings": ["openai.chat_completions", "openai.responses", "anthropic.messages", "openai.embeddings", "openai.audio_speech", "openai.audio_transcriptions"]
+        }
+      ],
+      "note": "Groups related requests; OpenRouter uses it as the sticky routing key, sending a session's requests to the same provider to maximize prompt cache hits (sticky sessions expire after 60 minutes of inactivity). Takes precedence over the x-session-id header; without either, prompt_cache_key is the sticky key. The prompt caching guide says the embeddings, image and video endpoints take only the x-session-id header, though the OpenAPI spec lists a body session_id on them too."
+    },
+    {
+      "name": "trace",
+      "input": "json",
+      "when": [
+        {
+          "attr": "dialect",
+          "op": "in",
+          "strings": ["openai.chat_completions", "openai.responses", "anthropic.messages", "openrouter.images", "openrouter.videos", "openai.embeddings", "openai.audio_speech", "openai.audio_transcriptions"]
+        }
+      ],
+      "note": "Observability metadata: trace_id, trace_name, span_name, generation_name and parent_span_id have special handling; other keys pass through as custom metadata to configured broadcast destinations."
+    },
+    {
+      "name": "user",
+      "input": "text",
+      "max_characters": 256,
+      "when": [{"attr": "dialect", "op": "is", "string": "anthropic.messages"}],
+      "note": "An identifier of the end user, for abuse reports."
+    },
+    {
+      "name": "debug",
+      "input": "json",
+      "when": [{"attr": "dialect", "op": "in", "strings": ["openai.chat_completions", "openai.responses"]}],
+      "note": "Debug options, streaming only: echo_upstream_body true puts the transformed upstream request body in a debug chunk at the start of the stream."
+    },
+    {
+      "name": "reasoning",
+      "input": "json",
+      "when": [{"attr": "dialect", "op": "is", "string": "openai.chat_completions"}],
+      "note": "Reasoning settings: effort (max, xhigh, high, medium, low, minimal, none), max_tokens (cannot be combined with effort or reasoning_effort), enabled (inferred from effort or max_tokens when absent; true alone means medium effort), exclude (reason but omit the reasoning from the response), summary, mode and context. Reasoning tokens are billed as output tokens."
+    },
+    {
+      "name": "reasoning.enabled",
+      "values": ["true", "false"],
+      "when": [{"attr": "dialect", "op": "is", "string": "openai.responses"}],
+      "note": "Enables reasoning with default settings; inferred from effort or max_tokens when absent."
+    },
+    {
+      "name": "cache_control",
+      "input": "json",
+      "when": [{"attr": "dialect", "op": "in", "strings": ["openai.chat_completions", "openai.responses"]}],
+      "note": "Top-level automatic prompt caching in the Anthropic shape ({\"type\": \"ephemeral\"}, optionally with \"ttl\": \"1h\"), supported on the Anthropic, Google Vertex AI, Azure and Amazon Bedrock providers and Claude Platform on AWS."
+    },
+    {
+      "name": "stop_server_tools_when",
+      "input": "json",
+      "when": [
+        {
+          "attr": "dialect",
+          "op": "in",
+          "strings": ["openai.chat_completions", "openai.responses", "anthropic.messages"]
+        }
+      ],
+      "note": "Stop conditions for the server-tool agent loop (for example step_count_is, max_cost); any one firing halts the loop, and one final turn without tool calls ends the response."
+    },
+    {
+      "name": "deferred_tools",
+      "input": "json",
+      "when": [
+        {
+          "attr": "dialect",
+          "op": "in",
+          "strings": ["openai.chat_completions", "openai.responses", "anthropic.messages"]
+        }
+      ],
+      "note": "The opt-in router-level deferred-tool protocol: protocol, profile, validation and search are required."
+    },
+    {
+      "name": "image_config",
+      "input": "json",
+      "when": [{"attr": "dialect", "op": "in", "strings": ["openai.chat_completions", "openai.responses"]}],
+      "note": "Image generation settings for models that output images."
+    },
+    {
+      "name": "top_k",
+      "min": "0",
+      "when": [{"attr": "dialect", "op": "in", "strings": ["openai.chat_completions", "openai.responses"]}],
+      "note": "An integer; forwarded to models that support it and ignored by others."
+    },
+    {
+      "name": "min_p",
+      "min": "0",
+      "max": "1",
+      "when": [{"attr": "dialect", "op": "is", "string": "openai.chat_completions"}],
+      "note": "Forwarded to models that support it and ignored by others."
+    },
+    {
+      "name": "top_a",
+      "min": "0",
+      "max": "1",
+      "when": [{"attr": "dialect", "op": "is", "string": "openai.chat_completions"}],
+      "note": "Forwarded to models that support it and ignored by others."
+    },
+    {
+      "name": "repetition_penalty",
+      "min": "0",
+      "max": "2",
+      "when": [{"attr": "dialect", "op": "is", "string": "openai.chat_completions"}],
+      "note": "Forwarded to models that support it and ignored by others."
+    },
+    {
+      "name": "input_type",
+      "input": "text",
+      "when": [{"attr": "dialect", "op": "is", "string": "openai.embeddings"}],
+      "note": "The type of input (e.g. search_query, search_document). Document-chunk input (string[][]) is only valid with a document input type.",
+      "source": {"ref": "openapi.json"}
+    },
+    {
+      "name": "input",
+      "key": "embedding_input",
+      "input": "json",
+      "when": [{"attr": "dialect", "op": "is", "string": "openai.embeddings"}],
+      "note": "Text, token, or multimodal input(s) to embed: a string, an array of strings, an array of token arrays (number[] or number[][]), an array of documents each an ordered list of chunk strings (string[][]: one embedding per chunk, in document order, with document_index; only models that support contextual embeddings), or an array of objects {content: [parts]} with parts text, image_url {url}, input_audio {data, format}, input_video {data, format} or input_file {data, format}; text and images can be combined in one input for a joint embedding.",
+      "sources": [{"ref": "openapi.json"}, {"ref": "embeddings.md"}]
+    },
+    {
+      "name": "input",
+      "key": "speech_input",
+      "input": "json",
+      "when": [{"attr": "dialect", "op": "is", "string": "openai.audio_speech"}],
+      "note": "Text to synthesize, or a list of turns for multi-speaker input: each turn has text and may set its own voice and instructions (a turn without them uses the top-level ones). Multi-speaker input is supported by Gemini TTS models, by Fish Audio models other than S1, and by Speechify dialogue models; other providers return a 400 error for it.",
+      "sources": [{"ref": "openapi.json"}, {"ref": "tts.md"}]
+    },
+    {
+      "name": "input_references",
+      "input": "json",
+      "when": [{"attr": "dialect", "op": "is", "string": "openai.audio_speech"}],
+      "note": "Reference content for stateless voice cloning or voice design: one to three input_audio parts (base64 data, a data: URI, or a public http(s) url OpenRouter downloads), each optionally paired with a text transcript, plus at most one image_url part as a scene image on providers that support it, or exactly one image_url part on its own (voice design). Each inline reference is limited to 20 MiB of base64 (15 MiB decoded); remote downloads are capped at 15 MiB (413); URLs at most 2048 characters; a transcript at most 10,000 characters. Requests with references are routed only to endpoints whose supports_voice_cloning, supports_multiple_audio_references and supports_image_reference flags allow them.",
+      "sources": [{"ref": "openapi.json"}, {"ref": "tts.md"}]
+    },
+    {
+      "name": "input_audio",
+      "input": "json",
+      "when": [{"attr": "dialect", "op": "is", "string": "openai.audio_transcriptions"}],
+      "note": "The JSON request form (instead of a multipart file): {data, format}, base64-encoded audio data (raw bytes, not a data URI) and its format (e.g. wav, mp3, flac, m4a, ogg, webm, aac; supported formats vary by provider; \"pcm\" means headerless signed 16-bit little-endian mono audio at 16 kHz), or {url, format}, a publicly reachable http(s) URL the provider downloads directly (only some providers; format defaults to the URL path's extension). Base64 JSON accepts files past the 25 MB multipart cap on OpenAI and Groq models.",
+      "sources": [{"ref": "openapi.json"}, {"ref": "stt.md"}]
+    },
+    {
+      "name": "source_url",
+      "input": "text",
+      "when": [{"attr": "dialect", "op": "is", "string": "openai.audio_transcriptions"}],
+      "note": "Multipart form: a publicly reachable http(s) URL of the audio file, downloaded by the provider directly (no size limit on OpenRouter's side); the format is derived from the URL path extension. Only supported by some providers; exactly one of file or source_url is required.",
+      "source": {"ref": "openapi.json"}
+    },
+    {
+      "name": "diarize",
+      "values": ["true", "false"],
+      "when": [{"attr": "dialect", "op": "is", "string": "openai.audio_transcriptions"}],
+      "note": "Label each word with the speaker who said it (words[].speaker, words[].speaker_label); requires response_format verbose_json (400 otherwise), and word timestamps are included even when timestamp_granularities omits word. Only supported by some providers; 400 when the selected model cannot diarize.",
+      "source": {"ref": "openapi.json"}
+    },
+    {
+      "name": "keyterms",
+      "input": "json",
+      "when": [{"attr": "dialect", "op": "is", "string": "openai.audio_transcriptions"}],
+      "note": "Domain terms, names, or phrases to bias recognition toward (multipart: keyterms[] repeated once per term; keyterms is also accepted). Only supported by some providers; 400 when the selected model cannot use keyterms. Providers may cap the number of terms or characters per term and may charge extra.",
+      "source": {"ref": "openapi.json"}
+    }
+  ],
+  "fees": [
+    {
+      "name": "credit_purchase",
+      "on": "credit_purchase",
+      "percent": "5.5",
+      "minimum": "0.80",
+      "currency": "USD",
+      "except_payment_methods": ["crypto"],
+      "note": "The FAQ: \"OpenRouter charges a 5.5% ($0.80 minimum) fee when you purchase credits\" and \"Crypto payments are charged a fee of 5%\" (credit_purchase_crypto); it names credit cards, AliPay and USDC as the payment methods. Platform fees are non-refundable.",
+      "source": {"ref": "faq.md"}
+    },
+    {
+      "name": "credit_purchase_crypto",
+      "on": "credit_purchase",
+      "percent": "5",
+      "payment_methods": ["crypto"],
+      "note": "Cryptocurrency payments are in USDC and never refundable.",
+      "source": {"ref": "faq.md"}
+    },
+    {
+      "name": "byok",
+      "on": "byok_usage",
+      "percent": "5",
+      "currency": "USD",
+      "free_allowance": {"amount": "25000", "period": "month"},
+      "note": "5% of what the same model and provider would cost on OpenRouter, deducted from OpenRouter credits. The free allowance is measured by list-price inference cost, not request count, and depends on the plan: $25,000 per month is the Pay-as-you-go allowance; Enterprise allowances are custom.",
+      "source": {"ref": "byok.md"}
+    }
+  ],
+  "note": "A router: it serves models of many authors through many upstream providers under its own model ids, and passes through the providers' prices without markup. Its models API (GET /api/v1/models) lists the models with their prices; the catalog holds no offer files for it, the openrouter package reads them live (embedding models also from GET /api/v1/embeddings/models). Speech and transcription usage reports cost in USD (transcription usage also seconds, the duration of the input audio); TTS models are priced per character of input text or, for some audio generation models, per second of generated audio (pricing.completion); STT models per second of audio or per token. With BYOK, OpenRouter charges only its platform fee.",
+  "conflicts": [
+    {
+      "about": "parameters",
+      "detail": "Which provider routing preferences openai.audio_transcriptions requests honour.",
+      "statements": [
+        {
+          "says": "provider: \"Data policy routing preferences (zdr, data_collection) and provider-specific options under provider.options ... Other routing preferences (order, only, ignore) are not applied to transcription requests.\"",
+          "source": {"ref": "stt.md"}
+        },
+        {
+          "says": "The transcription request's provider object: \"Provider configuration: provider routing preferences (order, only, ignore, allow_fallbacks), data policy routing preferences (zdr, data_collection) and provider-specific passthrough options\", with those properties.",
+          "source": {"ref": "openapi.json"}
+        }
+      ],
+      "written": "Neither: the provider parameter's note leaves order, only, ignore and allow_fallbacks on transcription requests undecided."
+    }
+  ]
+}

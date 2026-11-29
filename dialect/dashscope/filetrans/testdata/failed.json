@@ -1,0 +1,12 @@
+{
+    "request_id": "3d141841-858a-466a-9ff9-************",
+    "output": {
+        "task_id": "c58c7951-7789-4557-9ea3-************",
+        "task_status": "FAILED",
+        "submit_time": "2025-10-27 15:06:06.915",
+        "scheduled_time": "2025-10-27 15:06:06.967",
+        "end_time": "2025-10-27 15:06:07.584",
+        "code": "FILE_403_FORBIDDEN",
+        "message": "FILE_403_FORBIDDEN"
+    }
+}

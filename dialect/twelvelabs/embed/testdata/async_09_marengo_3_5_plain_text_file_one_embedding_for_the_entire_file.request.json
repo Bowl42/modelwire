@@ -1,0 +1,15 @@
+{
+  "input_type": "document",
+  "model_name": "marengo3.5",
+  "document": {
+    "media_source": {
+      "url": "https://user-bucket.com/folder/release-notes.txt"
+    },
+    "embedding_option": [
+      "text"
+    ],
+    "embedding_scope": [
+      "asset"
+    ]
+  }
+}

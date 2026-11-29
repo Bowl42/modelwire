@@ -1,0 +1,11 @@
+The files in encoded/ and decoded/ are the event-stream test vectors of the
+AWS SDK for Go v2, copied unchanged from
+https://github.com/aws/aws-sdk-go-v2 (aws/protocol/eventstream/testdata)
+and licensed under the Apache License, Version 2.0 (LICENSE in this
+directory).
+
+The NOTICE of the AWS SDK for Go follows.
+
+AWS SDK for Go
+Copyright 2015 Amazon.com, Inc. or its affiliates. All Rights Reserved.
+Copyright 2014-2015 Stripe, Inc.

@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wan2.2-s2v",
+  "family": "wan2.2",
+  "display_name": "wan2.2-s2v",
+  "tasks": ["video_generation"],
+  "description": "High-quality Video Generation model that creates dynamic character videos (speaking/singing/performing) from input character images and voice audio files.",
+  "source": {"ref": "en-model-studio-wan2-2-s2v"},
+  "sources": [
+    {"ref": "zh-model-studio-wan2-2-s2v"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "wan-s2v-api"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image2video"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}, {"site": "intl", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "modalities": {"output": ["video"]},
+  "request_fields": {"input.image_url": true, "input.audio_url": true, "parameters.resolution": true},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（480P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.5", "0.9"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wan2-2-s2v"}
+    }
+  ],
+  "video": {
+    "output_modes": [{"input_type": "video", "resolution": "480P"}, {"input_type": "video", "resolution": "720P"}]
+  },
+  "conflicts": [
+    {
+      "about": "modalities.input",
+      "detail": "Whether the model reads audio.",
+      "statements": [
+        {"says": "The capability table: 输入模态 Image; 输出模态 Video.", "source": {"ref": "zh-model-studio-wan2-2-s2v"}},
+        {"says": "The same page's description: 可基于人物图片和人声音频文件，生成…视频.", "source": {"ref": "zh-model-studio-wan2-2-s2v"}},
+        {"says": "input.image_url and input.audio_url are both required (是).", "source": {"ref": "wan-s2v-api"}}
+      ],
+      "written": "Neither: the model page's capability table and its own description (with the API reference) disagree on whether audio is an input modality, so modalities.input is not written. The API reference's required input.image_url and input.audio_url stay as request facts."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "mistral-large-2407",
+  "family": "mistral-large",
+  "tasks": ["chat"],
+  "display_name": "Mistral Large 2.0",
+  "description": "A powerfull model with open weights under a MRL license, competing agains SOTA much larger models.",
+  "source": {"ref": "mistral-large-2-0-24-07.md"},
+  "sources": [
+    {"ref": "mistral-large-2407"},
+    {"ref": "mistral-large-instruct-2407"},
+    {"ref": "changelogs.md"},
+    {"ref": "models.md"}
+  ],
+  "released_at": "2024-07-24",
+  "open_weights": true,
+  "license": "Mistral Research License (MRL)",
+  "parameter_count": {"total": "123B"},
+  "text": {"context_window": 128000},
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": true, "parallel": true, "sources": [{"ref": "mistral-large-2407"}]},
+  "note": "Open weights: Mistral-Large-Instruct-2407, a dense model. The release post: self-deployment for commercial use needs a Mistral Commercial License."
+}

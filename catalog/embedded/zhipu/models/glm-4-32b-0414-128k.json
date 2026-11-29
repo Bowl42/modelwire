@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-4-32b-0414-128k",
+  "family": "glm-4",
+  "display_name": "GLM-4-32B-0414-128K",
+  "description": "A cost-effective foundation language model with tool use, online search and code abilities.",
+  "tasks": ["chat"],
+  "source": {"ref": "glm-4-32b-0414-128k"},
+  "sources": [{"ref": "overview-pricing"}],
+  "dialects": ["openai.chat_completions"],
+  "sites": [{"site": "intl"}],
+  "text": {
+    "sources": [{"ref": "glm-4-32b-0414-128k"}],
+    "as_published": {"context_window": "128K", "max_output_tokens": "16K"}
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "conversation": {"system": true},
+  "delivery": {"streaming": true, "sources": [{"ref": "glm-4-32b-0414-128k"}]},
+  "request_fields": {"temperature": true, "top_p": true, "do_sample": true, "stop": true, "max_tokens": true},
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "source": {"ref": "overview-pricing"},
+      "rules": [
+        {"meter": "text_in", "price": "0.1", "per": 1000000},
+        {"meter": "cache_read", "unpriced": true, "per": 1000000},
+        {"meter": "text_out", "price": "0.1", "per": 1000000}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "moonshot", "id": "kimi-k3.1-pro"},
+  "ids": [{"id": "kimi-k3-1-pro-261024"}],
+  "source": {"ref": "1330310"},
+  "sources": [
+    {"ref": "1449737"},
+    {"ref": "1956279"},
+    {"ref": "1398933"},
+    {"ref": "1544106"},
+    {"ref": "1494384"},
+    {"ref": "1569618"},
+    {"ref": "2655179"},
+    {"ref": "1544681"},
+    {"ref": "chat-api"},
+    {"ref": "messages-api"},
+    {"ref": "1159178"}
+  ],
+  "note": "Served on Ark only: the BytePlus Chat and Messages API pages call the Kimi series not available for BytePlus users.",
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages"],
+  "sites": [{"site": "ark"}],
+  "regions": ["cn-beijing"],
+  "text": {
+    "context_window": 1048576,
+    "max_input_tokens": 1048576,
+    "max_output_tokens": 1048576,
+    "max_reasoning_tokens": 131072,
+    "default_output_tokens": 4096,
+    "reasoning": true,
+    "sources": [{"ref": "1330310"}, {"ref": "1956279"}],
+    "output_fields": [
+      {"dialect": "openai.chat_completions", "field": "max_tokens", "counts": "answer", "default": 4096},
+      {
+        "dialect": "openai.chat_completions",
+        "field": "max_completion_tokens",
+        "counts": "answer_and_reasoning",
+        "max": 65536,
+        "note": "Not with max_tokens; once set, the max_tokens default no longer applies."
+      },
+      {"dialect": "openai.responses", "field": "max_output_tokens", "counts": "answer_and_reasoning"}
+    ],
+    "reasoning_counts_toward_output": false
+  },
+  "thinking": {
+    "control": "ark_thinking",
+    "modes": [
+      {
+        "name": "enabled",
+        "thinks": "yes",
+        "default": true,
+        "note": "Always thinks; the thinking field is not used (始终开启思考，不使用 thinking 参数)."
+      }
+    ],
+    "levels": [
+      {"name": "low", "anchor": "low"},
+      {"name": "medium", "treated_as": "low", "note": "Mapped to low."},
+      {"name": "high", "anchor": "high"},
+      {"name": "xhigh", "treated_as": "max", "note": "Mapped to max."},
+      {"name": "max", "anchor": "max", "default": true}
+    ],
+    "can_turn_off": false,
+    "carrier": "field",
+    "source": {
+      "ref": "1449737",
+      "note": "The effort default and mapping table; 1956279 gives the same row for reasoning.effort. The table maps low, medium, high, xhigh and max; it says nothing of none and minimal."
+    }
+  },
+  "modalities": {"input": ["text", "image"], "output": ["text"], "sources": [{"ref": "1330310"}]},
+  "tools": {"function": true, "sources": [{"ref": "1330310"}]},
+  "structured_output": {"available": true, "sources": [{"ref": "1330310"}]},
+  "delivery": {"streaming": true, "sources": [{"ref": "1494384"}]},
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "routing": [{"field": "prompt_cache_key"}],
+    "note": "Implicit cache on the Responses, Chat and Messages APIs, on and not switchable; a prefix under the minimum is not written. The model list marks no explicit cache.",
+    "sources": [{"ref": "1330310"}, {"ref": "1398933"}],
+    "by_mode": [{"mode": "automatic", "min_tokens": 256}],
+    "can_turn_off": false
+  },
+  "constraints": [
+    {
+      "target": "request_fields.thinking",
+      "effect": "ignored",
+      "note": "The model always thinks and does not use the thinking field.",
+      "sources": [{"ref": "1449737"}, {"ref": "1956279"}]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "constraints": [
+        {
+          "target": "request_fields.max_completion_tokens",
+          "effect": "not_with",
+          "with": "request_fields.max_tokens",
+          "sources": [{"ref": "1494384"}]
+        },
+        {
+          "target": "request_fields.temperature",
+          "effect": "default_only",
+          "default": "1.0",
+          "note": "Fixed at 1.0; any other value is an error.",
+          "sources": [{"ref": "1494384"}]
+        },
+        {
+          "target": "request_fields.top_p",
+          "effect": "default_only",
+          "default": "0.95",
+          "note": "Fixed at 0.95; any other value is an error.",
+          "sources": [{"ref": "1494384"}]
+        },
+        {
+          "target": "request_fields.frequency_penalty",
+          "effect": "default_only",
+          "default": "0.0",
+          "note": "Fixed at 0.0; any other value is an error.",
+          "sources": [{"ref": "1494384"}]
+        },
+        {
+          "target": "request_fields.presence_penalty",
+          "effect": "default_only",
+          "default": "0.0",
+          "note": "Fixed at 0.0; any other value is an error.",
+          "sources": [{"ref": "1494384"}]
+        },
+        {
+          "target": "request_fields.max_completion_tokens",
+          "effect": "range",
+          "min": "1",
+          "max": "65536",
+          "sources": [{"ref": "1494384"}]
+        },
+        {
+          "target": "request_fields.stop",
+          "effect": "max_items",
+          "number": "5",
+          "note": "Kimi series.",
+          "sources": [{"ref": "1494384"}]
+        }
+      ],
+      "sources": [{"ref": "1494384"}]
+    },
+    {
+      "dialect": "openai.responses",
+      "constraints": [
+        {
+          "target": "request_fields.temperature",
+          "effect": "default_only",
+          "default": "1.0",
+          "note": "Fixed at 1.0; any other value is an error.",
+          "sources": [{"ref": "1569618"}]
+        },
+        {
+          "target": "request_fields.top_p",
+          "effect": "default_only",
+          "default": "0.95",
+          "note": "Fixed at 0.95; any other value is an error.",
+          "sources": [{"ref": "1569618"}]
+        }
+      ],
+      "tools": {
+        "server": [
+          {
+            "name": "web_search",
+            "types": ["web_search"],
+            "note": "The web content plugin (联网内容插件), activated in the console and billed by its own pricing."
+          },
+          {
+            "name": "knowledge_retrieval",
+            "types": ["knowledge_search"],
+            "note": "Searches a knowledge base of the account."
+          },
+          {"name": "mcp", "types": ["mcp"], "note": "Cloud-deployed and remote MCP servers."}
+        ],
+        "sources": [{"ref": "1330310"}]
+      },
+      "sources": [{"ref": "1569618"}, {"ref": "1330310"}]
+    },
+    {
+      "dialect": "anthropic.messages",
+      "unknown": ["thinking.levels"],
+      "note": "The effort tables cover reasoning_effort (Chat) and reasoning.effort (Responses) only; output_config.effort on the Messages API is not stated for this model.",
+      "constraints": [
+        {
+          "target": "request_fields.stop_sequences",
+          "effect": "max_items",
+          "number": "5",
+          "note": "Kimi series.",
+          "sources": [{"ref": "2655179"}]
+        }
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "site": "ark",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "输入(非音频)"},
+            {"meter": "audio_in", "per": 1000000, "label": "输入(音频)"},
+            {"meter": "cache_storage_token_hours", "per": 1000000, "label": "缓存存储"},
+            {"meter": ["cache_read", "cache_read_image", "cache_read_video"], "per": 1000000, "label": "缓存命中(非音频)"},
+            {"meter": "cache_read_audio", "per": 1000000, "label": "缓存命中(音频)"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [{"mode": null, "cells": ["13.00", null, "0.017", "1.30", null, "68.00"]}]
+        }
+      ],
+      "storage_billing": [
+        {
+          "meter": "cache_storage_token_hours",
+          "period": "clock_hour",
+          "basis": "unstated",
+          "note": "Per natural clock hour; the billing rules page bills the most tokens stored in the hour, the context cache page the tokens newly cached in the hour (see conflicts)."
+        }
+      ],
+      "source": {"ref": "1544106"},
+      "note": "The price page names the row kimi-k3.1-pro; the model list links kimi-k3-1-pro-261024 to kimi-k3-1-pro. A printed - is unpriced."
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "prices",
+      "detail": "Cache storage for a model without explicit cache.",
+      "statements": [
+        {
+          "says": "The online inference price table gives kimi-k3.1-pro a cache storage price of 0.017 CNY per M tokens per hour.",
+          "source": {"ref": "1544106"}
+        },
+        {
+          "says": "The model list's context cache table marks explicit cache for kimi-k3-1-pro-261024 as – (implicit cache only); implicit cache charges no storage.",
+          "source": {"ref": "1330310"}
+        },
+        {"says": "Implicit cache charges no separate cache storage fee.", "source": {"ref": "1398933"}}
+      ],
+      "written": "Not a disagreement: the storage price is copied as printed, and only explicit cache is billed storage (隐式缓存当前不单独收取缓存存储费), which the model list marks as not offered for this model; the price never applies."
+    },
+    {
+      "about": "prices",
+      "detail": "What a clock hour of explicit cache storage bills on Ark.",
+      "statements": [
+        {
+          "says": "Cache storage is billed hourly, on the most tokens stored in each natural hour (基于每个自然小时内存储的最大 token 数).",
+          "source": {"ref": "1544681"}
+        },
+        {
+          "says": "Newly added cache tokens are charged storage per natural-hour billing period (新增缓存 Token 按自然小时账期收取存储费); only each turn's new cache content counts toward that hour.",
+          "source": {"ref": "1398933"}
+        }
+      ],
+      "written": "Neither: storage_billing basis is unstated."
+    }
+  ]
+}

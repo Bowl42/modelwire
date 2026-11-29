@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gpt-6-rosalind",
+  "family": "gpt-6",
+  "display_name": "GPT-6 Rosalind",
+  "description": "Specialized biological reasoning with scientific tool use for complex life sciences research.",
+  "source": {"ref": "pricing"},
+  "sources": [{"ref": "changelog"}, {"ref": "responses-methods-create"}],
+  "access": "restricted",
+  "released_at": "2026-10-30",
+  "dialects": ["openai.responses"],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {"meter": "text_in", "price": "10.00", "per": 1000000},
+        {"meter": "text_out", "price": "50.00", "per": 1000000},
+        {"meter": "cache_read", "price": "1.00", "per": 1000000},
+        {"meter": "cache_write_30m", "price": "12.50", "per": 1000000},
+        {"meter": "cache_write_12h", "price": "25.00", "per": 1000000},
+        {
+          "meter": "text_in",
+          "price": "20.00",
+          "per": 1000000,
+          "when": [{"attr": "input_tokens", "op": ">", "number": "272000"}]
+        },
+        {
+          "meter": "text_out",
+          "price": "75.00",
+          "per": 1000000,
+          "when": [{"attr": "input_tokens", "op": ">", "number": "272000"}]
+        },
+        {
+          "meter": "cache_read",
+          "price": "2.00",
+          "per": 1000000,
+          "when": [{"attr": "input_tokens", "op": ">", "number": "272000"}]
+        },
+        {
+          "meter": "cache_write_30m",
+          "price": "25.00",
+          "per": 1000000,
+          "when": [{"attr": "input_tokens", "op": ">", "number": "272000"}]
+        },
+        {
+          "meter": "cache_write_12h",
+          "price": "50.00",
+          "per": 1000000,
+          "when": [{"attr": "input_tokens", "op": ">", "number": "272000"}]
+        }
+      ],
+      "source": {"ref": "pricing"},
+      "note": "Promotional pricing, available at least through 2026-12-31. For standalone FedRAMP endpoints, rates are 10% above the corresponding global rates. Short context: up to 272K input tokens; long context: above."
+    }
+  ],
+  "note": "Available to organizations approved for Rosalind Research through the trusted-access program, for internal research by authorized users. The Responses API reference lists the id among its models."
+}

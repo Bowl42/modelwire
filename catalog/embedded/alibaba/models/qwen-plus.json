@@ -1,0 +1,2029 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen-plus",
+  "family": "qwen",
+  "display_name": "qwen-plus",
+  "tasks": ["chat"],
+  "description": "Qwen-Plus is an enhanced version of the Qwen ultra-large language model that supports multiple input languages such as Chinese and English. Compared to previous versions, it shows significant improvements in both Chinese and English code generation, logical reasoning, and multilingual abilities. The response style has been greatly adjusted to align with human preferences, with noticeable enhancements in the level of detail and clarity of responses. Specialized improvements have been made in creative writing, adherence to JSON formatting, and role-playing abilities.This model version is functionally equivalent to the snapshot model qwen-plus-2025-12-01.",
+  "source": {"ref": "en-model-studio-qwen-plus"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen-plus"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions", "anthropic.messages", "dashscope.text_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {
+      "site": "cn",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    },
+    {
+      "site": "cn",
+      "regions": ["us-east-1"],
+      "scopes": ["global", "us"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    },
+    {
+      "site": "cn",
+      "regions": ["eu-central-1"],
+      "scopes": ["eu", "global"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    },
+    {
+      "site": "cn",
+      "regions": ["cn-hongkong"],
+      "scopes": ["hong_kong"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    },
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {
+      "site": "intl",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    },
+    {
+      "site": "intl",
+      "regions": ["us-east-1"],
+      "scopes": ["global", "us"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    },
+    {
+      "site": "intl",
+      "regions": ["eu-central-1"],
+      "scopes": ["eu", "global"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    },
+    {
+      "site": "intl",
+      "regions": ["cn-hongkong"],
+      "scopes": ["hong_kong"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    }
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1", "cn-hongkong"],
+  "scopes": ["eu", "global", "hong_kong", "international", "us"],
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": true, "server": [{"name": "web_search", "types": ["web_search"]}]},
+  "structured_output": {"available": true},
+  "conversation": {"assistant_prefill": true},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1024,
+    "max_breakpoints": 4,
+    "lookback_blocks": 20,
+    "breakpoint_fields": ["cache_control"],
+    "sources": [{"ref": "context-cache"}],
+    "lifetimes": [{"name": "ephemeral", "ttl": "PT5M", "default": true, "expiry": "sliding"}]
+  },
+  "text": {
+    "context_window": 1000000,
+    "max_input_tokens": 997952,
+    "max_output_tokens": 32768,
+    "max_reasoning_tokens": 81920,
+    "reasoning": true
+  },
+  "text_modes": [
+    {
+      "mode": "thinking",
+      "limits": {"max_input_tokens": 995904, "max_output_tokens": 32768},
+      "note": "Limits in thinking mode."
+    }
+  ],
+  "thinking": {
+    "control": "dashscope_thinking",
+    "source": {"ref": "deep-thinking"},
+    "modes": [{"name": "thinking", "thinks": "yes"}, {"name": "non_thinking", "thinks": "no", "default": true}],
+    "can_turn_off": true
+  },
+  "modes": [
+    {
+      "name": "batch_file",
+      "select": [{"endpoint": "/compatible-mode/v1/batches"}],
+      "window": {"field": "completion_window", "min": "PT24H", "max": "PT336H"},
+      "limits": {"max_requests": 50000, "max_file_size": "500 MB", "max_line_size": "6 MB", "single_model": true},
+      "note": "OpenAI-compatible Batch (file input): JSONL files; the batch and context-cache discounts never apply together.",
+      "sources": [{"ref": "batch-interfaces-compatible-with-openai"}]
+    },
+    {
+      "name": "batch_chat",
+      "select": [{"endpoint": "batch_chat"}],
+      "note": "Batch Chat (China (Beijing)): synchronous; the server holds the connection up to 3600 s.",
+      "sources": [{"ref": "openai-compatible-batch-chat"}]
+    }
+  ],
+  "constraints": [
+    {
+      "target": "modes.batch_file",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "not_in", "strings": ["ap-southeast-1", "cn-beijing"]}]
+    },
+    {
+      "target": "modes.batch_chat",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "cn-beijing"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（思考模式缓存命中）",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "思考模式输出（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考模式 Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建（思考）",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中（思考）",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考模式 Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（思考模式 Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["0.8", "2", "0.8", "8", "0.16", "0.16", "4", "0.4", "1", "0.4", "1", "0.08", "1", "0.08", "0.8", "2", "0.8", "8"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "128000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（思考模式缓存命中）",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "思考模式输出（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考模式 Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建（思考）",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中（思考）",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考模式 Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（思考模式 Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["2.4", "20", "2.4", "24", "0.48", "0.48", "12", "1.2", "10", "1.2", "3", "0.24", "3", "0.24", "2.4", "20", "2.4", "24"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（思考模式缓存命中）",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "思考模式输出（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考模式 Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建（思考）",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中（思考）",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考模式 Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（思考模式 Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["4.8", "48", "4.8", "64", "0.96", "0.96", "32", "2.4", "24", "2.4", "6", "0.48", "6", "0.48", "4.8", "48", "4.8", "64"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（思考模式缓存命中）",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "思考模式输出（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考模式 Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建（思考）",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中（思考）",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["2.936", "8.807", "2.936", "29.357", "0.587", "0.587", "14.678", "1.468", "4.404", "1.468", "3.67", "0.294", "3.67", "0.294"]},
+            {"region": "eu-central-1", "scope": "eu", "cells": ["2.998", "8.993", "2.998", "29.977", "0.6", "0.6", null, null, null, null, "3.747", "0.3", "3.747", "0.3"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "256000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（思考模式缓存命中）",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "思考模式输出（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考模式 Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建（思考）",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中（思考）",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["8.807", "26.421", "8.807", "88.071", "1.761", "1.761", "44.035", "4.404", "13.211", "4.404", "11.009", "0.881", "11.009", "0.881"]},
+            {"region": "eu-central-1", "scope": "eu", "cells": ["8.993", "26.979", "8.993", "89.93", "1.799", "1.799", null, null, null, null, "11.241", "0.899", "11.241", "0.899"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["4.8", "48", "4.8", "64", "0.96", "0.96", null, null, null, null, "6", "0.48", "6", "0.48"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["4.8", "48", "4.8", "64", "0.96", "0.96", null, null, null, null, "6", "0.48", "6", "0.48"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["8.807", "26.421", "8.807", "88.071", "1.761", "1.761", null, null, null, null, null, null, null, null]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（思考模式缓存命中）",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建（思考）",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中（思考）",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.8", "2", "0.8", "8", "0.16", "0.16", "1", "0.08", "1", "0.08"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.8", "2", "0.8", "8", "0.16", "0.16", "1", "0.08", "1", "0.08"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["2.936", "8.807", "2.936", "29.357", "0.587", "0.587", null, null, null, null]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "128000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（思考模式缓存命中）",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建（思考）",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中（思考）",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "eu-central-1", "scope": "global", "cells": ["2.4", "20", "2.4", "24", "0.48", "0.48", "3", "0.24", "3", "0.24"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["2.4", "20", "2.4", "24", "0.48", "0.48", "3", "0.24", "3", "0.24"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen-plus"},
+      "adjustments": [
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}],
+          "note": "Batch Chat: limited-time 50% off the real-time price on the official website."
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Thinking Implicit Cache)",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Thinking Output(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation(Thinking)",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read(Thinking)",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking Mode Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Thinking Mode Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["0.115", "0.287", "0.115", "1.147", "0.023", "0.023", "0.573", "0.057", "0.143", "0.057", "0.144", "0.012", "0.144", "0.012", "0.115", "0.287", "0.115", "1.147"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "128000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Thinking Implicit Cache)",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Thinking Output(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation(Thinking)",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read(Thinking)",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking Mode Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Thinking Mode Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["0.345", "2.868", "0.345", "3.441", "0.069", "0.069", "1.72", "0.172", "1.434", "0.172", "0.431", "0.035", "0.431", "0.035", "0.345", "2.868", "0.345", "3.441"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Thinking Implicit Cache)",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Thinking Output(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation(Thinking)",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read(Thinking)",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking Mode Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Thinking Mode Batch Chat)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["0.689", "6.881", "0.689", "9.175", "0.138", "0.138", "4.587", "0.344", "3.44", "0.344", "0.861", "0.069", "0.861", "0.069", "0.689", "6.881", "0.689", "9.175"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Thinking Implicit Cache)",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Thinking Output(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation(Thinking)",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read(Thinking)",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.4", "1.2", "0.4", "4", "0.08", "0.08", "2", "0.2", "0.6", "0.2", "0.5", "0.04", "0.5", "0.04"]},
+            {"region": "eu-central-1", "scope": "eu", "cells": ["0.4", "1.2", "0.4", "4", "0.08", "0.08", null, null, null, null, "0.5", "0.04", "0.5", "0.04"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["0.4", "1.2", "0.4", "4", "0.08", "0.08", null, null, null, null, null, null, null, null]},
+            {"region": "cn-hongkong", "scope": "hong_kong", "cells": ["0.4", "1.2", "0.4", "4", "0.08", "0.08", null, null, null, null, "0.5", "0.04", "0.5", "0.04"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "256000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Thinking Implicit Cache)",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Thinking Output(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation(Thinking)",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read(Thinking)",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["1.2", "3.6", "1.2", "12", "0.24", "0.24", "6", "0.6", "1.8", "0.6", "1.5", "0.12", "1.5", "0.12"]},
+            {"region": "eu-central-1", "scope": "eu", "cells": ["1.2", "3.6", "1.2", "12", "0.24", "0.24", null, null, null, null, "1.5", "0.12", "1.5", "0.12"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.689", "6.881", "0.689", "9.175", "0.138", "0.138", null, null, null, null, "0.861", "0.069", "0.861", "0.069"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.689", "6.881", "0.689", "9.175", "0.138", "0.138", null, null, null, null, "0.861", "0.069", "0.861", "0.069"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["1.2", "3.6", "1.2", "12", "0.24", "0.24", null, null, null, null, null, null, null, null]},
+            {"region": "cn-hongkong", "scope": "hong_kong", "cells": ["1.2", "3.6", "1.2", "12", "0.24", "0.24", null, null, null, null, "1.5", "0.12", "1.5", "0.12"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Thinking Implicit Cache)",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation(Thinking)",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read(Thinking)",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.115", "0.287", "0.115", "1.147", "0.023", "0.023", "0.144", "0.012", "0.144", "0.012"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.115", "0.287", "0.115", "1.147", "0.023", "0.023", "0.144", "0.012", "0.144", "0.012"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "128000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Thinking Implicit Cache)",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation(Thinking)",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read(Thinking)",
+              "when": [
+                {"attr": "request", "op": "has", "string": "explicit_cache"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.345", "2.868", "0.345", "3.441", "0.069", "0.069", "0.431", "0.035", "0.431", "0.035"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.345", "2.868", "0.345", "3.441", "0.069", "0.069", "0.431", "0.035", "0.431", "0.035"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen-plus"},
+      "adjustments": [
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}],
+          "note": "Batch Chat: limited-time 50% off the real-time price on the official website."
+        }
+      ]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "qwen-api-via-openai-chat-completions"}]
+    }
+  ]
+}

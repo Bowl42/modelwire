@@ -1,0 +1,4 @@
+{"type":"start","model":"m","text_source":"text"}
+{"type":"snapshot","text":"cat"}
+{"type":"snapshot","text":"car"}
+{"type":"end","response":{"text":"car"}}

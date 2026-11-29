@@ -1,0 +1,157 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gpt-oss-120b",
+  "family": "gpt-oss",
+  "display_name": "gpt-oss-120b",
+  "description": "Most powerful open-weight model, fits into an H100 GPU",
+  "source": {"ref": "gpt-oss-120b"},
+  "knowledge_cutoff": "2024-06-01",
+  "open_weights": true,
+  "license": "Apache 2.0",
+  "parameter_count": {"total": "117B", "active": "5.1B"},
+  "dialects": ["openai.responses"],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "v1/batches", "fields": {"completion_window": "24h"}}],
+      "sources": [{"ref": "batch"}]
+    }
+  ],
+  "text": {
+    "context_window": 131072,
+    "max_output_tokens": 131072,
+    "reasoning": true,
+    "reasoning_counts_toward_output": true,
+    "sources": [{"ref": "reasoning"}]
+  },
+  "thinking": {
+    "control": "openai_reasoning_effort",
+    "levels": [
+      {"name": "low", "anchor": "low"},
+      {"name": "medium", "anchor": "medium"},
+      {"name": "high", "anchor": "high"}
+    ],
+    "source": {"ref": "gpt-oss-120b"}
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {
+    "function": true,
+    "server": [
+      {"name": "code_interpreter", "types": ["code_interpreter"]},
+      {"name": "mcp", "types": ["mcp"]},
+      {
+        "name": "web_search",
+        "types": ["web_search_preview", "web_search"],
+        "note": "web_search_preview: the legacy tool the Responses API still accepts."
+      }
+    ],
+    "strict_default": "when_compatible",
+    "sources": [{"ref": "gpt-oss-120b"}, {"ref": "function-calling"}, {"ref": "responses-methods-create"}]
+  },
+  "delivery": {"streaming": true, "sources": [{"ref": "gpt-oss-120b"}]},
+  "structured_output": {
+    "formats": ["json_schema"],
+    "keywords": {
+      "type": true,
+      "enum": true,
+      "anyOf": true,
+      "required": true,
+      "additionalProperties": true,
+      "$defs": true,
+      "$ref": true,
+      "pattern": true,
+      "format": true,
+      "multipleOf": true,
+      "maximum": true,
+      "exclusiveMaximum": true,
+      "minimum": true,
+      "exclusiveMinimum": true,
+      "minItems": true,
+      "maxItems": true
+    },
+    "strict_default": false,
+    "schema_limits": {
+      "max_properties": 5000,
+      "max_nesting_depth": 10,
+      "max_enum_values": 1000,
+      "max_string_characters": 120000,
+      "recursion": true,
+      "optional_fields": false,
+      "additional_properties": "false_only",
+      "root_object_only": true,
+      "max_enum_string_characters": {"count": 15000, "above_values": 250}
+    },
+    "key_order": "schema",
+    "string_formats": ["date-time", "time", "date", "duration", "email", "hostname", "ipv4", "ipv6", "uuid"],
+    "sources": [{"ref": "gpt-oss-120b"}, {"ref": "structured-outputs"}, {"ref": "responses-methods-create"}]
+  },
+  "note": "The page prices no use through OpenAI's API.",
+  "constraints": [
+    {
+      "target": "structured_output.keywords.allOf",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.not",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.dependentRequired",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.dependentSchemas",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.if",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.then",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.else",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "structured_output.keywords",
+      "detail": "Whether minLength and maxLength are supported.",
+      "statements": [
+        {
+          "says": "Supported string properties: pattern and format; minLength and maxLength are not listed.",
+          "source": {"ref": "structured-outputs"}
+        },
+        {
+          "says": "For fine-tuned models, we additionally do not support minLength, maxLength, pattern, format.",
+          "source": {"ref": "structured-outputs"}
+        }
+      ],
+      "written": "Neither: keywords does not list minLength or maxLength, so they stay unknown."
+    }
+  ]
+}

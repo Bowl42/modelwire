@@ -1,0 +1,318 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Bowl42/modelwire/main/schema/registry.schema.json",
+  "title": "The catalog's shared vocabularies",
+  "description": "catalog/registry.json: every condition attribute, price meter, neutral built-in tool name, dialect, thinking control, audio format and embedding purpose a file may use. tools/lint.py rejects a name not listed here; a new name is added here, by review.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["attrs", "account_features", "outcomes", "meters", "tools", "tool_types", "dialects", "controls", "own_controls", "request_features", "audio_containers", "audio_codecs", "audio_formats", "embedding_purposes", "keyword_classes", "media_roles", "operations"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "attrs": {
+      "description": "Condition attributes. type: number (ops > >= < <= ==, value in number), string (is, is_not, in, not_in), set (has: the set holds the value; lacks: it does not), time (within). values: where the attribute's values are declared; a condition naming a value not declared there is an error. A name ending in .* is a family: tool_options.* takes tool_options.<tool>.<option>. source: the page that makes the attribute needed, where it is not the catalog's own definition.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*(\\.\\*)?$"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "description"],
+        "properties": {
+          "type": {"enum": ["number", "string", "set", "time", "parameter"]},
+          "values": {
+            "enum": ["model.modes", "model.regions", "model.inference_geos", "model.thinking.modes", "model.thinking.levels", "model.tools.types", "model.dialects", "provider.billing_tiers", "provider.container_memory", "provider.api_versions", "registry.account_features", "registry.request_features", "model.parameters", "provider.sites", "provider.endpoints", "provider.scopes", "provider.key_kinds", "registry.outcomes", "model.output_resolutions", "registry.voice_kinds"]
+          },
+          "description": {"type": "string", "minLength": 1},
+          "source": {"$ref": "common.schema.json#/$defs/source"}
+        }
+      }
+    },
+    "account_features": {
+      "description": "Values of the account attribute, with what each means.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "endpoint_purposes": {
+      "description": "Kinds of purpose an endpoint's pages state for it (an endpoint's purpose.kind), with what each means.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "outcomes": {
+      "description": "Values of the outcome attribute: how a request ended, where that changes what it is billed.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "meters": {
+      "description": "Price meters and the unit `per` counts. Units: token, token_hour, query, request, call, item (a fetched post or profile), duration (per, minimum, increment and max_billable are ISO 8601 durations), gib, gib_day, image, second, page, video, hour, tpm_hour (reserved throughput: tokens per minute held for one hour; per 1000 prices 1K TPM per hour), character (characters of text, counted as the model's speech.billed_characters says), voice (a voice created), count (a unit the source prices as a count without saying what it counts), concurrency (a concurrency slot held for a period: per is an ISO 8601 duration, P1M). source: the page that makes the meter needed, where it is not the catalog's own definition. billing: how a time-based meter is counted, only where the meaning is fixed for every publisher; a publisher's own rule is a book's storage_billing.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["unit", "description"],
+        "properties": {
+          "unit": {
+            "enum": ["token", "token_hour", "query", "request", "call", "item", "duration", "gib", "gib_day", "image", "second", "page", "video", "hour", "tpm_hour", "character", "voice", "count", "concurrency"]
+          },
+          "description": {"type": "string", "minLength": 1},
+          "billing": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["period"],
+            "properties": {
+              "period": {"enum": ["clock_hour"]},
+              "partial": {"enum": ["round_up"]},
+              "basis": {"enum": ["max_stored", "new_tokens", "unstated"]}
+            }
+          },
+          "source": {"$ref": "common.schema.json#/$defs/source"}
+        }
+      }
+    },
+    "tools": {
+      "description": "Neutral names of built-in tools, each defined by what it does; files map the publisher's tool types onto them.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "tool_types": {
+      "description": "Built-in tool types by dialect: each API type name (web_search_20250305, googleSearch, shell) with the neutral tool it is and, where the type always runs on one side, runs (server: the API runs it; client: the caller runs it). No runs: the request decides (a hosted or a local shell). Codecs read this to decode a tool without a model; tools/lint.py requires every type a model lists for a dialect to be here with the same tool and side.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z0-9]+(\\.[a-z0-9_]+)+$"},
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": {"minLength": 1},
+        "additionalProperties": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["tool"],
+          "properties": {
+            "tool": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+            "runs": {"enum": ["server", "client"]}
+          }
+        }
+      }
+    },
+    "dialects": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z0-9]+(\\.[a-z0-9_]+)+$"},
+      "additionalProperties": {"$ref": "#/$defs/dialect"},
+      "description": "API dialects by wire format, each with the paths that follow an endpoint's base_url, its kind, and the defaults its own definition states."
+    },
+    "controls": {
+      "description": "Thinking controls: the request fields that carry a model's thinking settings, per dialect. role: switch (turns thinking on or off, or picks the mode), depth (the level or effort), budget (a token budget), retention (keeps or clears earlier reasoning), display (what of it the response shows), split (reasoning in a field of its own or inline). values: the words the field takes, where the control fixes them for every model. Without flag or selects a field takes the catalog word as is (the mode name, the level's value or name, the display name) or, for budget, a number.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "fields"],
+        "properties": {
+          "description": {"type": "string", "minLength": 1},
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["dialect", "path", "role"],
+              "properties": {
+                "dialect": {"$ref": "common.schema.json#/$defs/dialect"},
+                "path": {"$ref": "common.schema.json#/$defs/fieldName"},
+                "role": {"enum": ["switch", "depth", "budget", "retention", "display", "split"]},
+                "values": {"$ref": "common.schema.json#/$defs/words"},
+                "flag": {
+                  "description": "The field carries a yes/no setting rather than a catalog word; the role says which: switch, thinking on; retention, earlier reasoning kept; display, reasoning shown; split, reasoning in a field of its own. on and off are the JSON values for yes and no; without off the field is left out for no.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["on"],
+                  "properties": {"on": {}, "off": {}}
+                },
+                "source": {"$ref": "common.schema.json#/$defs/source"},
+                "selects": {
+                  "description": "Values of the field that select a thinking mode, by mode word, fixed by the control for every model (thinkingBudget -1: dynamic).",
+                  "type": "object",
+                  "minProperties": 1,
+                  "propertyNames": {"pattern": "^[a-z][a-z0-9_-]*$"}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "own_controls": {
+      "description": "By dialect, the thinking control the dialect's publisher documents for it (the control must list the dialect). A request whose model names no control goes through it; other controls apply only where a catalog model names them or a decoded request carries them. A dialect absent here has none of its own.",
+      "type": "object",
+      "propertyNames": {"$ref": "common.schema.json#/$defs/dialect"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["control", "source"],
+        "properties": {
+          "control": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "source": {"$ref": "common.schema.json#/$defs/source"}
+        }
+      }
+    },
+    "request_features": {
+      "description": "Values of the request attribute.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "audio_containers": {
+      "description": "Audio containers (the neutral AudioFormat.Container words), each defined by what it is: none is a bare stream of codec frames or samples, without header or container.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "audio_codecs": {
+      "description": "Audio codecs (the neutral AudioFormat.Codec words), each defined by what it is.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "audio_formats": {
+      "description": "Names of audio encodings and file formats, each a description: what the word fixes of the audio (container, codec, PCM sample layout), nothing more; a part the word leaves open is absent. Model files name them in audio input and output format entries (format) and audio tracks. Sample rate and channels are never part of a name. source: the page or specification that defines or lists the word.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description"],
+        "properties": {
+          "description": {"type": "string", "minLength": 1},
+          "container": {"description": "An audio_containers word.", "type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "codec": {"description": "An audio_codecs word.", "type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "pcm": {"$ref": "common.schema.json#/$defs/pcmLayout"},
+          "source": {"$ref": "common.schema.json#/$defs/source"}
+        },
+        "dependentSchemas": {"pcm": {"required": ["codec"], "properties": {"codec": {"const": "pcm"}}}}
+      }
+    },
+    "embedding_purposes": {
+      "description": "What an embedding is made for (the neutral EmbeddingRequest.Purpose words): a model's embedding.purposes give their wire values, a dialect's embedding_purpose_values its own.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "keyword_classes": {
+      "description": "Classes of JSON Schema keywords a source states a structured-output rule for without naming every keyword; constraint target structured_output.keyword_classes.<class>. members: the keywords, as a published vocabulary defines the class.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "members"],
+        "properties": {
+          "description": {"type": "string", "minLength": 1},
+          "members": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {"type": "string", "pattern": "^[$a-zA-Z][a-zA-Z0-9_]*$"}
+          }
+        }
+      }
+    },
+    "media_roles": {
+      "description": "Parts a media input plays in a request (the neutral MediaRole words); constraint targets request_content.<role> name them.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "operations": {
+      "description": "Named operations of a dialect a request may call where one dialect has several with different facts (the synchronous call and the asynchronous job): the values of model and offer ids' operations, and words the operation attribute may take beside API paths.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description"],
+        "properties": {
+          "description": {"type": "string", "minLength": 1},
+          "source": {"$ref": "common.schema.json#/$defs/source"}
+        }
+      }
+    },
+    "sources": {
+      "description": "The pages registry entries cite, by key (as a provider's sources.json).",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "common.schema.json#/$defs/sourceKey"},
+      "additionalProperties": {"$ref": "common.schema.json#/$defs/page"}
+    },
+    "voice_kinds": {
+      "description": "The kinds of custom voice a request creates, where a publisher prices kinds apart: the values of the voice_kind attribute, each with what it is and the page that names it.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "source"],
+        "properties": {
+          "description": {"type": "string", "minLength": 1},
+          "source": {"$ref": "common.schema.json#/$defs/source"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "dialect": {
+      "description": "An API dialect. kind: the kind of request it carries (chat, images, image_prompts, videos, speech, transcriptions, embeddings, files, batches, models, token_counts), one per dialect. publisher: the provider (a provider key) whose pages define the dialect, absent where no catalogued provider does; base_path: the path a server's root carries before its paths, where no publisher endpoint shows it; its endpoints serving the dialect, else its sites, say how the dialect authenticates and what its base URL carries where no catalog endpoint is used (a relay). siblings_of: the dialect whose wire this one shares, read as another view of the same requests (google.speech of google.generate_content). field_defaults: what the dialect's own definition says an omitted request field means. embedding_purpose_values: on an embeddings dialect, the wire value of each registry embedding_purposes word the dialect itself defines, for models that state none of their own. no_codec: the dialect is catalogued (its endpoints, models and prices are facts) while the module has no codec for it, and why: wire_undocumented (the official pages leave its request or answer shape unstated, so a codec would be a guess) or docs_unreachable (the official pages could not be read).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "kind"],
+      "properties": {
+        "description": {"type": "string", "minLength": 1},
+        "kind": {
+          "enum": ["chat", "images", "image_prompts", "videos", "speech", "transcriptions", "embeddings", "files", "batches", "models", "token_counts"]
+        },
+        "siblings_of": {"$ref": "common.schema.json#/$defs/dialect"},
+        "publisher": {"$ref": "common.schema.json#/$defs/key"},
+        "base_path": {
+          "description": "The path a server's root carries before the dialect's paths (/v1), as the dialect's own definition or, for a relay dialect, the relay's documentation states it; only where no catalog endpoint of the publisher serving the dialect shows it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "source"],
+          "properties": {
+            "path": {"type": "string", "pattern": "^(/[A-Za-z0-9._~-]+)+$"},
+            "note": {"$ref": "common.schema.json#/$defs/text"},
+            "source": {"$ref": "common.schema.json#/$defs/source"}
+          }
+        },
+        "field_defaults": {"$ref": "common.schema.json#/$defs/fieldDefaults"},
+        "embedding_purpose_values": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["word", "value", "source"],
+            "properties": {
+              "word": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+              "value": {"type": "string", "minLength": 1},
+              "note": {"$ref": "common.schema.json#/$defs/text"},
+              "source": {"$ref": "common.schema.json#/$defs/source"}
+            }
+          }
+        },
+        "no_codec": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["reason", "note", "sources"],
+          "properties": {
+            "reason": {"enum": ["wire_undocumented", "docs_unreachable"]},
+            "note": {"$ref": "common.schema.json#/$defs/text"},
+            "sources": {"type": "array", "minItems": 1, "items": {"$ref": "common.schema.json#/$defs/source"}}
+          }
+        }
+      },
+      "if": {"properties": {"kind": {"not": {"const": "embeddings"}}}},
+      "then": {"not": {"required": ["embedding_purpose_values"]}}
+    }
+  }
+}

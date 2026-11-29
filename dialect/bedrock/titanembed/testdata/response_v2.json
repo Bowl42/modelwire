@@ -1,0 +1,5 @@
+{
+    "embedding": [0.031115104, -0.032478657, 0.10006265],
+    "inputTextTokenCount": 9,
+    "embeddingsByType": {"binary": [1, 0, 1], "float": [0.031115104, -0.032478657, 0.10006265]}
+}

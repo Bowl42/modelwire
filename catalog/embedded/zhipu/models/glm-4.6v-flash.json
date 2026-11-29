@@ -1,0 +1,158 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-4.6v-flash",
+  "family": "glm-4.6v",
+  "display_name": "GLM-4.6V-Flash",
+  "description": "GLM-4.6V series: GLM-4.6V 的免费版本; native function calling in a vision model; video, image, text and file input.",
+  "tasks": ["chat"],
+  "source": {"ref": "glm-4.6v-flash"},
+  "sources": [
+    {"ref": "models-vlm-glm-4.6v"},
+    {"ref": "guides-vlm-glm-4.6v"},
+    {"ref": "start-concept-param"},
+    {"ref": "new-releases"},
+    {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}
+  ],
+  "released_at": "2025-12-08",
+  "dialects": ["openai.chat_completions", "zhipu.chat_async"],
+  "sites": [
+    {
+      "site": "cn",
+      "constraints": [
+        {
+          "target": "request_fields.temperature",
+          "effect": "range",
+          "min": "0",
+          "max": "1",
+          "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+        },
+        {
+          "target": "request_fields.top_p",
+          "effect": "range",
+          "min": "0.01",
+          "max": "1",
+          "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+        },
+        {
+          "target": "request_fields.tool_choice",
+          "effect": "max_items",
+          "number": "1",
+          "note": "Default and only value auto.",
+          "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "function-calling"}]
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "unknown": ["text.max_output_tokens", "text.default_output_tokens", "thinking.modes", "thinking.can_turn_off", "tools.choice", "tools.forced_choice", "image", "video"],
+      "note": "z.ai's GLM-4.6V series page gives only the 128K context; its thinking and core parameters pages do not name the GLM-4.6V models, and its examples only send thinking.type enabled.",
+      "sources": [{"ref": "guides-vlm-glm-4.6v"}]
+    }
+  ],
+  "text": {
+    "max_output_tokens": 32768,
+    "default_output_tokens": 16384,
+    "sources": [{"ref": "models-vlm-glm-4.6v"}, {"ref": "start-concept-param"}],
+    "reasoning": true,
+    "as_published": {"context_window": "128K"}
+  },
+  "thinking": {
+    "control": "zhipu_thinking",
+    "can_turn_off": true,
+    "modes": [
+      {
+        "name": "enabled",
+        "default": true,
+        "note": "支持开启或关闭思考模式; the thinking pages name GLM-4.6V only, so whether this model decides per request whether to think is not stated."
+      },
+      {"name": "disabled", "thinks": "no"}
+    ],
+    "carrier": "field",
+    "replay": {
+      "field": "reasoning_content",
+      "rules": [
+        {
+          "send": "used",
+          "note": "Preserved thinking: with thinking.clear_thinking false, earlier turns' reasoning_content is kept; it must be sent back complete, unmodified and in its original order, or results degrade and cache hits drop."
+        },
+        {
+          "send": "required",
+          "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+          "note": "Interleaved thinking with tools: reasoning content must be kept explicitly and returned together with the tool results (必须显式保留 Reasoning content，并在返回工具结果时一并返回)."
+        }
+      ],
+      "server_retention": "none",
+      "selected_by": {
+        "field": "thinking.clear_thinking",
+        "default": true,
+        "note": "true (default): the system ignores or removes reasoning_content of previous turns; false: keeps it (Preserved Thinking). On by default (false) on the Coding Plan endpoint, off by default on the standard API endpoint."
+      },
+      "source": {"ref": "guide-capabilities-thinking-mode"}
+    },
+    "source": {"ref": "glm-4.6v-flash", "note": "支持开启或关闭思考模式，可灵活开关深层推理分析."}
+  },
+  "modalities": {"input": ["text", "image", "video"], "output": ["text"]},
+  "tools": {
+    "function": true,
+    "choice": false,
+    "forced_choice": false,
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "api-issues"}]
+  },
+  "conversation": {"system": true},
+  "delivery": {
+    "streaming": true,
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "guides-vlm-glm-4.6v"}]
+  },
+  "request_fields": {"temperature": true, "top_p": true, "do_sample": true, "stop": true, "max_tokens": true},
+  "recommended_sampling": {"temperature": "0.8", "top_p": "0.6"},
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "note": "Implicit caching of repeated prefixes; retention is not published.",
+    "sources": [{"ref": "guide-capabilities-cache"}, {"ref": "guides-capabilities-cache"}, {"ref": "faq"}],
+    "recommended_min_tokens": 500
+  },
+  "image": {
+    "max_input_images": 50,
+    "max_input_size": "5 MB",
+    "input_forms": ["url", "base64"],
+    "input_formats": ["image/jpeg", "image/png"],
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}],
+    "input_edge_px": {"max": "6000"}
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "rules": [
+        {"meter": ["text_in", "image_in", "video_in"], "price": "0", "per": 1000000},
+        {"meter": "text_out", "price": "0", "per": 1000000},
+        {"meter": "cache_read", "price": "0", "per": 1000000},
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "缓存存储（元/百万 Tokens/小时）: 限时免费. The page does not show the standard price after the free period."
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "rules": [
+        {"meter": ["text_in", "image_in", "video_in"], "price": "0", "per": 1000000},
+        {"meter": "cache_read", "price": "0", "per": 1000000},
+        {"meter": "text_out", "price": "0", "per": 1000000},
+        {"meter": "cache_storage_token_hours", "price": "0", "per": 1000000}
+      ],
+      "source": {"ref": "overview-pricing"}
+    }
+  ],
+  "video": {
+    "max_input_size": "200 MB",
+    "input_formats": ["video/mp4", "video/x-matroska", "video/quicktime"],
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+  }
+}

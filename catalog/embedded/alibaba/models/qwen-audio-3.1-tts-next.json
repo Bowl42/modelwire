@@ -1,0 +1,169 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen-audio-3.1-tts-next",
+  "family": "qwen-audio",
+  "display_name": "qwen-audio-3.1-tts-next",
+  "tasks": ["text_to_speech"],
+  "description": "Qwen-Audio-3.1-TTS-Next is an AudioGen model designed for unified audio generation. Going beyond conventional TTS systems that focus solely on speech synthesis, it can generate complete audio content in a single pass from inputs such as text, timestamps, and reference audio, seamlessly combining speech, sound effects, ambient sounds, and more. The model supports a wide range of tasks, including multilingual TTS, single-speaker speech, multi-speaker dialogue, podcasts, cinematic soundscapes, ambient audio, and sound effects. Its key strengths include more natural and expressive speech, consistent voice identity, flexible timing control, and high-quality soundscape generation. These capabilities make it well suited for content creation, short-form video, podcasts, film and television production, game audio, and other professional audio creation scenarios.",
+  "source": {"ref": "en-model-studio-qwen-audio-3-1-tts-next"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen-audio-3-1-tts-next"},
+    {"ref": "en-model-studio-audio-generation-api"},
+    {"ref": "zh-model-studio-audio-generation-api"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "dialects": ["dashscope.audio_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "lifecycle": "stable",
+  "modalities": {"input": ["text", "audio"], "output": ["audio"]},
+  "delivery": {
+    "streaming": false,
+    "result_url_ttl": "PT24H",
+    "sources": [{"ref": "en-model-studio-qwen-audio-3-1-tts-next"}, {"ref": "en-model-studio-audio-generation-api"}]
+  },
+  "parameters": [
+    {
+      "name": "format",
+      "dialect": "dashscope.audio_generation",
+      "values": ["wav", "mp3", "pcm"],
+      "default": "wav",
+      "note": "input.format: \"Output format: wav, mp3, or pcm. Opus output is not supported.\"",
+      "source": {"ref": "en-model-studio-audio-generation-api"}
+    },
+    {
+      "name": "sample_rate",
+      "dialect": "dashscope.audio_generation",
+      "values": ["8000", "16000", "24000", "44100", "48000"],
+      "default": "48000",
+      "note": "input.sample_rate: \"Output sample rate in Hz\"",
+      "source": {"ref": "en-model-studio-audio-generation-api"}
+    }
+  ],
+  "audio": {
+    "output_formats": [
+      {"value": "wav", "format": "wav"},
+      {"value": "mp3", "format": "mp3"},
+      {"value": "pcm", "format": "pcm"}
+    ],
+    "output_sample_rates": [8000, 16000, 24000, 44100, 48000],
+    "output_channels": [1, 2],
+    "input_formats": [
+      {"value": "WAV", "format": "wav"},
+      {"value": "MP3", "format": "mp3"},
+      {"value": "OGG Opus", "format": "ogg_opus"}
+    ],
+    "input_forms": ["url", "base64"],
+    "max_input_duration": "PT30S",
+    "max_input_size": "10 MB",
+    "when": [
+      {
+        "when": [
+          {"attr": "parameters.format", "op": "is", "string": "mp3"},
+          {"attr": "parameters.sample_rate", "op": "is", "string": "8000"}
+        ],
+        "output_bitrate_range": {"as_published": {"min": "8 kbps", "max": "64 kbps"}},
+        "note": "MP3 CBR bitrate: \"The table lists output bounds, not support for every integer in each range. Values outside the range are constrained to the corresponding bounds.\""
+      },
+      {
+        "when": [
+          {"attr": "parameters.format", "op": "is", "string": "mp3"},
+          {"attr": "parameters.sample_rate", "op": "in", "strings": ["16000", "24000"]}
+        ],
+        "output_bitrate_range": {"as_published": {"min": "8 kbps", "max": "160 kbps"}},
+        "note": "MP3 CBR bitrate: \"The table lists output bounds, not support for every integer in each range. Values outside the range are constrained to the corresponding bounds.\""
+      },
+      {
+        "when": [
+          {"attr": "parameters.format", "op": "is", "string": "mp3"},
+          {"attr": "parameters.sample_rate", "op": "in", "strings": ["44100", "48000"]}
+        ],
+        "output_bitrate_range": {"as_published": {"min": "32 kbps", "max": "320 kbps"}},
+        "note": "MP3 CBR bitrate: \"The table lists output bounds, not support for every integer in each range. Values outside the range are constrained to the corresponding bounds.\""
+      }
+    ],
+    "note": "Reference audio (input.references): \"The current model accepts up to 3 clips, each no longer than 30 seconds and no larger than 10 MB.\" \"Reference audio supports WAV, MP3, and OGG Opus, but not raw PCM.\" Reference audio is given by URL or Base64 data, not by a system or cloned voice ID.",
+    "sources": [{"ref": "en-model-studio-audio-generation-api"}, {"ref": "en-model-studio-qwen-audio-3-1-tts-next"}]
+  },
+  "speech": {
+    "max_input_characters": 3000,
+    "speed": {"min": "0.5", "max": "2.0", "default": "1.0"},
+    "languages_as_published": "Chinese and English",
+    "note": "Maximum generated duration per request: \"Podcasts: 240 seconds (4 minutes); other scenarios: 120 seconds\". usage.duration: \"Generated audio duration rounded to the nearest whole second. This field is not used to calculate token charges.\"",
+    "sources": [{"ref": "en-model-studio-audio-generation-api"}, {"ref": "en-model-studio-qwen-audio-3-1-tts-next"}]
+  },
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "tokens_unstated", "per": 1000000, "label": "Input unit price (USD/million tokens)"},
+            {"meter": "audio_out", "per": 1000000, "label": "Output unit price (USD/million tokens)"}
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.93", "1.87"]}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "tokens_unstated", "per": 1000000, "label": "Input unit price (USD/million tokens)"},
+            {"meter": "audio_out", "per": 1000000, "label": "Output unit price (USD/million tokens)"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.848", "1.696"]}]
+        }
+      ],
+      "allowances": [
+        {
+          "meters": ["tokens_unstated", "audio_out"],
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "ap-southeast-1"}],
+          "note": "Free quota for new users: 1 million tokens; input and output draw on one total."
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "tokens_unstated", "per": 1000000, "label": "输入单价（元/百万 Token）"},
+            {"meter": "audio_out", "per": 1000000, "label": "输出单价（元/百万 Token）"}
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["6", "12"]},
+            {"region": "ap-southeast-1", "cells": ["6.781", "5.104"]}
+          ]
+        }
+      ],
+      "allowances": [
+        {
+          "meters": ["tokens_unstated", "audio_out"],
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users: 100万Token; input and output draw on one total."
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ]
+}

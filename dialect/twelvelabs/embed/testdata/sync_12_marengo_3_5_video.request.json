@@ -1,0 +1,12 @@
+{
+  "input_type": "multi_input",
+  "model_name": "marengo3.5",
+  "multi_input": {
+    "media_sources": [
+      {
+        "media_type": "video",
+        "url": "https://user-bucket.com/video/clip.mp4"
+      }
+    ]
+  }
+}

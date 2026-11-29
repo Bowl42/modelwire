@@ -1,0 +1,89 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "video-style-transform",
+  "family": "vision-tools",
+  "display_name": "video-style-transform",
+  "tasks": ["video_edit"],
+  "description": "Video Style Repainting model that applies artistic styles (e.g., Japanese comic, 3D cartoon) to input video frames while preserving original appearances, generating stylized videos with diverse visual effects.",
+  "source": {"ref": "en-model-studio-video-style-transform"},
+  "sources": [
+    {"ref": "zh-model-studio-video-style-transform"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "video-style-transform-api-reference"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.video_synthesis"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}, {"site": "intl", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "modalities": {"input": ["video"], "output": ["video"]},
+  "request_fields": {"input.video_url": true},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（540P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "540P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.2", "0.5"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-video-style-transform"},
+      "allowances": [
+        {
+          "quantity": 600,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users.",
+          "meter": "video_out_seconds"
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Output unit price",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "540P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Output unit price",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.028671", "0.071677"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ],
+  "video": {
+    "output_modes": [{"input_type": "text", "resolution": "540P"}, {"input_type": "text", "resolution": "720P"}]
+  }
+}

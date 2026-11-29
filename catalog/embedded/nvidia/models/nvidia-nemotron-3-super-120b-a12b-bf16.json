@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "NVIDIA-Nemotron-3-Super-120B-A12B-BF16",
+  "family": "nemotron-3",
+  "tasks": ["chat"],
+  "display_name": "Nemotron 3 Super 120B-A12B",
+  "description": "Open, efficient hybrid Mamba-Transformer MoE with 1M context, excelling in agentic reasoning, coding, planning, tool calling, and more",
+  "source": {"ref": "nemotron-3-super-120b-a12b.md"},
+  "released_at": "2026-03-11",
+  "open_weights": true,
+  "license": "NVIDIA Nemotron Open Model License",
+  "parameter_count": {"active": "12B"},
+  "text": {"context_window": 1048576, "reasoning": true},
+  "thinking": {
+    "modes": [
+      {"name": "on", "thinks": "yes", "default": true},
+      {"name": "low_effort", "thinks": "yes"},
+      {"name": "off", "thinks": "no"}
+    ],
+    "can_turn_off": true,
+    "source": {"ref": "nemotron-3-super-120b-a12b.md"},
+    "note": "Configurable on/off via the chat template (enable_thinking=True/False, on by default). low_effort (chat_template_kwargs low_effort: True with enable_thinking: True) uses significantly fewer reasoning tokens than full thinking mode. reasoning_budget, a client-side pattern, sets a hard ceiling on the reasoning trace: the model attempts to close the trace at the next newline before the budget; with no newline within 500 tokens, at the budget + 500."
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": true},
+  "conflicts": [
+    {
+      "about": "parameter_count.total",
+      "statements": [
+        {"says": "Model summary: 120B (12B active)", "source": {"ref": "nemotron-3-super-120b-a12b.md"}},
+        {"says": "Specifications: Parameters: 123,611,012,096", "source": {"ref": "nemotron-3-super-120b-a12b.md"}}
+      ],
+      "written": "Neither: 120B total and the specification's 123,611,012,096 parameters do not agree; the total is not written."
+    }
+  ]
+}

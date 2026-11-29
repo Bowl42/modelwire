@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "stability", "id": "stable-image/generate/core"},
+  "ids": [
+    {
+      "id": "stability.stable-image-core-v1:1",
+      "inference_geo": "in_region",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.stability_images"],
+      "regions": ["us-west-2"]
+    }
+  ],
+  "source": {"ref": "model-card-stability-ai-stable-image-core-1-0.html"},
+  "sources": [{"ref": "model-parameters-stability-diffusion.html"}],
+  "lifecycle": "stable",
+  "dialects": ["bedrock.stability_images"],
+  "regions": ["us-west-2"],
+  "inference_geos": {
+    "values": ["in_region"],
+    "source": {"ref": "model-card-stability-ai-stable-image-core-1-0.html"},
+    "note": "The card names in-Region ids only (no cross-Region inference profile)."
+  },
+  "modalities": {"input": ["text"], "output": ["image"]},
+  "delivery": {"streaming": false},
+  "token_count_api": false,
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The Stability AI table on the pricing page, per generated image and source Region. Regions the page gives no value for are not priced.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "Price per generated image"}],
+          "rows": [{"region": "us-west-2", "cells": ["0.04"]}]
+        }
+      ]
+    }
+  ]
+}

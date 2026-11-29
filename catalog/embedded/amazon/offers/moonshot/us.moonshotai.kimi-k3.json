@@ -1,0 +1,129 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "moonshot", "id": "kimi-k3"},
+  "ids": [
+    {
+      "id": "us.moonshotai.kimi-k3",
+      "inference_geo": "us",
+      "endpoints": ["runtime", "runtime_openai"],
+      "dialects": ["bedrock.converse", "bedrock.openai_chat_completions", "openai.chat_completions", "openai.responses"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1"]
+    },
+    {
+      "id": "in.moonshotai.kimi-k3",
+      "inference_geo": "in",
+      "endpoints": ["runtime", "runtime_openai"],
+      "dialects": ["bedrock.converse", "bedrock.openai_chat_completions", "openai.chat_completions", "openai.responses"],
+      "regions": ["ap-south-1", "ap-south-2"]
+    },
+    {
+      "id": "global.moonshotai.kimi-k3",
+      "inference_geo": "global",
+      "endpoints": ["runtime", "runtime_openai"],
+      "dialects": ["bedrock.converse", "bedrock.openai_chat_completions", "openai.chat_completions", "openai.responses"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "af-south-1", "sa-east-1"]
+    }
+  ],
+  "source": {"ref": "model-card-moonshot-ai-kimi-k3.html"},
+  "sources": [{"ref": "service-tiers-inference.html"}, {"ref": "prompt-caching.html"}],
+  "lifecycle": "stable",
+  "dialects": ["bedrock.converse", "bedrock.openai_chat_completions", "openai.chat_completions", "openai.responses"],
+  "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "af-south-1", "sa-east-1"],
+  "inference_geos": {
+    "values": ["us", "in", "global"],
+    "source": {"ref": "model-card-moonshot-ai-kimi-k3.html"},
+    "note": "Chosen by the model id: us., in. profiles route within their geographies; global. routes to any supported commercial Region."
+  },
+  "modalities": {"input": ["text", "image"], "output": ["text"]},
+  "text": {"context_window": 1000000},
+  "modes": [
+    {
+      "name": "priority",
+      "select": [
+        {"fields": {"service_tier": "priority"}},
+        {"fields": {"serviceTier.type": "priority"}},
+        {"header": {"name": "x-amzn-bedrock-service-tier", "value": "priority"}}
+      ],
+      "note": "Fastest response times for a price premium. The card lists the tier for this model. Selected by Chat Completions and Responses bodies service_tier; Converse serviceTier.type; InvokeModel the X-Amzn-Bedrock-Service-Tier header. The on-demand quota is shared across the priority, default and flex tiers.",
+      "sources": [{"ref": "model-card-moonshot-ai-kimi-k3.html"}, {"ref": "service-tiers-inference.html"}]
+    },
+    {
+      "name": "flex",
+      "select": [
+        {"fields": {"service_tier": "flex"}},
+        {"fields": {"serviceTier.type": "flex"}},
+        {"header": {"name": "x-amzn-bedrock-service-tier", "value": "flex"}}
+      ],
+      "note": "Lower-cost access for flexible, non-time-sensitive workloads. The card lists the tier for this model. Selected by Chat Completions and Responses bodies service_tier; Converse serviceTier.type; InvokeModel the X-Amzn-Bedrock-Service-Tier header. The on-demand quota is shared across the priority, default and flex tiers.",
+      "sources": [{"ref": "model-card-moonshot-ai-kimi-k3.html"}, {"ref": "service-tiers-inference.html"}]
+    }
+  ],
+  "cache": {"available": true, "modes": ["automatic", "breakpoints"]},
+  "delivery": {"streaming": true},
+  "token_count_api": false,
+  "tools": {"function": true},
+  "structured_output": {"formats": ["json_schema"], "sources": [{"ref": "structured-output.html"}]},
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The Kimi 3 table on the pricing page, by inference option; it names no Region (one price for every source Region of the profile). All prices are per 1 million tokens; pricing shown is for the Standard tier. Priority tier pricing is at 75% premium to Standard tier pricing. Flex tier pricing is at 50% discount to Standard tier pricing. (written as adjustments). The page gives no row for IN CRIS; the in row is the model card's (see conflicts).",
+      "tables": [
+        {
+          "keys": ["inference_geo"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {"meter": "cache_read", "per": 1000000, "label": "Cache read"},
+            {"meter": "cache_write_30m", "per": 1000000, "label": "Cache write (30 min)"}
+          ],
+          "rows": [
+            {"inference_geo": "global", "cells": ["3.00", "15.00", "0.30", "3.75"]},
+            {"inference_geo": "us", "cells": ["3.30", "16.50", "0.33", "4.125"]}
+          ]
+        },
+        {
+          "source": {"ref": "model-card-moonshot-ai-kimi-k3.html"},
+          "keys": ["inference_geo"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {"meter": "cache_read", "per": 1000000, "label": "Cache read"},
+            {"meter": "cache_write_30m", "per": 1000000, "label": "Cache write (30 min)"}
+          ],
+          "rows": [{"inference_geo": "in", "cells": ["3.30", "16.50", "0.33", "4.125"]}]
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "1.75",
+          "when": [{"attr": "mode", "op": "is", "string": "priority"}],
+          "note": "Priority tier pricing is at 75% premium to Standard tier pricing."
+        },
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "flex"}],
+          "note": "Flex tier pricing is at 50% discount to Standard tier pricing."
+        }
+      ]
+    }
+  ],
+  "note": "EOL no sooner than: \"Not Applicable, at least 45 day EOL Notice will be provided\" (the card). Prefer the OpenAI-compatible APIs over Converse — Although Kimi K3 can be called through the Converse and ConverseStream APIs, we recommend using the OpenAI-compatible Responses or Chat Completions APIs where possible. Converse has known limitations with this model, including a failure (InternalServerException) when reasoning content from earlier turns is included in a multi-turn request, which affects frameworks such as LangChain and Strands Agents in their default configurations, and rejection of attached document inputs such as PDF and HTML. To use Converse for multi-turn requests, remove reasoning blocks from prior turns. Video inputs are not supported — Amazon Bedrock does not support attaching video inputs to Kimi K3 requests. Place images before text for combined inputs — For requests that combine text and images, Kimi K3 can produce higher-quality answers when image content blocks are placed before text content blocks. This behavior is prompt-dependent, so test both orderings for your own workload. Image detail parameter — The detail parameter that controls image input fidelity (low for lower cost or high for higher-fidelity understanding) is honored only on the Chat Completions API. On the Responses API, images are always processed at high detail. By default, Kimi K3 supports implicit (automatic) prompt caching. Configuring explicit cache controls can improve your cache hit rate, and therefore reduce latency and cost, so we recommend using explicit prompt caching. Explicit prompt caching is supported on the Responses, Chat Completions, and InvokeModel APIs. Converse doesn't support explicit caching for this model. See the prompt caching guide for more details. Converse accepts reasoning_effort in additionalModelRequestFields but doesn't validate it for this model, including values that the other APIs reject. Set the reasoning effort through one of the APIs listed above. Kimi K3 supports service tiers on the Responses, Chat Completions, Converse, and InvokeModel APIs. The parameter differs by API: Converse takes serviceTier as an object, \"serviceTier\": {\"type\": \"priority\"}, while the Responses, Chat Completions, and InvokeModel APIs take \"service_tier\": \"priority\". Service tier support varies by model, so check the model card for the model that you are calling.",
+  "conflicts": [
+    {
+      "about": "prices",
+      "detail": "The IN CRIS (in.moonshotai.kimi-k3) price.",
+      "statements": [
+        {
+          "says": "Pricing table: Global CRIS $3.00 / $15.00 / $0.30 / $3.75; US CRIS $3.30 / $16.50 / $0.33 / $4.125; IN CRIS $3.30 / $16.50 / $0.33 / $4.125 (input, output, cache read, cache write 30 min, per 1M tokens).",
+          "source": {"ref": "model-card-moonshot-ai-kimi-k3.html"}
+        },
+        {
+          "says": "The Kimi 3 table gives Global CRIS $3.00 / $15.00 / $0.30 / $3.75 and US CRIS $3.30 / $16.50 / $0.33 / $4.125 only; it has no IN CRIS row.",
+          "source": {"ref": "pricing"}
+        }
+      ],
+      "written": "Not a disagreement: the pricing page has no IN CRIS row, so the card is the only page that prices the in. profile, and its row is written."
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+id:1
+event:result
+:HTTP_STATUS/200
+data:{"output":{"sentence":{"sentence_id":1,"sentence_end":false,"begin_time":0,"speaker_id":0,"text":"Hi","channel_id":0},"sentences":[{"sentence_id":1,"sentence_end":false,"begin_time":0,"speaker_id":0,"text":"Hi","channel_id":0}],"text":"Hi"},"request_id":"r2"}
+
+id:2
+event:result
+:HTTP_STATUS/200
+data:{"output":{"sentence":{"sentence_id":2,"sentence_end":true,"begin_time":400,"end_time":900,"speaker_id":1,"text":" Yes.","channel_id":0},"sentences":[{"sentence_id":1,"sentence_end":false,"begin_time":0,"speaker_id":0,"text":"Hi there","channel_id":0},{"sentence_id":2,"sentence_end":true,"begin_time":400,"end_time":900,"speaker_id":1,"text":" Yes.","channel_id":0}],"text":"Hi there Yes."},"usage":{"duration":1,"input_tokens":30,"output_tokens":3,"total_tokens":33},"request_id":"r2"}
+
+id:3
+event:result
+:HTTP_STATUS/200
+data:{"output":{"sentence":{"sentence_id":1,"sentence_end":true,"begin_time":0,"end_time":1100,"speaker_id":0,"text":"Hi there.","channel_id":0},"sentences":[{"sentence_id":1,"sentence_end":true,"begin_time":0,"end_time":1100,"speaker_id":0,"text":"Hi there.","channel_id":0},{"sentence_id":2,"sentence_end":true,"begin_time":400,"end_time":900,"speaker_id":1,"text":" Yes.","channel_id":0}],"text":"Hi there. Yes."},"usage":{"duration":2,"input_tokens":60,"output_tokens":5,"total_tokens":65},"request_id":"r2"}
+

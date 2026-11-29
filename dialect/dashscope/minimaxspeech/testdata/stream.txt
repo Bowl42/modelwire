@@ -1,0 +1,15 @@
+id:1
+event:result
+:HTTP_STATUS/200
+data:{"output":{"base_resp":{"status_code":0,"status_msg":"success"},"data":{"audio":"fffb","ced":"","status":1},"trace_id":"07251d0bd210b373b1c718f87b8452f4"},"request_id":"eae023d1-5bbd-919f-8586-90e0ee99cd7e"}
+
+id:2
+event:result
+:HTTP_STATUS/200
+data:{"output":{"base_resp":{"status_code":0,"status_msg":"success"},"data":{"audio":"9064","ced":"","status":1},"trace_id":"07251d0bd210b373b1c718f87b8452f4"},"request_id":"eae023d1-5bbd-919f-8586-90e0ee99cd7e"}
+
+id:3
+event:result
+:HTTP_STATUS/200
+data:{"output":{"base_resp":{"status_code":0,"status_msg":"success"},"data":{"audio":"fffb9064","ced":"","status":2},"extra_info":{"audio_channel":1,"audio_format":"mp3","audio_length":4003,"audio_sample_rate":32000,"audio_size":66804,"bitrate":128000,"invisible_character_ratio":0,"usage_characters":34,"word_count":22},"trace_id":"07251d0bd210b373b1c718f87b8452f4"},"usage":{"characters":34},"request_id":"eae023d1-5bbd-919f-8586-90e0ee99cd7e"}
+

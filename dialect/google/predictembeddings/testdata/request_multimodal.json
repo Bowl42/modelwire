@@ -1,0 +1,10 @@
+{
+  "instances": [
+    {
+      "text": "a cat",
+      "image": {
+        "bytesBase64Encoded": "aGVsbG8gaW1hZ2U="
+      }
+    }
+  ]
+}

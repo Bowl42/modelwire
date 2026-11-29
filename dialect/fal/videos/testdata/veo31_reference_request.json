@@ -1,0 +1,13 @@
+{
+  "prompt": "A chimpanzee wearing overalls frolics in the grassy field, gently playing with the butterflies. In the background, a circus tent and carousel beckon.",
+  "aspect_ratio": "16:9",
+  "duration": "8s",
+  "resolution": "720p",
+  "generate_audio": true,
+  "safety_tolerance": "4",
+  "image_urls": [
+    "https://storage.googleapis.com/falserverless/example_inputs/veo31-r2v-input-1.png",
+    "https://storage.googleapis.com/falserverless/example_inputs/veo31-r2v-input-2.png",
+    "https://storage.googleapis.com/falserverless/example_inputs/veo31-r2v-input-3.png"
+  ]
+}

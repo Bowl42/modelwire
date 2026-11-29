@@ -1,0 +1,96 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wan2.1-t2v-turbo",
+  "family": "wan2.1",
+  "display_name": "wan2.1-t2v-turbo",
+  "tasks": ["video_generation"],
+  "description": "Wan2.1 text to video Turbo version, one sentence generated video. Support for large and complex movements, adherence to physical laws, artistic styles, and visual quality of movies. The ability to follow instructions is further improved, and the generation speed is faster.",
+  "source": {"ref": "en-model-studio-wan2-1-t2v-turbo"},
+  "sources": [
+    {"ref": "zh-model-studio-wan2-1-t2v-turbo"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "en-model-studio-legacy-wan-text-to-video-api-reference"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.video_synthesis"],
+  "sites": [
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["text"], "output": ["video"]},
+  "request_fields": {"input.prompt": true},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（480P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.264213", "0.264213"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wan2-1-t2v-turbo"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(480P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(720P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.036", "0.036"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-wan2-1-t2v-turbo"},
+      "allowances": [
+        {
+          "quantity": 50,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users.",
+          "meter": "video_out_seconds"
+        }
+      ]
+    }
+  ],
+  "video": {
+    "output_modes": [{"input_type": "text", "resolution": "480P"}, {"input_type": "text", "resolution": "720P"}]
+  }
+}

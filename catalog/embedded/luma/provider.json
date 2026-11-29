@@ -1,0 +1,7 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "luma",
+  "display_name": "Luma AI",
+  "url": "https://lumalabs.ai",
+  "families": [{"key": "ray", "display_name": "Ray"}]
+}

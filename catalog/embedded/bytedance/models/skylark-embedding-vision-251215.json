@@ -1,0 +1,81 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "skylark-embedding-vision-251215",
+  "family": "skylark-embedding-vision",
+  "display_name": "Skylark Embedding Vision (251215)",
+  "description": "Skylark-embedding-vision multimodal embedding model developed by BytePlus: text, images and videos into unified vector representations for text-to-image, image-to-image and text-image hybrid search.",
+  "tasks": ["embedding"],
+  "source": {"ref": "model-list"},
+  "sources": [
+    {"ref": "multimodal-vectorization-api"},
+    {"ref": "vectorization"},
+    {"ref": "model-pricing"},
+    {"ref": "model-deprecation-notice"}
+  ],
+  "dialects": ["ark.multimodal_embeddings"],
+  "regions": ["ap-southeast-1"],
+  "sites": [{"site": "modelark", "regions": ["ap-southeast-1"]}],
+  "modalities": {"input": ["text", "image", "video"]},
+  "text": {"as_published": {"context_window": "128K"}, "sources": [{"ref": "model-list"}]},
+  "image": {
+    "input_tokens_rule": {
+      "pixels_per_token": 784,
+      "max": 1312,
+      "rounding": "unstated",
+      "usage_field": "usage.prompt_tokens_details.image_tokens",
+      "sources": [{"ref": "vectorization"}, {"ref": "model-pricing"}]
+    }
+  },
+  "video": {
+    "max_input_size": "50 MB",
+    "input_formats": ["mp4", "avi", "mov"],
+    "note": "Format: .mp4, .avi, .mov, video format must be lowercase; audio understanding is not supported for video files. The token usage range per video is [10k, 80k]; frame images are proportionally compressed to [128 tokens, 640 tokens].",
+    "sources": [{"ref": "multimodal-vectorization-api"}, {"ref": "vectorization"}],
+    "input_tokens_per_video": {"as_published": {"min": "10k", "max": "80k"}},
+    "input_tokens_per_frame": {"min": "128", "max": "640"}
+  },
+  "embedding": {
+    "max_input_tokens": 8000,
+    "max_input_bytes": 100000,
+    "dimensions": {"values": [1024, 2048], "default": 2048, "note": "Max vector dimension 2048."},
+    "vector_types": ["float", "sparse"],
+    "packings": ["json", "base64"],
+    "fuses_parts": true,
+    "instructions": {
+      "note": "Used directly if provided by the user, otherwise a default value is generated based on the input modality; skylark-embedding-vision-251215 and the subsequent versions support the instructions field."
+    },
+    "note": "250615 and subsequent versions: unlimited mixed text, picture and video input, vectorized as a whole. Sparse vectors only for pure text input. Each text: UTF-8, at most 100,000 bytes and 8,000 tokens; recommended total at most 4,096 tokens or at most 4 texts.",
+    "sources": [{"ref": "multimodal-vectorization-api"}, {"ref": "vectorization"}, {"ref": "model-list"}],
+    "languages": ["Chinese", "English"]
+  },
+  "parameters": [
+    {"name": "sparse_embedding", "input": "json", "note": "type disabled or enabled; pure text input only."},
+    {"name": "instructions", "input": "text"}
+  ],
+  "prices": [
+    {
+      "site": "modelark",
+      "currency": "USD",
+      "source": {"ref": "model-pricing"},
+      "rules": [
+        {"meter": "image_in", "price": "0.325", "per": 1000000},
+        {"meter": "text_in", "price": "0.125", "per": 1000000},
+        {
+          "meter": "video_in",
+          "unpriced": true,
+          "note": "The table has only Image input and Text input rows.",
+          "per": 1000000
+        }
+      ],
+      "allowances": [
+        {
+          "meters": ["image_in", "text_in"],
+          "quantity_as_published": "500K",
+          "note": "Free quota: 500K tokens (per account or per model, period and validity not stated)."
+        }
+      ],
+      "note": "Priced under the row skylark-embedding-vision. Billing formula: Inference cost = Text input unit price × text tokens + Image input unit price × image tokens; Image tokens: (width in px × height in px) / 784, up to 1,312 tokens per image. Tied to the row: the model list's Embedding tables link [skylark-embedding-vision-251215](https://ai.byteplus.com/ark/region:ap-southeast-1/model/detail?Id=skylark-embedding-vision).",
+      "sources": [{"ref": "model-list"}]
+    }
+  ]
+}

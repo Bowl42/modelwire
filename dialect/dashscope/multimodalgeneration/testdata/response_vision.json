@@ -1,0 +1,36 @@
+{
+  "request_id": "06a8f3bb-d871-9db4-857d-2c6eeac819bc",
+  "output": {
+    "text": null,
+    "finish_reason": null,
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "text": "这张图像展示了一位女性和一只狗在海滩上互动的温馨场景。女性穿着格子衬衫，坐在沙滩上，面带微笑地与狗进行互动。狗是一只大型犬，戴着彩色项圈，前爪抬起，似乎在与女性握手或击掌。背景是广阔的海洋和天空，阳光从画面右侧照射过来，给整个场景增添了一种温暖而宁静的氛围。"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "usage": {
+    "input_tokens": 1292,
+    "output_tokens": 87,
+    "input_tokens_details": {
+      "text_tokens": 43,
+      "image_tokens": 1249
+    },
+    "total_tokens": 1379,
+    "output_tokens_details": {
+      "text_tokens": 87
+    },
+    "image_tokens": 1249,
+    "prompt_tokens_details": {
+      "cached_tokens": 1152
+    }
+  }
+}

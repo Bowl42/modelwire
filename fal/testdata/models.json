@@ -1,0 +1,1882 @@
+{
+ "models": [
+  {
+   "endpoint_id": "fal-ai/veo3.1",
+   "metadata": {
+    "display_name": "Veo 3.1",
+    "category": "text-to-video",
+    "description": "Veo 3.1 by Google, the most advanced AI video generation model in the world. With sound on!",
+    "status": "active",
+    "tags": [],
+    "updated_at": "2026-11-17T21:54:03.063Z",
+    "is_favorited": null,
+    "thumbnail_url": "https://v3b.fal.media/files/b/tiger/TGTZBJyLk9HdwjB6SB90e.png",
+    "model_url": "https://fal.run/fal-ai/veo3.1",
+    "license_type": "commercial",
+    "date": "2025-10-08T17:01:21.561Z",
+    "group": {
+     "key": "veo3.1",
+     "label": "Text to Video"
+    },
+    "highlighted": false,
+    "kind": "inference",
+    "pinned": false
+   },
+   "retires_at": null,
+   "replacement": null,
+   "openapi": {
+    "openapi": "3.1.0",
+    "info": {
+     "title": "Queue OpenAPI for fal-ai/veo3.1",
+     "version": "1.0.0",
+     "description": "The OpenAPI schema for the fal-ai/veo3.1 queue.",
+     "x-fal-metadata": {
+      "endpointId": "fal-ai/veo3.1",
+      "category": "text-to-video",
+      "thumbnailUrl": "https://v3b.fal.media/files/b/tiger/TGTZBJyLk9HdwjB6SB90e.png",
+      "playgroundUrl": "https://fal.ai/models/fal-ai/veo3.1",
+      "documentationUrl": "https://fal.ai/models/fal-ai/veo3.1/api",
+      "about": "Generate videos using Google's Veo 3.1 model.\n\nFor best results, prompts should be descriptive and clear. Include:\n- Subject: What you want in the video (object, person, animal, scenery)\n- Context: The background/setting\n- Action: What the subject is doing\n- Style: Film style keywords (horror, noir, cartoon etc.)\n- Camera motion (optional): aerial view, tracking shot etc.\n- Composition (optional): wide shot, close-up etc.\n- Ambiance (optional): Color and lighting details\n\nMore details are available in our [prompting guide](https://blog.fal.ai/mastering-video-generation-with-veo-2-a-comprehensive-guide/).\n\nThe model supports:\n- 720p or 1080p resolution videos\n- 5-8 second duration at 24 FPS\n- Both 16:9 (landscape) and 9:16 (portrait) aspect ratios\n\nSafety filters prevent generation of inappropriate content."
+     }
+    },
+    "components": {
+     "securitySchemes": {
+      "apiKeyAuth": {
+       "type": "apiKey",
+       "in": "header",
+       "name": "Authorization",
+       "description": "Fal Key"
+      }
+     },
+     "schemas": {
+      "QueueStatus": {
+       "type": "object",
+       "properties": {
+        "status": {
+         "type": "string",
+         "enum": [
+          "IN_QUEUE",
+          "IN_PROGRESS",
+          "COMPLETED"
+         ]
+        },
+        "request_id": {
+         "type": "string",
+         "description": "The request id."
+        },
+        "response_url": {
+         "type": "string",
+         "description": "The response url."
+        },
+        "status_url": {
+         "type": "string",
+         "description": "The status url."
+        },
+        "cancel_url": {
+         "type": "string",
+         "description": "The cancel url."
+        },
+        "logs": {
+         "type": "object",
+         "description": "The logs.",
+         "additionalProperties": true
+        },
+        "metrics": {
+         "type": "object",
+         "description": "The metrics.",
+         "additionalProperties": true
+        },
+        "queue_position": {
+         "type": "integer",
+         "description": "The queue position."
+        }
+       },
+       "required": [
+        "status",
+        "request_id"
+       ]
+      },
+      "Veo31Input": {
+       "properties": {
+        "auto_fix": {
+         "type": "boolean",
+         "default": true,
+         "title": "Auto Fix",
+         "description": "Whether to automatically attempt to fix prompts that fail content policy or other validation checks by rewriting them."
+        },
+        "seed": {
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Seed",
+         "description": "The seed for the random number generator."
+        },
+        "prompt": {
+         "examples": [
+          "Two person street interview in New York City.\nSample Dialogue:\nHost: \"Did you hear the news?\"\nPerson: \"Yes! Veo 3.1 is now available on fal. If you want to see it, go check their website.\""
+         ],
+         "type": "string",
+         "maxLength": 20000,
+         "title": "Prompt",
+         "description": "The text prompt describing the video you want to generate"
+        },
+        "duration": {
+         "type": "string",
+         "enum": [
+          "4s",
+          "6s",
+          "8s"
+         ],
+         "default": "8s",
+         "title": "Duration",
+         "description": "The duration of the generated video."
+        },
+        "aspect_ratio": {
+         "type": "string",
+         "enum": [
+          "16:9",
+          "9:16"
+         ],
+         "default": "16:9",
+         "title": "Aspect Ratio",
+         "description": "Aspect ratio of the generated video"
+        },
+        "safety_tolerance": {
+         "type": "string",
+         "enum": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+         ],
+         "default": "4",
+         "title": "Safety Tolerance",
+         "description": "The safety tolerance level for content moderation. 1 is the most strict (blocks most content), 6 is the least strict."
+        },
+        "generate_audio": {
+         "type": "boolean",
+         "default": true,
+         "title": "Generate Audio",
+         "description": "Whether to generate audio for the video."
+        },
+        "resolution": {
+         "type": "string",
+         "enum": [
+          "720p",
+          "1080p",
+          "4k"
+         ],
+         "default": "720p",
+         "title": "Resolution",
+         "description": "The resolution of the generated video."
+        },
+        "negative_prompt": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Negative Prompt",
+         "description": "A negative prompt to guide the video generation."
+        }
+       },
+       "x-fal-order-properties": [
+        "prompt",
+        "aspect_ratio",
+        "duration",
+        "negative_prompt",
+        "resolution",
+        "generate_audio",
+        "seed",
+        "auto_fix",
+        "safety_tolerance"
+       ],
+       "type": "object",
+       "required": [
+        "prompt"
+       ],
+       "title": "Veo31TextToVideoInput"
+      },
+      "Veo31Output": {
+       "properties": {
+        "video": {
+         "$ref": "#/components/schemas/File",
+         "examples": [
+          {
+           "url": "https://v3b.fal.media/files/b/kangaroo/oUCiZjQwEy6bIQdPUSLDF_output.mp4"
+          }
+         ],
+         "description": "The generated video."
+        }
+       },
+       "x-fal-order-properties": [
+        "video"
+       ],
+       "type": "object",
+       "required": [
+        "video"
+       ],
+       "title": "Veo31TextToVideoOutput"
+      },
+      "File": {
+       "properties": {
+        "content_type": {
+         "examples": [
+          "image/png"
+         ],
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Content Type",
+         "description": "The mime type of the file."
+        },
+        "file_size": {
+         "examples": [
+          4404019
+         ],
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "File Size",
+         "description": "The size of the file in bytes."
+        },
+        "url": {
+         "type": "string",
+         "title": "Url",
+         "description": "The URL where the file can be downloaded from."
+        },
+        "file_name": {
+         "examples": [
+          "z9RV14K95DvU.png"
+         ],
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "File Name",
+         "description": "The name of the file. It will be auto-generated if not provided."
+        }
+       },
+       "x-fal-order-properties": [
+        "url",
+        "content_type",
+        "file_name",
+        "file_size"
+       ],
+       "type": "object",
+       "required": [
+        "url"
+       ],
+       "title": "File"
+      }
+     }
+    },
+    "paths": {
+     "/fal-ai/veo3.1/requests/{request_id}/status": {
+      "get": {
+       "parameters": [
+        {
+         "name": "request_id",
+         "in": "path",
+         "required": true,
+         "schema": {
+          "type": "string",
+          "description": "Request ID"
+         }
+        },
+        {
+         "name": "logs",
+         "in": "query",
+         "required": false,
+         "schema": {
+          "type": "number",
+          "description": "Whether to include logs (`1`) in the response or not (`0`)."
+         }
+        }
+       ],
+       "responses": {
+        "200": {
+         "description": "The request status.",
+         "content": {
+          "application/json": {
+           "schema": {
+            "$ref": "#/components/schemas/QueueStatus"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "/fal-ai/veo3.1/requests/{request_id}/cancel": {
+      "put": {
+       "parameters": [
+        {
+         "name": "request_id",
+         "in": "path",
+         "required": true,
+         "schema": {
+          "type": "string",
+          "description": "Request ID"
+         }
+        }
+       ],
+       "responses": {
+        "200": {
+         "description": "The request was cancelled.",
+         "content": {
+          "application/json": {
+           "schema": {
+            "type": "object",
+            "properties": {
+             "success": {
+              "type": "boolean",
+              "description": "Whether the request was cancelled successfully."
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "/fal-ai/veo3.1": {
+      "post": {
+       "requestBody": {
+        "required": true,
+        "content": {
+         "application/json": {
+          "schema": {
+           "$ref": "#/components/schemas/Veo31Input"
+          }
+         }
+        }
+       },
+       "responses": {
+        "200": {
+         "description": "The request status.",
+         "content": {
+          "application/json": {
+           "schema": {
+            "$ref": "#/components/schemas/QueueStatus"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "/fal-ai/veo3.1/requests/{request_id}": {
+      "get": {
+       "parameters": [
+        {
+         "name": "request_id",
+         "in": "path",
+         "required": true,
+         "schema": {
+          "type": "string",
+          "description": "Request ID"
+         }
+        }
+       ],
+       "responses": {
+        "200": {
+         "description": "Result of the request.",
+         "content": {
+          "application/json": {
+           "schema": {
+            "$ref": "#/components/schemas/Veo31Output"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "servers": [
+     {
+      "url": "https://queue.fal.run"
+     }
+    ],
+    "security": [
+     {
+      "apiKeyAuth": []
+     }
+    ]
+   }
+  },
+  {
+   "endpoint_id": "fal-ai/veo3.1/first-last-frame-to-video",
+   "metadata": {
+    "display_name": "Veo 3.1",
+    "category": "image-to-video",
+    "description": "Generate videos from a first and last framed using Google's Veo 3.1",
+    "status": "active",
+    "tags": [],
+    "updated_at": "2026-11-17T21:54:05.004Z",
+    "is_favorited": null,
+    "thumbnail_url": "https://v3b.fal.media/files/b/monkey/5YSsAJ8Fbwuj97_9vBiTW.jpg",
+    "model_url": "https://fal.run/fal-ai/veo3.1/first-last-frame-to-video",
+    "license_type": "commercial",
+    "date": "2025-10-08T17:09:32.703Z",
+    "group": {
+     "key": "veo3.1",
+     "label": "First/Last Frame to Video"
+    },
+    "highlighted": false,
+    "kind": "inference",
+    "pinned": false
+   },
+   "retires_at": null,
+   "replacement": null,
+   "openapi": {
+    "openapi": "3.1.0",
+    "info": {
+     "title": "Queue OpenAPI for fal-ai/veo3.1/first-last-frame-to-video",
+     "version": "1.0.0",
+     "description": "The OpenAPI schema for the fal-ai/veo3.1/first-last-frame-to-video queue.",
+     "x-fal-metadata": {
+      "endpointId": "fal-ai/veo3.1/first-last-frame-to-video",
+      "category": "image-to-video",
+      "thumbnailUrl": "https://v3b.fal.media/files/b/monkey/5YSsAJ8Fbwuj97_9vBiTW.jpg",
+      "playgroundUrl": "https://fal.ai/models/fal-ai/veo3.1/first-last-frame-to-video",
+      "documentationUrl": "https://fal.ai/models/fal-ai/veo3.1/first-last-frame-to-video/api",
+      "about": "Generate videos by animating between a first and last frame using Google's Veo 3.1 model.\n\nThe prompt should describe how to animate between the first and last frame. Include:\n- Action: How the first and last frame should be animated\n- Style: Desired animation style\n- Camera motion (optional): How camera should move\n- Ambiance (optional): Desired mood and atmosphere\n\nMore details are available in our [prompting guide](https://blog.fal.ai/mastering-video-generation-with-veo-2-a-comprehensive-guide/).\n\nThe model supports:\n- Input images up to 8MB in size\n- 720p or 1080p output resolution\n- 16:9 or 9:16 aspect ratio\n- Natural motion and realistic animations\n- Control over animation via text prompts\n\nSafety filters are applied to both input images and generated content."
+     }
+    },
+    "components": {
+     "securitySchemes": {
+      "apiKeyAuth": {
+       "type": "apiKey",
+       "in": "header",
+       "name": "Authorization",
+       "description": "Fal Key"
+      }
+     },
+     "schemas": {
+      "QueueStatus": {
+       "type": "object",
+       "properties": {
+        "status": {
+         "type": "string",
+         "enum": [
+          "IN_QUEUE",
+          "IN_PROGRESS",
+          "COMPLETED"
+         ]
+        },
+        "request_id": {
+         "type": "string",
+         "description": "The request id."
+        },
+        "response_url": {
+         "type": "string",
+         "description": "The response url."
+        },
+        "status_url": {
+         "type": "string",
+         "description": "The status url."
+        },
+        "cancel_url": {
+         "type": "string",
+         "description": "The cancel url."
+        },
+        "logs": {
+         "type": "object",
+         "description": "The logs.",
+         "additionalProperties": true
+        },
+        "metrics": {
+         "type": "object",
+         "description": "The metrics.",
+         "additionalProperties": true
+        },
+        "queue_position": {
+         "type": "integer",
+         "description": "The queue position."
+        }
+       },
+       "required": [
+        "status",
+        "request_id"
+       ]
+      },
+      "Veo31FirstLastFrameToVideoInput": {
+       "properties": {
+        "last_frame_url": {
+         "examples": [
+          "https://storage.googleapis.com/falserverless/example_inputs/veo31-flf2v-input-2.jpeg"
+         ],
+         "type": "string",
+         "title": "Last Frame URL",
+         "description": "URL of the last frame of the video"
+        },
+        "auto_fix": {
+         "type": "boolean",
+         "default": false,
+         "title": "Auto Fix",
+         "description": "Whether to automatically attempt to fix prompts that fail content policy or other validation checks by rewriting them."
+        },
+        "seed": {
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Seed",
+         "description": "The seed for the random number generator."
+        },
+        "first_frame_url": {
+         "examples": [
+          "https://storage.googleapis.com/falserverless/example_inputs/veo31-flf2v-input-1.jpeg"
+         ],
+         "type": "string",
+         "title": "First Frame URL",
+         "description": "URL of the first frame of the video"
+        },
+        "prompt": {
+         "examples": [
+          "A woman looks into the camera, breathes in, then exclaims energetically, \"have you guys checked out Veo3.1 First-Last-Frame-to-Video on Fal? It's incredible!\""
+         ],
+         "type": "string",
+         "maxLength": 20000,
+         "title": "Prompt",
+         "description": "The text prompt describing the video you want to generate"
+        },
+        "duration": {
+         "type": "string",
+         "enum": [
+          "4s",
+          "6s",
+          "8s"
+         ],
+         "default": "8s",
+         "title": "Duration",
+         "description": "The duration of the generated video."
+        },
+        "aspect_ratio": {
+         "type": "string",
+         "enum": [
+          "auto",
+          "16:9",
+          "9:16"
+         ],
+         "default": "auto",
+         "title": "Aspect Ratio",
+         "description": "The aspect ratio of the generated video."
+        },
+        "safety_tolerance": {
+         "type": "string",
+         "enum": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+         ],
+         "default": "4",
+         "title": "Safety Tolerance",
+         "description": "The safety tolerance level for content moderation. 1 is the most strict (blocks most content), 6 is the least strict."
+        },
+        "generate_audio": {
+         "type": "boolean",
+         "default": true,
+         "title": "Generate Audio",
+         "description": "Whether to generate audio for the video."
+        },
+        "resolution": {
+         "type": "string",
+         "enum": [
+          "720p",
+          "1080p",
+          "4k"
+         ],
+         "default": "720p",
+         "title": "Resolution",
+         "description": "The resolution of the generated video."
+        },
+        "negative_prompt": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Negative Prompt",
+         "description": "A negative prompt to guide the video generation."
+        }
+       },
+       "x-fal-order-properties": [
+        "prompt",
+        "aspect_ratio",
+        "duration",
+        "negative_prompt",
+        "resolution",
+        "generate_audio",
+        "seed",
+        "auto_fix",
+        "safety_tolerance",
+        "first_frame_url",
+        "last_frame_url"
+       ],
+       "type": "object",
+       "required": [
+        "prompt",
+        "first_frame_url",
+        "last_frame_url"
+       ],
+       "title": "Veo31FirstLastFrameToVideoInput"
+      },
+      "Veo31FirstLastFrameToVideoOutput": {
+       "properties": {
+        "video": {
+         "$ref": "#/components/schemas/File",
+         "examples": [
+          {
+           "url": "https://storage.googleapis.com/falserverless/example_outputs/veo31-flf2v-output.mp4"
+          }
+         ],
+         "description": "The generated video."
+        }
+       },
+       "x-fal-order-properties": [
+        "video"
+       ],
+       "type": "object",
+       "required": [
+        "video"
+       ],
+       "title": "Veo31FirstLastFrameToVideoOutput"
+      },
+      "File": {
+       "properties": {
+        "content_type": {
+         "examples": [
+          "image/png"
+         ],
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Content Type",
+         "description": "The mime type of the file."
+        },
+        "file_size": {
+         "examples": [
+          4404019
+         ],
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "File Size",
+         "description": "The size of the file in bytes."
+        },
+        "url": {
+         "type": "string",
+         "title": "Url",
+         "description": "The URL where the file can be downloaded from."
+        },
+        "file_name": {
+         "examples": [
+          "z9RV14K95DvU.png"
+         ],
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "File Name",
+         "description": "The name of the file. It will be auto-generated if not provided."
+        }
+       },
+       "x-fal-order-properties": [
+        "url",
+        "content_type",
+        "file_name",
+        "file_size"
+       ],
+       "type": "object",
+       "required": [
+        "url"
+       ],
+       "title": "File"
+      }
+     }
+    },
+    "paths": {
+     "/fal-ai/veo3.1/first-last-frame-to-video/requests/{request_id}/status": {
+      "get": {
+       "parameters": [
+        {
+         "name": "request_id",
+         "in": "path",
+         "required": true,
+         "schema": {
+          "type": "string",
+          "description": "Request ID"
+         }
+        },
+        {
+         "name": "logs",
+         "in": "query",
+         "required": false,
+         "schema": {
+          "type": "number",
+          "description": "Whether to include logs (`1`) in the response or not (`0`)."
+         }
+        }
+       ],
+       "responses": {
+        "200": {
+         "description": "The request status.",
+         "content": {
+          "application/json": {
+           "schema": {
+            "$ref": "#/components/schemas/QueueStatus"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "/fal-ai/veo3.1/first-last-frame-to-video/requests/{request_id}/cancel": {
+      "put": {
+       "parameters": [
+        {
+         "name": "request_id",
+         "in": "path",
+         "required": true,
+         "schema": {
+          "type": "string",
+          "description": "Request ID"
+         }
+        }
+       ],
+       "responses": {
+        "200": {
+         "description": "The request was cancelled.",
+         "content": {
+          "application/json": {
+           "schema": {
+            "type": "object",
+            "properties": {
+             "success": {
+              "type": "boolean",
+              "description": "Whether the request was cancelled successfully."
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "/fal-ai/veo3.1/first-last-frame-to-video": {
+      "post": {
+       "requestBody": {
+        "required": true,
+        "content": {
+         "application/json": {
+          "schema": {
+           "$ref": "#/components/schemas/Veo31FirstLastFrameToVideoInput"
+          }
+         }
+        }
+       },
+       "responses": {
+        "200": {
+         "description": "The request status.",
+         "content": {
+          "application/json": {
+           "schema": {
+            "$ref": "#/components/schemas/QueueStatus"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "/fal-ai/veo3.1/first-last-frame-to-video/requests/{request_id}": {
+      "get": {
+       "parameters": [
+        {
+         "name": "request_id",
+         "in": "path",
+         "required": true,
+         "schema": {
+          "type": "string",
+          "description": "Request ID"
+         }
+        }
+       ],
+       "responses": {
+        "200": {
+         "description": "Result of the request.",
+         "content": {
+          "application/json": {
+           "schema": {
+            "$ref": "#/components/schemas/Veo31FirstLastFrameToVideoOutput"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "servers": [
+     {
+      "url": "https://queue.fal.run"
+     }
+    ],
+    "security": [
+     {
+      "apiKeyAuth": []
+     }
+    ]
+   }
+  },
+  {
+   "endpoint_id": "xai/grok-imagine-image",
+   "metadata": {
+    "display_name": "Grok Imagine Image",
+    "category": "text-to-image",
+    "description": "Generate highly aesthetic images with xAI's Grok Imagine Image generation model.",
+    "status": "active",
+    "tags": [
+     "xai",
+     "grok",
+     "text-to-image"
+    ],
+    "updated_at": "2026-04-26T22:32:05.599Z",
+    "is_favorited": null,
+    "thumbnail_url": "https://v3b.fal.media/files/b/0a8c4b97/vZlFRoT1SBs5XMoVqN_P5_f4b2e3f42dcc4f06a18953fda2b5c942.jpg",
+    "model_url": "https://fal.run/xai/grok-imagine-image",
+    "license_type": "commercial",
+    "date": "2026-01-29T00:28:58.441Z",
+    "group": {
+     "key": "grok-imagine-image",
+     "label": "Text to Image"
+    },
+    "highlighted": false,
+    "kind": "inference",
+    "pinned": false
+   },
+   "retires_at": null,
+   "replacement": null,
+   "openapi": {
+    "openapi": "3.1.0",
+    "info": {
+     "title": "Queue OpenAPI for fal-ai/xai",
+     "version": "1.0.0",
+     "description": "The OpenAPI schema for the fal-ai/xai queue.",
+     "x-fal-metadata": {
+      "endpointId": "fal-ai/xai",
+      "category": "text-to-image",
+      "thumbnailUrl": "https://v3b.fal.media/files/b/0a8a20b0/ie5jtOxPXeNSIuXTd6Msu_3d54610e2c3044e1a41505654be1305d.jpg",
+      "playgroundUrl": "https://fal.ai/models/fal-ai/xai",
+      "documentationUrl": "https://fal.ai/models/fal-ai/xai/api",
+      "about": "Generate an image based on a text description using Grok Imagine."
+     }
+    },
+    "components": {
+     "securitySchemes": {
+      "apiKeyAuth": {
+       "type": "apiKey",
+       "in": "header",
+       "name": "Authorization",
+       "description": "Fal Key"
+      }
+     },
+     "schemas": {
+      "QueueStatus": {
+       "type": "object",
+       "properties": {
+        "status": {
+         "type": "string",
+         "enum": [
+          "IN_QUEUE",
+          "IN_PROGRESS",
+          "COMPLETED"
+         ]
+        },
+        "request_id": {
+         "type": "string",
+         "description": "The request id."
+        },
+        "response_url": {
+         "type": "string",
+         "description": "The response url."
+        },
+        "status_url": {
+         "type": "string",
+         "description": "The status url."
+        },
+        "cancel_url": {
+         "type": "string",
+         "description": "The cancel url."
+        },
+        "logs": {
+         "type": "object",
+         "description": "The logs.",
+         "additionalProperties": true
+        },
+        "metrics": {
+         "type": "object",
+         "description": "The metrics.",
+         "additionalProperties": true
+        },
+        "queue_position": {
+         "type": "integer",
+         "description": "The queue position."
+        }
+       },
+       "required": [
+        "status",
+        "request_id"
+       ]
+      },
+      "XaiInput": {
+       "x-fal-order-properties": [
+        "prompt",
+        "num_images",
+        "aspect_ratio",
+        "resolution",
+        "output_format",
+        "sync_mode",
+        "enable_safety_checker"
+       ],
+       "properties": {
+        "num_images": {
+         "minimum": 1,
+         "type": "integer",
+         "default": 1,
+         "maximum": 4,
+         "title": "Number of Images",
+         "description": "Number of images to generate."
+        },
+        "aspect_ratio": {
+         "type": "string",
+         "default": "1:1",
+         "enum": [
+          "auto",
+          "2:1",
+          "20:9",
+          "19.5:9",
+          "16:9",
+          "4:3",
+          "3:2",
+          "1:1",
+          "2:3",
+          "3:4",
+          "9:16",
+          "9:19.5",
+          "9:20",
+          "1:2"
+         ],
+         "title": "Aspect Ratio",
+         "description": "Aspect ratio of the generated image. Use auto to let the provider choose."
+        },
+        "prompt": {
+         "examples": [
+          "Abstract human silhouette, golden particles ready to burst outward representing joy, data visualization style, emotional expression through particles, artistic scientific"
+         ],
+         "type": "string",
+         "maxLength": 8000,
+         "title": "Prompt",
+         "description": "Text description of the desired image."
+        },
+        "output_format": {
+         "type": "string",
+         "default": "jpeg",
+         "enum": [
+          "jpeg",
+          "png",
+          "webp"
+         ],
+         "title": "Output Format",
+         "description": "The format of the generated image."
+        },
+        "sync_mode": {
+         "type": "boolean",
+         "default": false,
+         "title": "Sync Mode",
+         "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history."
+        },
+        "resolution": {
+         "type": "string",
+         "default": "1k",
+         "enum": [
+          "1k",
+          "2k"
+         ],
+         "title": "Resolution",
+         "description": "Resolution of the generated image. `1k` for standard resolution, `2k` for high resolution."
+        },
+        "enable_safety_checker": {
+         "type": "boolean",
+         "default": true,
+         "title": "Enable Safety Checker",
+         "description": "Authorized callers may set false to request relaxed screening."
+        }
+       },
+       "type": "object",
+       "required": [
+        "prompt"
+       ],
+       "title": "XAIImageStandardInput"
+      },
+      "XaiOutput": {
+       "x-fal-order-properties": [
+        "images",
+        "revised_prompt"
+       ],
+       "properties": {
+        "revised_prompt": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Revised Prompt",
+         "description": "The enhanced prompt that was used to generate the image."
+        },
+        "images": {
+         "examples": [
+          [
+           {
+            "url": "https://v3b.fal.media/files/b/0a8b90b7/9avg_nKJmcVinjQHJR_Ja.jpg"
+           }
+          ]
+         ],
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ImageFile"
+         },
+         "title": "Images",
+         "description": "The URL of the generated image."
+        }
+       },
+       "type": "object",
+       "required": [
+        "images"
+       ],
+       "title": "XAIImageOutput"
+      },
+      "ImageFile": {
+       "x-fal-order-properties": [
+        "url",
+        "content_type",
+        "file_name",
+        "file_size",
+        "width",
+        "height"
+       ],
+       "properties": {
+        "content_type": {
+         "examples": [
+          "image/png"
+         ],
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Content Type",
+         "description": "The mime type of the file."
+        },
+        "url": {
+         "type": "string",
+         "title": "Url",
+         "description": "The URL where the file can be downloaded from."
+        },
+        "width": {
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Width",
+         "description": "The width of the image"
+        },
+        "file_name": {
+         "examples": [
+          "z9RV14K95DvU.png"
+         ],
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "File Name",
+         "description": "The name of the file. It will be auto-generated if not provided."
+        },
+        "height": {
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Height",
+         "description": "The height of the image"
+        },
+        "file_size": {
+         "examples": [
+          4404019
+         ],
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "File Size",
+         "description": "The size of the file in bytes."
+        }
+       },
+       "type": "object",
+       "required": [
+        "url"
+       ],
+       "title": "ImageFile"
+      }
+     }
+    },
+    "paths": {
+     "/fal-ai/xai/requests/{request_id}/status": {
+      "get": {
+       "parameters": [
+        {
+         "name": "request_id",
+         "in": "path",
+         "required": true,
+         "schema": {
+          "type": "string",
+          "description": "Request ID"
+         }
+        },
+        {
+         "name": "logs",
+         "in": "query",
+         "required": false,
+         "schema": {
+          "type": "number",
+          "description": "Whether to include logs (`1`) in the response or not (`0`)."
+         }
+        }
+       ],
+       "responses": {
+        "200": {
+         "description": "The request status.",
+         "content": {
+          "application/json": {
+           "schema": {
+            "$ref": "#/components/schemas/QueueStatus"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "/fal-ai/xai/requests/{request_id}/cancel": {
+      "put": {
+       "parameters": [
+        {
+         "name": "request_id",
+         "in": "path",
+         "required": true,
+         "schema": {
+          "type": "string",
+          "description": "Request ID"
+         }
+        }
+       ],
+       "responses": {
+        "200": {
+         "description": "The request was cancelled.",
+         "content": {
+          "application/json": {
+           "schema": {
+            "type": "object",
+            "properties": {
+             "success": {
+              "type": "boolean",
+              "description": "Whether the request was cancelled successfully."
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "/fal-ai/xai": {
+      "post": {
+       "requestBody": {
+        "required": true,
+        "content": {
+         "application/json": {
+          "schema": {
+           "$ref": "#/components/schemas/XaiInput"
+          }
+         }
+        }
+       },
+       "responses": {
+        "200": {
+         "description": "The request status.",
+         "content": {
+          "application/json": {
+           "schema": {
+            "$ref": "#/components/schemas/QueueStatus"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "/fal-ai/xai/requests/{request_id}": {
+      "get": {
+       "parameters": [
+        {
+         "name": "request_id",
+         "in": "path",
+         "required": true,
+         "schema": {
+          "type": "string",
+          "description": "Request ID"
+         }
+        }
+       ],
+       "responses": {
+        "200": {
+         "description": "Result of the request.",
+         "content": {
+          "application/json": {
+           "schema": {
+            "$ref": "#/components/schemas/XaiOutput"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "servers": [
+     {
+      "url": "https://queue.fal.run"
+     }
+    ],
+    "security": [
+     {
+      "apiKeyAuth": []
+     }
+    ]
+   }
+  },
+  {
+   "endpoint_id": "fal-ai/wan-i2v",
+   "metadata": {
+    "display_name": "Wan-2.1 Image-to-Video",
+    "category": "image-to-video",
+    "description": "Wan-2.1 is a image-to-video model that generates high-quality videos with high visual quality and motion diversity from images",
+    "status": "active",
+    "tags": [
+     "image to video",
+     "motion"
+    ],
+    "updated_at": "2026-11-04T20:21:59.119Z",
+    "is_favorited": null,
+    "thumbnail_url": "https://storage.googleapis.com/falserverless/gallery/hunyuan-video-image-to-video.webp",
+    "thumbnail_animated_url": "https://storage.googleapis.com/falserverless/gallery/hunyuan-video-image-to-video-animated.webp",
+    "model_url": "https://fal.run/fal-ai/wan-i2v",
+    "license_type": "commercial",
+    "date": "2025-02-25T00:00:00.000Z",
+    "group": {
+     "key": "wan-2.1",
+     "label": "Image-to-Video"
+    },
+    "highlighted": false,
+    "kind": "inference",
+    "duration_estimate": 1,
+    "pinned": false
+   },
+   "retires_at": "2027-01-04T08:00:00.000Z",
+   "replacement": "minimax/h3-max/image-to-video"
+  },
+  {
+   "endpoint_id": "fal-ai/flux/dev",
+   "metadata": {
+    "display_name": "FLUX.1 [dev]",
+    "category": "text-to-image",
+    "description": "FLUX.1 [dev] is a 12 billion parameter flow transformer that generates high-quality images from text. It is suitable for personal and commercial use.",
+    "status": "active",
+    "tags": [],
+    "updated_at": "2026-04-21T17:47:32.206Z",
+    "is_favorited": null,
+    "thumbnail_url": "https://storage.googleapis.com/fal_cdn/fal/Upscale-1.jpeg",
+    "model_url": "https://fal.run/fal-ai/flux/dev",
+    "license_type": "commercial",
+    "date": "2025-04-01T18:10:42.284Z",
+    "group": {
+     "key": "flux-1",
+     "label": "Text to Image [dev]"
+    },
+    "highlighted": false,
+    "kind": "inference",
+    "stream_url": "https://fal.run/fal-ai/flux/dev/stream",
+    "pinned": false
+   },
+   "retires_at": null,
+   "replacement": null,
+   "openapi": {
+    "openapi": "3.1.0",
+    "info": {
+     "title": "Queue OpenAPI for fal-ai/flux/dev",
+     "version": "1.0.0",
+     "description": "The OpenAPI schema for the fal-ai/flux/dev queue.",
+     "x-fal-metadata": {
+      "endpointId": "fal-ai/flux/dev",
+      "category": "text-to-image",
+      "thumbnailUrl": "https://storage.googleapis.com/fal_cdn/fal/Upscale-1.jpeg",
+      "playgroundUrl": "https://fal.ai/models/fal-ai/flux/dev",
+      "documentationUrl": "https://fal.ai/models/fal-ai/flux/dev/api",
+      "about": "FLUX.1 [dev], next generation text-to-image model."
+     }
+    },
+    "components": {
+     "securitySchemes": {
+      "apiKeyAuth": {
+       "type": "apiKey",
+       "in": "header",
+       "name": "Authorization",
+       "description": "Fal Key"
+      }
+     },
+     "schemas": {
+      "QueueStatus": {
+       "type": "object",
+       "properties": {
+        "status": {
+         "type": "string",
+         "enum": [
+          "IN_QUEUE",
+          "IN_PROGRESS",
+          "COMPLETED"
+         ]
+        },
+        "request_id": {
+         "type": "string",
+         "description": "The request id."
+        },
+        "response_url": {
+         "type": "string",
+         "description": "The response url."
+        },
+        "status_url": {
+         "type": "string",
+         "description": "The status url."
+        },
+        "cancel_url": {
+         "type": "string",
+         "description": "The cancel url."
+        },
+        "logs": {
+         "type": "object",
+         "description": "The logs.",
+         "additionalProperties": true
+        },
+        "metrics": {
+         "type": "object",
+         "description": "The metrics.",
+         "additionalProperties": true
+        },
+        "queue_position": {
+         "type": "integer",
+         "description": "The queue position."
+        }
+       },
+       "required": [
+        "status",
+        "request_id"
+       ]
+      },
+      "FluxDevInput": {
+       "properties": {
+        "guidance_scale": {
+         "maximum": 20,
+         "default": 3.5,
+         "title": "Guidance scale (CFG)",
+         "description": "\n        The CFG (Classifier Free Guidance) scale is a measure of how close you want\n        the model to stick to your prompt when looking for a related image to show you.\n    ",
+         "minimum": 1,
+         "type": "number"
+        },
+        "enable_safety_checker": {
+         "default": true,
+         "title": "Enable Safety Checker",
+         "description": "If set to true, the safety checker will be enabled. Disabling it requires account authorization; unauthorized requests are always checked, and images flagged as unsafe are returned as black images.",
+         "type": "boolean"
+        },
+        "num_inference_steps": {
+         "maximum": 50,
+         "default": 28,
+         "title": "Num Inference Steps",
+         "description": "The number of inference steps to perform.",
+         "minimum": 1,
+         "type": "integer"
+        },
+        "output_format": {
+         "default": "jpeg",
+         "title": "Output Format",
+         "description": "The format of the generated image.",
+         "enum": [
+          "jpeg",
+          "png"
+         ],
+         "type": "string"
+        },
+        "seed": {
+         "anyOf": [
+          {
+           "type": "integer"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Seed",
+         "description": "\n        The same seed and the same prompt given to the same version of the model\n        will output the same image every time.\n    "
+        },
+        "image_size": {
+         "anyOf": [
+          {
+           "$ref": "#/components/schemas/ImageSize"
+          },
+          {
+           "enum": [
+            "square_hd",
+            "square",
+            "portrait_4_3",
+            "portrait_16_9",
+            "landscape_4_3",
+            "landscape_16_9"
+           ],
+           "type": "string"
+          }
+         ],
+         "title": "Image Size",
+         "description": "The size of the generated image.",
+         "default": "landscape_4_3"
+        },
+        "acceleration": {
+         "default": "none",
+         "title": "Acceleration",
+         "description": "The speed of the generation. The higher the speed, the faster the generation.",
+         "enum": [
+          "none",
+          "regular",
+          "high"
+         ],
+         "type": "string"
+        },
+        "sync_mode": {
+         "default": false,
+         "title": "Sync Mode",
+         "description": "If `True`, the media will be returned as a data URI and the output data won't be available in the request history.",
+         "type": "boolean"
+        },
+        "num_images": {
+         "maximum": 4,
+         "default": 1,
+         "title": "Num Images",
+         "description": "The number of images to generate.",
+         "minimum": 1,
+         "type": "integer"
+        },
+        "prompt": {
+         "examples": [
+          "Extreme close-up of a single tiger eye, direct frontal view. Detailed iris and pupil. Sharp focus on eye texture and color. Natural lighting to capture authentic eye shine and depth. The word \"FLUX\" is painted over it in big, white brush strokes with visible texture."
+         ],
+         "title": "Prompt",
+         "description": "The prompt to generate an image from.",
+         "type": "string"
+        }
+       },
+       "required": [
+        "prompt"
+       ],
+       "title": "BaseInput",
+       "x-fal-order-properties": [
+        "prompt",
+        "image_size",
+        "num_inference_steps",
+        "seed",
+        "guidance_scale",
+        "sync_mode",
+        "num_images",
+        "enable_safety_checker",
+        "output_format",
+        "acceleration"
+       ],
+       "type": "object"
+      },
+      "FluxDevOutput": {
+       "properties": {
+        "has_nsfw_concepts": {
+         "title": "Has Nsfw Concepts",
+         "items": {
+          "type": "boolean"
+         },
+         "description": "Whether the generated images contain NSFW concepts.",
+         "type": "array"
+        },
+        "seed": {
+         "title": "Seed",
+         "description": "\n            Seed of the generated Image. It will be the same value of the one passed in the\n            input or the randomly generated that was used in case none was passed.\n        ",
+         "type": "integer"
+        },
+        "images": {
+         "title": "Images",
+         "items": {
+          "$ref": "#/components/schemas/Image"
+         },
+         "description": "The generated image files info.",
+         "type": "array"
+        },
+        "timings": {
+         "title": "Timings",
+         "additionalProperties": {
+          "type": "number"
+         },
+         "type": "object"
+        },
+        "prompt": {
+         "title": "Prompt",
+         "description": "The prompt used for generating the image.",
+         "type": "string"
+        }
+       },
+       "required": [
+        "images",
+        "timings",
+        "seed",
+        "has_nsfw_concepts",
+        "prompt"
+       ],
+       "title": "Output",
+       "x-fal-order-properties": [
+        "images",
+        "timings",
+        "seed",
+        "has_nsfw_concepts",
+        "prompt"
+       ],
+       "type": "object"
+      },
+      "ImageSize": {
+       "properties": {
+        "height": {
+         "maximum": 14142,
+         "default": 512,
+         "exclusiveMinimum": 0,
+         "title": "Height",
+         "description": "The height of the generated image.",
+         "type": "integer"
+        },
+        "width": {
+         "maximum": 14142,
+         "default": 512,
+         "exclusiveMinimum": 0,
+         "title": "Width",
+         "description": "The width of the generated image.",
+         "type": "integer"
+        }
+       },
+       "title": "ImageSize",
+       "x-fal-order-properties": [
+        "width",
+        "height"
+       ],
+       "type": "object"
+      },
+      "Image": {
+       "properties": {
+        "height": {
+         "title": "Height",
+         "type": "integer"
+        },
+        "width": {
+         "title": "Width",
+         "type": "integer"
+        },
+        "content_type": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ],
+         "title": "Content Type",
+         "default": "image/jpeg"
+        },
+        "url": {
+         "title": "Url",
+         "type": "string"
+        }
+       },
+       "required": [
+        "url",
+        "width",
+        "height"
+       ],
+       "title": "Image",
+       "x-fal-order-properties": [
+        "url",
+        "width",
+        "height",
+        "content_type"
+       ],
+       "type": "object"
+      }
+     }
+    },
+    "paths": {
+     "/fal-ai/flux/dev/requests/{request_id}/status": {
+      "get": {
+       "parameters": [
+        {
+         "name": "request_id",
+         "in": "path",
+         "required": true,
+         "schema": {
+          "type": "string",
+          "description": "Request ID"
+         }
+        },
+        {
+         "name": "logs",
+         "in": "query",
+         "required": false,
+         "schema": {
+          "type": "number",
+          "description": "Whether to include logs (`1`) in the response or not (`0`)."
+         }
+        }
+       ],
+       "responses": {
+        "200": {
+         "description": "The request status.",
+         "content": {
+          "application/json": {
+           "schema": {
+            "$ref": "#/components/schemas/QueueStatus"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "/fal-ai/flux/dev/requests/{request_id}/cancel": {
+      "put": {
+       "parameters": [
+        {
+         "name": "request_id",
+         "in": "path",
+         "required": true,
+         "schema": {
+          "type": "string",
+          "description": "Request ID"
+         }
+        }
+       ],
+       "responses": {
+        "200": {
+         "description": "The request was cancelled.",
+         "content": {
+          "application/json": {
+           "schema": {
+            "type": "object",
+            "properties": {
+             "success": {
+              "type": "boolean",
+              "description": "Whether the request was cancelled successfully."
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "/fal-ai/flux/dev": {
+      "post": {
+       "requestBody": {
+        "required": true,
+        "content": {
+         "application/json": {
+          "schema": {
+           "$ref": "#/components/schemas/FluxDevInput"
+          }
+         }
+        }
+       },
+       "responses": {
+        "200": {
+         "description": "The request status.",
+         "content": {
+          "application/json": {
+           "schema": {
+            "$ref": "#/components/schemas/QueueStatus"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "/fal-ai/flux/dev/requests/{request_id}": {
+      "get": {
+       "parameters": [
+        {
+         "name": "request_id",
+         "in": "path",
+         "required": true,
+         "schema": {
+          "type": "string",
+          "description": "Request ID"
+         }
+        }
+       ],
+       "responses": {
+        "200": {
+         "description": "Result of the request.",
+         "content": {
+          "application/json": {
+           "schema": {
+            "$ref": "#/components/schemas/FluxDevOutput"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "servers": [
+     {
+      "url": "https://queue.fal.run"
+     }
+    ],
+    "security": [
+     {
+      "apiKeyAuth": []
+     }
+    ]
+   }
+  },
+  {
+   "endpoint_id": "elevenlabs/tts/eleven-v4",
+   "metadata": {
+    "display_name": "Eleven v4",
+    "category": "text-to-speech",
+    "description": "Generate expressive speech with Eleven v4 from ElevenLabs. Control delivery with audio tags, voice stability, similarity settings, and IPA pronunciation.",
+    "status": "active",
+    "tags": [
+     "audio",
+     "text-to-speech",
+     "voiceover"
+    ],
+    "updated_at": "2026-11-08T03:23:16.276Z",
+    "is_favorited": null,
+    "thumbnail_url": "https://v3b.fal.media/files/b/0aac4241/SUZvoStueCW3Z6uEtzMiA.jpg",
+    "model_url": "https://fal.run/elevenlabs/tts/eleven-v4",
+    "license_type": "commercial",
+    "date": "2026-09-28T16:35:18.269Z",
+    "group": {
+     "key": "eleven-v4",
+     "label": "Eleven V4"
+    },
+    "highlighted": false,
+    "kind": "inference",
+    "stream_url": "https://fal.run/elevenlabs/tts/eleven-v4/stream",
+    "pinned": false
+   },
+   "retires_at": null,
+   "replacement": null
+  }
+ ],
+ "next_cursor": null,
+ "has_more": false
+}

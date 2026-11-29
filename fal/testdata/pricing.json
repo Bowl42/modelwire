@@ -1,0 +1,7 @@
+{
+  "prices": [
+    {"endpoint_id": "fal-ai/flux/dev", "unit_price": 0.025, "unit": "image", "currency": "USD"}
+  ],
+  "next_cursor": null,
+  "has_more": false
+}

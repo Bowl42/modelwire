@@ -1,0 +1,24 @@
+{
+  "id": "chatcmpl-a3f1c0d2",
+  "object": "chat.completion",
+  "created": 1763459200,
+  "model": "openai.gpt-oss-20b-1:0",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "<reasoning>The user asks about today's weather; I have no live data, so I should say so and offer help.</reasoning>I don't have access to live weather data, but a weather service or app can tell you today's forecast for your location.",
+        "refusal": null,
+        "annotations": []
+      },
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 38,
+    "completion_tokens": 47,
+    "total_tokens": 85
+  }
+}

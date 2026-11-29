@@ -1,0 +1,52 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wanx2.1-imageedit",
+  "family": "wan2.1",
+  "display_name": "wanx2.1-imageedit",
+  "tasks": ["image_edit"],
+  "description": "Image Editing model supporting preset and command-based tasks, including global/local editing (style transfer, inpainting, expansion, super-resolution) and reference-based generation.",
+  "source": {"ref": "en-model-studio-wanx2-1-imageedit"},
+  "sources": [
+    {"ref": "zh-model-studio-wanx2-1-imageedit"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "wanx-image-edit-api-reference"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image2image"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}, {"site": "intl", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "modalities": {"input": ["image"], "output": ["image"]},
+  "request_fields": {
+    "input.prompt": true,
+    "input.function": true,
+    "input.base_image_url": true,
+    "input.mask_image_url": true
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "图片生成"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.14"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wanx2-1-imageedit"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "Output unit price"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.020070"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ]
+}

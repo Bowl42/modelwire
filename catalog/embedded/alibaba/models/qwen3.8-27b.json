@@ -1,0 +1,233 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3.8-27b",
+  "family": "qwen3.8",
+  "display_name": "qwen3.8-27b",
+  "tasks": ["chat"],
+  "description": "The Qwen3.8 27B native vision-language dense model builds upon the 3.6-27B version, with key improvements in coding and office productivity capabilities across both text and visual modalities. It enables more reliable end-to-end completion of complex tasks, delivering consistently trustworthy results.",
+  "source": {"ref": "en-model-studio-qwen3-8-27b"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-8-27b"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "open_weights": true,
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages", "dashscope.multimodal_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["image", "text", "video"], "output": ["text"]},
+  "tools": {"function": true, "server": [{"name": "web_search", "types": ["web_search"]}]},
+  "structured_output": {"available": true},
+  "conversation": {"assistant_prefill": true},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1024,
+    "max_breakpoints": 4,
+    "lookback_blocks": 20,
+    "breakpoint_fields": ["cache_control"],
+    "sources": [{"ref": "context-cache"}],
+    "lifetimes": [{"name": "ephemeral", "ttl": "PT5M", "default": true, "expiry": "sliding"}]
+  },
+  "text": {
+    "context_window": 1000000,
+    "max_input_tokens": 991808,
+    "max_output_tokens": 131072,
+    "max_reasoning_tokens": 262144,
+    "reasoning": true
+  },
+  "text_modes": [
+    {
+      "mode": "thinking",
+      "limits": {"max_input_tokens": 983616, "max_output_tokens": 131072},
+      "note": "Limits in thinking mode."
+    }
+  ],
+  "thinking": {
+    "control": "dashscope_thinking",
+    "source": {"ref": "deep-thinking"},
+    "modes": [{"name": "thinking", "thinks": "yes", "default": true}, {"name": "non_thinking", "thinks": "no"}],
+    "can_turn_off": true,
+    "levels": [
+      {"name": "none", "thinks": "no", "note": "reasoning_effort none turns thinking off (enable_thinking false)."},
+      {"name": "low", "anchor": "low", "aliases": [{"word": "minimal"}]},
+      {"name": "medium", "anchor": "medium"},
+      {"name": "xhigh", "anchor": "xhigh", "default": true, "aliases": [{"word": "high"}, {"word": "max"}]}
+    ],
+    "budget_to_level": true,
+    "unlisted": {
+      "gets": "rejected",
+      "source": {
+        "ref": "qwen-api-via-openai-chat-completions",
+        "note": "Setting a value other than the optional values and mapped values above will cause an error."
+      }
+    }
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["3", "12", "0.6", "3.75", "0.3"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["3.646", "21.875", "0.729", "4.557", "0.365"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen3-8-27b"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out", "cache_read", "cache_write_5m"]
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.424", "1.696", "0.085", "0.53", "0.042"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.5", "3", "0.1", "0.625", "0.05"]}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen3-8-27b"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out", "cache_read", "cache_write_5m"]
+        }
+      ]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "qwen-api-via-openai-chat-completions"}]
+    }
+  ]
+}

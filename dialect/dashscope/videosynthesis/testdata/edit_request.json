@@ -1,0 +1,1 @@
+{"model": "happyhorse-1.0-video-edit", "input": {"prompt": "把小猫的毛色换成橘色", "media": [{"type": "video", "url": "https://example.com/input.mp4"}, {"type": "reference_image", "url": "https://example.com/ref.png"}]}, "parameters": {"resolution": "720P", "watermark": false, "audio_setting": "origin", "seed": 42}}

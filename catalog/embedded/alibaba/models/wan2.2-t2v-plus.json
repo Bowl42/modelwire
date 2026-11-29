@@ -1,0 +1,100 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wan2.2-t2v-plus",
+  "family": "wan2.2",
+  "display_name": "wan2.2-t2v-plus",
+  "tasks": ["video_generation"],
+  "description": "The upgraded Wan 2.2 Plus text to video model, delivers higher quality results with stable sweeping complex movements, cinematic vision control, more powerful prompt following, and realistic world recreation.",
+  "source": {"ref": "en-model-studio-wan2-2-t2v-plus"},
+  "sources": [
+    {"ref": "zh-model-studio-wan2-2-t2v-plus"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-legacy-wan-text-to-video-api-reference"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.video_synthesis"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["text"], "output": ["video"]},
+  "request_fields": {"input.prompt": true},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（480P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.14", "0.7"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（480P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.146785", "0.733924"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wan2-2-t2v-plus"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(480P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(1080P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.02", "0.1"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-wan2-2-t2v-plus"}
+    }
+  ],
+  "video": {
+    "output_modes": [{"input_type": "text", "resolution": "1080P"}, {"input_type": "text", "resolution": "480P"}]
+  }
+}

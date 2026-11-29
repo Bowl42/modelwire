@@ -1,0 +1,731 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "deepseek", "id": "deepseek-flash"},
+  "ids": [{"id": "deepseek-v4-1-flash-261017"}],
+  "source": {"ref": "2687970"},
+  "sources": [
+    {"ref": "1330310"},
+    {"ref": "1449737"},
+    {"ref": "1956279"},
+    {"ref": "1398933"},
+    {"ref": "1544106"},
+    {"ref": "1494384"},
+    {"ref": "1569618"},
+    {"ref": "2655179"},
+    {"ref": "2636748"},
+    {"ref": "2665244"},
+    {"ref": "1399517"},
+    {"ref": "1544681"},
+    {"ref": "model-list"},
+    {"ref": "deep-thinking"},
+    {"ref": "responses-api-deep-thinking"},
+    {"ref": "deepseek-v4-1-flash"},
+    {"ref": "context-cache"},
+    {"ref": "model-pricing"},
+    {"ref": "chat-api"},
+    {"ref": "online-inference-flex"},
+    {"ref": "batch-inference"},
+    {"ref": "1159178"},
+    {"ref": "video-understanding.md"}
+  ],
+  "note": "The recommended version of DeepSeek-V4.1-Flash on Ark and BytePlus; against deepseek-v4-1-flash-260910 it improves complex programming and whole-project development and shortens run time and output.",
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages"],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "text": {
+    "context_window": 1048576,
+    "max_input_tokens": 1048576,
+    "max_output_tokens": 393216,
+    "max_reasoning_tokens": 131072,
+    "default_output_tokens": 131072,
+    "reasoning": true,
+    "reasoning_counts_toward_output": false,
+    "sources": [
+      {"ref": "1330310"},
+      {"ref": "1494384"},
+      {"ref": "2687970"},
+      {"ref": "1956279"},
+      {"ref": "model-list"},
+      {"ref": "chat-api"},
+      {"ref": "deepseek-v4-1-flash"}
+    ],
+    "output_fields": [
+      {
+        "dialect": "openai.chat_completions",
+        "field": "max_tokens",
+        "counts": "answer_and_reasoning",
+        "default": 131072,
+        "note": "Covers answer and reasoning; exceeding it is no error. Reasoning past max_tokens is cut off.",
+        "over_limit": "truncated"
+      },
+      {
+        "dialect": "openai.chat_completions",
+        "field": "max_completion_tokens",
+        "counts": "answer_and_reasoning",
+        "note": "The range and the default are disputed (see conflicts)."
+      },
+      {
+        "dialect": "openai.responses",
+        "field": "max_output_tokens",
+        "counts": "answer_and_reasoning",
+        "default": 131072,
+        "note": "Covers answer and reasoning; exceeding it is no error.",
+        "over_limit": "truncated"
+      }
+    ]
+  },
+  "thinking": {
+    "control": "ark_thinking",
+    "modes": [
+      {
+        "name": "enabled",
+        "thinks": "yes",
+        "default": true,
+        "note": "thinking.type enabled; a request without thinking thinks."
+      },
+      {"name": "disabled", "thinks": "no", "note": "thinking.type disabled."}
+    ],
+    "levels": [
+      {"name": "none", "thinks": "no", "note": "Turns thinking off."},
+      {"name": "minimal", "treated_as": "low", "note": "Mapped to low (see conflicts)."},
+      {"name": "low", "anchor": "low"},
+      {"name": "medium", "treated_as": "high", "note": "Mapped to high."},
+      {"name": "high", "anchor": "high", "default": true},
+      {"name": "xhigh", "treated_as": "high", "note": "Mapped to high."},
+      {
+        "name": "max",
+        "anchor": "max",
+        "aliases": [
+          {
+            "word": "ultra",
+            "dialects": ["openai.chat_completions", "anthropic.messages"],
+            "note": "ultra is mapped to max."
+          }
+        ]
+      }
+    ],
+    "can_turn_off": true,
+    "carrier": "field",
+    "unlisted": {
+      "gets": "accepted",
+      "of": "level",
+      "source": {
+        "ref": "1449737",
+        "note": "所有支持该字段的模型均接受全部 7 档取值，部分取值将按表中规则自动映射至等效档位 (BytePlus deep-thinking: all models that support this parameter accept all seven values)."
+      }
+    },
+    "source": {
+      "ref": "1449737",
+      "note": "Modes from the per-model thinking.type list; levels from the reasoning_effort default and mapping table; the DeepSeek-V4.1-Flash page (2687970) gives the same for the Chat API (levels none, low, high, max) and the BytePlus deep-thinking page the same row."
+    },
+    "note": "The DeepSeek-V4.1-Flash page names the levels none, low, high and max; other words are mapped as the levels say. All models that take the effort field accept all seven words."
+  },
+  "modalities": {
+    "input": ["text", "image", "video"],
+    "output": ["text"],
+    "sources": [{"ref": "1330310"}, {"ref": "2687970"}, {"ref": "model-list"}, {"ref": "deepseek-v4-1-flash"}]
+  },
+  "image": {
+    "max_input_size": "50 MB",
+    "max_request_size": "64 MB",
+    "max_input_images": 3600,
+    "detail_levels": [
+      {"name": "low", "pixels": {"max": "262144"}, "pixels_as": {"min": "512x512", "max": "512x512"}},
+      {
+        "name": "high",
+        "pixels": {"min": "295936", "max": "1690000"},
+        "pixels_as": {"min": "544x544", "max": "1300x1300"}
+      },
+      {"name": "auto"},
+      {"name": "xhigh", "pixels": {"max": "1690000"}, "pixels_as": {"min": "1300x1300", "max": "1300x1300"}}
+    ],
+    "note": "Scaling keeps the aspect ratio.",
+    "sources": [{"ref": "2687970"}, {"ref": "deepseek-v4-1-flash"}],
+    "max_total_input_sizes": {"url": "200 MB"}
+  },
+  "video": {
+    "note": "Frames sampled as for doubao-seed-2.0 and later. A request whose video tokens exceed the model's input limit fails.",
+    "input_frames": {"min": "16", "max": "1280"},
+    "input_tokens_per_frame": {"min": "64", "max": "384", "default": "384"},
+    "max_input_sizes": {"file_id": "50 MB"},
+    "sources": [{"ref": "2687970"}, {"ref": "deepseek-v4-1-flash"}],
+    "frame_timestamp": "[<时间戳> second]",
+    "input_pixels_per_frame": {
+      "formula": "Maximum tokens per frame * 42 * 42",
+      "as_published": {"min": "110K", "max": "670K"}
+    }
+  },
+  "tools": {
+    "function": true,
+    "forced_choice": true,
+    "sources": [{"ref": "1330310"}, {"ref": "2687970"}, {"ref": "model-list"}, {"ref": "deepseek-v4-1-flash"}]
+  },
+  "structured_output": {"available": true, "sources": [{"ref": "1330310"}, {"ref": "model-list"}]},
+  "constraints": [
+    {
+      "target": "request_fields.temperature",
+      "effect": "ignored",
+      "when": [{"attr": "thinking_mode", "op": "is", "string": "enabled"}],
+      "note": "temperature has no effect in thinking mode.",
+      "sources": [{"ref": "1494384"}, {"ref": "1569618"}]
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "clamped",
+      "min": "0.95",
+      "when": [{"attr": "thinking_mode", "op": "is", "string": "enabled"}],
+      "note": "Thinking mode: a value under 0.95 is raised to 0.95.",
+      "sources": [{"ref": "1494384"}, {"ref": "1569618"}, {"ref": "2687970"}, {"ref": "deepseek-v4-1-flash"}]
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "ignored",
+      "when": [{"attr": "thinking_mode", "op": "is", "string": "disabled"}],
+      "note": "Non-thinking mode: fixed at 1.0, the value sent is ignored.",
+      "sources": [{"ref": "1494384"}, {"ref": "2687970"}, {"ref": "deepseek-v4-1-flash"}]
+    },
+    {
+      "target": "request_fields.parallel_tool_calls",
+      "effect": "ignored",
+      "note": "Taken, but with false the model may still return several tool calls.",
+      "sources": [{"ref": "2687970"}, {"ref": "deepseek-v4-1-flash"}]
+    },
+    {
+      "target": "cache.modes.explicit",
+      "effect": "unavailable",
+      "when": [{"attr": "mode", "op": "is", "string": "flex"}],
+      "note": "Flex supports implicit cache only.",
+      "sources": [{"ref": "2665244"}, {"ref": "online-inference-flex"}]
+    },
+    {
+      "target": "modes.flex",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "batch_deployment_id"}],
+      "note": "Not on batch inference endpoints (ep-bi-).",
+      "sources": [{"ref": "2665244"}, {"ref": "online-inference-flex"}]
+    }
+  ],
+  "delivery": {"streaming": true, "sources": [{"ref": "1494384"}]},
+  "modes": [
+    {"name": "batch", "select": [{"endpoint": "batches"}]},
+    {"name": "flex", "select": [{"fields": {"service_tier": "flex"}}]}
+  ],
+  "sites": [
+    {
+      "site": "ark",
+      "regions": ["cn-beijing"],
+      "modes": [
+        {
+          "name": "flex",
+          "select": [{"fields": {"service_tier": "flex"}}],
+          "over_limit": "rejected",
+          "billed_by": {"response_field": "service_tier"},
+          "max_wait": {
+            "header": "X-Ark-Max-Wait-Timeout-Ms",
+            "max": "PT20M",
+            "note": "Milliseconds the request may wait on the server for resources."
+          },
+          "note": "Online inference (low priority, 在线推理（低优）): best effort; on the Chat, Responses and Messages APIs, preset and custom online endpoints. Input and output about 50% of the default price, cached input at the default price; implicit cache only, no cache storage fee.",
+          "sources": [{"ref": "2665244"}, {"ref": "1544106"}]
+        },
+        {
+          "name": "batch",
+          "select": [{"endpoint": "batches"}, {"endpoint": "batch/chat/completions", "lifecycle": "deprecated"}],
+          "note": "Batch inference: batch jobs on JSONL files in TOS, or Batch Chat through a batch endpoint (ep-bi-, marked for retirement); the models are those the console offers. The price page prints a batch row for the model.",
+          "sources": [{"ref": "1399517"}, {"ref": "1544106"}]
+        }
+      ],
+      "apis": [
+        {
+          "dialect": "openai.chat_completions",
+          "cache": {"modes": ["automatic"], "sources": [{"ref": "1330310"}, {"ref": "1398933"}]}
+        },
+        {
+          "dialect": "openai.responses",
+          "cache": {
+            "modes": ["automatic", "explicit"],
+            "lifetimes": [
+              {
+                "name": "expire_at",
+                "max": "PT604800S",
+                "default_ttl": "PT259200S",
+                "expiry": "absolute",
+                "field": "expire_at",
+                "note": "UTC Unix seconds, at most creation + 604800 s; default creation + 259200 s; use does not extend it.",
+                "applies_to": ["stored_response"]
+              }
+            ],
+            "sources": [{"ref": "1330310"}, {"ref": "1398933"}]
+          },
+          "tools": {
+            "server": [
+              {
+                "name": "web_search",
+                "types": ["web_search"],
+                "note": "The web content plugin (联网内容插件), activated in the console and billed by its own pricing."
+              },
+              {
+                "name": "knowledge_retrieval",
+                "types": ["knowledge_search"],
+                "note": "Searches a knowledge base of the account."
+              },
+              {"name": "mcp", "types": ["mcp"], "note": "Cloud-deployed and remote MCP servers."}
+            ],
+            "sources": [{"ref": "1330310"}]
+          }
+        }
+      ],
+      "cache": {
+        "by_mode": [
+          {
+            "mode": "explicit",
+            "variant": "prefix",
+            "min_tokens": 256,
+            "note": "Created by a request that only writes the cache (request has cache_creation).",
+            "select": [{"fields": {"caching.type": "enabled"}}],
+            "requires": ["cache_pricing_activated"]
+          },
+          {
+            "mode": "explicit",
+            "variant": "session",
+            "no_minimum": true,
+            "note": "Session cache chained by previous_response_id.",
+            "select": [{"fields": {"caching.type": "enabled"}}],
+            "requires": ["cache_pricing_activated"]
+          }
+        ]
+      }
+    },
+    {
+      "site": "modelark",
+      "regions": ["ap-southeast-1"],
+      "unknown": ["modes"],
+      "apis": [
+        {
+          "dialect": "openai.chat_completions",
+          "cache": {"modes": ["automatic"], "sources": [{"ref": "model-list"}, {"ref": "context-cache"}]}
+        },
+        {
+          "dialect": "openai.responses",
+          "cache": {
+            "modes": ["automatic", "explicit"],
+            "lifetimes": [
+              {
+                "name": "expire_at",
+                "max": "PT604800S",
+                "default_ttl": "PT259200S",
+                "expiry": "absolute",
+                "field": "expire_at",
+                "note": "UTC Unix seconds, at most creation + 604800 s; default creation + 259200 s; use does not extend it.",
+                "applies_to": ["stored_response"]
+              }
+            ],
+            "sources": [{"ref": "model-list"}, {"ref": "context-cache"}]
+          },
+          "tools": {
+            "server": [{"name": "mcp", "types": ["mcp"], "note": "Cloud-deployed and remote MCP servers."}],
+            "sources": [{"ref": "model-list"}]
+          }
+        },
+        {
+          "dialect": "anthropic.messages",
+          "cache": {"available": false, "sources": [{"ref": "model-list"}, {"ref": "context-cache"}]}
+        }
+      ],
+      "text": {
+        "reasoning_counts_toward_output": true,
+        "sources": [{"ref": "model-list", "note": "\"Max output includes CoT.\""}]
+      }
+    }
+  ],
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "explicit"],
+    "routing": [{"field": "prompt_cache_key"}],
+    "note": "Implicit cache: a prefix under the minimum is not written. Explicit cache only on the Responses API. Which APIs each site marks is in the site listings.",
+    "sources": [
+      {"ref": "1330310"},
+      {"ref": "1398933"},
+      {"ref": "2687970"},
+      {"ref": "model-list"},
+      {"ref": "context-cache"}
+    ],
+    "by_mode": [
+      {"mode": "automatic", "min_tokens": 128},
+      {
+        "mode": "explicit",
+        "variant": "prefix",
+        "min_tokens": 256,
+        "note": "Created by a request that only writes the cache (request has cache_creation).",
+        "select": [{"fields": {"caching.type": "enabled"}}],
+        "requires": ["cache_pricing_activated"]
+      },
+      {
+        "mode": "explicit",
+        "variant": "session",
+        "no_minimum": true,
+        "note": "Session cache chained by previous_response_id.",
+        "select": [{"fields": {"caching.type": "enabled"}}],
+        "requires": ["cache_pricing_activated"]
+      }
+    ],
+    "can_turn_off": false
+  },
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"logprobs": true, "top_logprobs": true, "frequency_penalty": false, "presence_penalty": false},
+      "conversation": {"assistant_prefill": true},
+      "constraints": [
+        {
+          "target": "request_fields.max_completion_tokens",
+          "effect": "not_with",
+          "with": "request_fields.max_tokens",
+          "sources": [{"ref": "1494384"}, {"ref": "chat-api"}]
+        },
+        {
+          "target": "request_fields.max_completion_tokens",
+          "effect": "range",
+          "min": "1",
+          "max": "65536",
+          "sources": [{"ref": "1494384"}, {"ref": "chat-api"}]
+        },
+        {
+          "target": "request_fields.stop",
+          "effect": "max_items",
+          "number": "16",
+          "note": "DeepSeek V4 series.",
+          "sources": [{"ref": "1494384"}, {"ref": "chat-api"}]
+        }
+      ],
+      "sources": [{"ref": "1494384"}, {"ref": "2687970"}, {"ref": "chat-api"}],
+      "thinking": {
+        "replay": {
+          "field": "reasoning_content",
+          "rules": [
+            {"send": "ignored", "note": "Plain multi-turn: earlier turns' reasoning is not put into the context."},
+            {
+              "send": "used",
+              "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+              "note": "With tool calls the platform decides whether to keep earlier reasoning and drops it from the context when a new question starts; reasoning not fed to the model is not billed."
+            }
+          ],
+          "server_retention": "none",
+          "note": "The raw reasoning (plain text) goes back in choices[].message.reasoning_content of the assistant message.",
+          "source": {"ref": "2636748"}
+        }
+      }
+    },
+    {
+      "dialect": "openai.responses",
+      "thinking": {
+        "modes": [
+          {
+            "name": "enabled",
+            "thinks": "yes",
+            "default": true,
+            "note": "thinking.type enabled; a request without thinking thinks."
+          },
+          {
+            "name": "disabled",
+            "thinks": "no",
+            "levels": ["minimal"],
+            "note": "thinking.type disabled: reasoning.effort then takes only minimal; any other value is an error."
+          }
+        ],
+        "levels": [
+          {"name": "none", "thinks": "no", "note": "Turns thinking off."},
+          {"name": "minimal", "treated_as": "low", "note": "Mapped to low (see conflicts)."},
+          {"name": "low", "anchor": "low"},
+          {"name": "medium", "treated_as": "high", "note": "Mapped to high."},
+          {"name": "high", "anchor": "high", "default": true},
+          {"name": "xhigh", "treated_as": "high", "note": "Mapped to high."},
+          {"name": "max", "anchor": "max"}
+        ],
+        "source": {
+          "ref": "1956279",
+          "note": "The reasoning.effort default and mapping table; the DeepSeek-V4.1-Flash page (2687970) and the BytePlus Responses deep-thinking page give the same row."
+        },
+        "replay": {
+          "rules": [
+            {"send": "ignored", "note": "Plain multi-turn: earlier turns' reasoning is not put into the context."},
+            {
+              "send": "used",
+              "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+              "note": "With tool calls the platform decides whether to keep earlier reasoning and drops it from the context when a new question starts; reasoning not fed to the model is not billed."
+            }
+          ],
+          "note": "previous_response_id with store true, or the reasoning item's summary[].text sent back by hand.",
+          "source": {"ref": "2636748"}
+        }
+      },
+      "conversation": {"assistant_prefill": true},
+      "sources": [{"ref": "1569618"}, {"ref": "1956279"}, {"ref": "2687970"}],
+      "constraints": [
+        {
+          "target": "request_fields.stream",
+          "effect": "unavailable",
+          "when": [{"attr": "request", "op": "has", "string": "cache_creation"}],
+          "note": "A prefix cache cannot be created with stream true.",
+          "sources": [{"ref": "1398933"}, {"ref": "context-cache"}]
+        }
+      ]
+    },
+    {
+      "dialect": "anthropic.messages",
+      "thinking": {
+        "levels": [
+          {"name": "minimal", "treated_as": "low", "note": "Mapped to low."},
+          {"name": "low", "anchor": "low"},
+          {"name": "medium", "treated_as": "high", "note": "Mapped to high."},
+          {"name": "high", "anchor": "high", "default": true},
+          {"name": "xhigh", "treated_as": "high", "note": "Mapped to high."},
+          {
+            "name": "max",
+            "anchor": "max",
+            "aliases": [
+              {
+                "word": "ultra",
+                "dialects": ["openai.chat_completions", "anthropic.messages"],
+                "note": "ultra is mapped to max."
+              }
+            ]
+          }
+        ],
+        "modes": [
+          {
+            "name": "enabled",
+            "thinks": "yes",
+            "default": true,
+            "note": "thinking.type enabled; a request without thinking thinks."
+          },
+          {"name": "disabled", "thinks": "no", "note": "thinking.type disabled."},
+          {
+            "name": "adaptive",
+            "thinks": "dynamic",
+            "note": "thinking.type adaptive (the Messages API reference: the model decides whether to think)."
+          }
+        ],
+        "note": "output_config.effort takes low, high and max; other words are mapped as the levels say.",
+        "source": {"ref": "2687970"},
+        "replay": {
+          "rules": [
+            {"send": "ignored", "note": "Plain multi-turn: earlier turns' reasoning is not put into the context."},
+            {
+              "send": "used",
+              "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+              "note": "With tool calls the platform decides whether to keep earlier reasoning and drops it from the context when a new question starts; reasoning not fed to the model is not billed."
+            }
+          ],
+          "note": "The thinking block's thinking text goes back in content.",
+          "source": {"ref": "2636748"}
+        }
+      },
+      "conversation": {"assistant_prefill": false},
+      "sources": [{"ref": "2687970"}, {"ref": "deepseek-v4-1-flash"}, {"ref": "2655179"}],
+      "constraints": [
+        {
+          "target": "request_fields.output_config.effort",
+          "effect": "ignored",
+          "when": [{"attr": "thinking_mode", "op": "is_not", "string": "adaptive"}],
+          "note": "output_config.effort has effect only when thinking.type is adaptive.",
+          "sources": [{"ref": "2687970"}, {"ref": "deepseek-v4-1-flash"}]
+        },
+        {
+          "target": "request_fields.stop_sequences",
+          "effect": "max_items",
+          "number": "16",
+          "note": "DeepSeek V4 series.",
+          "sources": [{"ref": "2655179"}]
+        }
+      ],
+      "image": {
+        "detail_levels": [
+          {"name": "low", "sizing_as": "high"},
+          {
+            "name": "high",
+            "pixels": {"min": "295936", "max": "1690000"},
+            "pixels_as": {"min": "544x544", "max": "1300x1300"}
+          },
+          {"name": "auto"},
+          {"name": "xhigh", "pixels": {"max": "1690000"}, "pixels_as": {"min": "1300x1300", "max": "1300x1300"}}
+        ],
+        "sources": [{"ref": "2687970"}, {"ref": "deepseek-v4-1-flash"}]
+      }
+    }
+  ],
+  "prices": [
+    {
+      "site": "ark",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["mode", "time"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "输入(非音频)"},
+            {"meter": "audio_in", "per": 1000000, "label": "输入(音频)"},
+            {"meter": "cache_storage_token_hours", "per": 1000000, "label": "缓存存储"},
+            {"meter": ["cache_read", "cache_read_image", "cache_read_video"], "per": 1000000, "label": "缓存命中(非音频)"},
+            {"meter": "cache_read_audio", "per": 1000000, "label": "缓存命中(音频)"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [
+            {"mode": null, "time": {"op": "within", "window": "deepseek_peak"}, "cells": ["2.00", null, "0.017", "0.04", null, "8.00"]},
+            {"mode": null, "time": null, "cells": ["1.00", null, "0.017", "0.02", null, "4.00"]}
+          ]
+        },
+        {
+          "keys": ["mode", "time"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "输入(非音频)"},
+            {"meter": "audio_in", "per": 1000000, "label": "输入(音频)"},
+            {"meter": ["cache_read", "cache_read_image", "cache_read_video"], "per": 1000000, "label": "缓存命中(非音频)"},
+            {"meter": "cache_read_audio", "per": 1000000, "label": "缓存命中(音频)"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [
+            {"mode": "flex", "time": {"op": "within", "window": "deepseek_peak"}, "cells": ["1.00", null, "0.02", null, "4.00"]},
+            {"mode": "flex", "time": null, "cells": ["1.00", null, "0.02", null, "4.00"]}
+          ]
+        },
+        {
+          "keys": ["mode", "time"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "输入(非音频)"},
+            {"meter": "audio_in", "per": 1000000, "label": "输入(音频)"},
+            {"meter": ["cache_read", "cache_read_image", "cache_read_video"], "per": 1000000, "label": "缓存命中(非音频)"},
+            {"meter": "cache_read_audio", "per": 1000000, "label": "缓存命中(音频)"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [
+            {"mode": "batch", "time": {"op": "within", "window": "deepseek_peak"}, "cells": ["1.00", null, "0.02", null, "4.00"]},
+            {"mode": "batch", "time": null, "cells": ["1.00", null, "0.02", null, "4.00"]}
+          ]
+        }
+      ],
+      "storage_billing": [
+        {
+          "meter": "cache_storage_token_hours",
+          "period": "clock_hour",
+          "basis": "unstated",
+          "note": "Per natural clock hour; the billing rules page bills the most tokens stored in the hour, the context cache page the tokens newly cached in the hour (see conflicts)."
+        }
+      ],
+      "source": {"ref": "1544106"},
+      "note": "The price page names the row deepseek-v4-1-flash; the model list links deepseek-v4-1-flash-261017 to deepseek-v4-1-flash. Peak hours are Beijing time Monday to Friday 09:00-12:00 and 14:00-18:00, billed by the request's completion time; all other times are off-peak. The flex and batch rows print no time condition: flex off-peak is billed at the standard off-peak price, flex at peak at the flex price. A printed - is unpriced."
+    },
+    {
+      "site": "modelark",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["mode", "time"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "Input"},
+            {"meter": ["cache_read", "cache_read_image", "cache_read_video"], "per": 1000000, "label": "Cached input"},
+            {"meter": "cache_storage_token_hours", "per": 1000000, "label": "Cache storage"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [
+            {"mode": null, "time": {"op": "within", "window": "deepseek_peak_modelark"}, "cells": ["0.30", "0.006", "0.0083", "1.20"]},
+            {"mode": null, "time": null, "cells": ["0.15", "0.003", "0.0083", "0.60"]}
+          ]
+        }
+      ],
+      "source": {"ref": "model-pricing"},
+      "note": "Peak hours (UTC+8) Monday to Friday 09:00-12:00 and 14:00-18:00; all other times off-peak."
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "thinking.levels",
+      "detail": "What reasoning effort minimal does.",
+      "statements": [
+        {
+          "says": "The list of effort values: minimal turns thinking off and answers directly (关闭思考，直接回答).",
+          "source": {"ref": "1449737"}
+        },
+        {
+          "says": "With thinking.type enabled, reasoning.effort minimal turns thinking off and the model answers directly.",
+          "source": {"ref": "1956279"}
+        },
+        {
+          "says": "deepseek-v4-1-flash-261017, -260910 and -economy-261017: passing minimal is mapped to low (传入 minimal：将映射为 low).",
+          "source": {"ref": "1449737"}
+        }
+      ],
+      "written": "The per-model row: the page says that some values are mapped to equivalent levels by the table's rules (部分取值将按表中规则自动映射至等效档位), so the row, not the general list, states what this model does. minimal is written as treated as low."
+    },
+    {
+      "about": "prices",
+      "detail": "What a clock hour of explicit cache storage bills on Ark.",
+      "statements": [
+        {
+          "says": "Cache storage is billed hourly, on the most tokens stored in each natural hour (基于每个自然小时内存储的最大 token 数).",
+          "source": {"ref": "1544681"}
+        },
+        {
+          "says": "Newly added cache tokens are charged storage per natural-hour billing period (新增缓存 Token 按自然小时账期收取存储费); only each turn's new cache content counts toward that hour.",
+          "source": {"ref": "1398933"}
+        }
+      ],
+      "written": "Neither: storage_billing basis is unstated."
+    },
+    {
+      "about": "cache.min_tokens",
+      "detail": "The implicit cache minimum.",
+      "statements": [
+        {
+          "says": "Implicit cache minimum: 128 tokens for deepseek-v4-1-flash-261017 and deepseek-v4-1-flash-economy-261017; 256 for deepseek-v4-1-flash-260910.",
+          "source": {"ref": "1398933"}
+        },
+        {"says": "DeepSeek-V4.1-Flash on Ark: implicit cache minimum 256 tokens.", "source": {"ref": "2687970"}},
+        {
+          "says": "Minimum cache block: 128 tokens for deepseek-v4-1-flash-261017 and deepseek-v4-1-flash-economy-261017.",
+          "source": {"ref": "context-cache"}
+        },
+        {
+          "says": "The ModelArk deepseek-v4-1-flash-260910 comparison table: implicit cache, the minimum number of tokens for caching is 256.",
+          "source": {"ref": "deepseek-v4-1-flash"}
+        }
+      ],
+      "written": "Neither on Ark, where 1398933 (128 for this id) and 2687970 (256 for DeepSeek-V4.1-Flash on Ark) disagree: the Ark listing has no implicit cache minimum. On BytePlus the pages agree: the context cache page gives 128 for this id, and the model page's 256 is stated for deepseek-v4-1-flash-260910."
+    },
+    {
+      "about": "text.output_fields",
+      "detail": "max_completion_tokens on the Chat API.",
+      "statements": [
+        {"says": "max_completion_tokens: range [1, 65536].", "source": {"ref": "1494384"}},
+        {
+          "says": "deepseek-v4-1-flash-261017, -260910 and -economy-261017: max_completion_tokens defaults to 131072 (128K).",
+          "source": {"ref": "1494384"}
+        },
+        {"says": "Maximum answer (最大回答) 384K for these ids.", "source": {"ref": "1330310"}}
+      ],
+      "written": "Neither: the general range [1, 65536] and the per-model default 131072 cannot both hold and no page says which governs, on Ark or on BytePlus (whose Chat API page prints the same two); max_completion_tokens is written without max or default."
+    }
+  ],
+  "parameters": [
+    {
+      "name": "preprocess_configs.video.max_video_tokens",
+      "dialect": "ark.files",
+      "integer": true,
+      "min": "10240",
+      "max": "204800",
+      "default": "81920",
+      "note": "Set on a Files API upload; the range is the Files API page's, where the default follows the model's frame-sampling strategy; the DeepSeek-V4.1-Flash page gives that default, 81920 (80 x 1024).",
+      "sources": [{"ref": "1870405"}, {"ref": "2687970"}]
+    }
+  ],
+  "request_field_defaults": [
+    {"field": "top_p", "value": "1", "when": [{"attr": "thinking_mode", "op": "is", "string": "enabled"}]},
+    {
+      "field": "top_p",
+      "value": "0.95",
+      "when": [
+        {"attr": "thinking_mode", "op": "is", "string": "enabled"},
+        {"attr": "request", "op": "has", "string": "function_tools"}
+      ]
+    }
+  ],
+  "recommended": true
+}

@@ -1,0 +1,29 @@
+{
+  "description": "A price table row whose mode key is a number (patternProperties ^(?!cells$)...: the key's oneOf).",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "prices": [
+        {
+          "currency": "USD",
+          "tables": [
+            {
+              "keys": ["mode"],
+              "columns": [{"meter": "text_in", "per": 1000000}, {"meter": "text_out", "per": 1000000}],
+              "rows": [{"mode": null, "cells": ["1", "2"]}, {"mode": 5, "cells": ["0.5", "1"]}]
+            }
+          ],
+          "source": {"ref": "docs"}
+        }
+      ],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["model: /prices/*/tables/*/rows/*/mode must match exactly one schema in oneOf"]
+}

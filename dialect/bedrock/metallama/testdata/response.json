@@ -1,0 +1,6 @@
+{
+  "generation": "\n\nA 'hello world' program checks that a language's toolchain can build and run the smallest program that prints output.",
+  "prompt_token_count": 31,
+  "generation_token_count": 24,
+  "stop_reason": "stop"
+}

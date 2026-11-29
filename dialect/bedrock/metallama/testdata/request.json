@@ -1,0 +1,5 @@
+{
+  "prompt": "\n<|begin_of_text|><|start_header_id|>user<|end_header_id|>\nDescribe the purpose of a 'hello world' program in one line.\n<|eot_id|>\n<|start_header_id|>assistant<|end_header_id|>\n",
+  "max_gen_len": 512,
+  "temperature": 0.5
+}

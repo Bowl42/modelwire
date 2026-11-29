@@ -1,0 +1,10 @@
+id:1
+event:result
+:HTTP_STATUS/200
+data:{"output":{"sentence":{"sentence_id":1,"sentence_end":false,"begin_time":0,"text":"我的猫","channel_id":0},"text":"我的猫"},"request_id":"r5"}
+
+id:2
+event:result
+:HTTP_STATUS/200
+data:{"output":{"sentence":{"sentence_id":1,"sentence_end":true,"begin_time":0,"end_time":900,"text":"我的狗。","channel_id":0},"text":"我的狗。"},"usage":{"duration":1},"request_id":"r5"}
+

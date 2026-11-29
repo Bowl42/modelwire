@@ -1,0 +1,17 @@
+{
+    "sourceFileUri": "s3://amzn-s3-demo-bucket/path/to/video.mp4",
+    "embeddingDimension": 3072,
+    "embeddingResults": [
+        {
+            "embeddingType": "AUDIO_VIDEO_COMBINED",
+            "status": "PARTIAL_SUCCESS",
+            "outputFileUri": "s3://amzn-s3-demo-bucket/lvmxrnjf5mo3/embedding-video.jsonl"
+        },
+        {
+            "embeddingType": "AUDIO",
+            "status": "FAILURE",
+            "failureReason": "INTERNAL_SERVER_EXCEPTION",
+            "message": "Something went wrong."
+        }
+    ]
+}

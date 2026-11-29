@@ -1,0 +1,25 @@
+{
+  "input_type": "audio",
+  "model_name": "marengo3.0",
+  "audio": {
+    "media_source": {
+      "url": "https://user-bucket.com/audio/long-audio.wav"
+    },
+    "start_sec": 0,
+    "end_sec": 3600,
+    "segmentation": {
+      "strategy": "fixed",
+      "fixed": {
+        "duration_sec": 6
+      }
+    },
+    "embedding_option": [
+      "audio",
+      "transcription"
+    ],
+    "embedding_scope": [
+      "clip",
+      "asset"
+    ]
+  }
+}

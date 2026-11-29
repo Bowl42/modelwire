@@ -1,0 +1,46 @@
+{
+  "data": [
+    {
+      "architecture": {
+        "input_modalities": [
+          "text"
+        ],
+        "instruct_type": null,
+        "modality": "text->embeddings",
+        "output_modalities": [
+          "embeddings"
+        ],
+        "tokenizer": "GPT"
+      },
+      "canonical_slug": "openai/text-embedding-3-small",
+      "context_length": 8192,
+      "created": 1692901234,
+      "default_parameters": null,
+      "description": "OpenAI text embedding model optimized for performance.",
+      "endpoints": [
+        "/api/v1/embeddings"
+      ],
+      "expiration_date": null,
+      "id": "openai/text-embedding-3-small",
+      "knowledge_cutoff": null,
+      "links": {
+        "details": "/api/v1/models/openai/text-embedding-3-small/endpoints"
+      },
+      "name": "Text Embedding 3 Small",
+      "per_request_limits": null,
+      "pricing": {
+        "completion": "0",
+        "image": "0",
+        "prompt": "0.00000002",
+        "request": "0"
+      },
+      "supported_parameters": [],
+      "supported_voices": null,
+      "top_provider": {
+        "context_length": 8192,
+        "is_moderated": false,
+        "max_completion_tokens": null
+      }
+    }
+  ]
+}

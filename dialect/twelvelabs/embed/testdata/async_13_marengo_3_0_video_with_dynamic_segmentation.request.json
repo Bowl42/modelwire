@@ -1,0 +1,26 @@
+{
+  "input_type": "video",
+  "model_name": "marengo3.0",
+  "video": {
+    "media_source": {
+      "url": "https://user-bucket.com/video/long-video.mp4"
+    },
+    "start_sec": 0,
+    "end_sec": 7200,
+    "segmentation": {
+      "strategy": "dynamic",
+      "dynamic": {
+        "min_duration_sec": 4
+      }
+    },
+    "embedding_option": [
+      "visual",
+      "audio",
+      "transcription"
+    ],
+    "embedding_scope": [
+      "clip",
+      "asset"
+    ]
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "marengo3.5",
+  "family": "marengo",
+  "tasks": ["embedding"],
+  "display_name": "Marengo 3.5",
+  "description": "Marengo 3.5 is an embedding model for comprehensive video understanding. It analyzes video, audio, images, and documents, then combines their visual, audio, and text information.",
+  "source": {"ref": "marengo-3-5"},
+  "sources": [
+    {"ref": "api-create-embeddings-v2"},
+    {"ref": "api-create-async-embedding-task"},
+    {"ref": "upload-methods"},
+    {"ref": "2026-8-31"},
+    {"ref": "2026-9-30"},
+    {"ref": "marengo-3-0-to-3-5"}
+  ],
+  "released_at": "2026-08-31",
+  "dialects": ["twelvelabs.embed"],
+  "modalities": {"input": ["video", "audio", "image", "text"]},
+  "audio": {
+    "input_formats": [
+      {"value": "WAV", "format": "wav", "note": "WAV (uncompressed)"},
+      {"value": "MP3", "format": "mp3"},
+      {"value": "FLAC", "format": "flac"}
+    ],
+    "max_input_duration": "PT30S",
+    "note": "Synchronous: audio and video up to 30 seconds, up to 32 MB for each media source. Asynchronous: no duration limit (\"Duration: No limit\"; \"File size: No model limit. Your upload method sets the effective limit\"); base64 audio or video up to 36 MB decoded, a larger file by URL or asset id.",
+    "sources": [{"ref": "upload-methods"}, {"ref": "marengo-3-5"}, {"ref": "api-create-async-embedding-task"}]
+  },
+  "embedding": {
+    "dimensions": {
+      "values": [128, 256, 512],
+      "default": 512,
+      "note": "embedding_dimension: \"Marengo 3.5 produces Matryoshka embeddings: a shorter embedding consists of the first values of the full-length embedding\"; it applies to the entire request or task."
+    },
+    "vector_types": ["float"],
+    "max_input_tokens": 2000,
+    "max_parts": {"image": 10, "video": 10, "audio": 10, "pdf": 1},
+    "fuses_parts": true,
+    "over_length": "rejected",
+    "languages": ["Arabic", "Bengali", "Chinese (Simplified)", "Croatian", "Cusco", "Czech", "Danish", "Dutch", "English", "Farsi", "Filipino", "Finnish", "French", "German", "Greek", "Hebrew", "Hindi", "Hungarian", "Indonesian", "Italian", "Japanese", "Korean", "Maori", "Norwegian", "Polish", "Portuguese", "Romanian", "Russian", "Spanish", "Swahili", "Swedish", "Telugu", "Thai", "Turkish", "Ukrainian", "Vietnamese"],
+    "note": "Synchronous requests accept only input_type multi_input: input_text (up to 2,000 tokens) and up to 10 media sources (image, video, audio, document) combined into a single embedding; a PDF document must be the only source. auto_truncate (default false): false returns a 400 error for text over 2,000 tokens, true truncates it and sets usage.truncated. Asynchronous input_type audio, video, image or document (one file per request). Documents: PDF, plain text, Markdown, up to 512 MB; a PDF page allowance of 16 pages per MB synchronously and 64 pages per MB asynchronously. Images JPEG or PNG, at least 128x128 pixels, up to 32 MB. embedding_uncertainty adds a per-dimension uncertainty vector. The response reports usage.input_tokens by content type (video, audio, image, document, text) and usage.truncated; \"Only Marengo 3.5 returns this field.\" Embeddings are lists of doubles.",
+    "sources": [{"ref": "api-create-embeddings-v2"}, {"ref": "api-create-async-embedding-task"}, {"ref": "marengo-3-5"}]
+  },
+  "delivery": {
+    "async_task": {
+      "retention": [
+        {
+          "of": "task",
+          "duration": "P7D",
+          "note": "\"Embeddings created with the asynchronous method are stored for seven days. After this, you must recreate them to obtain the results again.\" The page does not say from when the seven days run."
+        }
+      ]
+    }
+  },
+  "constraints": [
+    {
+      "target": "modalities.input.text",
+      "effect": "unavailable",
+      "when": [{"attr": "operation", "op": "is", "string": "async_invoke"}],
+      "note": "The asynchronous method takes input_type audio, video, document or image; no text input.",
+      "sources": [{"ref": "api-create-async-embedding-task"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "effective_from": "2026-10-15",
+      "source": {"ref": "list-price"},
+      "sources": [
+        {
+          "ref": "plans-allowances-and-overage",
+          "note": "Marengo 3.5 embeddings are measured in tokens, rounded up to the next 1,000 tokens on the total for the billing period."
+        }
+      ],
+      "note": "The Workloads table of the List pricing page (\"Pay-as-you-go rates for usage beyond your plan's included allowances. Overage is available only on the Pro plan.\"). The platform values Workload usage at these rates against the plan's monthly Workload allowance (Plans, allowances, and overage page); the plans and their prices are the site's plans. This is the new billing, which starts on October 15, 2026; legacy billing applies to a plan until it moves, and its rates are not printed on the pricing pages. Tokens are rounded up to the next 1,000 on the billing period's total, not per request (no rule field holds a per-period rounding).",
+      "rules": [
+        {
+          "meter": "video_in",
+          "price": "0.260",
+          "per": 1000000,
+          "note": "Embed Video, Marengo 3.5: \"$0.260/1M tokens\"."
+        },
+        {
+          "meter": "audio_in",
+          "price": "0.065",
+          "per": 1000000,
+          "note": "Embed Audio, Marengo 3.5: \"$0.065/1M tokens\"."
+        },
+        {
+          "meter": "image_in",
+          "price": "0.080",
+          "per": 1000000,
+          "note": "Embed Image, Marengo 3.5: \"$0.080/1M tokens\"."
+        },
+        {"meter": "text_in", "price": "0.200", "per": 1000000, "note": "Embed Text, Marengo 3.5: \"$0.200/1M tokens\"."},
+        {
+          "meter": "document_in",
+          "price": "0.162",
+          "per": 1000000,
+          "note": "Embed Document, Marengo 3.5: \"$0.162/1M tokens\"."
+        }
+      ]
+    }
+  ],
+  "note": "The id is the model_name \"marengo3.5\" of the Embed API v2. \"Marengo 3.5 creates embeddings only. For search, use Marengo 3.0.\" Embeddings are not compatible with Marengo 3.0 embeddings. Configurable dimensions (128, 256, 512) were added on September 30, 2026; the launch note of August 31, 2026 says it \"produces 512-dimensional embeddings\"."
+}

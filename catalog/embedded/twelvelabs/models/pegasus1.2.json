@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "pegasus1.2",
+  "family": "pegasus",
+  "tasks": ["chat"],
+  "display_name": "Pegasus 1.2",
+  "description": "An industry-grade video language model for scalable applications, supporting videos up to one hour long.",
+  "source": {"ref": "introducing-pegasus-1-2"},
+  "sources": [{"ref": "11"}, {"ref": "28"}, {"ref": "pegasus-1-2-to-1-5"}, {"ref": "readme.md"}, {"ref": "2026-8-18"}],
+  "released_at": "2025-02-11",
+  "text": {"max_output_tokens": 4096, "sources": [{"ref": "28"}, {"ref": "pegasus-1-2-to-1-5"}]},
+  "modalities": {"input": ["video", "text"], "output": ["text"]},
+  "video": {"max_input_video_seconds": {"analysis": "3600"}},
+  "structured_output": {"formats": ["json_schema"], "sources": [{"ref": "pegasus-1-2-to-1-5"}]},
+  "conflicts": [
+    {
+      "about": "released_at",
+      "statements": [
+        {"says": "Release note of February 11, 2025: Pegasus 1.2 has been released.", "source": {"ref": "11"}},
+        {"says": "The announcement post is dated Feb 10, 2025.", "source": {"ref": "introducing-pegasus-1-2"}}
+      ],
+      "written": "2025-02-11. Not a disagreement: the release note of February 11, 2025 states the release; the blog post's date (Feb 10, 2025) is when the announcement was posted, not a stated release date."
+    }
+  ],
+  "sites": [],
+  "note": "TwelveLabs' own API no longer serves it: \"The platform now rejects any request that specifies Pegasus 1.2\" (release note of August 18, 2026: \"The /analyze and /analyze/tasks endpoints accept only Pegasus 1.5\")."
+}

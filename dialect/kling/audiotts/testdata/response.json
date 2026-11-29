@@ -1,0 +1,26 @@
+{
+  "code": 0,
+  "message": "SUCCEED",
+  "request_id": "req-1",
+  "data": {
+    "task_id": "task-1",
+    "task_status": "succeed",
+    "task_status_msg": "",
+    "task_result": {
+      "audios": [
+        {
+          "id": "audio-1",
+          "url": "https://p1.a.kwimgs.com/bs2/upload-ylab-stunt/special-effect/output/HB1_PROD_ai_web_46554461/-2878350957757294165/output.mp3",
+          "duration": "4.32"
+        }
+      ]
+    },
+    "final_unit_deduction": "0.5",
+    "final_balance_deduction": {
+      "quota": "0.1",
+      "list_price": "0.2"
+    },
+    "created_at": 1722769557708,
+    "updated_at": 1722769557708
+  }
+}

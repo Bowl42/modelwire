@@ -1,0 +1,47 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {"text": "**Checking the score**\n\nI should search for the final.", "thought": true},
+          {"executableCode": {"language": "PYTHON", "code": "print(2 + 1)"}},
+          {"codeExecutionResult": {"outcome": "OUTCOME_OK", "output": "3\n"}},
+          {"text": "Spain won Euro 2024, defeating England 2-1 in the final. This victory marks Spain's record fourth European Championship title.", "thoughtSignature": "Ct4BAdHtim8x"}
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0,
+      "safetyRatings": [{"category": "HARM_CATEGORY_HATE_SPEECH", "probability": "NEGLIGIBLE"}],
+      "citationMetadata": {"citationSources": [{"startIndex": 0, "endIndex": 40, "uri": "https://example.com/euro"}]},
+      "groundingMetadata": {
+        "webSearchQueries": ["UEFA Euro 2024 winner", "who won euro 2024", ""],
+        "searchEntryPoint": {"renderedContent": "<!-- HTML and CSS for the search widget -->"},
+        "groundingChunks": [
+          {"web": {"uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/1", "title": "aljazeera.com"}},
+          {"web": {"uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/2", "title": "uefa.com"}}
+        ],
+        "groundingSupports": [
+          {"segment": {"partIndex": 3, "startIndex": 0, "endIndex": 85, "text": "Spain won Euro 2024, defeating England 2-1 in the final."}, "groundingChunkIndices": [0]},
+          {"segment": {"partIndex": 3, "startIndex": 86, "endIndex": 210, "text": "This victory marks Spain's record fourth European Championship title."}, "groundingChunkIndices": [0, 1]}
+        ]
+      }
+    },
+    {"content": {"parts": [{"text": "Spain."}], "role": "model"}, "finishReason": "STOP", "index": 1}
+  ],
+  "promptFeedback": {"safetyRatings": [{"category": "HARM_CATEGORY_HARASSMENT", "probability": "NEGLIGIBLE"}]},
+  "usageMetadata": {
+    "promptTokenCount": 1200,
+    "cachedContentTokenCount": 800,
+    "candidatesTokenCount": 64,
+    "toolUsePromptTokenCount": 350,
+    "thoughtsTokenCount": 210,
+    "totalTokenCount": 1824,
+    "promptTokensDetails": [{"modality": "TEXT", "tokenCount": 900}, {"modality": "IMAGE", "tokenCount": 300}],
+    "cacheTokensDetails": [{"modality": "TEXT", "tokenCount": 800}],
+    "toolUsePromptTokensDetails": [{"modality": "TEXT", "tokenCount": 350}],
+    "serviceTier": "priority"
+  },
+  "modelVersion": "gemini-3.6-flash",
+  "responseId": "mF8gaPLGHNmL1MkP3vKF4Q0"
+}

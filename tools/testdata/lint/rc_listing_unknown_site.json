@@ -1,0 +1,17 @@
+{
+  "description": "A model listed on a site the provider does not have (besides one it has).",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "sites": [{"site": "main"}, {"site": "nope"}]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: unknown site nope"]
+}

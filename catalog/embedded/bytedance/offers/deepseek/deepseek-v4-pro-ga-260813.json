@@ -1,0 +1,463 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "deepseek", "id": "deepseek-v4-pro"},
+  "ids": [{"id": "deepseek-v4-pro-ga-260813"}],
+  "source": {"ref": "1330310"},
+  "sources": [
+    {"ref": "1449737"},
+    {"ref": "1956279"},
+    {"ref": "1398933"},
+    {"ref": "1544106"},
+    {"ref": "1494384"},
+    {"ref": "1569618"},
+    {"ref": "2636748"},
+    {"ref": "2665244"},
+    {"ref": "1399517"},
+    {"ref": "1350667"},
+    {"ref": "1544681"},
+    {"ref": "model-list"},
+    {"ref": "deep-thinking"},
+    {"ref": "responses-api-deep-thinking"},
+    {"ref": "context-cache"},
+    {"ref": "model-pricing"},
+    {"ref": "chat-api"},
+    {"ref": "online-inference-flex"},
+    {"ref": "batch-inference"},
+    {"ref": "model-release-announcement"},
+    {"ref": "2655179"}
+  ],
+  "note": "DeepSeek-V4-Pro GA (正式版) on Ark and BytePlus.",
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages"],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "text": {
+    "context_window": 1048576,
+    "max_input_tokens": 1048576,
+    "max_output_tokens": 393216,
+    "max_reasoning_tokens": 131072,
+    "default_output_tokens": 4096,
+    "reasoning": true,
+    "sources": [{"ref": "1330310"}, {"ref": "1956279"}, {"ref": "model-list"}, {"ref": "chat-api"}],
+    "output_fields": [
+      {"dialect": "openai.chat_completions", "field": "max_tokens", "counts": "answer", "default": 4096},
+      {
+        "dialect": "openai.chat_completions",
+        "field": "max_completion_tokens",
+        "counts": "answer_and_reasoning",
+        "max": 65536,
+        "note": "Not with max_tokens; once set, the max_tokens default no longer applies."
+      },
+      {"dialect": "openai.responses", "field": "max_output_tokens", "counts": "answer_and_reasoning"}
+    ],
+    "reasoning_counts_toward_output": false
+  },
+  "thinking": {
+    "control": "ark_thinking",
+    "modes": [
+      {
+        "name": "enabled",
+        "thinks": "yes",
+        "default": true,
+        "note": "thinking.type enabled; a request without thinking thinks."
+      },
+      {"name": "disabled", "thinks": "no", "note": "thinking.type disabled."}
+    ],
+    "levels": [
+      {"name": "none", "thinks": "no", "note": "Turns thinking off."},
+      {"name": "minimal", "thinks": "no", "note": "Turns thinking off."},
+      {"name": "low", "anchor": "low"},
+      {"name": "medium", "treated_as": "low", "note": "Mapped to low."},
+      {"name": "high", "anchor": "high", "default": true},
+      {"name": "xhigh", "treated_as": "high", "note": "Mapped to high."}
+    ],
+    "can_turn_off": true,
+    "carrier": "field",
+    "unlisted": {
+      "gets": "accepted",
+      "of": "level",
+      "source": {
+        "ref": "1449737",
+        "note": "所有支持该字段的模型均接受全部 7 档取值，部分取值将按表中规则自动映射至等效档位 (BytePlus deep-thinking: all models that support this parameter accept all seven values)."
+      }
+    },
+    "source": {
+      "ref": "1449737",
+      "note": "Modes from the per-model thinking.type list; levels from the per-model default and mapping table (the same row on 1956279 for reasoning.effort and on the BytePlus deep-thinking pages). deepseek-v4-pro-ga-260813 and deepseek-v4-flash-ga-260731: default high; none and minimal turn thinking off, medium is mapped to low, xhigh to high."
+    },
+    "note": "All models that take the effort field accept all seven words. The row maps none, minimal, medium and xhigh, gives the default high and maps to low and high; what max does is not stated."
+  },
+  "modalities": {"input": ["text"], "output": ["text"], "sources": [{"ref": "1330310"}, {"ref": "model-list"}]},
+  "tools": {"function": true, "sources": [{"ref": "1330310"}, {"ref": "model-list"}]},
+  "delivery": {"streaming": true, "sources": [{"ref": "1494384"}]},
+  "modes": [
+    {"name": "batch", "select": [{"setting": "project"}]},
+    {"name": "flex", "select": [{"fields": {"service_tier": "flex"}}]}
+  ],
+  "sites": [
+    {
+      "site": "ark",
+      "regions": ["cn-beijing"],
+      "modes": [
+        {
+          "name": "flex",
+          "select": [{"fields": {"service_tier": "flex"}}],
+          "over_limit": "rejected",
+          "billed_by": {"response_field": "service_tier"},
+          "max_wait": {
+            "header": "X-Ark-Max-Wait-Timeout-Ms",
+            "max": "PT20M",
+            "note": "Milliseconds the request may wait on the server for resources."
+          },
+          "note": "Online inference (low priority, 在线推理（低优）): best effort; on the Chat, Responses and Messages APIs, preset and custom online endpoints. Input and output about 50% of the default price, cached input at the default price; implicit cache only, no cache storage fee.",
+          "sources": [{"ref": "2665244"}, {"ref": "1544106"}]
+        },
+        {
+          "name": "batch",
+          "select": [{"endpoint": "batches"}, {"endpoint": "batch/chat/completions", "lifecycle": "deprecated"}],
+          "note": "Batch inference: batch jobs on JSONL files in TOS, or Batch Chat through a batch endpoint (ep-bi-, marked for retirement); the models are those the console offers. The price page prints a batch row for the model.",
+          "sources": [{"ref": "1399517"}, {"ref": "1544106"}]
+        }
+      ],
+      "apis": [
+        {
+          "dialect": "openai.chat_completions",
+          "cache": {"modes": ["automatic"], "sources": [{"ref": "1330310"}, {"ref": "1398933"}]}
+        },
+        {
+          "dialect": "openai.responses",
+          "cache": {
+            "modes": ["automatic", "explicit"],
+            "lifetimes": [
+              {
+                "name": "expire_at",
+                "max": "PT604800S",
+                "default_ttl": "PT259200S",
+                "expiry": "absolute",
+                "field": "expire_at",
+                "note": "UTC Unix seconds, at most creation + 604800 s; default creation + 259200 s; use does not extend it.",
+                "applies_to": ["stored_response"]
+              }
+            ],
+            "sources": [{"ref": "1330310"}, {"ref": "1398933"}]
+          },
+          "tools": {
+            "server": [
+              {
+                "name": "web_search",
+                "types": ["web_search"],
+                "note": "The web content plugin (联网内容插件), activated in the console and billed by its own pricing."
+              },
+              {
+                "name": "knowledge_retrieval",
+                "types": ["knowledge_search"],
+                "note": "Searches a knowledge base of the account."
+              },
+              {"name": "mcp", "types": ["mcp"], "note": "Cloud-deployed and remote MCP servers."}
+            ],
+            "sources": [{"ref": "1330310"}]
+          }
+        },
+        {
+          "dialect": "anthropic.messages",
+          "cache": {"modes": ["automatic"], "sources": [{"ref": "1330310"}, {"ref": "1398933"}]}
+        }
+      ]
+    },
+    {
+      "site": "modelark",
+      "regions": ["ap-southeast-1"],
+      "modes": [
+        {
+          "name": "flex",
+          "select": [{"fields": {"service_tier": "flex"}}],
+          "over_limit": "rejected",
+          "billed_by": {"response_field": "service_tier"},
+          "max_wait": {
+            "header": "X-Ark-Max-Wait-Timeout-Ms",
+            "max": "PT20M",
+            "note": "Milliseconds the request may wait on the server for resources."
+          },
+          "note": "Online inference (Flex): best effort, on the Chat, Responses and Messages APIs, preset and custom online endpoints. Input and output about 50% of Standard, cached input at the Standard price; implicit caching only, no cache storage fee.",
+          "sources": [{"ref": "online-inference-flex"}, {"ref": "model-pricing"}]
+        },
+        {
+          "name": "batch",
+          "select": [{"setting": "project"}, {"endpoint": "batch/chat/completions", "lifecycle": "deprecated"}],
+          "note": "Batch inference: batch jobs on JSONL files in TOS, or Batch Chat through a batch endpoint (ep-bi-, marked for retirement); the models are those the console offers. The price page prints a batch row for the model.",
+          "sources": [{"ref": "batch-inference"}, {"ref": "model-pricing"}]
+        }
+      ],
+      "structured_output": {"available": true, "sources": [{"ref": "model-list"}]},
+      "apis": [
+        {
+          "dialect": "openai.chat_completions",
+          "cache": {"modes": ["automatic"], "sources": [{"ref": "model-list"}, {"ref": "context-cache"}]}
+        },
+        {
+          "dialect": "openai.responses",
+          "cache": {
+            "modes": ["automatic", "explicit"],
+            "lifetimes": [
+              {
+                "name": "expire_at",
+                "max": "PT604800S",
+                "default_ttl": "PT259200S",
+                "expiry": "absolute",
+                "field": "expire_at",
+                "note": "UTC Unix seconds, at most creation + 604800 s; default creation + 259200 s; use does not extend it.",
+                "applies_to": ["stored_response"]
+              }
+            ],
+            "sources": [{"ref": "model-list"}, {"ref": "context-cache"}]
+          },
+          "tools": {
+            "server": [{"name": "mcp", "types": ["mcp"], "note": "Cloud-deployed and remote MCP servers."}],
+            "sources": [{"ref": "model-list"}]
+          }
+        },
+        {
+          "dialect": "anthropic.messages",
+          "cache": {"available": false, "sources": [{"ref": "model-list"}, {"ref": "context-cache"}]}
+        }
+      ],
+      "text": {
+        "reasoning_counts_toward_output": true,
+        "sources": [{"ref": "model-list", "note": "\"Max output includes CoT.\""}]
+      }
+    }
+  ],
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "explicit"],
+    "routing": [{"field": "prompt_cache_key"}],
+    "note": "Implicit cache: a prefix under the minimum is not written. Explicit cache only on the Responses API. Which APIs each site marks is in the site listings.",
+    "sources": [{"ref": "1330310"}, {"ref": "1398933"}, {"ref": "model-list"}, {"ref": "context-cache"}],
+    "by_mode": [
+      {"mode": "automatic", "min_tokens": 2048},
+      {
+        "mode": "explicit",
+        "variant": "prefix",
+        "min_tokens": 256,
+        "note": "Created by a request that only writes the cache (request has cache_creation).",
+        "select": [{"fields": {"caching.type": "enabled"}}],
+        "requires": ["cache_pricing_activated"]
+      },
+      {
+        "mode": "explicit",
+        "variant": "session",
+        "no_minimum": true,
+        "note": "Session cache chained by previous_response_id.",
+        "select": [{"fields": {"caching.type": "enabled"}}],
+        "requires": ["cache_pricing_activated"]
+      }
+    ],
+    "can_turn_off": false
+  },
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"logprobs": true, "top_logprobs": true},
+      "constraints": [
+        {
+          "target": "request_fields.max_completion_tokens",
+          "effect": "not_with",
+          "with": "request_fields.max_tokens",
+          "sources": [{"ref": "1494384"}, {"ref": "chat-api"}]
+        },
+        {
+          "target": "request_fields.frequency_penalty",
+          "effect": "unavailable",
+          "when": [{"attr": "thinking_mode", "op": "is", "string": "enabled"}],
+          "note": "deepseek-v4-pro and deepseek-v4-flash do not take it in thinking mode.",
+          "sources": [{"ref": "1494384"}, {"ref": "chat-api"}]
+        },
+        {
+          "target": "request_fields.presence_penalty",
+          "effect": "unavailable",
+          "when": [{"attr": "thinking_mode", "op": "is", "string": "enabled"}],
+          "note": "deepseek-v4-pro and deepseek-v4-flash do not take it in thinking mode.",
+          "sources": [{"ref": "1494384"}, {"ref": "chat-api"}]
+        },
+        {
+          "target": "request_fields.max_completion_tokens",
+          "effect": "range",
+          "min": "1",
+          "max": "65536",
+          "sources": [{"ref": "1494384"}, {"ref": "chat-api"}]
+        },
+        {
+          "target": "request_fields.stop",
+          "effect": "max_items",
+          "number": "16",
+          "note": "DeepSeek V4 series.",
+          "sources": [{"ref": "1494384"}, {"ref": "chat-api"}]
+        }
+      ],
+      "sources": [{"ref": "1494384"}, {"ref": "chat-api"}]
+    },
+    {
+      "dialect": "openai.responses",
+      "thinking": {
+        "modes": [
+          {
+            "name": "enabled",
+            "thinks": "yes",
+            "default": true,
+            "note": "thinking.type enabled; a request without thinking thinks."
+          },
+          {
+            "name": "disabled",
+            "thinks": "no",
+            "levels": ["minimal"],
+            "note": "thinking.type disabled: reasoning.effort then takes only minimal; any other value is an error."
+          }
+        ],
+        "source": {"ref": "1956279"}
+      },
+      "sources": [{"ref": "1569618"}, {"ref": "1956279"}],
+      "constraints": [
+        {
+          "target": "request_fields.stream",
+          "effect": "unavailable",
+          "when": [{"attr": "request", "op": "has", "string": "cache_creation"}],
+          "note": "A prefix cache cannot be created with stream true.",
+          "sources": [{"ref": "1398933"}, {"ref": "context-cache"}]
+        }
+      ]
+    },
+    {
+      "dialect": "anthropic.messages",
+      "unknown": ["thinking.levels"],
+      "note": "The effort tables cover reasoning_effort (Chat) and reasoning.effort (Responses) only; output_config.effort on the Messages API is not stated for this model.",
+      "constraints": [
+        {
+          "target": "request_fields.stop_sequences",
+          "effect": "max_items",
+          "number": "16",
+          "note": "DeepSeek V4 series.",
+          "sources": [{"ref": "2655179"}]
+        }
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "site": "ark",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入(非音频)"},
+            {"meter": "audio_in", "per": 1000000, "label": "输入(音频)"},
+            {"meter": "cache_storage_token_hours", "per": 1000000, "label": "缓存存储"},
+            {"meter": "cache_read", "per": 1000000, "label": "缓存命中(非音频)"},
+            {"meter": "cache_read_audio", "per": 1000000, "label": "缓存命中(音频)"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [{"mode": null, "cells": ["9.00", null, "0.017", "0.30", null, "27.00"]}]
+        },
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入(非音频)"},
+            {"meter": "audio_in", "per": 1000000, "label": "输入(音频)"},
+            {"meter": "cache_read", "per": 1000000, "label": "缓存命中(非音频)"},
+            {"meter": "cache_read_audio", "per": 1000000, "label": "缓存命中(音频)"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [{"mode": "flex", "cells": ["4.50", null, "0.30", null, "13.50"]}]
+        },
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入(非音频)"},
+            {"meter": "audio_in", "per": 1000000, "label": "输入(音频)"},
+            {"meter": "cache_read", "per": 1000000, "label": "缓存命中(非音频)"},
+            {"meter": "cache_read_audio", "per": 1000000, "label": "缓存命中(音频)"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [{"mode": "batch", "cells": ["4.50", null, "0.30", null, "13.50"]}]
+        }
+      ],
+      "storage_billing": [
+        {
+          "meter": "cache_storage_token_hours",
+          "period": "clock_hour",
+          "basis": "unstated",
+          "note": "Per natural clock hour; the billing rules page bills the most tokens stored in the hour, the context cache page the tokens newly cached in the hour (see conflicts)."
+        }
+      ],
+      "source": {"ref": "1544106"},
+      "note": "The price page names the rows deepseek-v4-pro 正式版 (GA); the model list links deepseek-v4-pro-ga-260813 to deepseek-v4-pro-ga. A printed - is unpriced."
+    },
+    {
+      "site": "modelark",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "cache_read", "per": 1000000, "label": "Cached input"},
+            {"meter": "cache_storage_token_hours", "per": 1000000, "label": "Cache storage"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [{"mode": null, "cells": ["1.32", "0.044", "0.0083", "3.96"]}]
+        },
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "cache_read", "per": 1000000, "label": "Cached input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [{"mode": "flex", "cells": ["0.66", "0.044", "1.98"]}]
+        },
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "cache_read", "per": 1000000, "label": "Cached input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [{"mode": "batch", "cells": ["0.66", "0.044", "1.98"]}]
+        }
+      ],
+      "source": {"ref": "model-pricing"},
+      "note": "Prompt-length condition: not applicable."
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "prices",
+      "detail": "What a clock hour of explicit cache storage bills on Ark.",
+      "statements": [
+        {
+          "says": "Cache storage is billed hourly, on the most tokens stored in each natural hour (基于每个自然小时内存储的最大 token 数).",
+          "source": {"ref": "1544681"}
+        },
+        {
+          "says": "Newly added cache tokens are charged storage per natural-hour billing period (新增缓存 Token 按自然小时账期收取存储费); only each turn's new cache content counts toward that hour.",
+          "source": {"ref": "1398933"}
+        }
+      ],
+      "written": "Neither: storage_billing basis is unstated."
+    }
+  ],
+  "constraints": [
+    {
+      "target": "cache.modes.explicit",
+      "effect": "unavailable",
+      "when": [{"attr": "mode", "op": "is", "string": "flex"}],
+      "note": "Flex supports implicit cache only.",
+      "sources": [{"ref": "2665244"}, {"ref": "online-inference-flex"}]
+    },
+    {
+      "target": "modes.flex",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "batch_deployment_id"}],
+      "note": "Not on batch inference endpoints (ep-bi-).",
+      "sources": [{"ref": "2665244"}, {"ref": "online-inference-flex"}]
+    }
+  ]
+}

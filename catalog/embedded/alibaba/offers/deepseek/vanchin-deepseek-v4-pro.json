@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "deepseek", "id": "deepseek-v4-pro"},
+  "operator": "vanchin",
+  "ids": [{"id": "vanchin/deepseek-v4-pro"}],
+  "dialects": ["openai.chat_completions"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（每百万Token） 思维链+回答"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["12", "24"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "zh-model-studio-model-pricing"}
+}

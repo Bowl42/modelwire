@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "image-01",
+  "family": "image-01",
+  "display_name": "image-01",
+  "description": "Text-to-image and image-to-image generation with fine-grained detail.",
+  "tasks": ["image_generation", "image_edit"],
+  "source": {"ref": "image-generation-t2i.md"},
+  "sources": [
+    {"ref": "image-generation-t2i.md"},
+    {"ref": "image-generation-i2i.md"},
+    {"ref": "models-intro.md"},
+    {"ref": "platform.minimax.io-docs-pricing-overview.md"},
+    {"ref": "platform.minimax.cn-docs-pricing-overview.md"},
+    {"ref": "release-notes-models.md"},
+    {"ref": "apis.md"}
+  ],
+  "dialects": ["minimax.image"],
+  "modalities": {"input": ["text", "image"], "output": ["image"]},
+  "image": {
+    "outputs": [
+      {"aspect_ratio": "1:1", "size": "1024x1024"},
+      {"aspect_ratio": "16:9", "size": "1280x720"},
+      {"aspect_ratio": "4:3", "size": "1152x864"},
+      {"aspect_ratio": "3:2", "size": "1248x832"},
+      {"aspect_ratio": "2:3", "size": "832x1248"},
+      {"aspect_ratio": "3:4", "size": "864x1152"},
+      {"aspect_ratio": "9:16", "size": "720x1280"},
+      {"aspect_ratio": "21:9", "size": "1344x576"}
+    ],
+    "max_prompt_characters": 1500,
+    "note": "POST /v1/image_generation (legacy API). n 1 to 9; url (valid 24 hours) or base64; seed; prompt_optimizer default false. Image-to-image takes subject_reference.",
+    "output_size_rule": {
+      "multiple_of_px": 8,
+      "note": "width and height (set together) in [512, 2048], divisible by 8; image-01 only; aspect_ratio takes priority when both are given."
+    }
+  },
+  "parameters": [
+    {"name": "aspect_ratio", "values": ["1:1", "16:9", "4:3", "3:2", "2:3", "3:4", "9:16", "21:9"], "default": "1:1"}
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "rules": [{"meter": "images_out", "price": "0.0035", "per": 1}],
+      "note": "Legacy model table, per image.",
+      "source": {"ref": "platform.minimax.io-docs-pricing-overview.md"}
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "rules": [{"meter": "images_out", "price": "0.025", "per": 1}],
+      "note": "元/张.",
+      "source": {"ref": "platform.minimax.cn-docs-pricing-overview.md"}
+    }
+  ],
+  "released_at": "2025-02-15"
+}

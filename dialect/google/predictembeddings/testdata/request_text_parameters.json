@@ -1,0 +1,9 @@
+{
+  "instances": [
+    { "content": "TEXT"}
+  ],
+  "parameters": {
+    "autoTruncate": false,
+    "outputDimensionality": 256
+  }
+}

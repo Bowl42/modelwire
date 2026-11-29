@@ -1,0 +1,792 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen-flash",
+  "family": "qwen",
+  "display_name": "qwen-flash",
+  "tasks": ["chat"],
+  "description": "The Qwen3 Flash model offers a powerful fusion of thinking and non-thinking modes with dynamic in-conversation switching, excelling in complex reasoning while showing significant gains in instruction following and text comprehension. It supports a 1M context length and is billed on a tiered model corresponding to context usage. This model version is functionally equivalent to the snapshot model qwen-flash-2025-07-28.",
+  "source": {"ref": "en-model-studio-qwen-flash"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen-flash"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions", "anthropic.messages", "dashscope.text_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {
+      "site": "cn",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    },
+    {
+      "site": "cn",
+      "regions": ["us-east-1"],
+      "scopes": ["global", "us"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    },
+    {
+      "site": "cn",
+      "regions": ["eu-central-1"],
+      "scopes": ["global"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    },
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {
+      "site": "intl",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    },
+    {
+      "site": "intl",
+      "regions": ["us-east-1"],
+      "scopes": ["global", "us"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    },
+    {
+      "site": "intl",
+      "regions": ["eu-central-1"],
+      "scopes": ["global"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    }
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1"],
+  "scopes": ["global", "international", "us"],
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": true, "server": [{"name": "web_search", "types": ["web_search"]}]},
+  "structured_output": {"available": true},
+  "conversation": {"assistant_prefill": true},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1024,
+    "max_breakpoints": 4,
+    "lookback_blocks": 20,
+    "breakpoint_fields": ["cache_control"],
+    "sources": [{"ref": "context-cache"}],
+    "lifetimes": [{"name": "ephemeral", "ttl": "PT5M", "default": true, "expiry": "sliding"}]
+  },
+  "text": {"context_window": 1000000, "max_input_tokens": 997952, "max_output_tokens": 32768, "reasoning": true},
+  "thinking": {
+    "control": "dashscope_thinking",
+    "source": {"ref": "deep-thinking"},
+    "modes": [{"name": "thinking", "thinks": "yes"}, {"name": "non_thinking", "thinks": "no", "default": true}],
+    "can_turn_off": true
+  },
+  "modes": [
+    {
+      "name": "batch_file",
+      "select": [{"endpoint": "/compatible-mode/v1/batches"}],
+      "window": {"field": "completion_window", "min": "PT24H", "max": "PT336H"},
+      "limits": {"max_requests": 50000, "max_file_size": "500 MB", "max_line_size": "6 MB", "single_model": true},
+      "note": "OpenAI-compatible Batch (file input): JSONL files; the batch and context-cache discounts never apply together.",
+      "sources": [{"ref": "batch-interfaces-compatible-with-openai"}]
+    },
+    {
+      "name": "batch_chat",
+      "select": [{"endpoint": "batch_chat"}],
+      "note": "Batch Chat (China (Beijing)): synchronous; the server holds the connection up to 3600 s.",
+      "sources": [{"ref": "openai-compatible-batch-chat"}]
+    }
+  ],
+  "constraints": [
+    {
+      "target": "modes.batch_file",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "not_in", "strings": ["ap-southeast-1", "cn-beijing"]}]
+    },
+    {
+      "target": "modes.batch_chat",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "cn-beijing"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["0.15", "1.5", "0.03", "0.075", "0.75", "0.188", "0.015", "0.15", "1.5"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "128000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.6", "6", "0.12", "0.3", "3", "0.75", "0.06", "0.6", "6"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["1.2", "12", "0.24", "0.6", "6", "1.5", "0.12", "1.2", "12"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.367", "2.936", "0.073", "0.183", "1.468", "0.462", "0.037"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["0.367", "2.936", "0.073", null, null, null, null]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "256000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["1.835", "14.678", "0.367", "0.917", "7.339", "2.297", "0.183"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["1.2", "12", "0.24", null, null, "1.5", "0.12"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["1.2", "12", "0.24", null, null, "1.5", "0.12"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["1.835", "14.678", "0.367", null, null, null, null]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.15", "1.5", "0.03", "0.188", "0.015"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.15", "1.5", "0.03", "0.188", "0.015"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "128000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.6", "6", "0.12", "0.75", "0.06"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.6", "6", "0.12", "0.75", "0.06"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen-flash"},
+      "adjustments": [
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}],
+          "note": "Batch Chat: limited-time 50% off the real-time price on the official website."
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch File)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch File)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["0.022", "0.216", "0.005", "0.011", "0.108", "0.028", "0.002", "0.022", "0.216"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "128000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch File)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch File)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["0.087", "0.861", "0.018", "0.043", "0.43", "0.109", "0.009", "0.087", "0.861"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch File)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch File)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["0.173", "1.721", "0.035", "0.086", "0.86", "0.216", "0.017", "0.173", "1.721"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch File)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch File)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.05", "0.4", "0.01", "0.025", "0.2", "0.063", "0.005"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["0.05", "0.4", "0.01", null, null, null, null]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "256000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch File)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch File)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.25", "2", "0.05", "0.125", "1", "0.313", "0.025"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.173", "1.721", "0.035", null, null, "0.216", "0.017"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.173", "1.721", "0.035", null, null, "0.216", "0.017"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["0.25", "2", "0.05", null, null, null, null]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.022", "0.216", "0.005", "0.028", "0.002"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.022", "0.216", "0.005", "0.028", "0.002"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "128000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.087", "0.861", "0.018", "0.109", "0.009"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.087", "0.861", "0.018", "0.109", "0.009"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen-flash"},
+      "adjustments": [
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}],
+          "note": "Batch Chat: limited-time 50% off the real-time price on the official website."
+        }
+      ]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "qwen-api-via-openai-chat-completions"}]
+    }
+  ]
+}

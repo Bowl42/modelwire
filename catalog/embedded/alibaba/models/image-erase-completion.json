@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "image-erase-completion",
+  "family": "vision-tools",
+  "display_name": "image-erase-completion",
+  "tasks": ["image_edit"],
+  "description": "Image erasure and completion tool removing specified elements (people, objects, text, watermarks) while preserving backgrounds using computer vision and AIGC inpainting techniques.",
+  "source": {"ref": "en-model-studio-image-erase-completion"},
+  "sources": [
+    {"ref": "zh-model-studio-image-erase-completion"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "image-erase-completion-api-reference"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image2image"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "modalities": {"input": ["image"], "output": ["image"]},
+  "request_fields": {"input.image_url": true, "input.mask_url": true, "input.foreground_url": true}
+}

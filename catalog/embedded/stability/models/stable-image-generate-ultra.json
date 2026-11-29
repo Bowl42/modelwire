@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "stable-image/generate/ultra",
+  "family": "stable-image",
+  "tasks": ["image_generation"],
+  "display_name": "Stable Image Ultra",
+  "description": "Our most advanced text to image generation service, Stable Image Ultra creates the highest quality images with unprecedented prompt understanding. Made from the most advanced models, including Stable Diffusion 3.5.",
+  "source": {"ref": "stable-image-ultra"},
+  "sources": [{"ref": "release-notes"}, {"ref": "pricing"}],
+  "released_at": "2024-06-05",
+  "modalities": {"input": ["text", "image"], "output": ["image"]},
+  "image": {
+    "max_prompt_characters": 10000,
+    "input_formats": ["image/jpeg", "image/png", "image/webp"],
+    "input_edge_px": {"max": "16384"},
+    "max_request_size": "10 MiB",
+    "outputs": [
+      {"aspect_ratio": "21:9", "resolution": "1MP", "formats": ["jpeg", "png", "webp"]},
+      {"aspect_ratio": "16:9", "resolution": "1MP", "formats": ["jpeg", "png", "webp"]},
+      {"aspect_ratio": "3:2", "resolution": "1MP", "formats": ["jpeg", "png", "webp"]},
+      {"aspect_ratio": "5:4", "resolution": "1MP", "formats": ["jpeg", "png", "webp"]},
+      {"aspect_ratio": "1:1", "resolution": "1MP", "formats": ["jpeg", "png", "webp"]},
+      {"aspect_ratio": "4:5", "resolution": "1MP", "formats": ["jpeg", "png", "webp"]},
+      {"aspect_ratio": "2:3", "resolution": "1MP", "formats": ["jpeg", "png", "webp"]},
+      {"aspect_ratio": "9:16", "resolution": "1MP", "formats": ["jpeg", "png", "webp"]},
+      {"aspect_ratio": "9:21", "resolution": "1MP", "formats": ["jpeg", "png", "webp"]}
+    ]
+  }
+}

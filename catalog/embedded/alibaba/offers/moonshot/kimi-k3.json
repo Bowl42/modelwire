@@ -1,0 +1,125 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "moonshot", "id": "kimi-k3"},
+  "ids": [{"id": "kimi-k3"}],
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "cn", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["us-east-1"], "scopes": ["international"]},
+    {"site": "cn", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["cn-hongkong"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["global", "international"]},
+    {"site": "intl", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-hongkong"], "scopes": ["global"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1", "ap-northeast-1", "cn-hongkong"],
+  "scopes": ["global", "international"],
+  "text": {
+    "context_window": 1048576,
+    "max_input_tokens": 1048576,
+    "max_output_tokens": 1048576,
+    "max_reasoning_tokens": 1048576
+  },
+  "text_modes": [
+    {
+      "mode": "thinking",
+      "limits": {"max_input_tokens": 1048576, "max_output_tokens": 1048576},
+      "note": "Limits in thinking mode."
+    }
+  ],
+  "modalities": {"input": ["text", "image"], "output": ["text"]},
+  "tools": {"function": true},
+  "structured_output": {"available": true},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1024,
+    "max_breakpoints": 4,
+    "lookback_blocks": 20,
+    "breakpoint_fields": ["cache_control"],
+    "sources": [{"ref": "context-cache"}],
+    "lifetimes": [{"name": "ephemeral", "ttl": "PT5M", "default": true, "expiry": "sliding"}]
+  },
+  "conversation": {"assistant_prefill": true},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["20", "100", "2"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["21.875", "109.376", "2.188"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["20", "100", "2"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["20", "100", "2"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["20", "100", "2"]}
+          ]
+        }
+      ],
+      "source": {"ref": "kimi-k3"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {"meter": "text_out", "per": 1000000, "label": "Output unit price (per million tokens)"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["2.827", "14.133"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {"meter": "text_out", "per": 1000000, "label": "Output unit price (per million tokens)"}
+          ],
+          "rows": [
+            {"region": "eu-central-1", "scope": "global", "cells": ["2.827", "14.133"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["2.827", "14.133"]},
+            {"region": "us-east-1", "scope": "international", "cells": ["3", "15"]},
+            {"region": "cn-hongkong", "scope": "global", "cells": ["2.827", "14.133"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["2.827", "14.133"]},
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["3", "15"]}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "kimi-k3"},
+  "sources": [{"ref": "en-model-studio-model-pricing"}, {"ref": "zh-model-studio-model-pricing"}]
+}

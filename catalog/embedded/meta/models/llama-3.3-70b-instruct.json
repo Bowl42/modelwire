@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "Llama-3.3-70B-Instruct",
+  "family": "llama-3.3",
+  "tasks": ["chat"],
+  "display_name": "Llama 3.3 70B Instruct",
+  "description": "The Llama 3.3 instruction tuned text only model is optimized for multilingual dialogue use cases and outperforms many of the available open source and closed chat models on common industry benchmarks.",
+  "source": {"ref": "llama3_3-model_card.md"},
+  "sources": [{"ref": "readme.md"}],
+  "knowledge_cutoff": "2023-12",
+  "open_weights": true,
+  "license": "Llama 3.3 Community License Agreement",
+  "parameter_count": {"total": "70B"},
+  "text": {"context_window": 128000},
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {
+    "function": true,
+    "parallel": true,
+    "client": [
+      {
+        "name": "web_search",
+        "types": ["brave_search"],
+        "note": "Built-in tool turned on in the system prompt (Environment: ipython, Tools: brave_search); the model emits brave_search.call(query=...) and the executor runs it."
+      }
+    ],
+    "sources": [{"ref": "llama3_3-prompt_format.md"}]
+  },
+  "conflicts": [
+    {
+      "about": "released_at",
+      "statements": [
+        {"says": "Model Release Date: 70B Instruct: December 6, 2024.", "source": {"ref": "llama3_3-model_card.md"}},
+        {"says": "Llama 3.3 (70B): launch date 12/04/2024.", "source": {"ref": "readme.md"}}
+      ],
+      "written": "Neither: the model card (December 6, 2024) and the repository README (12/04/2024) give different dates for the same model; released_at is not written."
+    }
+  ]
+}

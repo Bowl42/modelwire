@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "pixtral-large-2411",
+  "family": "pixtral",
+  "tasks": ["chat"],
+  "display_name": "Pixtral Large",
+  "description": "Our first frontier-class multimodal model released November 2024.",
+  "source": {"ref": "pixtral-large-24-11.md"},
+  "sources": [
+    {"ref": "pixtral-large-instruct-2411"},
+    {"ref": "pixtral-large"},
+    {"ref": "changelogs.md"},
+    {"ref": "models.md"}
+  ],
+  "released_at": "2024-11-18",
+  "open_weights": true,
+  "license": "Mistral Research License (MRL)",
+  "parameter_count": {"total": "124B"},
+  "text": {"context_window": 128000},
+  "modalities": {"input": ["text", "image"], "output": ["text"]},
+  "tools": {"function": true},
+  "structured_output": {
+    "formats": ["json_object", "json_schema"],
+    "sources": [{"ref": "pixtral-large-24-11.md"}, {"ref": "structured-output.md"}]
+  },
+  "note": "Open weights: Pixtral-Large-Instruct-2411, built on top of Mistral-Large-Instruct-2407; a 123B multimodal decoder and a 1B parameter vision encoder. The release post adds the Mistral Commercial License for commercial use."
+}

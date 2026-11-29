@@ -1,0 +1,22 @@
+{
+  "description": "The same output field of one dialect listed twice.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "text": {
+        "output_fields": [
+          {"dialect": "openai.chat_completions", "field": "max_tokens", "counts": "answer"},
+          {"dialect": "openai.chat_completions", "field": "max_tokens", "counts": "answer_and_reasoning"}
+        ]
+      }
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: output field max_tokens on openai.chat_completions twice"]
+}

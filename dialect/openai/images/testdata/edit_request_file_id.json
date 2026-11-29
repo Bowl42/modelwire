@@ -1,0 +1,14 @@
+{
+  "images": [
+    {
+      "file_id": "file-abc123"
+    }
+  ],
+  "prompt": "Replace the background with a snowy mountain scene",
+  "mask": {
+    "file_id": "file-mask123"
+  },
+  "model": "gpt-image-1.5",
+  "output_compression": 100,
+  "output_format": "png"
+}

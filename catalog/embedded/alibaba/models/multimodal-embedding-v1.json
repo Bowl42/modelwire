@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "multimodal-embedding-v1",
+  "family": "multimodal-embedding",
+  "display_name": "multimodal-embedding-v1",
+  "tasks": ["embedding"],
+  "description": "Multimodal vector model developed by Tongyi Lab based on pre-trained multimodal foundation models. Generates high-dimensional continuous vectors from text, image, or video inputs for downstream tasks including search, classification, and content moderation.",
+  "source": {"ref": "en-model-studio-multimodal-embedding-v1"},
+  "sources": [
+    {"ref": "zh-model-studio-multimodal-embedding-v1"},
+    {"ref": "en-model-studio-multimodal-embedding-api-reference"},
+    {"ref": "zh-model-studio-multimodal-embedding-api-reference"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "dialects": ["dashscope.multimodal_embedding"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}, {"site": "intl", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "lifecycle": "stable",
+  "modalities": {"input": ["text", "image", "video"]},
+  "embedding": {
+    "dimensions": {"values": [1024], "default": 1024},
+    "max_input_tokens": 512,
+    "max_inputs": 20,
+    "max_parts": {"image": 1, "video": 1, "text": 20},
+    "sources": [
+      {"ref": "en-model-studio-multimodal-embedding-api-reference"},
+      {"ref": "zh-model-studio-multimodal-embedding-api-reference"}
+    ]
+  },
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "rules": [
+        {
+          "meter": ["text_in", "image_in", "video_in"],
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Pricing page: \"Free trial\", free quota \"No token quota limit\"; multimodal embedding API page: \"Free\"."
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"},
+      "sources": [{"ref": "en-model-studio-multimodal-embedding-api-reference"}]
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）: 文本"},
+            {"meter": ["image_in", "video_in"], "per": 1000000, "label": "输入单价（每百万Token）: 图片/视频"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.7", "0.9"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ]
+}

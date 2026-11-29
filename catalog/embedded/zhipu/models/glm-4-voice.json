@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-4-voice",
+  "family": "glm-4-voice",
+  "display_name": "GLM-4-Voice",
+  "description": "智谱首个端到端语音模型: understands and generates Chinese and English speech; emotion, tone, speed and dialect on instruction.",
+  "tasks": ["chat", "speech_to_speech"],
+  "source": {"ref": "glm-4-voice"},
+  "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "start-pricing"}],
+  "dialects": ["openai.chat_completions", "zhipu.chat_async"],
+  "sites": [{"site": "cn"}],
+  "text": {
+    "max_output_tokens": 4096,
+    "default_output_tokens": 1024,
+    "sources": [{"ref": "glm-4-voice"}, {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}],
+    "as_published": {"context_window": "8K"}
+  },
+  "modalities": {"input": ["text", "audio"], "output": ["text", "audio"]},
+  "audio": {
+    "max_input_duration": "PT10M",
+    "input_formats": [{"value": "wav", "format": "wav"}, {"value": "mp3", "format": "mp3"}],
+    "note": "Audio as base64.",
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}],
+    "tokens_per_second": "12.5",
+    "tokens_rounding": "ceil"
+  },
+  "recommended_sampling": {"temperature": "0.8", "top_p": "0.6"},
+  "watermark": {
+    "marks": [
+      {"name": "explicit", "default": true, "opt_out": "account"},
+      {"name": "implicit", "default": true, "opt_out": "account"}
+    ],
+    "note": "watermark_enabled true (default): an explicit AI watermark and an implicit digital watermark. false turns both off, only for customers who signed the disclaimer (个人中心-安全管理-去水印管理).",
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+  },
+  "constraints": [
+    {
+      "target": "parameters.watermark_enabled",
+      "effect": "not_value",
+      "value": "false",
+      "when": [{"attr": "account", "op": "lacks", "string": "watermark_removal_approved"}],
+      "note": "false is only for customers who signed the disclaimer.",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+    }
+  ],
+  "parameters": [{"name": "watermark_enabled", "values": ["true", "false"], "default": "true"}],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "rules": [{"meter": ["text_in", "audio_in", "text_out", "audio_out"], "price": "80", "per": 1000000}]
+    }
+  ]
+}

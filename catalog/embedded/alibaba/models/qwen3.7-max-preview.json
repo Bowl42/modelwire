@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3.7-max-preview",
+  "family": "qwen3.7",
+  "display_name": "qwen3.7-max-preview",
+  "tasks": ["chat"],
+  "description": "The Max model, the largest and most capable variant in the Qwen3.7 series, is available as a preview and supports only thinking mode, offering a pure text‑only interface for experimentation. It is primarily optimized for general‑purpose conversational use cases, such as knowledge‑based question answering, instruction following, and creative writing.",
+  "source": {"ref": "en-model-studio-qwen3-7-max"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-7-max"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "preview",
+  "dialects": ["openai.chat_completions", "openai.responses", "dashscope.multimodal_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": true, "server": [{"name": "web_search", "types": ["web_search"]}]},
+  "structured_output": {"available": true},
+  "conversation": {"assistant_prefill": true},
+  "cache": {"available": false},
+  "text": {"context_window": 1000000, "max_input_tokens": 991808, "max_output_tokens": 131072, "reasoning": true},
+  "text_modes": [
+    {
+      "mode": "thinking",
+      "limits": {"max_input_tokens": 983616, "max_output_tokens": 131072},
+      "note": "Limits in thinking mode."
+    }
+  ],
+  "thinking": {
+    "control": "dashscope_thinking",
+    "source": {"ref": "deep-thinking"},
+    "modes": [{"name": "thinking", "thinks": "yes", "default": true}],
+    "can_turn_off": false
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["12", "36"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen3-7-max"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["2.5", "7.5"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen3-7-max"}
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "qwen-api-via-openai-chat-completions"}]
+    }
+  ]
+}

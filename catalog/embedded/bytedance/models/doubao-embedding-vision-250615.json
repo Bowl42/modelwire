@@ -1,0 +1,87 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "doubao-embedding-vision-250615",
+  "family": "doubao-embedding-vision",
+  "display_name": "Doubao Embedding Vision (250615)",
+  "description": "Doubao-embedding-vision 多模态向量化模型: text, images and video in one unified vector representation, for text-to-image, image-to-image and mixed search.",
+  "tasks": ["embedding"],
+  "source": {"ref": "1330310"},
+  "sources": [
+    {"ref": "multimodal-vectorization-api.md"},
+    {"ref": "vectorization.md"},
+    {"ref": "1544106"},
+    {"ref": "1350667"}
+  ],
+  "dialects": ["ark.multimodal_embeddings"],
+  "sites": [{"site": "ark"}],
+  "regions": ["cn-beijing"],
+  "lifecycle": "deprecated",
+  "dates": {"announced_at": "2026-09-22T10:00:00+08:00", "end_of_sale_at": "2026-09-24T10:00:00+08:00"},
+  "migration": {
+    "suggested": ["doubao-embedding-vision-251215"],
+    "automatic": [
+      {
+        "outcome": "not_forced",
+        "note": "到期未迁移，系统替换模型: 不强制切换. embedding 模型仅有 EOM 阶段，不涉及 EOS 阶段: existing endpoints keep working."
+      }
+    ],
+    "sources": [{"ref": "1350667"}]
+  },
+  "modalities": {"input": ["text", "image", "video"]},
+  "text": {"as_published": {"context_window": "128K"}, "sources": [{"ref": "1330310"}]},
+  "image": {
+    "input_tokens_rule": {
+      "pixels_per_token": 784,
+      "max": 1312,
+      "rounding": "unstated",
+      "usage_field": "usage.prompt_tokens_details.image_tokens",
+      "sources": [{"ref": "vectorization.md"}, {"ref": "1544106"}]
+    }
+  },
+  "video": {
+    "max_input_size": "50 MB",
+    "input_formats": ["mp4", "avi", "mov"],
+    "note": "格式：.mp4、.avi、.mov，视频格式需小写; 暂不支持对视频文件中的音频信息进行理解. No custom frame sampling (from 251215 only). 单视频 token 用量范围在[10K, 80K]; 帧图像会被等比例压缩至 [128 token, 640 token].",
+    "sources": [{"ref": "multimodal-vectorization-api.md"}, {"ref": "vectorization.md"}],
+    "input_tokens_per_video": {"as_published": {"min": "10K", "max": "80K"}},
+    "input_tokens_per_frame": {"min": "128", "max": "640"}
+  },
+  "embedding": {
+    "dimensions": {"values": [1024, 2048], "default": 2048, "note": "最高向量维度 2048 支持1024降维使用."},
+    "vector_types": ["float", "sparse"],
+    "packings": ["json", "base64"],
+    "note": "Sparse vectors only for pure text input. No multi-vector output and no instructions field (251215 and later only). Unlimited mixed video, text and image inputs.",
+    "sources": [{"ref": "multimodal-vectorization-api.md"}, {"ref": "vectorization.md"}, {"ref": "1330310"}]
+  },
+  "parameters": [
+    {"name": "sparse_embedding", "input": "json", "note": "{type: disabled (default) | enabled}; pure text input only."}
+  ],
+  "constraints": [
+    {
+      "target": "request_fields.multi_embedding",
+      "effect": "unavailable",
+      "note": "多向量 (Multi Embedding)：从 doubao-embedding-vision-251215 版本起支持.",
+      "sources": [{"ref": "vectorization.md"}]
+    },
+    {
+      "target": "request_fields.instructions",
+      "effect": "unavailable",
+      "note": "仅 doubao-embedding-vision-251215 及后续版本支持 instructions 字段.",
+      "sources": [{"ref": "vectorization.md"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "ark",
+      "currency": "CNY",
+      "source": {"ref": "1544106"},
+      "rules": [
+        {"meter": "text_in", "price": "0.70", "per": 1000000},
+        {"meter": "image_in", "price": "1.80", "per": 1000000},
+        {"meter": "video_in", "unpriced": true, "note": "The table has only 文本输入 and 图片输入 columns.", "per": 1000000}
+      ],
+      "note": "Priced under the row doubao-embedding-vision: 费用 = 文本输入 tokens × 文本输入单价 + 图片输入 tokens × 图片输入单价 = 文本输入 tokens × 文本输入单价+ min((width × height)/784，1312 ) × 图片输入单价. Tied to the row: The model list's 向量化能力 table links the id doubao-embedding-vision-250615 (即将下线) to model/detail?Id=doubao-embedding-vision (https://ark.volcengine.com/region:cn-beijing/model/detail?Id=doubao-embedding-vision).",
+      "sources": [{"ref": "1330310"}]
+    }
+  ]
+}

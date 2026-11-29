@@ -1,0 +1,11 @@
+{
+    "model": "fun-asr",
+    "input": {
+        "file_urls": [
+            "{YOUR_AUDIO_URL}"
+        ]
+    },
+    "parameters": {
+        "channel_id": [0]
+    }
+}

@@ -1,0 +1,246 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "anthropic", "id": "claude-mythos-5"},
+  "ids": [
+    {
+      "id": "anthropic.claude-mythos-5",
+      "inference_geo": "in_region",
+      "endpoints": ["mantle_anthropic"],
+      "regions": ["us-east-1"]
+    }
+  ],
+  "source": {"ref": "model-card-anthropic-claude-mythos-5.html"},
+  "sources": [
+    {"ref": "pricing"},
+    {"ref": "prompt-caching.html"},
+    {"ref": "claude-messages-adaptive-thinking.html"},
+    {"ref": "structured-output.html"}
+  ],
+  "released_at": "2026-06-09",
+  "dates": {"retires_not_before": "2027-06-09"},
+  "dialects": ["anthropic.messages"],
+  "regions": ["us-east-1"],
+  "inference_geos": {
+    "values": ["in_region"],
+    "source": {"ref": "model-card-anthropic-claude-mythos-5.html"},
+    "note": "The model is served in-Region only, under its bare id."
+  },
+  "modalities": {"input": ["image", "text"], "output": ["text"]},
+  "text": {"context_window": 1000000, "max_output_tokens": 128000, "reasoning": true},
+  "thinking": {
+    "control": "anthropic_thinking",
+    "modes": [{"name": "adaptive", "thinks": "dynamic", "default": true}],
+    "levels": [
+      {"name": "low"},
+      {"name": "medium"},
+      {
+        "name": "high",
+        "default": true,
+        "note": "The effort table marks high as the default on most models and medium as the default on Claude Opus 5.5 and Claude Haiku 5.5 only."
+      },
+      {"name": "xhigh"},
+      {"name": "max"}
+    ],
+    "display": [{"name": "summarized", "shows": "summary"}, {"name": "omitted", "shows": "nothing", "default": true}],
+    "can_turn_off": false,
+    "unsupported": [
+      {
+        "word": "enabled",
+        "of": "mode",
+        "response": "error",
+        "note": "The thinking configuration table: a 400 error (ValidationException)."
+      },
+      {
+        "word": "between_tools",
+        "of": "mode",
+        "response": "error",
+        "note": "The thinking configuration table: a 400 error (ValidationException)."
+      },
+      {
+        "word": "disabled",
+        "of": "mode",
+        "response": "error",
+        "note": "The thinking configuration table: a 400 error (ValidationException)."
+      }
+    ],
+    "source": {
+      "ref": "claude-messages-adaptive-thinking.html",
+      "note": "Modes and the 400 errors from the thinking configuration table; levels and defaults from the card's Reasoning line and the effort table; prefix and account binding and which blocks are read from the preserved thinking page."
+    },
+    "note": "The card says only that effort is configurable; the levels are the effort table's, which names this model for xhigh and max."
+  },
+  "request_fields": {"temperature": true, "top_p": true, "top_k": false},
+  "structured_output": {
+    "formats": ["json_schema"],
+    "schema_limits": {
+      "pattern_lookaround": false,
+      "recursion": false,
+      "additional_properties": "false_only",
+      "max_optional_parameters_per_schema": 12,
+      "max_union_type_parameters_per_schema": 16
+    },
+    "grammar_cache": "PT24H",
+    "sources": [{"ref": "structured-output.html"}],
+    "keywords": {
+      "type": true,
+      "enum": true,
+      "const": true,
+      "anyOf": true,
+      "allOf": true,
+      "$ref": true,
+      "$defs": true,
+      "definitions": true,
+      "format": true,
+      "pattern": true,
+      "minItems": true
+    }
+  },
+  "watermark": {"available": false},
+  "cache": {
+    "available": true,
+    "modes": ["breakpoints"],
+    "min_tokens": 512,
+    "max_breakpoints": 4,
+    "breakpoint_fields": ["system", "messages", "tools"],
+    "lifetimes": [{"name": "5m", "ttl": "PT5M", "default": true}, {"name": "1h", "ttl": "PT1H"}]
+  },
+  "delivery": {"streaming": true},
+  "rejected_headers": [
+    {
+      "name": "anthropic-beta",
+      "value": "server-side-fallback-2026-07-01",
+      "note": "The page calls it a beta flag that is not supported on Amazon Bedrock and returns a 400 error; on InvokeModel and Converse beta flags go in the body's anthropic_beta list.",
+      "sources": [{"ref": "claude-messages-fallback-credit.html"}]
+    }
+  ],
+  "token_count_api": true,
+  "constraints": [
+    {
+      "target": "request_fields.temperature",
+      "effect": "default_only",
+      "default": "1",
+      "note": "temperature must be 1.0 or unset."
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "range",
+      "min": "0.99",
+      "note": "top_p must be at least 0.99 and below 1.0, or unset.",
+      "max": "1",
+      "max_exclusive": true
+    },
+    {
+      "target": "structured_output.keywords.minItems",
+      "effect": "range",
+      "min": "0",
+      "max": "1",
+      "note": "Array minItems: only values 0 and 1.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.minimum",
+      "effect": "unavailable",
+      "note": "Not supported; a schema with unsupported features returns 400.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.maximum",
+      "effect": "unavailable",
+      "note": "Not supported; a schema with unsupported features returns 400.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.multipleOf",
+      "effect": "unavailable",
+      "note": "Not supported; a schema with unsupported features returns 400.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.minLength",
+      "effect": "unavailable",
+      "note": "Not supported; a schema with unsupported features returns 400.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.maxLength",
+      "effect": "unavailable",
+      "note": "Not supported; a schema with unsupported features returns 400.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.default",
+      "effect": "not_enforced",
+      "note": "Accepted but not enforced: constrained decoding does not insert the default value; the model uses it only as a hint. A property with a default stays optional unless listed in required.",
+      "sources": [{"ref": "structured-output.html"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "Global cross-Region inference, and geo and in-Region inference, as the pricing page's two tables for Anthropic models state them per source Region; Regions the page has no value for are unpriced. The pricing page lists no batch prices for this model (N/A).",
+      "rules": [
+        {
+          "meter": "text_in",
+          "price": "11.00",
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is", "string": "in_region"},
+            {"attr": "region", "op": "is", "string": "us-east-1"}
+          ]
+        },
+        {
+          "meter": "text_out",
+          "price": "55.00",
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is", "string": "in_region"},
+            {"attr": "region", "op": "is", "string": "us-east-1"}
+          ]
+        },
+        {
+          "meter": "cache_write_5m",
+          "price": "13.75",
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is", "string": "in_region"},
+            {"attr": "region", "op": "is", "string": "us-east-1"}
+          ]
+        },
+        {
+          "meter": "cache_write_1h",
+          "price": "22.00",
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is", "string": "in_region"},
+            {"attr": "region", "op": "is", "string": "us-east-1"}
+          ]
+        },
+        {
+          "meter": "cache_read",
+          "price": "1.10",
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is", "string": "in_region"},
+            {"attr": "region", "op": "is", "string": "us-east-1"}
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "Offered and billed through AWS Marketplace; charges appear under the model provider. The account's data retention mode must be set to provider_data_share (Data Retention API) to use the model. Access to Claude Mythos models is gated and requires approval; access on Bedrock is requested through the Anthropic account team.",
+  "access": "restricted",
+  "conflicts": [
+    {
+      "about": "lifecycle",
+      "statements": [
+        {"says": "Model lifecycle: Active.", "source": {"ref": "model-card-anthropic-claude-mythos-5.html"}},
+        {
+          "says": "Non-GA Models: Access to Claude Mythos models is gated and requires approval. Contact your Anthropic account team to request access on Bedrock.",
+          "source": {"ref": "pricing"}
+        }
+      ],
+      "written": "Neither: the card's Bedrock lifecycle state is Active, while the pricing page lists the model under Non-GA Models; no page gives a stage that settles it, so no lifecycle is written. Access is written as restricted, as the pricing page says it is gated."
+    }
+  ]
+}

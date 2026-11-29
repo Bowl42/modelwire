@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../schema/sources.schema.json",
+  "sources": {
+    "api_reference-overview.md": {
+      "url": "https://openrouter.ai/docs/api_reference/overview.md",
+      "verified_at": "2026-11-18T14:00:00Z"
+    },
+    "app-attribution.md": {
+      "url": "https://openrouter.ai/docs/app-attribution.md",
+      "verified_at": "2026-11-18T14:00:00Z"
+    },
+    "authentication.md": {
+      "url": "https://openrouter.ai/docs/api_reference/authentication.md",
+      "verified_at": "2026-11-18T14:00:00Z"
+    },
+    "byok.md": {"url": "https://openrouter.ai/docs/guides/overview/auth/byok.md", "verified_at": "2026-11-18T14:00:00Z"},
+    "compatibility.md": {
+      "url": "https://openrouter.ai/docs/guides/features/compatibility.md",
+      "verified_at": "2026-11-18T14:00:00Z"
+    },
+    "embeddings-models": {
+      "url": "https://openrouter.ai/api/v1/embeddings/models",
+      "verified_at": "2026-11-20T03:08:03Z"
+    },
+    "embeddings.md": {
+      "url": "https://openrouter.ai/docs/api_reference/embeddings.md",
+      "verified_at": "2026-11-20T03:08:36Z"
+    },
+    "faq.md": {"url": "https://openrouter.ai/docs/faq.md", "verified_at": "2026-11-18T14:00:00Z"},
+    "model-fallbacks.md": {
+      "url": "https://openrouter.ai/docs/guides/routing/model-fallbacks.md",
+      "verified_at": "2026-11-18T14:00:00Z"
+    },
+    "model-variants-overview.md": {
+      "url": "https://openrouter.ai/docs/guides/routing/model-variants/overview.md",
+      "verified_at": "2026-11-18T14:00:00Z"
+    },
+    "models": {"url": "https://openrouter.ai/api/v1/models", "verified_at": "2026-11-18T14:00:00Z"},
+    "openapi.json": {"url": "https://openrouter.ai/openapi.json", "verified_at": "2026-11-20T03:08:02Z"},
+    "provider-selection.md": {
+      "url": "https://openrouter.ai/docs/guides/routing/provider-selection.md",
+      "verified_at": "2026-11-18T14:00:00Z"
+    },
+    "responses-overview.md": {
+      "url": "https://openrouter.ai/docs/api_reference/responses/overview.md",
+      "verified_at": "2026-11-18T14:00:00Z"
+    },
+    "stt.md": {
+      "url": "https://openrouter.ai/docs/guides/overview/multimodal/stt.md",
+      "verified_at": "2026-11-20T03:08:36Z"
+    },
+    "tts.md": {
+      "url": "https://openrouter.ai/docs/guides/overview/multimodal/tts.md",
+      "verified_at": "2026-11-20T03:08:36Z"
+    },
+    "videos.md": {"url": "https://openrouter.ai/docs/api_reference/videos.md", "verified_at": "2026-11-18T14:00:00Z"}
+  }
+}

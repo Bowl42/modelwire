@@ -1,0 +1,35 @@
+{
+  "description": "A thinking control the registry lacks.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "thinking": {
+        "control": "no_such_control",
+        "levels": [
+          {
+            "name": "low"
+          }
+        ],
+        "source": {
+          "ref": "docs"
+        }
+      }
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: unknown thinking control no_such_control"
+  ]
+}

@@ -1,0 +1,427 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "deepseek-v4-pro",
+  "family": "deepseek-v4",
+  "display_name": "DeepSeek-V4-Pro",
+  "description": "DeepSeek V4 flagship: 1.6T total / 49B active parameters, 1M context, with thinking and non-thinking modes.",
+  "versioning": "moving",
+  "versions": [
+    {"label": "DeepSeek-V4-Pro-Preview", "released_at": "2026-04-24", "source": {"ref": "news260424"}},
+    {
+      "label": "DeepSeek-V4-Pro-0813",
+      "released_at": "2026-08-13",
+      "current": true,
+      "note": "GA release; API calling method unchanged.",
+      "source": {"ref": "news260813"}
+    }
+  ],
+  "source": {"ref": "api-docs.deepseek.com-quick_start-pricing"},
+  "sources": [
+    {"ref": "updates"},
+    {"ref": "news260424"},
+    {"ref": "news260813"},
+    {"ref": "news260910"},
+    {"ref": "list-models"},
+    {"ref": "thinking_mode"},
+    {"ref": "anthropic_api"},
+    {"ref": "responses_api"},
+    {"ref": "tool_calls"},
+    {"ref": "json_mode"},
+    {"ref": "zh-cn-quick_start-pricing"}
+  ],
+  "released_at": "2026-04-24",
+  "open_weights": true,
+  "parameter_count": {"total": "1.6T", "active": "49B"},
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages", "openai.completions"],
+  "text": {
+    "context_window": 1048576,
+    "max_output_tokens": 393216,
+    "reasoning": true,
+    "shared_context_budget": true,
+    "sources": [
+      {"ref": "list-models"},
+      {"ref": "create-chat-completion"},
+      {"ref": "create-message"},
+      {"ref": "api-docs.deepseek.com-quick_start-pricing"}
+    ],
+    "when": [
+      {
+        "when": [{"attr": "thinking_mode", "op": "is", "string": "disabled"}],
+        "as_published": {"default_output_tokens": "8K"}
+      },
+      {
+        "when": [{"attr": "thinking_mode", "op": "is", "string": "enabled"}],
+        "as_published": {"default_output_tokens": "64K"}
+      },
+      {
+        "when": [
+          {"attr": "thinking_mode", "op": "is", "string": "enabled"},
+          {"attr": "thinking_level", "op": "is", "string": "max"}
+        ],
+        "as_published": {"default_output_tokens": "128K"}
+      }
+    ]
+  },
+  "thinking": {
+    "control": "deepseek_thinking",
+    "modes": [{"name": "enabled", "thinks": "yes", "default": true}, {"name": "disabled", "thinks": "no"}],
+    "levels": [
+      {
+        "name": "none",
+        "thinks": "no",
+        "note": "Turns thinking off: reasoning_effort none (Chat Completions), output_config.effort none (Messages, unless thinking.type enables thinking), reasoning.effort none (Responses)."
+      },
+      {"name": "low", "anchor": "low", "aliases": [{"word": "minimal"}]},
+      {"name": "high", "anchor": "high", "default": true, "aliases": [{"word": "medium"}, {"word": "xhigh"}]},
+      {
+        "name": "max",
+        "anchor": "max",
+        "aliases": [
+          {
+            "word": "ultra",
+            "dialects": ["anthropic.messages"],
+            "note": "Listed in the Messages reference and the thinking guide's mapping table; the Chat Completions and Responses references list only minimal, medium and xhigh."
+          }
+        ]
+      }
+    ],
+    "can_turn_off": true,
+    "carrier": "field",
+    "replay": {
+      "field": "reasoning_content",
+      "rules": [
+        {
+          "send": "ignored",
+          "note": "Without tools in the request, earlier reasoning_content need not be sent back; if sent, it is ignored and not concatenated into the context."
+        },
+        {
+          "send": "required",
+          "on_missing": "error",
+          "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+          "note": "With tools in the request, the reasoning_content of all previous turns must be sent back, also for turns without a tool call, and is concatenated into the context; otherwise the API returns 400."
+        }
+      ],
+      "source": {"ref": "thinking_mode"}
+    },
+    "note": "Thinking is on by default with effort high. Chat Completions: thinking.type (enabled, disabled) switches it and takes precedence; without it the mode follows reasoning_effort; with neither, thinking is on. Messages: thinking.type (adaptive is treated as enabled; budget_tokens is ignored) takes precedence over output_config.effort. Responses: reasoning.effort; summary is accepted but no summary is generated. The chain of thought comes back in reasoning_content beside content (Chat Completions), in thinking blocks (Messages) or reasoning items (Responses).",
+    "source": {"ref": "thinking_mode"}
+  },
+  "modalities": {
+    "input": ["text"],
+    "output": ["text"],
+    "sources": [{"ref": "list-models"}, {"ref": "api-docs.deepseek.com-quick_start-pricing"}]
+  },
+  "tools": {
+    "function": true,
+    "choice": true,
+    "forced_choice": true,
+    "parallel": true,
+    "strict_default": false,
+    "server": [
+      {
+        "name": "web_search",
+        "types": ["web_search", "web_search_20250305"],
+        "note": "Responses API: web_search runs on the server, adds the results to the context and continues (deepseek-v4-pro only; ignored with deepseek-flash). Messages API: the Anthropic web_search_20250305 tool with max_uses; usage.server_tool_use counts web_search_requests and tool_search. Not charged; only tokens."
+      }
+    ],
+    "client": [
+      {
+        "name": "apply_patch",
+        "types": ["apply_patch"],
+        "note": "Responses API only: {\"type\": \"custom\", \"name\": \"apply_patch\"} is the one custom tool accepted."
+      }
+    ],
+    "sources": [
+      {"ref": "tool_calls"},
+      {"ref": "create-chat-completion"},
+      {"ref": "responses_api"},
+      {"ref": "anthropic_api"}
+    ]
+  },
+  "structured_output": {
+    "formats": ["json_object"],
+    "sources": [{"ref": "json_mode"}, {"ref": "create-chat-completion"}]
+  },
+  "conversation": {
+    "system": true,
+    "mid_system": true,
+    "assistant_prefill": true,
+    "sources": [{"ref": "tool_calls"}, {"ref": "list-models"}, {"ref": "chat_prefix_completion"}]
+  },
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "note": "Context caching on disk, on by default for every account, best-effort. Cache prefix units are persisted at the end of the user input and of the model output of each request, on common prefixes detected across requests, and at fixed token intervals in long inputs or outputs; a later request hits only by fully matching a unit. Construction takes seconds; unused caches are cleared, usually within a few hours to a few days. user_id isolates the cache per end user. cache_control (Messages) is ignored and prompt_cache_key / prompt_cache_retention (Responses) are not supported; Messages cache_creation_input_tokens is always 0. Usage reports prompt_cache_hit_tokens and prompt_cache_miss_tokens.",
+    "sources": [{"ref": "kv_cache"}, {"ref": "anthropic_api"}, {"ref": "responses_api"}, {"ref": "rate_limit"}]
+  },
+  "request_fields": {
+    "logprobs": true,
+    "top_logprobs": true,
+    "stop": true,
+    "temperature": true,
+    "top_p": true,
+    "presence_penalty": true,
+    "frequency_penalty": true
+  },
+  "parameters": [
+    {
+      "name": "user_id",
+      "input": "text",
+      "note": "Distinguishes the caller's end users for content safety, KV cache isolation and scheduling isolation (for accounts with raised concurrency, also per-user_id concurrency). ASCII letters, digits, underscores and hyphens recommended; at most 512 bytes UTF-8. Chat Completions: top-level user_id; Messages: metadata.user_id; Responses: user."
+    },
+    {
+      "name": "safety_check",
+      "input": "json",
+      "note": "DeepSeek extension in all three APIs: {\"level\": \"high\"} turns on basic risk control, reviewing input and output (images included); low, or leaving it out, gives the default checks; another level returns 400. A refused response ends with finish_reason content_filter, stop_reason refusal or incomplete_details.reason content_filter. Safety review tokens are billed as output (safety_tokens in usage). Without the web tools, tool_choice must be auto or none. Public-facing services should enable it."
+    },
+    {
+      "name": "title",
+      "input": "json",
+      "note": "DeepSeek extension: {\"enabled\": true} makes the response carry a short conversation title (message.title, top-level title, or in the last chunk / final event); the response waits up to 5 seconds for it. Not billed."
+    }
+  ],
+  "constraints": [
+    {
+      "target": "request_fields.temperature",
+      "effect": "ignored",
+      "when": [{"attr": "thinking_mode", "op": "is", "string": "enabled"}],
+      "note": "Not supported in thinking mode; setting it raises no error but has no effect. The Messages reference says temperature is fixed at 1.0 in thinking mode.",
+      "sources": [{"ref": "thinking_mode"}]
+    },
+    {
+      "target": "request_fields.presence_penalty",
+      "effect": "ignored",
+      "when": [{"attr": "thinking_mode", "op": "is", "string": "enabled"}],
+      "note": "Not supported in thinking mode; setting it raises no error but has no effect.",
+      "sources": [{"ref": "thinking_mode"}]
+    },
+    {
+      "target": "request_fields.frequency_penalty",
+      "effect": "ignored",
+      "when": [{"attr": "thinking_mode", "op": "is", "string": "enabled"}],
+      "note": "Not supported in thinking mode; setting it raises no error but has no effect.",
+      "sources": [{"ref": "thinking_mode"}]
+    },
+    {
+      "target": "request_fields.presence_penalty",
+      "effect": "ignored",
+      "note": "No longer supported: it does not take effect.",
+      "sources": [{"ref": "create-chat-completion"}]
+    },
+    {
+      "target": "request_fields.frequency_penalty",
+      "effect": "ignored",
+      "note": "No longer supported: it does not take effect.",
+      "sources": [{"ref": "create-chat-completion"}]
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "ignored",
+      "when": [{"attr": "thinking_mode", "op": "is", "string": "enabled"}],
+      "note": "In thinking mode the value passed is ignored: fixed at 0.95 when tool calling is enabled, otherwise 1.0. tool_choice none disables tool calling even when tools is provided.",
+      "sources": [{"ref": "thinking_mode"}]
+    },
+    {
+      "target": "tools.forced_choice",
+      "effect": "unavailable",
+      "when": [
+        {"attr": "thinking_mode", "op": "is", "string": "enabled"},
+        {"attr": "dialect", "op": "in", "strings": ["openai.chat_completions", "anthropic.messages"]}
+      ],
+      "note": "Chat Completions: required and named tool_choice return 400 in thinking mode (with the web tools declared, required is treated as auto). Messages: tool (named) returns 400 in thinking mode; any returns 400 when only client tools are declared and is treated as auto when a server tool is declared.",
+      "sources": [{"ref": "create-chat-completion"}, {"ref": "anthropic_api"}]
+    },
+    {
+      "target": "conversation.assistant_prefill",
+      "effect": "unavailable",
+      "when": [{"attr": "dialect", "op": "is", "string": "openai.responses"}],
+      "note": "The Responses API does not support continuing a reply; an input ending with an assistant message or reasoning item returns 400 there with the web tools.",
+      "sources": [{"ref": "web_tools"}]
+    },
+    {
+      "target": "conversation.assistant_prefill",
+      "effect": "unavailable",
+      "when": [
+        {"attr": "dialect", "op": "is", "string": "openai.chat_completions"},
+        {"attr": "endpoint", "op": "is_not", "string": "beta"}
+      ],
+      "note": "Chat Prefix Completion needs the beta base URL.",
+      "sources": [{"ref": "chat_prefix_completion"}]
+    },
+    {
+      "target": "model",
+      "effect": "unavailable",
+      "when": [
+        {"attr": "dialect", "op": "is", "string": "openai.completions"},
+        {"attr": "thinking_mode", "op": "is", "string": "enabled"}
+      ],
+      "note": "FIM completion works in non-thinking mode only; its max tokens is 4K.",
+      "sources": [{"ref": "api-docs.deepseek.com-quick_start-pricing"}, {"ref": "fim_completion"}]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "anthropic.messages",
+      "thinking": {
+        "replay": {
+          "rules": [
+            {"send": "ignored"},
+            {
+              "send": "required",
+              "on_missing": "recovered_or_error",
+              "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+              "note": "Preserve and pass back the assistant's complete content array, thinking and tool-use blocks included. Omitted thinking may be recovered from the tool-call ids; if recovery is required but fails, the request returns 400. The input signature is not validated."
+            }
+          ],
+          "source": {"ref": "anthropic_api"}
+        },
+        "unsupported": [
+          {
+            "word": "redacted_thinking",
+            "of": "mode",
+            "response": "unstated",
+            "note": "redacted_thinking content blocks are not supported.",
+            "sources": [{"ref": "anthropic_api"}]
+          }
+        ]
+      },
+      "note": "system_prompt_update leading-only: only the system prompt at the start of the conversation takes effect; later system messages are not treated as system prompt updates. Images are not processed: they are replaced with the text [Unsupported Image].",
+      "unknown": ["conversation.mid_system"]
+    },
+    {
+      "dialect": "openai.responses",
+      "thinking": {
+        "replay": {
+          "rules": [
+            {
+              "send": "used",
+              "note": "Reasoning input items: plain-text content is merged into the adjacent assistant message; summary and encrypted_content are not supported."
+            }
+          ],
+          "source": {"ref": "responses_api"}
+        }
+      },
+      "note": "developer messages are treated as user with deepseek-v4-pro."
+    },
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "create-chat-completion"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["time"],
+          "columns": [
+            {"meter": "cache_read", "per": 1000000, "label": "1M INPUT TOKENS (CACHE HIT)"},
+            {"meter": "text_in", "per": 1000000, "label": "1M INPUT TOKENS (CACHE MISS)"},
+            {"meter": "text_out", "per": 1000000, "label": "1M OUTPUT TOKENS"}
+          ],
+          "rows": [
+            {"time": {"op": "within", "window": "peak_utc"}, "cells": ["0.044", "1.32", "3.96"]},
+            {"time": null, "cells": ["0.022", "0.66", "1.98"]}
+          ],
+          "effective_from": "2026-09-10T04:00:00Z"
+        }
+      ],
+      "rules": [
+        {
+          "meter": "text_in",
+          "factor": "1",
+          "of": "cache_read",
+          "when": [{"attr": "outcome", "op": "is", "string": "rejected_by_review"}],
+          "effective_from": "2026-09-10T04:00:00Z",
+          "note": "With safety_check high, an input that does not pass the review returns 400 and its input tokens are still billed, at the cache hit price."
+        },
+        {
+          "meter": "text_in",
+          "factor": "1",
+          "of": "cache_read",
+          "when": [
+            {"attr": "outcome", "op": "is", "string": "rejected_by_review"},
+            {"attr": "time", "op": "within", "window": "peak_utc"}
+          ],
+          "effective_from": "2026-09-10T04:00:00Z"
+        }
+      ],
+      "source": {"ref": "api-docs.deepseek.com-quick_start-pricing"},
+      "sources": [{"ref": "safety"}, {"ref": "news260910"}],
+      "note": "Off-peak prices are half the peak prices; peak hours (window peak_utc) are Monday to Friday excluding Chinese public holidays, all other hours, weekends and those holidays in full, are off-peak. Expense = tokens x price. Images are converted to tokens (at most 1024 per image) billed with the text tokens. Safety review tokens are billed as output; tokens consumed before a refusal are billed. New prices from 2026-09-10 04:00 UTC."
+    },
+    {
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["time"],
+          "columns": [
+            {"meter": "cache_read", "per": 1000000, "label": "百万tokens输入（缓存命中）"},
+            {"meter": "text_in", "per": 1000000, "label": "百万tokens输入（缓存未命中）"},
+            {"meter": "text_out", "per": 1000000, "label": "百万tokens输出"}
+          ],
+          "rows": [
+            {"time": {"op": "within", "window": "peak_beijing"}, "cells": ["0.30", "9.0", "27.0"]},
+            {"time": null, "cells": ["0.15", "4.5", "13.5"]}
+          ],
+          "effective_from": "2026-09-10T04:00:00Z"
+        }
+      ],
+      "rules": [
+        {
+          "meter": "text_in",
+          "factor": "1",
+          "of": "cache_read",
+          "when": [{"attr": "outcome", "op": "is", "string": "rejected_by_review"}],
+          "effective_from": "2026-09-10T04:00:00Z",
+          "note": "With safety_check high, an input that does not pass the review returns 400 and its input tokens are still billed, at the cache hit price."
+        },
+        {
+          "meter": "text_in",
+          "factor": "1",
+          "of": "cache_read",
+          "when": [
+            {"attr": "outcome", "op": "is", "string": "rejected_by_review"},
+            {"attr": "time", "op": "within", "window": "peak_beijing"}
+          ],
+          "effective_from": "2026-09-10T04:00:00Z"
+        }
+      ],
+      "source": {"ref": "zh-cn-quick_start-pricing"},
+      "sources": [{"ref": "safety"}, {"ref": "news260910"}],
+      "note": "Off-peak prices are half the peak prices; peak hours (window peak_beijing) are Monday to Friday excluding Chinese public holidays, all other hours, weekends and those holidays in full, are off-peak. Expense = tokens x price. Images are converted to tokens (at most 1024 per image) billed with the text tokens. Safety review tokens are billed as output; tokens consumed before a refusal are billed. New prices from 2026-09-10 04:00 UTC."
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "versions",
+      "statements": [
+        {
+          "says": "We're phasing out V4-Pro. Starting at 04:00 UTC on Sept 14, 2026, all deepseek-v4-pro requests will route to V4.1-Flash at V4.1-Flash rates. This will continue until V4.1-Pro launches.",
+          "source": {"ref": "news260910"}
+        },
+        {
+          "says": "In response to user demand, we have decided to continue providing API services for DeepSeek V4 Pro after September 14, 2026, with the billing method remaining unchanged.",
+          "source": {"ref": "updates"}
+        }
+      ],
+      "written": "The later change-log entry, which revokes the September notice itself: \"we have decided to continue providing API services for DeepSeek V4 Pro after September 14, 2026, with the billing method remaining unchanged\"."
+    },
+    {
+      "about": "apis.anthropic.messages.conversation.mid_system",
+      "statements": [
+        {
+          "says": "The Anthropic API (/messages) and the Responses API support inserting tool call messages mid-conversation, and also support inserting system messages mid-conversation.",
+          "source": {"ref": "tool_calls"}
+        },
+        {
+          "says": "deepseek-v4-pro: api_capabilities.anthropic_messages.system_prompt_update leading-only: only the system prompt at the start of the conversation takes effect; system messages appearing later in the history are not treated as system prompt updates.",
+          "source": {"ref": "list-models"}
+        }
+      ],
+      "written": "Neither: the guide says the Anthropic API supports inserting system messages mid-conversation, the model list gives this model system_prompt_update leading-only, and no page says which governs; mid_system is unknown on the Anthropic API."
+    }
+  ],
+  "note": "Served under the moving id deepseek-v4-pro; open weights (huggingface.co/collections/deepseek-ai/deepseek-v4). No retirement date is given. Chat Prefix Completion and FIM completion (non-thinking mode only, max 4K tokens) are Beta. max_tokens takes 1 to 384K (393216). The Messages endpoint caps values above the model limit, and for certain main-agent requests from Claude Code or OpenCode in thinking mode may raise the effective max_tokens above the requested value."
+}

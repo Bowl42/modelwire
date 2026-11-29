@@ -1,0 +1,63 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "tongyi-xiaomi-analysis-pro",
+  "family": "tongyi-xiaomi",
+  "display_name": "tongyi-xiaomi-analysis-pro",
+  "tasks": ["chat"],
+  "source": {"ref": "tongyi-xiaomi-analysis-pro"},
+  "sources": [{"ref": "en-model-studio-model-pricing"}, {"ref": "zh-model-studio-model-pricing"}],
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": false},
+  "structured_output": {"available": false},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1024,
+    "max_breakpoints": 4,
+    "lookback_blocks": 20,
+    "breakpoint_fields": ["cache_control"],
+    "sources": [{"ref": "context-cache"}],
+    "lifetimes": [{"name": "ephemeral", "ttl": "PT5M", "default": true, "expiry": "sliding"}]
+  },
+  "text": {"context_window": 32768, "max_input_tokens": 28672, "max_output_tokens": 4096},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["1", "2.7", "0.2"]}]
+        }
+      ],
+      "source": {"ref": "tongyi-xiaomi-analysis-pro"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out", "cache_read"]
+        }
+      ]
+    }
+  ]
+}

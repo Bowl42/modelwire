@@ -1,0 +1,9 @@
+{
+  "input_type": "image",
+  "model_name": "marengo3.0",
+  "image": {
+    "media_source": {
+      "asset_id": "68f4ddaf8aaa60d33df0e803"
+    }
+  }
+}

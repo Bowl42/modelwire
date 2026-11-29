@@ -1,0 +1,19 @@
+{
+  "contents": [
+    {
+      "type": "prompt",
+      "text": "Using the dog in @dog as a reference, generate a 3D animated character poster. Preserve its fur color and appearance, with warm lighting and a simple background."
+    },
+    {
+      "type": "refer_image",
+      "url": "https://p1-kling.klingai.com/kcdn/cdn-kcdn112452/kling-qa-test/dog.png",
+      "id": "dog"
+    }
+  ],
+  "settings": {
+    "result_type": "single",
+    "n": 1,
+    "resolution": "2k",
+    "aspect_ratio": "1:1"
+  }
+}

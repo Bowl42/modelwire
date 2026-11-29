@@ -1,0 +1,96 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "doubao-embedding-vision-251215",
+  "family": "doubao-embedding-vision",
+  "display_name": "Doubao Embedding Vision (251215)",
+  "description": "Doubao-embedding-vision 多模态向量化模型: text, images and video in one unified vector representation, for text-to-image, image-to-image and mixed search.",
+  "tasks": ["embedding"],
+  "source": {"ref": "1330310"},
+  "sources": [
+    {"ref": "multimodal-vectorization-api.md"},
+    {"ref": "vectorization.md"},
+    {"ref": "1544106"},
+    {"ref": "1350667"}
+  ],
+  "dialects": ["ark.multimodal_embeddings"],
+  "sites": [{"site": "ark"}],
+  "regions": ["cn-beijing"],
+  "modalities": {"input": ["text", "image", "video"]},
+  "text": {"as_published": {"context_window": "128K"}, "sources": [{"ref": "1330310"}]},
+  "image": {
+    "input_tokens_rule": {
+      "pixels_per_token": 784,
+      "max": 1312,
+      "rounding": "unstated",
+      "usage_field": "usage.prompt_tokens_details.image_tokens",
+      "sources": [{"ref": "vectorization.md"}, {"ref": "1544106"}]
+    }
+  },
+  "video": {
+    "max_input_size": "50 MB",
+    "input_formats": ["mp4", "avi", "mov"],
+    "note": "格式：.mp4、.avi、.mov，视频格式需小写; 暂不支持对视频文件中的音频信息进行理解. Custom frame sampling (fps [0.2, 5], max_video_tokens [10240, 204800], min_frame_tokens [16, 128], max_frame_tokens [128, 640], min_frames [5, 16]) from 251215. 单视频 token 用量范围在[10K, 80K]; 帧图像会被等比例压缩至 [128 token, 640 token].",
+    "sources": [{"ref": "multimodal-vectorization-api.md"}, {"ref": "vectorization.md"}],
+    "input_tokens_per_video": {"as_published": {"min": "10K", "max": "80K"}},
+    "input_tokens_per_frame": {"min": "128", "max": "640"}
+  },
+  "embedding": {
+    "dimensions": {
+      "values": [1024, 2048],
+      "default": 2048,
+      "note": "最高向量维度 2048 支持1024降维使用; dimensions applies to the dense vector (data.embedding)."
+    },
+    "vector_types": ["float", "sparse"],
+    "packings": ["json", "base64"],
+    "instructions": {
+      "note": "推理提示词，用户传入时直接使用，未传入时按输入模态生成默认值; 仅 doubao-embedding-vision-251215 及后续版本支持 instructions 字段."
+    },
+    "note": "Sparse vectors (sparse_embedding.type enabled) only for pure text input. Unlimited mixed video, text and image inputs (不限数量的视频、文本和图片混合).",
+    "sources": [{"ref": "multimodal-vectorization-api.md"}, {"ref": "vectorization.md"}, {"ref": "1330310"}],
+    "multi_vector": {
+      "compressions": ["blosc2", "zstd"],
+      "note": "multi_embedding type enabled: data.multi_embedding holds token-level vectors as a 2-D fp16 array, or with compression a base64 string of the compressed bytes; no compression: not compressed. Columns follow dimensions.",
+      "source": {"ref": "multimodal-vectorization-api.md"}
+    }
+  },
+  "parameters": [
+    {
+      "name": "multi_embedding",
+      "input": "json",
+      "note": "{type: disabled (default) | enabled, compression: blosc2 | zstd}; not an empty object."
+    },
+    {"name": "sparse_embedding", "input": "json", "note": "{type: disabled (default) | enabled}; pure text input only."},
+    {"name": "instructions", "input": "text"}
+  ],
+  "conflicts": [
+    {
+      "about": "embedding.fuses_parts",
+      "detail": "Whether a request with several inputs gets one vector or one per input.",
+      "statements": [
+        {
+          "says": "data object 向量化结果: 向量化结果列表，与 input 中的元素一一对应; every example with a video, an image and a text returns one data object.",
+          "source": {"ref": "multimodal-vectorization-api.md"}
+        },
+        {
+          "says": "它能将文本、图片以及视频等混合输入内容转换为统一的向量表示; the response example's data is one object.",
+          "source": {"ref": "vectorization.md"}
+        }
+      ],
+      "written": "Neither page says plainly which holds on Ark: fuses_parts and records_per_input are left out."
+    }
+  ],
+  "prices": [
+    {
+      "site": "ark",
+      "currency": "CNY",
+      "source": {"ref": "1544106"},
+      "rules": [
+        {"meter": "text_in", "price": "0.70", "per": 1000000},
+        {"meter": "image_in", "price": "1.80", "per": 1000000},
+        {"meter": "video_in", "unpriced": true, "note": "The table has only 文本输入 and 图片输入 columns.", "per": 1000000}
+      ],
+      "note": "Priced under the row doubao-embedding-vision: 费用 = 文本输入 tokens × 文本输入单价 + 图片输入 tokens × 图片输入单价 = 文本输入 tokens × 文本输入单价+ min((width × height)/784，1312 ) × 图片输入单价. Tied to the row: The model list's 向量化能力 table links the id doubao-embedding-vision-251215 to model/detail?Id=doubao-embedding-vision (https://ark.volcengine.com/region:cn-beijing/model/detail?Id=doubao-embedding-vision).",
+      "sources": [{"ref": "1330310"}]
+    }
+  ]
+}

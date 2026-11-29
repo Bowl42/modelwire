@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "skylark-embedding-vision-250328",
+  "family": "skylark-embedding-vision",
+  "display_name": "Skylark Embedding Vision (250328)",
+  "description": "Skylark-embedding-vision multimodal embedding model developed by BytePlus: text, images and videos into unified vector representations for text-to-image, image-to-image and text-image hybrid search.",
+  "tasks": ["embedding"],
+  "source": {"ref": "model-list"},
+  "sources": [
+    {"ref": "multimodal-vectorization-api"},
+    {"ref": "vectorization"},
+    {"ref": "model-pricing"},
+    {"ref": "model-deprecation-notice"}
+  ],
+  "dialects": ["ark.multimodal_embeddings"],
+  "regions": ["ap-southeast-1"],
+  "sites": [{"site": "modelark", "regions": ["ap-southeast-1"]}],
+  "lifecycle": "deprecated",
+  "dates": {"announced_at": "2025-11-17", "end_of_sale_at": "2025-11-24"},
+  "migration": {
+    "suggested": ["skylark-embedding-vision-250615"],
+    "automatic": [{"outcome": "not_forced", "note": "Automated Replacement: Not deactivated."}],
+    "sources": [{"ref": "model-deprecation-notice"}]
+  },
+  "modalities": {"input": ["text", "image"]},
+  "image": {
+    "input_tokens_rule": {
+      "pixels_per_token": 784,
+      "max": 1312,
+      "rounding": "unstated",
+      "usage_field": "usage.prompt_tokens_details.image_tokens",
+      "sources": [{"ref": "vectorization"}, {"ref": "model-pricing"}]
+    }
+  },
+  "embedding": {
+    "max_input_tokens": 8000,
+    "max_input_bytes": 100000,
+    "fuses_parts": true,
+    "note": "The input supports only 3 combinations: 1 piece of text information, 1 piece of picture information, and 1 piece of picture information + 1 piece of text information, vectorized as a whole (one image and one text return one vector). dimensions is only supported by 250615 and subsequent versions.",
+    "sources": [{"ref": "multimodal-vectorization-api"}, {"ref": "vectorization"}]
+  },
+  "prices": [
+    {
+      "site": "modelark",
+      "currency": "USD",
+      "source": {"ref": "model-pricing"},
+      "rules": [
+        {"meter": "text_in", "per": 1000000, "unpriced": true},
+        {"meter": "image_in", "per": 1000000, "unpriced": true}
+      ],
+      "note": "No page ties the id skylark-embedding-vision-250328 to the price row skylark-embedding-vision: the current model list does not name it and the price list has no versioned row, so it stays unpriced."
+    }
+  ]
+}

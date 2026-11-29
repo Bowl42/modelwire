@@ -1,0 +1,15 @@
+{
+    "model": "doubao-embedding-vision-251215",
+    "instructions": "Target_modality: text.\nInstruction: Compress the text into one word.\nQuery:",
+    "encoding_format": "float",
+    "input": [
+        {
+            "type": "text",
+            "text": "天很蓝，海很深"
+        }
+    ],
+    "multi_embedding": {
+        "type": "enabled",
+        "compression": "blosc2"
+    }
+}

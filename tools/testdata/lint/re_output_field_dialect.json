@@ -1,0 +1,17 @@
+{
+  "description": "An output field on a dialect the model is not called with.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "text": {"output_fields": [{"dialect": "openai.responses", "field": "max_output_tokens", "counts": "answer"}]}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: output field max_output_tokens on dialect openai.responses the file does not serve"]
+}

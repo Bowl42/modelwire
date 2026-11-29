@@ -1,0 +1,247 @@
+{
+  "$schema": "../../../schema/sources.schema.json",
+  "sources": {
+    "advisor-tool": {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "api-and-data-retention": {
+      "url": "https://platform.claude.com/docs/en/manage-claude/api-and-data-retention",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "api-overview": {"url": "https://platform.claude.com/docs/en/api/overview", "verified_at": "2026-11-21T15:00:00Z"},
+    "messages-count-tokens": {
+      "url": "https://platform.claude.com/docs/en/api/messages-count-tokens",
+      "verified_at": "2026-11-25T08:00:00Z"
+    },
+    "bash-tool": {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/bash-tool",
+      "verified_at": "2026-11-17T16:59:13Z"
+    },
+    "batch-processing": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "browser-use-tool": {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-tool",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "claude-3-haiku": {"url": "https://www.anthropic.com/news/claude-3-haiku", "verified_at": "2026-11-18T13:20:00Z"},
+    "claude-on-amazon-bedrock-legacy": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy",
+      "verified_at": "2026-11-18T13:20:00Z"
+    },
+    "claude-opus-4-1": {"url": "https://www.anthropic.com/news/claude-opus-4-1", "verified_at": "2026-11-18T13:20:00Z"},
+    "cmek-coverage-claude-platform": {
+      "url": "https://platform.claude.com/docs/en/manage-claude/cmek-coverage-claude-platform",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "code-execution-tool": {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "compaction": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "compaction-on-demand": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "compaction-threshold": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/compaction-threshold",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "computer-use-tool": {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "context-editing": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "data-residency": {
+      "url": "https://platform.claude.com/docs/en/manage-claude/data-residency",
+      "verified_at": "2026-11-18T14:00:00Z"
+    },
+    "effort-per-message": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/effort-per-message",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "errors": {"url": "https://platform.claude.com/docs/en/api/errors", "verified_at": "2026-11-18T10:59:49Z"},
+    "fable-5-1-overview": {
+      "url": "https://platform.claude.com/docs/en/models/fable-5-1/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "fable-5-2-overview": {
+      "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "fable-5-overview": {
+      "url": "https://platform.claude.com/docs/en/models/fable-5/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "fast-mode": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/fast-mode",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "haiku-4-5-overview": {
+      "url": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "haiku-5-5-overview": {
+      "url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "mcp-connector": {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-connector",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "memory-tool": {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool",
+      "verified_at": "2026-11-17T16:59:15Z"
+    },
+    "mid-conversation-system-messages": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/mid-conversation-system-messages",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "migration-2026-10-21": {
+      "url": "https://platform.claude.com/docs/en/api/migration-2026-10-21",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "model-deprecations": {
+      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "verified_at": "2026-11-18T13:20:00Z"
+    },
+    "models-overview": {
+      "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+      "verified_at": "2026-11-18T13:20:00Z"
+    },
+    "mythos-5-1-overview": {
+      "url": "https://platform.claude.com/docs/en/models/mythos-5-1/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "mythos-5-2-overview": {
+      "url": "https://platform.claude.com/docs/en/models/mythos-5-2/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "mythos-5-overview": {
+      "url": "https://platform.claude.com/docs/en/models/mythos-5/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "openai-sdk": {
+      "url": "https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk",
+      "verified_at": "2026-11-19T00:00:00Z"
+    },
+    "opus-4-5-overview": {
+      "url": "https://platform.claude.com/docs/en/models/opus-4-5/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "opus-4-6-overview": {
+      "url": "https://platform.claude.com/docs/en/models/opus-4-6/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "opus-4-7-overview": {
+      "url": "https://platform.claude.com/docs/en/models/opus-4-7/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "opus-4-8-overview": {
+      "url": "https://platform.claude.com/docs/en/models/opus-4-8/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "opus-5-5-overview": {
+      "url": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "opus-5-overview": {
+      "url": "https://platform.claude.com/docs/en/models/opus-5/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "pdf-support": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/pdf-support",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "prefix-checks": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/preserved-thinking/prefix-checks",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "pricing": {
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "programmatic-tool-calling": {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/programmatic-tool-calling",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "prompt-caching": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "service-tiers": {
+      "url": "https://platform.claude.com/docs/en/api/service-tiers",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "sonnet-4-5-overview": {
+      "url": "https://platform.claude.com/docs/en/models/sonnet-4-5/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "sonnet-4-6-overview": {
+      "url": "https://platform.claude.com/docs/en/models/sonnet-4-6/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "sonnet-5-5-overview": {
+      "url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "sonnet-5-overview": {
+      "url": "https://platform.claude.com/docs/en/models/sonnet-5/overview",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "structured-outputs": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+      "verified_at": "2026-11-18T14:46:23Z"
+    },
+    "task-budgets": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/task-budgets",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "text-editor-tool": {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool",
+      "verified_at": "2026-11-17T16:59:13Z"
+    },
+    "thinking": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking",
+      "verified_at": "2026-11-18T16:00:00Z"
+    },
+    "tool-search-tool": {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
+      "verified_at": "2026-11-17T16:59:15Z"
+    },
+    "transparency": {"url": "https://www.anthropic.com/transparency", "verified_at": "2026-11-18T13:20:00Z"},
+    "versioning": {"url": "https://platform.claude.com/docs/en/api/versioning", "verified_at": "2026-11-18T10:59:49Z"},
+    "vision": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/vision",
+      "verified_at": "2026-11-17T23:47:58Z"
+    },
+    "web-fetch-tool": {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "web-search-tool": {
+      "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool",
+      "verified_at": "2026-11-17T16:06:33Z"
+    },
+    "whats-new-fable-5-2": {
+      "url": "https://platform.claude.com/docs/en/models/fable-5-2/whats-new-fable-5-2",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "whats-new-sonnet-5-5": {
+      "url": "https://platform.claude.com/docs/en/models/sonnet-5-5/whats-new-sonnet-5-5",
+      "verified_at": "2026-11-18T10:59:49Z"
+    },
+    "thinking-troubleshooting": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking-troubleshooting",
+      "verified_at": "2026-11-18T19:15:10Z"
+    }
+  }
+}

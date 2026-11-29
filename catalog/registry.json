@@ -1,0 +1,1968 @@
+{
+  "$schema": "../schema/registry.schema.json",
+  "attrs": {
+    "input_tokens": {
+      "type": "number",
+      "description": "Input tokens of the request, everything the model reads: cached and uncached prompt, images, audio, tool definitions."
+    },
+    "mode": {
+      "type": "string",
+      "values": "model.modes",
+      "description": "The service mode the request runs in (batch, flex, priority, ...). Absent: the standard mode."
+    },
+    "commitment": {
+      "type": "string",
+      "description": "The term of the capacity commitment a reserved-capacity price is for, as an ISO 8601 duration the source states (P1M: a 1-month commitment, P3M: a 3-month commitment)."
+    },
+    "billing_tier": {
+      "type": "string",
+      "values": "provider.billing_tiers",
+      "description": "The billing tier of the account making the request."
+    },
+    "region": {
+      "type": "string",
+      "values": "model.regions",
+      "description": "The region of the site the request is sent to (a data-residency domain, a cloud region): the endpoint it calls."
+    },
+    "inference_geo": {
+      "type": "string",
+      "values": "model.inference_geos",
+      "description": "Where inference runs, as the request chooses it: Anthropic's inference_geo field, or on a platform the model id it names (an inference profile)."
+    },
+    "thinking_mode": {
+      "type": "string",
+      "values": "model.thinking.modes",
+      "description": "The effective thinking mode: the one the request sets, or the model's default."
+    },
+    "thinking_level": {
+      "type": "string",
+      "values": "model.thinking.levels",
+      "description": "The effective thinking level: the one the request sets, or the model's default."
+    },
+    "tool_types": {
+      "type": "set",
+      "values": "model.tools.types",
+      "description": "The built-in tool types the request declares, as the API names them."
+    },
+    "dialect": {"type": "string", "values": "model.dialects", "description": "The API dialect the request uses."},
+    "container_memory": {
+      "type": "string",
+      "values": "provider.container_memory",
+      "description": "The memory size of the hosted container a tool runs in."
+    },
+    "api_version": {
+      "type": "string",
+      "values": "provider.api_versions",
+      "description": "The API version the request names (Anthropic's anthropic-version header). Absent: the version is not part of the condition."
+    },
+    "account": {
+      "type": "set",
+      "values": "registry.account_features",
+      "description": "Settings of the account or organization making the request."
+    },
+    "time": {"type": "time", "description": "The time the request is made."},
+    "request": {
+      "type": "set",
+      "values": "registry.request_features",
+      "description": "What the request carries: server_tools, function_tools, file_attachments, stream."
+    },
+    "n": {"type": "number", "description": "How many choices the request asks for (Chat Completions n)."},
+    "parameters.*": {
+      "type": "parameter",
+      "values": "model.parameters",
+      "description": "A request parameter the model file lists under parameters: string ops on a parameter with values, number ops on one with min/max."
+    },
+    "user_location": {
+      "type": "string",
+      "description": "Where the end user is, as an ISO 3166-1 alpha-2 code in lower case, or eea for the European Economic Area."
+    },
+    "site": {
+      "type": "string",
+      "values": "provider.sites",
+      "description": "The provider site the request is sent to (provider.json sites)."
+    },
+    "endpoint": {
+      "type": "string",
+      "values": "provider.endpoints",
+      "description": "The site endpoint (by key) the request is sent to, where several serve one dialect (Bedrock runtime and mantle, a beta base URL)."
+    },
+    "output_tokens": {
+      "type": "number",
+      "description": "Output tokens of the request (reasoning included), for prices banded by output length."
+    },
+    "output_pixels": {
+      "type": "number",
+      "description": "Pixels (width x height) of one output unit (one generated image or video frame), for prices banded by output size."
+    },
+    "input_video_seconds": {
+      "type": "number",
+      "description": "Seconds of video the request's input carries in all (reference videos, a video to edit, video elements), as the publisher measures them for billing."
+    },
+    "output_video_seconds": {
+      "type": "number",
+      "description": "Seconds of video the request generates, as billed (the duration asked for, else the one the publisher applies)."
+    },
+    "operation": {
+      "type": "string",
+      "description": "The API operation the request calls: its path after the base URL (/v2/video_regeneration) or the operation's name (a registry operations word: invoke, async_invoke); or a generation mode the publisher prices by without tying it to a request field (Hitem3D standard, high_precision), as the publisher names it."
+    },
+    "outcome": {
+      "type": "string",
+      "values": "registry.outcomes",
+      "description": "How the request ended, where that changes what is billed."
+    },
+    "tool_options.*": {
+      "type": "string",
+      "description": "An option of a built-in tool the request sets, as tool_options.<tool>.<option> (tool_options.web_search.engine) with the value the request sends."
+    },
+    "input_modalities": {
+      "type": "set",
+      "description": "The modalities the request's input carries (text, image, audio, video, document)."
+    },
+    "output_modalities": {
+      "type": "set",
+      "description": "The modalities the response carries (text, image, audio, video)."
+    },
+    "key_kind": {
+      "type": "string",
+      "values": "provider.key_kinds",
+      "description": "The kind of API key the request authenticates with (site key_kinds)."
+    },
+    "scope": {
+      "type": "string",
+      "values": "provider.scopes",
+      "description": "The deployment scope of the workspace the request runs in (site scopes)."
+    },
+    "output_resolution": {
+      "type": "string",
+      "values": "model.output_resolutions",
+      "description": "The resolution class an output is billed by, as the publisher names it (480P, 720P, 1K, 2K): one of the model's image.outputs[].resolution or video.output_modes[].resolution words."
+    },
+    "search_source": {
+      "type": "string",
+      "description": "The content source one counted web-search use comes from, as the request's sources name it (Ark: search_engine, toutiao, douyin, moji), for meters counted per source."
+    },
+    "input_audio_seconds": {
+      "type": "number",
+      "description": "Seconds of audio the request's input carries in all, as the caller states it: checks never measure audio, so a condition on it does not hold (undecided) where the caller states none. For limits that depend on the input's length (a field required above 30 seconds, streaming only from 60 seconds).",
+      "source": {"ref": "openai-transcriptions-create"}
+    },
+    "voice_kind": {
+      "type": "string",
+      "description": "The kind of custom voice a request creates, as the publisher prices kinds apart, for prices of voices_created that differ by kind (registry voice_kinds).",
+      "source": {"ref": "volcspeech-1359370"},
+      "values": "registry.voice_kinds"
+    },
+    "model_id": {
+      "type": "string",
+      "description": "The id the request names for the model (its model field, or the header or path that carries it): the model's id or alias, or a site listing's or offer's id (ids). Price evaluation reads it for ids whose billing is concurrency.",
+      "source": {"ref": "volc-tts-v3-unidirectional"}
+    }
+  },
+  "account_features": {
+    "zero_data_retention": "The organization has a zero data retention (ZDR) arrangement.",
+    "customer_managed_keys": "The organization encrypts its data with customer-managed encryption keys (CMEK).",
+    "verified_organization": "The organization has completed the publisher's organization verification.",
+    "hipaa_ready": "The organization has HIPAA readiness enabled (Anthropic), which rejects ineligible features.",
+    "priority_commitment": "The organization has a Priority Tier capacity commitment.",
+    "restricted_api_key": "The request uses an API key restricted to specific APIs.",
+    "real_name_verified": "The account has passed the provider's real-name verification.",
+    "coding_plan_history": "The account has held a coding subscription plan at some time.",
+    "watermark_removal_approved": "The provider has approved the account to turn off the visible watermark on generated media (a signed agreement).",
+    "low_latency_activated": "The account has turned on the model's low-latency inference service (Volcano Engine Ark and BytePlus ModelArk: the Low latency switch on the Model activation page).",
+    "pay_by_credits": "The account is billed by Pay by Credits (BytePlus), verified for that billing method.",
+    "cache_pricing_activated": "The account has activated cache pricing for inference (Ark's 'Inference (cache) pricing'), which explicit caching needs.",
+    "managed_agents_activated": "The account has activated the provider's managed agents service, which agent-like built-in tools need."
+  },
+  "endpoint_purposes": {
+    "beta": "The base serves the provider's beta features (requests that need them are sent there).",
+    "plan": "The base of a subscription plan: requests there draw on the plan's quota, often with the plan's own key, and the plan may limit its use (interactive coding tools).",
+    "trial": "A trial domain, for testing and validation, with lower limits; not for production.",
+    "regional": "A domain the provider recommends for callers in one region (lower latency there), beside its general one.",
+    "batch": "A base that runs the dialect's requests as batch inference.",
+    "edition": "Another edition of the same service (an idle-time edition priced and scheduled apart).",
+    "specialised": "A surface for capabilities only it has, which the provider recommends only where they are needed (its general endpoint otherwise)."
+  },
+  "outcomes": {
+    "rejected_by_review": "The provider's safety review rejected the input or the output.",
+    "failed": "The request failed (an error status, a failed generation task).",
+    "interrupted": "The request was cut off before completing (the client disconnected, the stream was stopped).",
+    "no_reasoning_output": "A request in a thinking mode produced no reasoning output.",
+    "succeeded": "The request or task ended successfully with its output (a generated image or video).",
+    "timed_out": "The request ended with an error after waiting longer than its mode allows (flex max wait)."
+  },
+  "meters": {
+    "text_in": {
+      "unit": "token",
+      "description": "Text input tokens; where a publisher prices all input alike, every input token."
+    },
+    "image_in": {"unit": "token", "description": "Image input tokens."},
+    "video_in": {"unit": "token", "description": "Video input tokens."},
+    "audio_in": {"unit": "token", "description": "Audio input tokens."},
+    "text_out": {"unit": "token", "description": "Output tokens, reasoning included unless reasoning_out prices it."},
+    "reasoning_out": {
+      "unit": "token",
+      "description": "Reasoning (internal, thinking) output tokens, where a price is stated for them apart from text_out."
+    },
+    "cache_read": {"unit": "token", "description": "Input tokens read from the prompt cache."},
+    "cache_read_image": {"unit": "token", "description": "Image input tokens read from the prompt cache."},
+    "cache_read_video": {"unit": "token", "description": "Video input tokens read from the prompt cache."},
+    "cache_read_audio": {"unit": "token", "description": "Audio input tokens read from the prompt cache."},
+    "cache_audio": {
+      "unit": "token",
+      "description": "Cached audio input tokens, where the source prices them without saying whether read from or written to the cache."
+    },
+    "cache_write": {
+      "unit": "token",
+      "description": "Input tokens written to the cache, where the source states no cache lifetime for the price. It covers writes of every lifetime, so a model with more than one cache lifetime is never priced by it: each lifetime's cache_write_<L> is (one rule naming them all where the source prices every lifetime alike)."
+    },
+    "cache_write_5m": {"unit": "token", "description": "Input tokens written to the cache with a 5-minute lifetime."},
+    "cache_write_30m": {"unit": "token", "description": "Input tokens written to the cache with a 30-minute lifetime."},
+    "cache_write_1h": {"unit": "token", "description": "Input tokens written to the cache with a 1-hour lifetime."},
+    "cache_write_12h": {"unit": "token", "description": "Input tokens written to the cache with a 12-hour lifetime."},
+    "cache_write_in_memory": {
+      "unit": "token",
+      "description": "Input tokens written to the cache with in-memory retention."
+    },
+    "cache_write_24h": {"unit": "token", "description": "Input tokens written to the cache with 24-hour retention."},
+    "cache_storage_token_hours": {
+      "unit": "token_hour",
+      "description": "Cached tokens kept in storage, per token per hour."
+    },
+    "google_search_queries": {
+      "unit": "query",
+      "description": "Search queries the model's Google Search grounding runs."
+    },
+    "google_maps_queries": {"unit": "query", "description": "Queries the model's Google Maps grounding runs."},
+    "google_search_grounded_prompts": {"unit": "request", "description": "Requests grounded with Google Search."},
+    "google_maps_grounded_prompts": {"unit": "request", "description": "Requests grounded with Google Maps."},
+    "web_search": {"unit": "call", "description": "Web searches the web_search tool runs."},
+    "web_fetch": {"unit": "call", "description": "Pages the web_fetch tool fetches."},
+    "code_interpreter": {"unit": "call", "description": "Calls of the code_interpreter tool."},
+    "file_search": {"unit": "call", "description": "Calls of the file_search tool."},
+    "attachment_search": {
+      "unit": "call",
+      "description": "Searches over files attached to the request (xAI attachment_search)."
+    },
+    "x_search_posts": {"unit": "item", "description": "X posts the x_search tool fetches."},
+    "x_search_profiles": {"unit": "item", "description": "X profiles the x_search tool fetches."},
+    "view_image": {"unit": "call", "description": "Calls of the view_image tool."},
+    "view_x_video": {"unit": "call", "description": "Calls of the view_x_video tool."},
+    "mcp": {"unit": "call", "description": "Calls of remote MCP tools."},
+    "container_time": {
+      "unit": "duration",
+      "description": "Time a hosted container (shell, code_interpreter) is active."
+    },
+    "file_storage_gb_days": {"unit": "gib_day", "description": "Stored files, per GiB per day."},
+    "collection_storage_gb_days": {"unit": "gib_day", "description": "Stored document collections, per GiB per day."},
+    "file_download_gb": {"unit": "gib", "description": "File content downloaded, per GiB."},
+    "collection_download_gb": {"unit": "gib", "description": "Collection content downloaded, per GiB."},
+    "guideline_violation_requests": {
+      "unit": "request",
+      "description": "Requests rejected for a usage-guideline violation before generation."
+    },
+    "image_out": {"unit": "token", "description": "Image output tokens."},
+    "image_tokens": {
+      "unit": "token",
+      "description": "Image tokens, where the source prices image tokens without saying input or output."
+    },
+    "audio_out": {"unit": "token", "description": "Audio output tokens."},
+    "video_out": {"unit": "token", "description": "Video output tokens."},
+    "images_out": {"unit": "image", "description": "Images generated."},
+    "images_in": {"unit": "image", "description": "Input images (per image, not per token)."},
+    "video_out_seconds": {"unit": "second", "description": "Seconds of video generated."},
+    "video_in_seconds": {"unit": "second", "description": "Seconds of input video."},
+    "audio_references": {"unit": "item", "description": "Reference audio clips."},
+    "requests": {"unit": "request", "description": "Requests made."},
+    "web_search_content": {
+      "unit": "call",
+      "description": "Search content a web_search call feeds the model, where the publisher bills it per call rather than by the tokens it holds."
+    },
+    "document_in": {"unit": "token", "description": "Input tokens of documents (files the model reads as documents)."},
+    "pages": {"unit": "page", "description": "Pages processed (document parsing)."},
+    "videos_out": {"unit": "video", "description": "Videos generated, per video whatever its length."},
+    "output_count": {
+      "unit": "count",
+      "description": "Outputs counted in a unit the source prints as \"1 count\" without saying what it counts (a generated video, or a second of it): copied as published; no usage reading measures it."
+    },
+    "video_tokens": {
+      "unit": "token",
+      "description": "Tokens a video generation bills, counted by the publisher's formula from duration, size and frame rate."
+    },
+    "image_layers_out": {"unit": "image", "description": "Image layers generated (one output image split into layers)."},
+    "assistant_calls": {"unit": "call", "description": "Calls of the assistant tool, by feature."},
+    "reserved_input_tpm": {
+      "unit": "tpm_hour",
+      "description": "Reserved input capacity: tokens per minute of input throughput held for the account, billed per hour of the commitment term whether used or not."
+    },
+    "reserved_output_tpm": {
+      "unit": "tpm_hour",
+      "description": "Reserved output capacity: tokens per minute of output throughput held for the account, billed per hour of the commitment term whether used or not."
+    },
+    "web_search_source_uses": {
+      "unit": "call",
+      "description": "Content sources a web search returns results from, counted once per source type per search call (Ark online content plugin); the source is attr search_source."
+    },
+    "model_unit_hours": {
+      "unit": "hour",
+      "description": "One model unit of provisioned throughput (or of custom-model inference) held for an hour."
+    },
+    "billing_units": {
+      "unit": "count",
+      "description": "Billing units a platform counts for a request by its own rule for the model and reports with the answer (fal's X-Fal-Billable-Units header); the price is per unit."
+    },
+    "text_in_characters": {
+      "unit": "character",
+      "description": "Characters of input text (speech synthesis), counted as the model's speech.billed_characters says."
+    },
+    "audio_in_duration": {"unit": "duration", "description": "Length of input audio (transcription)."},
+    "audio_out_duration": {"unit": "duration", "description": "Length of output audio generated (speech synthesis)."},
+    "voices_created": {
+      "unit": "voice",
+      "description": "Custom voices created (cloned from a recording or designed from a prompt)."
+    },
+    "tokens_unstated": {
+      "unit": "token",
+      "description": "Tokens of a price per token where the page does not say which tokens (input, output, audio, text): copied as published; no usage reading measures it, so a use is never priced by it.",
+      "source": {"ref": "zai-overview-pricing"}
+    },
+    "input_count": {
+      "unit": "count",
+      "description": "Inputs counted in a unit the page prints as a count (\"1,000 count\", \"1 count\") without saying what it counts: copied as published; no usage reading measures it, so a use is never priced by it.",
+      "source": {"ref": "model-garden-pricing"}
+    },
+    "concurrency": {
+      "unit": "concurrency",
+      "description": "A concurrency slot (one request in flight at a time) purchased for a period, per an ISO 8601 duration (P1M: per slot per month), whether used or not; included slots are an allowance. Requests on an id billed by concurrency (ids billing) carry no per-use charge.",
+      "source": {"ref": "volcspeech-1359370"}
+    }
+  },
+  "tools": {
+    "web_search": "Searches the web and gives the model the results.",
+    "web_fetch": "Fetches the content of a URL the model names.",
+    "url_context": "Reads URLs given in the prompt (Gemini url_context).",
+    "x_search": "Searches X posts, users and threads.",
+    "google_maps": "Grounds answers in Google Maps data.",
+    "code_interpreter": "Runs Python the model writes in a sandbox on the publisher's servers.",
+    "shell": "Runs shell commands the model writes: server, in a container on the publisher's servers; client, on the caller's machine.",
+    "file_search": "Searches files or document collections stored with the publisher.",
+    "image_generation": "Generates or edits images during the response.",
+    "computer": "Operates a computer through screenshots and mouse and keyboard actions the client carries out.",
+    "text_editor": "Views and edits text files through commands the client carries out.",
+    "apply_patch": "Edits files through patches the client applies.",
+    "memory": "Reads and writes a memory directory the client keeps.",
+    "tool_search": "Searches the request's deferred tools and loads the ones it needs.",
+    "mcp": "Calls tools on a remote MCP server.",
+    "browser": "Operates a web browser through actions the client carries out.",
+    "advisor": "Consults another model during the response for advice.",
+    "moderation": "Classifies the request's or response's content for policy violations (an inline moderation object).",
+    "knowledge_retrieval": "Retrieves passages from a knowledge base the account created on the provider (Zhipu retrieval, Ark knowledge_search).",
+    "image_search": "Searches the web for images, by text or by an input image.",
+    "image_process": "Processes an input image on the provider's servers (crop, rotate, zoom) for the model to look at.",
+    "assistant": "Runs a provider-hosted assistant feature inside the request (Ark doubao_assistant)."
+  },
+  "tool_types": {
+    "anthropic.messages": {
+      "advisor_20260301": {"tool": "advisor", "runs": "server"},
+      "apply_patch": {"tool": "apply_patch", "runs": "client"},
+      "bash_20250124": {"tool": "shell", "runs": "client"},
+      "browser_toolset_20260801": {"tool": "browser", "runs": "client"},
+      "code_execution_20250825": {"tool": "shell", "runs": "server"},
+      "code_execution_20260120": {"tool": "shell", "runs": "server"},
+      "code_execution_20260521": {"tool": "shell", "runs": "server"},
+      "computer_20250124": {"tool": "computer", "runs": "client"},
+      "computer_20251124": {"tool": "computer", "runs": "client"},
+      "computer_toolset_20260801": {"tool": "computer", "runs": "client"},
+      "deepseek_read_url": {"tool": "web_fetch", "runs": "server"},
+      "deepseek_web_search": {"tool": "web_search", "runs": "server"},
+      "mcp": {"tool": "mcp", "runs": "server"},
+      "mcp_toolset": {"tool": "mcp", "runs": "server"},
+      "memory_20250818": {"tool": "memory", "runs": "client"},
+      "retrieval": {"tool": "knowledge_retrieval", "runs": "server"},
+      "text_editor_20250728": {"tool": "text_editor", "runs": "client"},
+      "tool_search_tool_bm25_20251119": {"tool": "tool_search", "runs": "server"},
+      "tool_search_tool_regex_20251119": {"tool": "tool_search", "runs": "server"},
+      "web_fetch_20250910": {"tool": "web_fetch", "runs": "server"},
+      "web_fetch_20260209": {"tool": "web_fetch", "runs": "server"},
+      "web_fetch_20260309": {"tool": "web_fetch", "runs": "server"},
+      "web_fetch_20260318": {"tool": "web_fetch", "runs": "server"},
+      "web_search": {"tool": "web_search", "runs": "server"},
+      "web_search_20250305": {"tool": "web_search", "runs": "server"},
+      "web_search_20260209": {"tool": "web_search", "runs": "server"},
+      "web_search_20260318": {"tool": "web_search", "runs": "server"}
+    },
+    "ark.images": {"web_search": {"tool": "web_search", "runs": "server"}},
+    "ark.tasks": {"web_search": {"tool": "web_search", "runs": "server"}},
+    "bedrock.anthropic_messages": {
+      "bash_20250124": {"tool": "shell", "runs": "client"},
+      "browser_toolset_20260801": {"tool": "browser", "runs": "client"},
+      "computer_20250124": {"tool": "computer", "runs": "client"},
+      "computer_20251124": {"tool": "computer", "runs": "client"},
+      "computer_toolset_20260801": {"tool": "computer", "runs": "client"},
+      "memory_20250818": {"tool": "memory", "runs": "client"},
+      "text_editor_20250728": {"tool": "text_editor", "runs": "client"}
+    },
+    "bedrock.converse": {
+      "bash_20250124": {"tool": "shell", "runs": "client"},
+      "browser_toolset_20260801": {"tool": "browser", "runs": "client"},
+      "computer_20250124": {"tool": "computer", "runs": "client"},
+      "computer_20251124": {"tool": "computer", "runs": "client"},
+      "computer_toolset_20260801": {"tool": "computer", "runs": "client"},
+      "memory_20250818": {"tool": "memory", "runs": "client"},
+      "text_editor_20250728": {"tool": "text_editor", "runs": "client"}
+    },
+    "dashscope.multimodal_generation": {"web_search": {"tool": "web_search", "runs": "server"}},
+    "dashscope.text_generation": {"web_search": {"tool": "web_search", "runs": "server"}},
+    "google.generate_content": {
+      "codeExecution": {"tool": "code_interpreter", "runs": "server"},
+      "computerUse": {"tool": "computer", "runs": "client"},
+      "fileSearch": {"tool": "file_search", "runs": "server"},
+      "googleMaps": {"tool": "google_maps", "runs": "server"},
+      "googleSearch": {"tool": "web_search", "runs": "server"},
+      "urlContext": {"tool": "url_context", "runs": "server"}
+    },
+    "google.interactions": {
+      "code_execution": {"tool": "code_interpreter", "runs": "server"},
+      "computer_use": {"tool": "computer", "runs": "client"},
+      "file_search": {"tool": "file_search", "runs": "server"},
+      "google_maps": {"tool": "google_maps", "runs": "server"},
+      "google_search": {"tool": "web_search", "runs": "server"},
+      "url_context": {"tool": "url_context", "runs": "server"}
+    },
+    "minimax.chatcompletion_v2": {
+      "web_search": {"tool": "web_search", "runs": "server"},
+      "web_search_20250305": {"tool": "web_search", "runs": "server"}
+    },
+    "openai.chat_completions": {
+      "apply_patch": {"tool": "apply_patch", "runs": "client"},
+      "deepseek_read_url": {"tool": "web_fetch", "runs": "server"},
+      "deepseek_web_search": {"tool": "web_search", "runs": "server"},
+      "mcp": {"tool": "mcp", "runs": "server"},
+      "retrieval": {"tool": "knowledge_retrieval", "runs": "server"},
+      "web_search": {"tool": "web_search", "runs": "server"},
+      "web_search_20250305": {"tool": "web_search", "runs": "server"}
+    },
+    "openai.completions": {
+      "apply_patch": {"tool": "apply_patch", "runs": "client"},
+      "deepseek_read_url": {"tool": "web_fetch", "runs": "server"},
+      "deepseek_web_search": {"tool": "web_search", "runs": "server"},
+      "web_search": {"tool": "web_search", "runs": "server"},
+      "web_search_20250305": {"tool": "web_search", "runs": "server"}
+    },
+    "openai.responses": {
+      "apply_patch": {"tool": "apply_patch", "runs": "client"},
+      "code_execution": {"tool": "code_interpreter", "runs": "server"},
+      "code_interpreter": {"tool": "code_interpreter", "runs": "server"},
+      "collections_search": {"tool": "file_search", "runs": "server"},
+      "computer": {"tool": "computer", "runs": "client"},
+      "deepseek_read_url": {"tool": "web_fetch", "runs": "server"},
+      "deepseek_web_search": {"tool": "web_search", "runs": "server"},
+      "doubao_app": {"tool": "assistant", "runs": "server"},
+      "file_search": {"tool": "file_search", "runs": "server"},
+      "image_generation": {"tool": "image_generation", "runs": "server"},
+      "image_process": {"tool": "image_process", "runs": "server"},
+      "knowledge_search": {"tool": "knowledge_retrieval", "runs": "server"},
+      "mcp": {"tool": "mcp", "runs": "server"},
+      "retrieval": {"tool": "knowledge_retrieval", "runs": "server"},
+      "shell": {"tool": "shell"},
+      "tool_search": {"tool": "tool_search"},
+      "web_search": {"tool": "web_search", "runs": "server"},
+      "web_search_20250305": {"tool": "web_search", "runs": "server"},
+      "web_search_preview": {"tool": "web_search", "runs": "server"},
+      "x_search": {"tool": "x_search", "runs": "server"}
+    },
+    "zhipu.chat_async": {
+      "mcp": {"tool": "mcp", "runs": "server"},
+      "retrieval": {"tool": "knowledge_retrieval", "runs": "server"},
+      "web_search": {"tool": "web_search", "runs": "server"}
+    }
+  },
+  "dialects": {
+    "anthropic.messages": {
+      "description": "Anthropic Messages API (POST /v1/messages).",
+      "kind": "chat",
+      "publisher": "anthropic"
+    },
+    "anthropic.count_tokens": {
+      "description": "Anthropic token count (POST /v1/messages/count_tokens).",
+      "kind": "token_counts",
+      "publisher": "anthropic"
+    },
+    "openai.chat_completions": {
+      "description": "OpenAI Chat Completions API (POST /v1/chat/completions).",
+      "kind": "chat",
+      "publisher": "openai"
+    },
+    "openai.responses": {
+      "description": "OpenAI Responses API (POST /v1/responses).",
+      "kind": "chat",
+      "publisher": "openai"
+    },
+    "google.generate_content": {
+      "description": "Gemini API generateContent and streamGenerateContent.",
+      "kind": "chat",
+      "publisher": "google"
+    },
+    "google.interactions": {"description": "Gemini Interactions API.", "kind": "chat", "publisher": "google"},
+    "google.predict_long_running": {
+      "description": "Gemini Enterprise Agent Platform long-running predict for Veo (base .../v1/projects/{project}/locations/{region}: POST publishers/google/models/{model}:predictLongRunning; poll POST publishers/google/models/{model}:fetchPredictOperation with the operation name).",
+      "kind": "videos",
+      "publisher": "google"
+    },
+    "openai.images_generations": {
+      "description": "OpenAI Images API, generations (POST /v1/images/generations).",
+      "kind": "images",
+      "publisher": "openai"
+    },
+    "openai.images_edits": {
+      "description": "OpenAI Images API, edits (POST /v1/images/edits, multipart).",
+      "kind": "images",
+      "publisher": "openai"
+    },
+    "xai.images": {
+      "description": "xAI image generation and edits (JSON, /v1/images/generations and /v1/images/edits).",
+      "kind": "images",
+      "publisher": "xai"
+    },
+    "xai.videos": {
+      "description": "xAI asynchronous video generation, edits and extensions (/v1/videos/...).",
+      "kind": "videos",
+      "publisher": "xai"
+    },
+    "bedrock.converse": {
+      "description": "Amazon Bedrock Converse and ConverseStream APIs (POST /model/{modelId}/converse, /converse-stream; AWS event-stream).",
+      "kind": "chat",
+      "publisher": "amazon"
+    },
+    "bedrock.anthropic_messages": {
+      "description": "Anthropic Messages bodies on Amazon Bedrock InvokeModel and InvokeModelWithResponseStream (model in the path, anthropic_version in the body, AWS event-stream).",
+      "kind": "chat",
+      "publisher": "amazon"
+    },
+    "bedrock.openai_chat_completions": {
+      "description": "OpenAI Chat Completions request bodies on Amazon Bedrock InvokeModel (POST /model/{modelId}/invoke): the model is in the path (the body's model field must match it or be left out), stream must be false; the response is an OpenAI chat completion object. How a model returns reasoning in it (inline tags) is the model's fact. Amazon documents no chunk format for InvokeModelWithResponseStream with these bodies.",
+      "kind": "chat",
+      "publisher": "amazon"
+    },
+    "openrouter.images": {
+      "description": "OpenRouter image generation API.",
+      "kind": "images",
+      "publisher": "openrouter"
+    },
+    "openrouter.videos": {
+      "description": "OpenRouter asynchronous video generation API.",
+      "kind": "videos",
+      "publisher": "openrouter"
+    },
+    "openai.videos": {
+      "description": "The OpenAI Videos API shape as OpenAI-compatible relays serve it (base .../v1: POST videos, videos/edits, videos/extensions, videos/{id}/remix; GET videos/{id}, videos, videos/{id}/content; DELETE videos/{id}). OpenAI's own was shut down on 2026-09-24; a relay dialect, no catalog endpoint serves it.",
+      "kind": "videos",
+      "publisher": "openai",
+      "base_path": {
+        "path": "/v1",
+        "note": "new-api relays serve the shape at POST /v1/videos.",
+        "source": {"ref": "newapi-sora-createvideo"}
+      }
+    },
+    "newapi.videos": {
+      "description": "new-api's own video task API as its relays serve it (base .../v1: POST video/generations; GET video/generations/{task_id}). A relay dialect, no catalog endpoint serves it.",
+      "kind": "videos",
+      "base_path": {
+        "path": "/v1",
+        "note": "POST /v1/video/generations; GET /v1/video/generations/{task_id}.",
+        "source": {"ref": "newapi-createvideogeneration"}
+      }
+    },
+    "openai.completions": {
+      "description": "OpenAI legacy Completions with a FIM suffix (POST /completions after DeepSeek's /beta base).",
+      "kind": "chat",
+      "publisher": "openai",
+      "base_path": {
+        "path": "/v1",
+        "note": "POST https://api.openai.com/v1/completions.",
+        "source": {"ref": "openai-completions-create"}
+      }
+    },
+    "openai.files": {
+      "description": "OpenAI Files API (/files: upload, list, retrieve, content, delete; purposes per provider).",
+      "kind": "files",
+      "publisher": "openai",
+      "base_path": {
+        "path": "/v1",
+        "note": "POST https://api.openai.com/v1/files.",
+        "source": {"ref": "openai-files-create"}
+      }
+    },
+    "openai.batches": {
+      "description": "OpenAI Batch API (/batches with a JSONL input file and a completion_window).",
+      "kind": "batches",
+      "publisher": "openai",
+      "base_path": {
+        "path": "/v1",
+        "note": "POST https://api.openai.com/v1/batches.",
+        "source": {"ref": "openai-batches-create"}
+      }
+    },
+    "anthropic.files": {"description": "Anthropic Files API (/v1/files).", "kind": "files", "publisher": "anthropic"},
+    "openai.models": {
+      "description": "OpenAI Models API (/models: list, retrieve).",
+      "kind": "models",
+      "publisher": "openai"
+    },
+    "anthropic.models": {
+      "description": "Anthropic Models API (/v1/models: list, get).",
+      "kind": "models",
+      "publisher": "anthropic"
+    },
+    "google.models": {
+      "description": "Gemini API models methods (/v1beta/models: list, get).",
+      "kind": "models",
+      "publisher": "google"
+    },
+    "openrouter.models": {
+      "description": "OpenRouter model listings (/models, /images/models, /videos/models).",
+      "kind": "models",
+      "publisher": "openrouter"
+    },
+    "moonshot.token_estimate": {
+      "description": "Moonshot token estimate (POST /v1/tokenizers/estimate-token-count).",
+      "kind": "token_counts",
+      "publisher": "moonshot"
+    },
+    "ark.images": {
+      "description": "Volcano Engine Ark image generation (base https://ark.cn-beijing.volces.com/api/v3: POST images/generations; SSE events image_generation.partial_succeeded, partial_failed, completed).",
+      "kind": "images",
+      "publisher": "bytedance"
+    },
+    "ark.tasks": {
+      "description": "Ark content generation tasks for video, 3D and Seed-Prover (base .../api/v3: contents/generations/tasks: create, get, list, delete).",
+      "kind": "videos",
+      "publisher": "bytedance"
+    },
+    "ark.files": {"description": "Ark Files API (base .../api/v3: files).", "kind": "files", "publisher": "bytedance"},
+    "ark.batch_chat": {
+      "description": "Ark batch chat (base .../api/v3: POST batch/chat/completions).",
+      "kind": "chat",
+      "publisher": "bytedance"
+    },
+    "ark.batch_jobs": {
+      "description": "Ark batch jobs (base .../api/v3: POST batches).",
+      "kind": "batches",
+      "publisher": "bytedance"
+    },
+    "ark.batch_job_actions": {
+      "description": "Ark batch inference job Actions of the control-plane OpenAPI, signed with an access key (Volcano Engine HMAC-SHA256, service ark; base https://ark.cn-beijing.volcengineapi.com, BytePlus https://ark.ap-southeast-1.byteplusapi.com: POST ?Action=CreateBatchInferenceJob, GetBatchInferenceJob, ListBatchInferenceJobs, UpdateBatchInferenceJob, StopBatchInferenceJob, ResumeBatchInferenceJob, DeleteBatchInferenceJob&Version=2024-01-01).",
+      "kind": "batches",
+      "publisher": "bytedance"
+    },
+    "dashscope.text_generation": {
+      "description": "DashScope text generation (POST /api/v1/services/aigc/text-generation/generation).",
+      "kind": "chat",
+      "publisher": "alibaba"
+    },
+    "dashscope.multimodal_generation": {
+      "description": "DashScope multimodal generation (POST /api/v1/services/aigc/multimodal-generation/generation; also synchronous image generation and editing).",
+      "kind": "chat",
+      "publisher": "alibaba"
+    },
+    "dashscope.video_synthesis": {
+      "description": "DashScope asynchronous video synthesis (POST /api/v1/services/aigc/video-generation/video-synthesis with X-DashScope-Async: enable; poll GET /api/v1/tasks/{task_id}).",
+      "kind": "videos",
+      "publisher": "alibaba"
+    },
+    "dashscope.image_generation": {
+      "description": "DashScope image generation and editing (POST /api/v1/services/aigc/image-generation/generation; asynchronous only: X-DashScope-Async: enable is required, then GET /api/v1/tasks/{task_id}; the synchronous form of the same models is dashscope.multimodal_generation).",
+      "kind": "images",
+      "publisher": "alibaba"
+    },
+    "dashscope.image_synthesis": {
+      "description": "DashScope asynchronous text-to-image synthesis (POST /api/v1/services/aigc/text2image/image-synthesis with X-DashScope-Async: enable; poll GET /api/v1/tasks/{task_id}).",
+      "kind": "images",
+      "publisher": "alibaba"
+    },
+    "dashscope.image2image": {
+      "description": "DashScope asynchronous image-to-image synthesis: editing, erasing, translation (POST /api/v1/services/aigc/image2image/image-synthesis with X-DashScope-Async: enable; poll GET /api/v1/tasks/{task_id}).",
+      "kind": "images",
+      "publisher": "alibaba"
+    },
+    "dashscope.image2video": {
+      "description": "DashScope asynchronous image-to-video synthesis (POST /api/v1/services/aigc/image2video/video-synthesis with X-DashScope-Async: enable; poll GET /api/v1/tasks/{task_id}).",
+      "kind": "videos",
+      "publisher": "alibaba"
+    },
+    "zhipu.chat_async": {
+      "description": "Zhipu asynchronous chat (POST /async/chat/completions; poll GET /async-result/{id}).",
+      "kind": "chat",
+      "publisher": "zhipu"
+    },
+    "zhipu.images": {
+      "description": "Zhipu image generation (POST /images/generations, /async/images/generations).",
+      "kind": "images",
+      "publisher": "zhipu"
+    },
+    "zhipu.videos": {
+      "description": "Zhipu asynchronous video generation (POST /videos/generations; poll GET /async-result/{id}).",
+      "kind": "videos",
+      "publisher": "zhipu"
+    },
+    "zhipu.tokenizer": {
+      "description": "Zhipu token counting (POST /tokenizer).",
+      "kind": "token_counts",
+      "publisher": "zhipu"
+    },
+    "minimax.chatcompletion_v2": {
+      "description": "MiniMax native chat (POST /v1/text/chatcompletion_v2).",
+      "kind": "chat",
+      "publisher": "minimax"
+    },
+    "minimax.image": {
+      "description": "MiniMax image generation (POST /v1/image_generation).",
+      "kind": "images",
+      "publisher": "minimax"
+    },
+    "minimax.image_context_ir": {
+      "description": "MiniMax image generation from context (POST /v1/h3_image_context_ir).",
+      "kind": "image_prompts",
+      "publisher": "minimax"
+    },
+    "minimax.video": {
+      "description": "MiniMax video generation (POST /v1/video_generation; GET /v1/query/video_generation; GET /v1/files/retrieve).",
+      "kind": "videos",
+      "publisher": "minimax"
+    },
+    "minimax.video_v2": {
+      "description": "MiniMax video generation v2 (POST /v2/video_generation, /v2/h3_context_ir, /v2/video_regeneration; GET /v2/query/video_generation[/{id}]; DELETE /v2/video_generation/{id}).",
+      "kind": "videos",
+      "publisher": "minimax"
+    },
+    "minimax.video_template": {
+      "description": "MiniMax video template generation (POST /v1/video_template_generation).",
+      "kind": "videos",
+      "publisher": "minimax"
+    },
+    "minimax.files": {
+      "description": "MiniMax files (POST /v1/files/upload, GET /v1/files/list, /v1/files/retrieve, /v1/files/retrieve_content; POST /v1/files/delete).",
+      "kind": "files",
+      "publisher": "minimax"
+    },
+    "bedrock.nova_messages": {
+      "description": "Amazon Nova messages-v1 bodies (messages with content blocks, inferenceConfig) on Bedrock InvokeModel and InvokeModelWithResponseStream (POST /model/{modelId}/invoke, /invoke-with-response-stream).",
+      "kind": "chat",
+      "publisher": "amazon"
+    },
+    "bedrock.meta_llama": {
+      "description": "Meta Llama prompt bodies (prompt, temperature, top_p, max_gen_len, images) on Bedrock InvokeModel and InvokeModelWithResponseStream; responses with generation, prompt_token_count, generation_token_count, stop_reason.",
+      "kind": "chat",
+      "publisher": "amazon"
+    },
+    "bedrock.mistral_text_completion": {
+      "description": "Mistral text completion bodies (prompt, max_tokens, stop, temperature, top_p, top_k; outputs[] back) on Bedrock InvokeModel and InvokeModelWithResponseStream.",
+      "kind": "chat",
+      "publisher": "amazon"
+    },
+    "bedrock.mistral_chat_completion": {
+      "description": "Mistral chat completion bodies (messages with tool_calls, image_url parts) on Bedrock InvokeModel and InvokeModelWithResponseStream.",
+      "kind": "chat",
+      "publisher": "amazon"
+    },
+    "bedrock.ai21_jamba": {
+      "description": "AI21 Jamba chat bodies (messages, n, stop, ...) on Bedrock InvokeModel and InvokeModelWithResponseStream.",
+      "kind": "chat",
+      "publisher": "amazon"
+    },
+    "bedrock.writer_palmyra": {
+      "description": "Writer Palmyra bodies (messages with content {text}, min_tokens, seed, ...) on Bedrock InvokeModel and InvokeModelWithResponseStream.",
+      "kind": "chat",
+      "publisher": "amazon"
+    },
+    "bedrock.stability_images": {
+      "description": "Stability AI image bodies on Bedrock InvokeModel (generation, upscale, inpaint, outpaint, erase, background removal, search and replace or recolor, control sketch or structure, style guide or transfer); base64 images back.",
+      "kind": "images",
+      "publisher": "amazon"
+    },
+    "bedrock.luma_ray": {
+      "description": "Luma Ray video generation bodies on Bedrock StartAsyncInvoke (POST /async-invoke; GET /async-invoke/{invocationArn}).",
+      "kind": "videos",
+      "publisher": "amazon"
+    },
+    "bedrock.twelvelabs_pegasus": {
+      "description": "TwelveLabs Pegasus video understanding bodies (inputPrompt, mediaSource; message back) on Bedrock InvokeModel.",
+      "kind": "chat",
+      "publisher": "amazon"
+    },
+    "kling.videos": {
+      "description": "Kling video generation, model in the path (base https://api-singapore.klingai.com: POST text-to-video/{model}, image-to-video/{model}, omni-video/{model}, motion-control/{model}; GET tasks?task_ids= polls; POST tasks lists).",
+      "kind": "videos",
+      "publisher": "kuaishou"
+    },
+    "kling.images": {
+      "description": "Kling image generation, model in the path (POST image-generation/{model}, long-image-generation/{model}; GET tasks?task_ids= polls; POST tasks lists).",
+      "kind": "images",
+      "publisher": "kuaishou"
+    },
+    "kling.images_generations": {
+      "description": "Kling image generation with model_name in the body (POST v1/images/generations; GET v1/images/generations/{id}; GET v1/images/generations?pageNum=&pageSize= lists).",
+      "kind": "images",
+      "publisher": "kuaishou"
+    },
+    "kling.omni_image": {
+      "description": "Kling omni image generation with model_name in the body (POST v1/images/omni-image; GET v1/images/omni-image/{id}; GET v1/images/omni-image lists).",
+      "kind": "images",
+      "publisher": "kuaishou"
+    },
+    "kling.multi_image2image": {
+      "description": "Kling multi-image to image with model_name in the body (POST v1/images/multi-image2image; GET v1/images/multi-image2image/{id}; GET v1/images/multi-image2image lists).",
+      "kind": "images",
+      "publisher": "kuaishou"
+    },
+    "fal.queue_images": {
+      "description": "fal Queue API for image models (base https://queue.fal.run: POST {endpoint id}; GET {owner}/{app}/requests/{request_id}/status; GET .../requests/{request_id} for the result; PUT .../requests/{request_id}/cancel); the body is the endpoint's own input.",
+      "kind": "images",
+      "publisher": "fal"
+    },
+    "fal.queue_videos": {
+      "description": "fal Queue API for video models (base https://queue.fal.run: POST {endpoint id}; GET {owner}/{app}/requests/{request_id}/status; GET .../requests/{request_id} for the result; PUT .../requests/{request_id}/cancel); the body is the endpoint's own input.",
+      "kind": "videos",
+      "publisher": "fal"
+    },
+    "ark.multimodal_embeddings": {
+      "description": "Volcano Engine Ark and BytePlus ModelArk multimodal embeddings (POST /api/v3/embeddings/multimodal).",
+      "kind": "embeddings",
+      "publisher": "bytedance",
+      "field_defaults": [
+        {"field": "encoding_format", "value": "float", "source": {"ref": "multimodal-vectorization-api"}},
+        {
+          "field": "dimensions",
+          "value": 2048,
+          "note": "BytePlus: skylark-embedding-vision-250615 and later only.",
+          "source": {"ref": "multimodal-vectorization-api"}
+        }
+      ]
+    },
+    "bedrock.cohere_embed": {
+      "description": "Bedrock InvokeModel body of Cohere Embed v3 and v4.",
+      "kind": "embeddings",
+      "publisher": "amazon",
+      "field_defaults": [
+        {
+          "field": "embedding_types",
+          "value": "float",
+          "note": "The v3 page: the default (None) returns Embed Floats.",
+          "source": {"ref": "model-parameters-embed-v4.html"}
+        }
+      ],
+      "embedding_purpose_values": [
+        {"word": "document", "value": "search_document", "source": {"ref": "model-parameters-embed-v4.html"}},
+        {"word": "query", "value": "search_query", "source": {"ref": "model-parameters-embed-v4.html"}},
+        {"word": "classification", "value": "classification", "source": {"ref": "model-parameters-embed-v4.html"}},
+        {"word": "clustering", "value": "clustering", "source": {"ref": "model-parameters-embed-v4.html"}}
+      ]
+    },
+    "bedrock.nova_embeddings": {
+      "description": "Bedrock InvokeModel body of Amazon Nova Multimodal Embeddings (SINGLE_EMBEDDING), and its segmented job by StartAsyncInvoke.",
+      "kind": "embeddings",
+      "publisher": "amazon",
+      "field_defaults": [{"field": "embeddingDimension", "value": 3072, "source": {"ref": "embeddings-schema.html"}}],
+      "embedding_purpose_values": [
+        {"word": "document", "value": "GENERIC_INDEX", "source": {"ref": "embeddings-schema.html"}},
+        {"word": "query", "value": "GENERIC_RETRIEVAL", "source": {"ref": "embeddings-schema.html"}},
+        {"word": "classification", "value": "CLASSIFICATION", "source": {"ref": "embeddings-schema.html"}},
+        {"word": "clustering", "value": "CLUSTERING", "source": {"ref": "embeddings-schema.html"}}
+      ]
+    },
+    "bedrock.titan_multimodal_embeddings": {
+      "description": "Bedrock InvokeModel body of Amazon Titan Multimodal Embeddings G1.",
+      "kind": "embeddings",
+      "publisher": "amazon",
+      "field_defaults": [
+        {
+          "field": "embeddingConfig.outputEmbeddingLength",
+          "value": 1024,
+          "source": {"ref": "model-parameters-titan-embed-mm.html"}
+        }
+      ]
+    },
+    "bedrock.titan_text_embeddings": {
+      "description": "Bedrock InvokeModel body of Amazon Titan Text Embeddings (v1, v2).",
+      "kind": "embeddings",
+      "publisher": "amazon"
+    },
+    "dashscope.asr_compatible": {
+      "description": "Model Studio Qwen3-ASR on compatible-mode chat/completions (one input_audio item, asr_options): a view of Chat Completions requests.",
+      "kind": "transcriptions",
+      "publisher": "alibaba",
+      "siblings_of": "openai.chat_completions"
+    },
+    "dashscope.audio_asr": {
+      "description": "Model Studio Qwen-Audio-ASR on multimodal-generation (input_audio content, recognition parameters).",
+      "kind": "transcriptions",
+      "publisher": "alibaba",
+      "field_defaults": [
+        {
+          "field": "parameters.speaker_diarization_enabled",
+          "value": false,
+          "source": {"ref": "qwen-audio-asr-http-api"}
+        }
+      ]
+    },
+    "dashscope.file_transcription": {
+      "description": "Model Studio recorded-speech recognition jobs (POST api/v1/services/audio/asr/transcription with input.file_urls; polled at api/v1/tasks).",
+      "kind": "transcriptions",
+      "publisher": "alibaba",
+      "field_defaults": [
+        {
+          "field": "parameters.diarization_enabled",
+          "value": false,
+          "source": {"ref": "fun-asr-recorded-speech-recognition-restful-api"}
+        }
+      ]
+    },
+    "dashscope.filetrans": {
+      "description": "Model Studio Qwen-ASR file transcription jobs (POST api/v1/services/audio/asr/transcription with input.file_url; polled at api/v1/tasks).",
+      "kind": "transcriptions",
+      "publisher": "alibaba"
+    },
+    "dashscope.multimodal_embedding": {
+      "description": "Model Studio multimodal embedding (POST api/v1/services/embeddings/multimodal-embedding/multimodal-embedding).",
+      "kind": "embeddings",
+      "publisher": "alibaba"
+    },
+    "dashscope.qwen_asr": {
+      "description": "Model Studio Qwen3-ASR on multimodal-generation (audio user content, asr_options).",
+      "kind": "transcriptions",
+      "publisher": "alibaba"
+    },
+    "dashscope.qwen_tts": {
+      "description": "Model Studio Qwen-TTS on multimodal-generation (POST api/v1/services/aigc/multimodal-generation/generation with input.text and input.voice).",
+      "kind": "speech",
+      "publisher": "alibaba"
+    },
+    "dashscope.speech_synthesizer": {
+      "description": "Model Studio SpeechSynthesizer (POST api/v1/services/audio/tts/SpeechSynthesizer; server-sent events with X-DashScope-SSE).",
+      "kind": "speech",
+      "publisher": "alibaba",
+      "field_defaults": [
+        {"field": "input.format", "value": "mp3", "source": {"ref": "qwen-audio-tts-http-api"}},
+        {"field": "input.sample_rate", "value": 22050, "source": {"ref": "qwen-audio-tts-http-api"}},
+        {"field": "input.rate", "value": 1.0, "source": {"ref": "qwen-audio-tts-http-api"}},
+        {"field": "input.seed", "value": 0, "source": {"ref": "cosyvoice-tts-http-api"}}
+      ]
+    },
+    "dashscope.text_embedding": {
+      "description": "Model Studio native text embedding (POST api/v1/services/embeddings/text-embedding/text-embedding), and its asynchronous form.",
+      "kind": "embeddings",
+      "publisher": "alibaba",
+      "field_defaults": [
+        {"field": "parameters.text_type", "value": "document", "source": {"ref": "text-embedding-synchronous-api-zh"}},
+        {"field": "parameters.output_type", "value": "dense", "source": {"ref": "text-embedding-synchronous-api"}},
+        {
+          "field": "parameters.dimension",
+          "value": 1024,
+          "note": "The synchronous page's parameter default; the asynchronous models take no dimension.",
+          "source": {"ref": "text-embedding-synchronous-api"}
+        }
+      ],
+      "embedding_purpose_values": [
+        {"word": "query", "value": "query", "source": {"ref": "text-embedding-synchronous-api"}},
+        {"word": "document", "value": "document", "source": {"ref": "text-embedding-batch-api"}}
+      ]
+    },
+    "deepseek.asr": {
+      "description": "DeepSeek speech recognition tool (POST v1/tools/asr, multipart), which takes no model id.",
+      "kind": "transcriptions",
+      "publisher": "deepseek"
+    },
+    "deepseek.tts": {
+      "description": "DeepSeek text to speech tool (POST v1/tools/tts), which takes no model id.",
+      "kind": "speech",
+      "publisher": "deepseek",
+      "field_defaults": [
+        {"field": "format", "value": "wav", "source": {"ref": "deepseek-api-tts"}},
+        {"field": "voice_id", "value": "stella", "source": {"ref": "deepseek-api-tts"}},
+        {"field": "filter_markdown", "value": true, "source": {"ref": "deepseek-api-tts"}}
+      ]
+    },
+    "fal.queue_speech": {
+      "description": "fal's queue for text-to-speech endpoints (POST https://queue.fal.run/{endpoint}).",
+      "kind": "speech",
+      "publisher": "fal"
+    },
+    "fal.queue_transcriptions": {
+      "description": "fal's queue for speech-to-text endpoints (POST https://queue.fal.run/{endpoint}).",
+      "kind": "transcriptions",
+      "publisher": "fal"
+    },
+    "google.async_batch_embed_content": {
+      "description": "Gemini API asynchronous batch embedding (models/{model}:asyncBatchEmbedContent), a batch job read through batches/{name}.",
+      "kind": "batches",
+      "publisher": "google"
+    },
+    "google.embed_content": {
+      "description": "Gemini API embedContent and batchEmbedContents.",
+      "kind": "embeddings",
+      "publisher": "google",
+      "embedding_purpose_values": [
+        {"word": "query", "value": "RETRIEVAL_QUERY", "source": {"ref": "gemini-embed-content"}},
+        {"word": "document", "value": "RETRIEVAL_DOCUMENT", "source": {"ref": "gemini-embed-content"}},
+        {"word": "similarity", "value": "SEMANTIC_SIMILARITY", "source": {"ref": "gemini-embed-content"}},
+        {"word": "classification", "value": "CLASSIFICATION", "source": {"ref": "gemini-embed-content"}},
+        {"word": "clustering", "value": "CLUSTERING", "source": {"ref": "gemini-embed-content"}},
+        {"word": "question_answering", "value": "QUESTION_ANSWERING", "source": {"ref": "gemini-embed-content"}},
+        {"word": "fact_verification", "value": "FACT_VERIFICATION", "source": {"ref": "gemini-embed-content"}},
+        {"word": "code_query", "value": "CODE_RETRIEVAL_QUERY", "source": {"ref": "gemini-embed-content"}}
+      ]
+    },
+    "google.predict_embeddings": {
+      "description": "Gemini Enterprise Agent Platform embeddings by :predict (text and multimodal embedding models).",
+      "kind": "embeddings",
+      "publisher": "google",
+      "field_defaults": [
+        {
+          "field": "task_type",
+          "value": "RETRIEVAL_QUERY",
+          "note": "If left blank, the default used is RETRIEVAL_QUERY.",
+          "source": {"ref": "text-embeddings-api"}
+        },
+        {
+          "field": "autoTruncate",
+          "value": true,
+          "note": "parameters.autoTruncate: Defaults to true.",
+          "source": {"ref": "text-embeddings-api"}
+        }
+      ],
+      "embedding_purpose_values": [
+        {"word": "query", "value": "RETRIEVAL_QUERY", "source": {"ref": "text-embeddings-api"}},
+        {"word": "document", "value": "RETRIEVAL_DOCUMENT", "source": {"ref": "text-embeddings-api"}},
+        {"word": "similarity", "value": "SEMANTIC_SIMILARITY", "source": {"ref": "text-embeddings-api"}},
+        {"word": "classification", "value": "CLASSIFICATION", "source": {"ref": "text-embeddings-api"}},
+        {"word": "clustering", "value": "CLUSTERING", "source": {"ref": "text-embeddings-api"}},
+        {"word": "question_answering", "value": "QUESTION_ANSWERING", "source": {"ref": "text-embeddings-api"}},
+        {"word": "fact_verification", "value": "FACT_VERIFICATION", "source": {"ref": "text-embeddings-api"}},
+        {"word": "code_query", "value": "CODE_RETRIEVAL_QUERY", "source": {"ref": "text-embeddings-api"}}
+      ]
+    },
+    "google.speech": {
+      "description": "Gemini API generateContent and streamGenerateContent as speech generation (responseModalities AUDIO, speechConfig): a view of generateContent requests.",
+      "kind": "speech",
+      "publisher": "google",
+      "siblings_of": "google.generate_content"
+    },
+    "google.transcribe": {
+      "description": "Gemini API Interactions as transcription (POST v1beta/interactions with generation_config.transcription_config): a view of Interactions requests.",
+      "kind": "transcriptions",
+      "publisher": "google",
+      "siblings_of": "google.interactions"
+    },
+    "minimax.speech_to_text": {
+      "description": "MiniMax speech to text (POST v1/speech_to_text, multipart; server-sent events with stream).",
+      "kind": "transcriptions",
+      "publisher": "minimax",
+      "field_defaults": [
+        {"field": "model", "value": "asr-1.0", "source": {"ref": "minimax-speech-to-text"}},
+        {"field": "response_format", "value": "json", "source": {"ref": "minimax-speech-to-text"}},
+        {"field": "stream", "value": false, "source": {"ref": "minimax-speech-to-text"}}
+      ]
+    },
+    "minimax.t2a": {
+      "description": "MiniMax synchronous text to audio (POST v1/t2a_v2; server-sent events with stream).",
+      "kind": "speech",
+      "publisher": "minimax",
+      "field_defaults": [
+        {"field": "stream", "value": false, "source": {"ref": "minimax-t2a-openapi"}},
+        {"field": "audio_setting.format", "value": "mp3", "source": {"ref": "minimax-t2a-openapi"}},
+        {"field": "audio_setting.channel", "value": 1, "source": {"ref": "minimax-t2a-openapi"}},
+        {"field": "voice_setting.speed", "value": 1, "source": {"ref": "minimax-t2a-openapi"}},
+        {"field": "voice_setting.vol", "value": 1, "source": {"ref": "minimax-t2a-openapi"}},
+        {"field": "voice_setting.pitch", "value": 0, "source": {"ref": "minimax-t2a-openapi"}},
+        {"field": "voice_setting.text_normalization", "value": false, "source": {"ref": "minimax-t2a-openapi"}},
+        {"field": "voice_setting.latex_read", "value": false, "source": {"ref": "minimax-t2a-openapi"}},
+        {"field": "audio_setting.force_cbr", "value": false, "source": {"ref": "minimax-t2a-openapi"}},
+        {"field": "output_format", "value": "hex", "source": {"ref": "minimax-t2a-openapi"}},
+        {"field": "subtitle_enable", "value": false, "source": {"ref": "minimax-t2a-openapi"}},
+        {"field": "subtitle_type", "value": "sentence", "source": {"ref": "minimax-t2a-openapi"}},
+        {"field": "stream_options.exclude_aggregated_audio", "value": false, "source": {"ref": "minimax-t2a-openapi"}}
+      ]
+    },
+    "minimax.t2a_async": {
+      "description": "MiniMax asynchronous long text to audio (POST v1/t2a_async_v2; polled at v1/query/t2a_async_query_v2).",
+      "kind": "speech",
+      "publisher": "minimax",
+      "field_defaults": [
+        {"field": "audio_setting.audio_sample_rate", "value": 32000, "source": {"ref": "minimax-t2a-async-openapi"}},
+        {"field": "audio_setting.bitrate", "value": 128000, "source": {"ref": "minimax-t2a-async-openapi"}},
+        {"field": "audio_setting.format", "value": "mp3", "source": {"ref": "minimax-t2a-async-openapi"}},
+        {"field": "audio_setting.channel", "value": 2, "source": {"ref": "minimax-t2a-async-openapi"}},
+        {"field": "voice_setting.speed", "value": 1, "source": {"ref": "minimax-t2a-async-openapi"}},
+        {"field": "voice_setting.vol", "value": 1, "source": {"ref": "minimax-t2a-async-openapi"}},
+        {"field": "voice_setting.pitch", "value": 0, "source": {"ref": "minimax-t2a-async-openapi"}},
+        {"field": "voice_setting.english_normalization", "value": false, "source": {"ref": "minimax-t2a-async-openapi"}},
+        {"field": "voice_setting.latex_read", "value": false, "source": {"ref": "minimax-t2a-async-openapi"}}
+      ]
+    },
+    "openai.audio_speech": {
+      "description": "OpenAI Audio API, speech (POST /v1/audio/speech, JSON in; raw audio bytes out, or server-sent events with stream_format sse).",
+      "kind": "speech",
+      "publisher": "openai",
+      "field_defaults": [
+        {"field": "response_format", "value": "mp3", "source": {"ref": "openai-speech-create"}},
+        {"field": "speed", "value": 1, "source": {"ref": "openai-speech-create"}}
+      ]
+    },
+    "openai.audio_transcriptions": {
+      "description": "OpenAI Audio API, transcriptions (POST /v1/audio/transcriptions, multipart; server-sent events with stream).",
+      "kind": "transcriptions",
+      "publisher": "openai",
+      "field_defaults": [
+        {"field": "response_format", "value": "json", "source": {"ref": "openai-transcriptions-create"}},
+        {"field": "temperature", "value": 0, "source": {"ref": "openai-transcriptions-create"}}
+      ]
+    },
+    "openai.audio_translations": {
+      "description": "OpenAI Audio API, translations into English (POST /v1/audio/translations, multipart).",
+      "kind": "transcriptions",
+      "publisher": "openai",
+      "field_defaults": [
+        {"field": "response_format", "value": "json", "source": {"ref": "openai-translations-create"}},
+        {"field": "temperature", "value": 0, "source": {"ref": "openai-translations-create"}}
+      ]
+    },
+    "openai.embeddings": {
+      "description": "OpenAI Embeddings API (POST /v1/embeddings).",
+      "kind": "embeddings",
+      "publisher": "openai",
+      "field_defaults": [{"field": "encoding_format", "value": "float", "source": {"ref": "openai-embeddings-create"}}]
+    },
+    "volcspeech.asr_file": {
+      "description": "Doubao Speech recorded-file recognition (asynchronous submit and query).",
+      "kind": "transcriptions",
+      "publisher": "bytedance",
+      "field_defaults": [
+        {"field": "audio.codec", "value": "raw", "source": {"ref": "volc-asr-file-standard"}},
+        {"field": "audio.rate", "value": 16000, "source": {"ref": "volc-asr-file-standard"}},
+        {"field": "audio.bits", "value": 16, "source": {"ref": "volc-asr-file-standard"}},
+        {"field": "audio.channel", "value": 1, "source": {"ref": "volc-asr-file-standard"}},
+        {"field": "request.enable_speaker_info", "value": false, "source": {"ref": "volc-asr-file-standard"}}
+      ]
+    },
+    "volcspeech.asr_flash": {
+      "description": "Doubao Speech flash recognition (synchronous HTTP).",
+      "kind": "transcriptions",
+      "publisher": "bytedance",
+      "field_defaults": [
+        {"field": "audio.codec", "value": "raw", "source": {"ref": "volc-asr-file-standard"}},
+        {"field": "audio.rate", "value": 16000, "source": {"ref": "volc-asr-file-standard"}},
+        {"field": "audio.bits", "value": 16, "source": {"ref": "volc-asr-file-standard"}},
+        {"field": "audio.channel", "value": 1, "source": {"ref": "volc-asr-file-standard"}},
+        {"field": "request.enable_speaker_info", "value": false, "source": {"ref": "volc-asr-file-standard"}}
+      ]
+    },
+    "volcspeech.tts": {
+      "description": "Doubao Speech TTS v3 over HTTP (POST /api/v3/tts/unidirectional, chunked JSON objects, or its server-sent-event form).",
+      "kind": "speech",
+      "publisher": "bytedance",
+      "field_defaults": [
+        {
+          "field": "req_params.audio_params.sample_rate",
+          "value": 24000,
+          "source": {"ref": "volc-tts-v3-unidirectional"}
+        },
+        {"field": "req_params.audio_params.speech_rate", "value": 0, "source": {"ref": "volc-tts-v3-unidirectional"}}
+      ]
+    },
+    "zhipu.audio_speech": {
+      "description": "Zhipu text to speech (POST audio/speech).",
+      "kind": "speech",
+      "publisher": "zhipu",
+      "field_defaults": [
+        {"field": "response_format", "value": "pcm", "source": {"ref": "glm-tts-api"}},
+        {"field": "voice", "value": "tongtong", "source": {"ref": "glm-tts-api"}},
+        {"field": "speed", "value": 1.0, "source": {"ref": "glm-tts-api"}},
+        {"field": "stream", "value": false, "source": {"ref": "glm-tts-api"}}
+      ]
+    },
+    "bedrock.twelvelabs_marengo": {
+      "description": "Bedrock InvokeModel and StartAsyncInvoke bodies of TwelveLabs Marengo Embed (2.7, 3.0).",
+      "kind": "embeddings",
+      "publisher": "amazon",
+      "no_codec": {
+        "reason": "wire_undocumented",
+        "note": "The parameter pages state neither the InvokeModel answer's top-level shape nor the asynchronous output file, and the 2.7 page contradicts itself (embedding as a list of strings and as a list of doubles; base64String nested under s3Location; an S3 video example with inputType image; embeddingOption as a string and as a list).",
+        "sources": [{"ref": "model-parameters-marengo"}, {"ref": "model-card-twelvelabs-marengo-embed-v2-7"}]
+      }
+    },
+    "volcspeech.tts_async": {
+      "description": "Doubao Speech asynchronous long-text synthesis (POST /api/v3/tts/submit, /api/v3/tts/query).",
+      "kind": "speech",
+      "publisher": "bytedance",
+      "field_defaults": [
+        {"field": "req_params.audio_params.sample_rate", "value": 24000, "source": {"ref": "volc-tts-task-submission"}},
+        {"field": "req_params.audio_params.speech_rate", "value": 0, "source": {"ref": "volc-tts-task-submission"}}
+      ]
+    },
+    "volcspeech.tts_sync": {
+      "description": "Doubao Speech V1 HTTP synthesis, answered whole (POST /api/v1/tts; not recommended by the publisher).",
+      "kind": "speech",
+      "publisher": "bytedance",
+      "field_defaults": [
+        {"field": "audio.encoding", "value": "pcm", "source": {"ref": "volc-tts-v1-http"}},
+        {"field": "audio.rate", "value": 24000, "source": {"ref": "volc-tts-v1-http"}},
+        {"field": "audio.speed_ratio", "value": 1, "source": {"ref": "volc-tts-v1-http"}}
+      ]
+    },
+    "dashscope.audio_generation": {
+      "description": "Model Studio audio generation (POST api/v1/services/audio/tts/SpeechSynthesizer with text_prompt and reference clips; whole answers).",
+      "kind": "speech",
+      "publisher": "alibaba",
+      "field_defaults": [
+        {"field": "input.format", "value": "wav", "source": {"ref": "audio-generation-api"}},
+        {"field": "input.sample_rate", "value": 48000, "source": {"ref": "audio-generation-api"}},
+        {"field": "input.channels", "value": 2, "source": {"ref": "audio-generation-api"}},
+        {"field": "input.volume", "value": 50, "source": {"ref": "audio-generation-api"}},
+        {"field": "input.enable_cbr", "value": false, "source": {"ref": "audio-generation-api"}},
+        {"field": "input.bit_rate", "value": 128, "source": {"ref": "audio-generation-api"}},
+        {"field": "input.quality", "value": 5, "source": {"ref": "audio-generation-api"}},
+        {"field": "input.rate", "value": 1.0, "source": {"ref": "audio-generation-api"}},
+        {"field": "input.seed", "value": 42, "source": {"ref": "audio-generation-api"}},
+        {"field": "input.enable_aigc_tag", "value": false, "source": {"ref": "audio-generation-api"}}
+      ]
+    },
+    "dashscope.minimax_speech": {
+      "description": "Model Studio MiniMax speech synthesis on multimodal-generation (input.text, voice_setting, audio_setting; server-sent events with X-DashScope-SSE).",
+      "kind": "speech",
+      "publisher": "alibaba",
+      "field_defaults": [
+        {
+          "field": "input.voice_setting.speed",
+          "value": 1.0,
+          "source": {"ref": "minimax-synchronous-speech-synthesis-api"}
+        },
+        {
+          "field": "input.voice_setting.vol",
+          "value": 1.0,
+          "source": {"ref": "minimax-synchronous-speech-synthesis-api"}
+        },
+        {
+          "field": "input.voice_setting.pitch",
+          "value": 0,
+          "source": {"ref": "minimax-synchronous-speech-synthesis-api"}
+        },
+        {
+          "field": "input.voice_setting.text_normalization",
+          "value": false,
+          "source": {"ref": "minimax-synchronous-speech-synthesis-api"}
+        },
+        {
+          "field": "input.voice_setting.latex_read",
+          "value": false,
+          "source": {"ref": "minimax-synchronous-speech-synthesis-api"}
+        },
+        {
+          "field": "input.audio_setting.sample_rate",
+          "value": 32000,
+          "source": {"ref": "minimax-synchronous-speech-synthesis-api"}
+        },
+        {
+          "field": "input.audio_setting.bitrate",
+          "value": 128000,
+          "source": {"ref": "minimax-synchronous-speech-synthesis-api"}
+        },
+        {
+          "field": "input.audio_setting.format",
+          "value": "mp3",
+          "source": {"ref": "minimax-synchronous-speech-synthesis-api"}
+        },
+        {
+          "field": "input.audio_setting.channel",
+          "value": 1,
+          "source": {"ref": "minimax-synchronous-speech-synthesis-api"}
+        },
+        {
+          "field": "input.audio_setting.force_cbr",
+          "value": false,
+          "source": {"ref": "minimax-synchronous-speech-synthesis-api"}
+        },
+        {
+          "field": "input.stream_options.exclude_aggregated_audio",
+          "value": false,
+          "source": {"ref": "minimax-synchronous-speech-synthesis-api"}
+        },
+        {
+          "field": "input.subtitle_enable",
+          "value": false,
+          "source": {"ref": "minimax-synchronous-speech-synthesis-api"}
+        },
+        {"field": "input.output_format", "value": "hex", "source": {"ref": "minimax-synchronous-speech-synthesis-api"}},
+        {"field": "input.aigc_watermark", "value": false, "source": {"ref": "minimax-synchronous-speech-synthesis-api"}}
+      ]
+    },
+    "kling.audio_tts": {
+      "description": "Kling text to speech (POST v1/audio/tts), which takes no model id; answered with a task object.",
+      "kind": "speech",
+      "publisher": "kuaishou",
+      "field_defaults": [
+        {"field": "voice_language", "value": "zh", "source": {"ref": "kling-text-to-speech"}},
+        {"field": "voice_speed", "value": 1.0, "source": {"ref": "kling-text-to-speech"}}
+      ]
+    },
+    "twelvelabs.embed": {
+      "description": "TwelveLabs Embed API v2 (POST embed-v2; tasks at POST embed-v2/tasks, polled at GET embed-v2/tasks/{task_id}, listed at GET embed-v2/tasks).",
+      "kind": "embeddings",
+      "publisher": "twelvelabs",
+      "field_defaults": [
+        {"field": "embedding_dimension", "value": 512, "source": {"ref": "twelvelabs-embed-v2-sync"}},
+        {"field": "auto_truncate", "value": false, "source": {"ref": "twelvelabs-embed-v2-sync"}}
+      ]
+    }
+  },
+  "controls": {
+    "anthropic_thinking": {
+      "description": "thinking.type with budget_tokens, output_config.effort and thinking.display (anthropic.messages, and the same body on Bedrock InvokeModel); the same fields inside additionalModelRequestFields on Bedrock Converse; thinking.type and thinking.budget_tokens as top-level body fields on Anthropic's OpenAI SDK compatibility endpoint, which has no effort or display field.",
+      "fields": [
+        {"dialect": "anthropic.messages", "path": "thinking.type", "role": "switch"},
+        {"dialect": "anthropic.messages", "path": "thinking.budget_tokens", "role": "budget"},
+        {"dialect": "anthropic.messages", "path": "output_config.effort", "role": "depth"},
+        {"dialect": "anthropic.messages", "path": "thinking.display", "role": "display"},
+        {"dialect": "bedrock.anthropic_messages", "path": "thinking.type", "role": "switch"},
+        {"dialect": "bedrock.anthropic_messages", "path": "thinking.budget_tokens", "role": "budget"},
+        {"dialect": "bedrock.anthropic_messages", "path": "output_config.effort", "role": "depth"},
+        {"dialect": "bedrock.anthropic_messages", "path": "thinking.display", "role": "display"},
+        {"dialect": "bedrock.converse", "path": "additionalModelRequestFields.thinking.type", "role": "switch"},
+        {"dialect": "bedrock.converse", "path": "additionalModelRequestFields.thinking.budget_tokens", "role": "budget"},
+        {"dialect": "bedrock.converse", "path": "additionalModelRequestFields.output_config.effort", "role": "depth"},
+        {"dialect": "bedrock.converse", "path": "additionalModelRequestFields.thinking.display", "role": "display"},
+        {
+          "dialect": "openai.chat_completions",
+          "path": "thinking.type",
+          "role": "switch",
+          "source": {"ref": "openai-sdk"}
+        },
+        {
+          "dialect": "openai.chat_completions",
+          "path": "thinking.budget_tokens",
+          "role": "budget",
+          "source": {"ref": "openai-sdk"}
+        }
+      ]
+    },
+    "openai_reasoning_effort": {
+      "description": "reasoning.effort, reasoning.mode and reasoning.summary (Responses); reasoning_effort (Chat Completions, and Chat Completions bodies on Bedrock InvokeModel).",
+      "fields": [
+        {"dialect": "openai.responses", "path": "reasoning.effort", "role": "depth"},
+        {"dialect": "openai.responses", "path": "reasoning.mode", "role": "switch"},
+        {"dialect": "openai.responses", "path": "reasoning.summary", "role": "display"},
+        {"dialect": "openai.chat_completions", "path": "reasoning_effort", "role": "depth"},
+        {"dialect": "bedrock.openai_chat_completions", "path": "reasoning_effort", "role": "depth"}
+      ]
+    },
+    "gemini_thinking_level": {
+      "description": "thinkingConfig: thinkingLevel or thinkingBudget, and includeThoughts (generateContent, and the Live API's setup.generationConfig); thinkingBudget -1 is dynamic thinking and 0 turns thinking off; generation_config.thinking_level and thinking_summaries (Interactions).",
+      "fields": [
+        {"dialect": "google.generate_content", "path": "generationConfig.thinkingConfig.thinkingLevel", "role": "depth"},
+        {
+          "dialect": "google.generate_content",
+          "path": "generationConfig.thinkingConfig.thinkingBudget",
+          "role": "budget",
+          "selects": {"dynamic": -1, "off": 0}
+        },
+        {
+          "dialect": "google.generate_content",
+          "path": "generationConfig.thinkingConfig.includeThoughts",
+          "role": "display",
+          "flag": {"on": true, "off": false}
+        },
+        {"dialect": "google.interactions", "path": "generation_config.thinking_level", "role": "depth"},
+        {"dialect": "google.interactions", "path": "generation_config.thinking_summaries", "role": "display"}
+      ]
+    },
+    "gemini_thinking_budget": {
+      "description": "thinkingConfig.thinkingBudget and includeThoughts (generateContent, and the Live API's setup.generationConfig; Gemini 2.5): -1 is dynamic thinking, 0 turns thinking off.",
+      "fields": [
+        {
+          "dialect": "google.generate_content",
+          "path": "generationConfig.thinkingConfig.thinkingBudget",
+          "role": "budget",
+          "selects": {"dynamic": -1, "off": 0}
+        },
+        {
+          "dialect": "google.generate_content",
+          "path": "generationConfig.thinkingConfig.includeThoughts",
+          "role": "display",
+          "flag": {"on": true, "off": false}
+        }
+      ]
+    },
+    "deepseek_thinking": {
+      "description": "DeepSeek: thinking.type (enabled, disabled) and reasoning_effort (none turns thinking off) on Chat Completions; thinking.type and output_config.effort on Messages; reasoning.effort on Responses (none turns thinking off).",
+      "fields": [
+        {
+          "dialect": "openai.chat_completions",
+          "path": "thinking.type",
+          "role": "switch",
+          "values": ["enabled", "disabled"]
+        },
+        {"dialect": "openai.chat_completions", "path": "reasoning_effort", "role": "depth"},
+        {"dialect": "anthropic.messages", "path": "thinking.type", "role": "switch"},
+        {"dialect": "anthropic.messages", "path": "output_config.effort", "role": "depth"},
+        {"dialect": "openai.responses", "path": "reasoning.effort", "role": "depth"}
+      ]
+    },
+    "moonshot_thinking": {
+      "description": "Moonshot: thinking.type (enabled, disabled) and thinking.keep (\"all\" keeps earlier turns' reasoning; left out or null discards it) on Chat Completions; reasoning_effort, reasoning.effort (Responses) and output_config.effort (Messages) for effort.",
+      "fields": [
+        {
+          "dialect": "openai.chat_completions",
+          "path": "thinking.type",
+          "role": "switch",
+          "values": ["enabled", "disabled"]
+        },
+        {"dialect": "openai.chat_completions", "path": "thinking.keep", "role": "retention", "flag": {"on": "all"}},
+        {"dialect": "openai.chat_completions", "path": "reasoning_effort", "role": "depth"},
+        {"dialect": "openai.responses", "path": "reasoning.effort", "role": "depth"},
+        {"dialect": "anthropic.messages", "path": "output_config.effort", "role": "depth"}
+      ]
+    },
+    "minimax_thinking": {
+      "description": "MiniMax: thinking.type (adaptive, disabled) on Chat Completions and Messages; reasoning_effort (Chat Completions), reasoning.effort (Responses), output_config.effort (Messages); reasoning_split on Chat Completions (true: reasoning in reasoning_content; false: inline in content within <think> tags).",
+      "fields": [
+        {
+          "dialect": "openai.chat_completions",
+          "path": "thinking.type",
+          "role": "switch",
+          "values": ["adaptive", "disabled"]
+        },
+        {"dialect": "anthropic.messages", "path": "thinking.type", "role": "switch", "values": ["adaptive", "disabled"]},
+        {"dialect": "openai.chat_completions", "path": "reasoning_effort", "role": "depth"},
+        {"dialect": "openai.responses", "path": "reasoning.effort", "role": "depth"},
+        {"dialect": "anthropic.messages", "path": "output_config.effort", "role": "depth"},
+        {
+          "dialect": "openai.chat_completions",
+          "path": "reasoning_split",
+          "role": "split",
+          "flag": {"on": true, "off": false}
+        }
+      ]
+    },
+    "zhipu_thinking": {
+      "description": "Zhipu: thinking.type (enabled, disabled), reasoning_effort and thinking.clear_thinking (true, the default, removes earlier turns' reasoning; false keeps it) on Chat Completions and the asynchronous chat API; reasoning.effort on Responses.",
+      "fields": [
+        {
+          "dialect": "openai.chat_completions",
+          "path": "thinking.type",
+          "role": "switch",
+          "values": ["enabled", "disabled"]
+        },
+        {"dialect": "openai.chat_completions", "path": "reasoning_effort", "role": "depth"},
+        {
+          "dialect": "openai.chat_completions",
+          "path": "thinking.clear_thinking",
+          "role": "retention",
+          "flag": {"on": false, "off": true}
+        },
+        {"dialect": "openai.responses", "path": "reasoning.effort", "role": "depth"},
+        {"dialect": "zhipu.chat_async", "path": "thinking.type", "role": "switch", "values": ["enabled", "disabled"]},
+        {"dialect": "zhipu.chat_async", "path": "reasoning_effort", "role": "depth"},
+        {
+          "dialect": "zhipu.chat_async",
+          "path": "thinking.clear_thinking",
+          "role": "retention",
+          "flag": {"on": false, "off": true}
+        }
+      ]
+    },
+    "ark_thinking": {
+      "description": "Volcano Engine Ark and BytePlus ModelArk: thinking.type (enabled, disabled) and reasoning_effort (Chat Completions) or reasoning.effort (Responses), seven words none, minimal, low, medium, high, xhigh, max; thinking.type (disabled, enabled, adaptive) and output_config.effort on Messages; no budget field; thinking.type (enabled, disabled) on Batch Chat, which documents no effort field.",
+      "fields": [
+        {"dialect": "openai.chat_completions", "path": "thinking.type", "role": "switch"},
+        {
+          "dialect": "openai.chat_completions",
+          "path": "reasoning_effort",
+          "role": "depth",
+          "values": ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
+        },
+        {"dialect": "openai.responses", "path": "thinking.type", "role": "switch"},
+        {
+          "dialect": "openai.responses",
+          "path": "reasoning.effort",
+          "role": "depth",
+          "values": ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
+        },
+        {
+          "dialect": "anthropic.messages",
+          "path": "thinking.type",
+          "role": "switch",
+          "values": ["disabled", "enabled", "adaptive"]
+        },
+        {
+          "dialect": "anthropic.messages",
+          "path": "output_config.effort",
+          "role": "depth",
+          "values": ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
+        },
+        {"dialect": "ark.batch_chat", "path": "thinking.type", "role": "switch", "values": ["enabled", "disabled"]}
+      ]
+    },
+    "dashscope_thinking": {
+      "description": "Alibaba Model Studio: enable_thinking, thinking_budget, reasoning_effort, preserve_thinking and thinking_display (top-level body fields) on Chat Completions; reasoning.effort and reasoning.summary on Responses (no thinking_budget there); thinking.type, thinking.budget_tokens, thinking.display and output_config.effort on Messages; parameters.enable_thinking, thinking_budget, reasoning_effort, preserve_thinking and thinking_display on the native DashScope generation APIs. enable_thinking and preserve_thinking are booleans.",
+      "fields": [
+        {
+          "dialect": "openai.chat_completions",
+          "path": "enable_thinking",
+          "role": "switch",
+          "flag": {"on": true, "off": false}
+        },
+        {"dialect": "openai.chat_completions", "path": "thinking_budget", "role": "budget"},
+        {"dialect": "openai.chat_completions", "path": "reasoning_effort", "role": "depth"},
+        {
+          "dialect": "openai.chat_completions",
+          "path": "preserve_thinking",
+          "role": "retention",
+          "flag": {"on": true, "off": false}
+        },
+        {"dialect": "openai.responses", "path": "reasoning.effort", "role": "depth"},
+        {"dialect": "anthropic.messages", "path": "thinking.type", "role": "switch", "values": ["enabled", "disabled"]},
+        {"dialect": "anthropic.messages", "path": "thinking.budget_tokens", "role": "budget"},
+        {"dialect": "anthropic.messages", "path": "thinking.display", "role": "display"},
+        {"dialect": "anthropic.messages", "path": "output_config.effort", "role": "depth"},
+        {
+          "dialect": "dashscope.text_generation",
+          "path": "parameters.enable_thinking",
+          "role": "switch",
+          "flag": {"on": true, "off": false}
+        },
+        {"dialect": "dashscope.text_generation", "path": "parameters.thinking_budget", "role": "budget"},
+        {"dialect": "dashscope.text_generation", "path": "parameters.reasoning_effort", "role": "depth"},
+        {
+          "dialect": "dashscope.text_generation",
+          "path": "parameters.preserve_thinking",
+          "role": "retention",
+          "flag": {"on": true, "off": false}
+        },
+        {"dialect": "dashscope.text_generation", "path": "parameters.thinking_display", "role": "display"},
+        {
+          "dialect": "dashscope.multimodal_generation",
+          "path": "parameters.enable_thinking",
+          "role": "switch",
+          "flag": {"on": true, "off": false}
+        },
+        {"dialect": "dashscope.multimodal_generation", "path": "parameters.thinking_budget", "role": "budget"},
+        {"dialect": "dashscope.multimodal_generation", "path": "parameters.reasoning_effort", "role": "depth"},
+        {
+          "dialect": "dashscope.multimodal_generation",
+          "path": "parameters.preserve_thinking",
+          "role": "retention",
+          "flag": {"on": true, "off": false}
+        },
+        {"dialect": "dashscope.multimodal_generation", "path": "parameters.thinking_display", "role": "display"},
+        {"dialect": "openai.chat_completions", "path": "thinking_display", "role": "display"},
+        {"dialect": "openai.responses", "path": "reasoning.summary", "role": "display"}
+      ]
+    },
+    "nova_reasoning": {
+      "description": "Amazon Nova 2: reasoningConfig.type (enabled, disabled; default disabled) and reasoningConfig.maxReasoningEffort (low, medium, high), in inferenceConfig on InvokeModel and in additionalModelRequestFields on Converse.",
+      "fields": [
+        {
+          "dialect": "bedrock.nova_messages",
+          "path": "inferenceConfig.reasoningConfig.type",
+          "role": "switch",
+          "values": ["enabled", "disabled"]
+        },
+        {
+          "dialect": "bedrock.nova_messages",
+          "path": "inferenceConfig.reasoningConfig.maxReasoningEffort",
+          "role": "depth",
+          "values": ["low", "medium", "high"]
+        },
+        {
+          "dialect": "bedrock.converse",
+          "path": "additionalModelRequestFields.reasoningConfig.type",
+          "role": "switch",
+          "values": ["enabled", "disabled"]
+        },
+        {
+          "dialect": "bedrock.converse",
+          "path": "additionalModelRequestFields.reasoningConfig.maxReasoningEffort",
+          "role": "depth",
+          "values": ["low", "medium", "high"]
+        }
+      ]
+    }
+  },
+  "own_controls": {
+    "anthropic.messages": {"control": "anthropic_thinking", "source": {"ref": "build-with-claude-thinking"}},
+    "ark.batch_chat": {"control": "ark_thinking", "source": {"ref": "1449576"}},
+    "bedrock.anthropic_messages": {
+      "control": "anthropic_thinking",
+      "source": {"ref": "claude-messages-extended-thinking.html"}
+    },
+    "bedrock.nova_messages": {"control": "nova_reasoning", "source": {"ref": "request-response-schema.md"}},
+    "bedrock.openai_chat_completions": {
+      "control": "openai_reasoning_effort",
+      "source": {
+        "ref": "model-parameters-openai.html",
+        "note": "The body is OpenAI's Create chat completion request, whose parameters the page refers to OpenAI's documentation for."
+      }
+    },
+    "dashscope.multimodal_generation": {"control": "dashscope_thinking", "source": {"ref": "qwen-api-via-dashscope"}},
+    "dashscope.text_generation": {"control": "dashscope_thinking", "source": {"ref": "qwen-api-via-dashscope"}},
+    "google.generate_content": {"control": "gemini_thinking_level", "source": {"ref": "docs-thinking"}},
+    "google.interactions": {"control": "gemini_thinking_level", "source": {"ref": "docs-thinking"}},
+    "openai.chat_completions": {"control": "openai_reasoning_effort", "source": {"ref": "reasoning"}},
+    "openai.responses": {"control": "openai_reasoning_effort", "source": {"ref": "reasoning"}},
+    "zhipu.chat_async": {"control": "zhipu_thinking", "source": {"ref": "x"}}
+  },
+  "request_features": {
+    "server_tools": "The request declares built-in tools the publisher runs.",
+    "function_tools": "The request declares function tools.",
+    "file_attachments": "The request attaches files.",
+    "stream": "The request asks for a streamed response.",
+    "image_input": "The request carries an input image.",
+    "video_input": "The request carries an input video.",
+    "caller_audio_reference": "The request carries audio references the caller supplies (own voice clips), not preset voices.",
+    "document_input": "The request carries a document (PDF, Word, a file to parse) as input.",
+    "deployment_id": "The request's model field names one of the account's own deployments (site deployment_ids), not a model id.",
+    "explicit_cache": "The request marks cache breakpoints itself (cache_control, prompt_cache_breakpoint, a top-level cache_control): cache reads and writes are explicit, not implicit.",
+    "strict_schema": "The request asks for strict schema adherence (strict: true on a json_schema format or a function tool).",
+    "json_schema_output": "The request asks for output matching a JSON Schema (a json_schema response or output format).",
+    "custom_model": "The request names a custom (fine-tuned) model of the base model.",
+    "draft_with_video_input": "The request renders a draft (a sample made by an earlier request) whose own request carried input video (Seedance Draft, step 2).",
+    "reference_images": "The request carries reference images (images the output should follow, apart from a first or last frame).",
+    "batch_deployment_id": "The model field names one of the account's deployment ids whose site deployment_ids entry has mode batch (Ark's ep-bi- batch inference endpoints).",
+    "draft_task": "The content refers to a draft task (a draft video generated earlier) to produce the final output from it.",
+    "previous_response": "The request continues a stored response or context it names (previous_response_id), rather than starting one.",
+    "cache_creation": "The request only creates an explicit cache entry (a prefix cache) and generates no output.",
+    "voice_reference": "The request names a voice the output's speech uses (a preset or custom voice id), apart from audio clips it carries."
+  },
+  "audio_containers": {
+    "none": "No container: a bare stream of codec frames or samples, without header.",
+    "wav": "WAVE (RIFF) file.",
+    "ogg": "Ogg container.",
+    "webm": "WebM container.",
+    "mp4": "MPEG-4 Part 14 container (.mp4, .m4a).",
+    "mpeg_audio": "MPEG audio stream: the codec's frames one after another, with no other container (an .mp3 file).",
+    "flac": "FLAC's own file format (.flac).",
+    "adts": "Audio Data Transport Stream: AAC frames, each with an ADTS header (an .aac file).",
+    "aiff": "Audio Interchange File Format (AIFF) file.",
+    "mkv": "Matroska container (.mkv).",
+    "mov": "QuickTime container (.mov).",
+    "avi": "Audio Video Interleave (AVI, RIFF) container (.avi).",
+    "flv": "Flash Video container (.flv).",
+    "asf": "Advanced Systems Format container (.asf, .wma, .wmv).",
+    "amr": "The AMR and AMR-WB storage format (.amr, .awb): a magic number, then speech frames (RFC 4867, section 5, https://www.rfc-editor.org/rfc/rfc4867#section-5)."
+  },
+  "audio_codecs": {
+    "pcm": "Linear PCM samples; the format's pcm layout says how they are written.",
+    "opus": "Opus.",
+    "vorbis": "Vorbis.",
+    "mp3": "MPEG-1/2 Audio Layer III (MP3).",
+    "aac": "Advanced Audio Coding (AAC).",
+    "flac": "Free Lossless Audio Codec (FLAC).",
+    "alac": "Apple Lossless Audio Codec (ALAC).",
+    "g711_ulaw": "G.711 mu-law companded samples.",
+    "g711_alaw": "G.711 A-law companded samples.",
+    "ac3": "Dolby Digital (AC-3).",
+    "amr_nb": "Adaptive Multi-Rate narrowband speech (AMR, 3GPP TS 26.071; storage and RTP payload in RFC 4867, https://www.rfc-editor.org/rfc/rfc4867).",
+    "amr_wb": "Adaptive Multi-Rate wideband speech (AMR-WB, 3GPP TS 26.171; storage and RTP payload in RFC 4867, https://www.rfc-editor.org/rfc/rfc4867).",
+    "wma": "Windows Media Audio."
+  },
+  "audio_formats": {
+    "pcm": {"description": "Raw linear PCM samples, without header or container.", "container": "none", "codec": "pcm"},
+    "g711_ulaw": {"description": "G.711 mu-law companded samples, raw.", "container": "none", "codec": "g711_ulaw"},
+    "g711_alaw": {"description": "G.711 A-law companded samples, raw.", "container": "none", "codec": "g711_alaw"},
+    "opus": {"description": "Opus-coded audio: Opus packets on a stream, an Ogg Opus file as a file.", "codec": "opus"},
+    "mp3": {
+      "description": "MPEG-1/2 Audio Layer III (MP3), as an .mp3 file or stream.",
+      "container": "mpeg_audio",
+      "codec": "mp3"
+    },
+    "aac": {"description": "Advanced Audio Coding (AAC).", "codec": "aac"},
+    "flac": {"description": "Free Lossless Audio Codec (FLAC) file.", "container": "flac", "codec": "flac"},
+    "wav": {"description": "WAVE (RIFF) file.", "container": "wav"},
+    "aiff": {"description": "Audio Interchange File Format (AIFF) file.", "container": "aiff"},
+    "ogg": {"description": "Ogg container file.", "container": "ogg"},
+    "webm": {"description": "WebM container file.", "container": "webm"},
+    "m4a": {"description": "MPEG-4 audio file (.m4a).", "container": "mp4"},
+    "mp4": {"description": "MPEG-4 container file (.mp4).", "container": "mp4"},
+    "mpeg": {"description": "MPEG file (.mpeg), as APIs list it beside mp3."},
+    "mpga": {"description": "MPEG audio file (.mpga), as APIs list it beside mp3.", "container": "mpeg_audio"},
+    "mkv": {"description": "Matroska container file (.mkv).", "container": "mkv"},
+    "mov": {"description": "QuickTime container file (.mov).", "container": "mov"},
+    "ac3": {"description": "Dolby Digital (AC-3) coded audio.", "codec": "ac3"},
+    "alac": {
+      "description": "Apple Lossless (ALAC) coded audio, in an MP4 (.m4a) container.",
+      "container": "mp4",
+      "codec": "alac"
+    },
+    "pcm_s16le": {
+      "description": "Raw signed 16-bit little-endian PCM samples, without header or container.",
+      "container": "none",
+      "codec": "pcm",
+      "pcm": {"encoding": "signed_int", "bit_depth": 16, "endian": "little"}
+    },
+    "wav_s16le": {
+      "description": "WAVE file of signed 16-bit little-endian PCM samples.",
+      "container": "wav",
+      "codec": "pcm",
+      "pcm": {"encoding": "signed_int", "bit_depth": 16, "endian": "little"}
+    },
+    "ogg_opus": {"description": "Opus in an Ogg container (Ogg Opus).", "container": "ogg", "codec": "opus"},
+    "webm_opus": {"description": "Opus in a WebM container.", "container": "webm", "codec": "opus"},
+    "opus_raw": {"description": "Opus packets with no container.", "container": "none", "codec": "opus"},
+    "amr": {
+      "description": "AMR or AMR-WB file (.amr): the AMR storage format, the codec (narrowband or wideband) left open.",
+      "container": "amr",
+      "source": {"ref": "rfc4867"}
+    },
+    "avi": {
+      "description": "AVI file (.avi), as APIs list it among audio inputs.",
+      "container": "avi",
+      "source": {"ref": "non-realtime-speech-recognition-user-guide"}
+    },
+    "flv": {
+      "description": "Flash Video file (.flv), as APIs list it among audio inputs.",
+      "container": "flv",
+      "source": {"ref": "non-realtime-speech-recognition-user-guide"}
+    },
+    "wma": {
+      "description": "Windows Media Audio file (.wma).",
+      "container": "asf",
+      "codec": "wma",
+      "source": {"ref": "non-realtime-speech-recognition-user-guide"}
+    },
+    "wmv": {
+      "description": "Windows Media Video file (.wmv), as APIs list it among audio inputs: an ASF file, the audio codec left open.",
+      "container": "asf",
+      "source": {"ref": "non-realtime-speech-recognition-user-guide"}
+    }
+  },
+  "embedding_purposes": {
+    "query": "A search query, embedded to be compared with documents.",
+    "document": "A document, embedded to be found by queries.",
+    "similarity": "Text embedded to be compared with other texts for semantic similarity.",
+    "classification": "Text embedded as the input of a classifier.",
+    "clustering": "Text embedded to be grouped with similar texts.",
+    "question_answering": "A question, embedded to find the documents that answer it.",
+    "fact_verification": "A statement, embedded to find the documents that support or refute it.",
+    "code_query": "A natural-language query, embedded to find code."
+  },
+  "keyword_classes": {
+    "array_validation": {
+      "description": "The Validation Keywords for Arrays of the JSON Schema 2020-12 Validation vocabulary (JSON Schema Validation 2020-12, section 6.4, https://json-schema.org/draft/2020-12/json-schema-validation#section-6.4): maxItems, minItems, uniqueItems, maxContains, minContains.",
+      "members": ["maxItems", "minItems", "uniqueItems", "maxContains", "minContains"]
+    }
+  },
+  "media_roles": {
+    "source": "What the request works on: the image or video to edit or extend, the audio to transcribe.",
+    "reference": "Guides the output's subject, style or identity without being edited itself.",
+    "mask": "Marks with transparent pixels where an image edit may change the source.",
+    "markup": "An overlay drawn on the source to point at what to change.",
+    "first_frame": "Pins a video's first frame.",
+    "last_frame": "Pins a video's last frame.",
+    "keyframe": "Pins a video frame at a stated time."
+  },
+  "operations": {
+    "invoke": {
+      "description": "The dialect's synchronous call: the response carries the result (Bedrock InvokeModel).",
+      "source": {"ref": "model-parameters-marengo"}
+    },
+    "async_invoke": {
+      "description": "The dialect's asynchronous job: the call starts a job whose result is fetched or delivered later (Bedrock StartAsyncInvoke).",
+      "source": {"ref": "model-parameters-marengo"}
+    }
+  },
+  "sources": {
+    "openai-sdk": {
+      "url": "https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk",
+      "verified_at": "2026-11-18T19:51:21Z"
+    },
+    "1449576": {"url": "https://docs.byteplus.com/api/docs/ModelArk/1449576", "verified_at": "2026-11-18T16:06:36Z"},
+    "build-with-claude-thinking": {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/thinking",
+      "verified_at": "2026-11-18T16:06:36Z"
+    },
+    "claude-messages-extended-thinking.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-extended-thinking.html",
+      "verified_at": "2026-11-18T16:06:36Z"
+    },
+    "docs-thinking": {"url": "https://aistudio.google.com/docs/thinking", "verified_at": "2026-11-18T16:06:36Z"},
+    "model-parameters-openai.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-openai.html",
+      "verified_at": "2026-11-18T16:06:36Z"
+    },
+    "qwen-api-via-dashscope": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-dashscope",
+      "verified_at": "2026-11-18T16:06:36Z"
+    },
+    "reasoning": {
+      "url": "https://developers.openai.com/api/docs/guides/reasoning",
+      "verified_at": "2026-11-18T16:06:36Z"
+    },
+    "request-response-schema.md": {
+      "url": "https://docs.aws.amazon.com/nova/latest/nova2-userguide/request-response-schema.md",
+      "verified_at": "2026-11-18T16:06:36Z"
+    },
+    "x": {"url": "https://docs.bigmodel.cn/api-reference/模型-api/对话补全异步", "verified_at": "2026-11-18T16:06:36Z"},
+    "model-parameters-titan-embed-mm.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-titan-embed-mm.html",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "embeddings-schema.html": {
+      "url": "https://docs.aws.amazon.com/nova/latest/userguide/embeddings-schema.html",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "model-parameters-embed-v4.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-embed-v4.html",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "text-embedding-synchronous-api": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/text-embedding-synchronous-api",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "text-embedding-synchronous-api-zh": {
+      "url": "https://help.aliyun.com/zh/model-studio/text-embedding-synchronous-api",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "text-embedding-batch-api": {
+      "url": "https://help.aliyun.com/en/model-studio/text-embedding-batch-api",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "multimodal-vectorization-api": {
+      "url": "https://docs.volcengine.com/docs/zh/ark/multimodal-vectorization-api.md",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "glm-tts-api": {"url": "https://docs.bigmodel.cn/api-reference/模型-api/文本转语音", "verified_at": "2026-11-20T00:00:00Z"},
+    "openai-speech-create": {
+      "url": "https://developers.openai.com/api/reference/resources/audio/subresources/speech/methods/create",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "openai-transcriptions-create": {
+      "url": "https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "openai-translations-create": {
+      "url": "https://developers.openai.com/api/reference/resources/audio/subresources/translations/methods/create",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "openai-embeddings-create": {
+      "url": "https://developers.openai.com/api/reference/resources/embeddings/methods/create",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "minimax-t2a-openapi": {
+      "url": "https://platform.minimax.io/docs/api-reference/speech/t2a/api/openapi.json",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "minimax-t2a-async-openapi": {
+      "url": "https://platform.minimax.io/docs/api-reference/speech/t2a-async/api/openapi.json",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "minimax-speech-to-text": {
+      "url": "https://platform.minimax.io/docs/api-reference/speech-to-text",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "deepseek-api-tts": {"url": "https://api-docs.deepseek.com/api/tts", "verified_at": "2026-11-20T00:00:00Z"},
+    "qwen-audio-tts-http-api": {
+      "url": "https://help.aliyun.com/en/model-studio/qwen-audio-tts-http-api",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "cosyvoice-tts-http-api": {
+      "url": "https://help.aliyun.com/en/model-studio/cosyvoice-tts-http-api",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "fun-asr-recorded-speech-recognition-restful-api": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/fun-asr-recorded-speech-recognition-restful-api",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "qwen-audio-asr-http-api": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-asr-http-api",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "text-embeddings-api": {
+      "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text-embeddings-api",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "gemini-embed-content": {
+      "url": "https://aistudio.google.com/api-reference/embeddings/embed-content.md",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "model-parameters-marengo": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-marengo.html",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "model-card-twelvelabs-marengo-embed-v2-7": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-twelvelabs-marengo-embed-v2-7.html",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "volcspeech-1359370": {"url": "https://www.volcengine.com/docs/6561/1359370", "verified_at": "2026-11-20T03:47:42Z"},
+    "zai-overview-pricing": {"url": "https://docs.z.ai/guides/overview/pricing", "verified_at": "2026-11-20T03:03:53Z"},
+    "model-garden-pricing": {
+      "url": "https://cloud.google.com/model-garden/pricing",
+      "verified_at": "2026-11-20T03:06:51Z"
+    },
+    "rfc4867": {"url": "https://www.rfc-editor.org/rfc/rfc4867", "verified_at": "2026-11-20T12:00:00Z"},
+    "non-realtime-speech-recognition-user-guide": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/non-realtime-speech-recognition-user-guide",
+      "verified_at": "2026-11-20T03:30:50Z"
+    },
+    "volc-tts-v3-unidirectional": {
+      "url": "https://www.volcengine.com/docs/6561/1598757",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "volc-asr-file-standard": {
+      "url": "https://www.volcengine.com/docs/6561/1354868",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "volc-tts-task-submission": {
+      "url": "https://docs.volcengine.com/docs/zh/doubao-voice/task-sub-mission.md",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "volc-tts-v1-http": {
+      "url": "https://docs.volcengine.com/docs/zh/doubao-voice/http-one-timecompositenon-streaming-interface-v1-not-recommended.md",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "audio-generation-api": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/audio-generation-api",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "minimax-synchronous-speech-synthesis-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/minimax-synchronous-speech-synthesis-api",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "kling-text-to-speech": {
+      "url": "https://kling.ai/document-api/api/video/avatar/text-to-speech",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "twelvelabs-embed-v2-sync": {
+      "url": "https://docs.twelvelabs.io/v1.3/api-reference/create-embeddings-v2/create-embeddings.md",
+      "verified_at": "2026-11-20T00:00:00Z"
+    },
+    "openai-files-create": {
+      "url": "https://developers.openai.com/api/reference/resources/files/methods/create",
+      "verified_at": "2026-11-20T12:00:00Z"
+    },
+    "openai-batches-create": {
+      "url": "https://developers.openai.com/api/reference/resources/batches/methods/create",
+      "verified_at": "2026-11-20T12:00:00Z"
+    },
+    "openai-completions-create": {
+      "url": "https://developers.openai.com/api/reference/resources/completions/methods/create",
+      "verified_at": "2026-11-20T12:00:00Z"
+    },
+    "newapi-sora-createvideo": {
+      "url": "https://docs.newapi.ai/en/docs/api/ai-model/videos/sora/createvideo",
+      "verified_at": "2026-11-20T12:00:00Z"
+    },
+    "newapi-createvideogeneration": {
+      "url": "https://docs.newapi.ai/en/docs/api/ai-model/videos/createvideogeneration",
+      "verified_at": "2026-11-20T12:00:00Z"
+    }
+  },
+  "voice_kinds": {
+    "premium_clone_standard": {
+      "description": "Doubao Speech 大模型精品复刻音色-标准版 (premium voice clone, standard edition).",
+      "source": {"ref": "volcspeech-1359370"}
+    },
+    "premium_clone_professional": {
+      "description": "Doubao Speech 大模型精品复刻音色-专业版 (premium voice clone, professional edition).",
+      "source": {"ref": "volcspeech-1359370"}
+    }
+  }
+}

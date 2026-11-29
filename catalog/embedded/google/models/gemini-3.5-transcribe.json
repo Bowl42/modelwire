@@ -1,0 +1,324 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemini-3.5-transcribe",
+  "family": "gemini-3.5",
+  "tasks": ["speech_to_text"],
+  "display_name": "Gemini 3.5 Transcribe",
+  "description": "A speech-to-text model based on Gemini's audio understanding capabilities, with utterance-based language detection, speaker diarization, word-level timestamps, Smart transcription (including voice editing), and custom vocabulary speech biasing.",
+  "source": {"ref": "gemini-3.5-transcribe"},
+  "sources": [
+    {"ref": "transcribe"},
+    {"ref": "transcribe-generate-content-true"},
+    {"ref": "pricing"},
+    {"ref": "deprecations"},
+    {"ref": "models"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2026-08",
+  "dialects": ["google.interactions", "google.transcribe", "google.generate_content"],
+  "modes": [
+    {
+      "name": "batch",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-3.5-transcribe"}]
+    },
+    {
+      "name": "flex",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-3.5-transcribe"}]
+    },
+    {
+      "name": "priority",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-3.5-transcribe"}]
+    }
+  ],
+  "modalities": {"input": ["audio"], "output": ["text"]},
+  "audio": {
+    "input_formats": [
+      {"value": "audio/wav", "format": "wav"},
+      {"value": "audio/mp3", "format": "mp3"},
+      {"value": "audio/aiff", "format": "aiff"},
+      {"value": "audio/aac", "format": "aac"},
+      {"value": "audio/ogg", "format": "ogg"},
+      {"value": "audio/flac", "format": "flac"},
+      {"value": "audio/mpeg", "format": "mpeg"},
+      {"value": "audio/m4a", "format": "m4a"},
+      {"value": "audio/l16", "codec": "pcm", "note": "L16; the page states no sample layout beyond the name."},
+      {"value": "audio/opus", "format": "opus"},
+      {"value": "audio/alaw", "format": "g711_alaw"},
+      {"value": "audio/mulaw", "format": "g711_ulaw"},
+      {"value": "audio/webm", "format": "webm"}
+    ],
+    "input_forms": ["file_id", "url", "object_storage", "base64"],
+    "max_input_sizes": {"url": "15 MB", "object_storage": "2 GB"},
+    "max_input_duration": "PT1H",
+    "note": "Unary requests take audio up to 1 hour; audio beyond the limit is truncated at the limit while the interaction still returns status completed. Audio is uploaded with the Files API, passed as an external HTTP or signed URL (up to 15 MB), a registered Google Cloud Storage URI (up to 2 GB), or inline base64.",
+    "sources": [{"ref": "transcribe"}, {"ref": "gemini-3.5-transcribe"}]
+  },
+  "transcription": {
+    "timestamps": ["word"],
+    "diarization": {
+      "max_speakers": 8,
+      "note": "Speaker labels such as spk_1; attribution for 3 or more speakers is experimental."
+    },
+    "language_detection": true,
+    "languages": ["af-ZA", "ja-JP", "am-ET", "jv-ID", "ar-EG", "kea-CV", "hy-AM", "kn-IN", "as-IN", "kk-KZ", "az-AZ", "ko-KR", "be-BY", "ky-KG", "bn-BD", "lv-LV", "bn-IN", "ln-CD", "bs-BA", "lt-LT", "bg-BG", "mk-MK", "rup-BG", "ms-MY", "my-MM", "ml-IN", "yue-Hant-HK", "mt-MT", "ca-ES", "cmn-Hans-CN", "ceb", "mr-IN", "km-KH", "mn-MN", "hr-HR", "ne-NP", "cs-CZ", "nb-NO", "da-DK", "or-IN", "nl-NL", "pl-PL", "en-GB", "pt-BR", "en-IN", "pt-PT", "en-US", "pa-IN", "et-EE", "pa-Guru-IN", "fa-IR", "ro-RO", "fil-PH", "ru-RU", "fi-FI", "sr-RS", "fr-FR", "sd-Arab-IN", "gl-ES", "sk-SK", "ka-GE", "sl-SI", "de-DE", "es-419", "el-GR", "es-US", "gu-IN", "sw-KE", "ha-NG", "sv-SE", "he-IL", "tg-TJ", "hi-IN", "te-IN", "hu-HU", "th-TH", "is-IS", "tr-TR", "uk-UA", "id-ID", "uz-UZ", "it-IT", "vi-VN"],
+    "languages_as_published": "85+ languages",
+    "keywords": {
+      "max_items": 1000,
+      "note": "custom_vocabulary: terms, acronyms or proper names to bias recognition; best results are typically achieved with up to 100 terms."
+    },
+    "note": "language_codes takes BCP-47 codes; omitted or empty, the model detects the language and handles code-switching. Mode verbatim (the default) returns a word-for-word transcript; smart removes disfluencies, resolves spoken self-corrections, formats structure, and applies voice editing (spoken edit instructions, optionally on source_text). The transcript is in output_text; with timestamps or diarization the content carries word_info annotations (text, speaker, start_offset, end_offset). Enabling word-level timestamps may degrade overall transcription accuracy.",
+    "sources": [{"ref": "transcribe"}, {"ref": "transcribe-generate-content-true"}, {"ref": "gemini-3.5-transcribe"}]
+  },
+  "parameters": [
+    {
+      "name": "mode",
+      "values": ["verbatim", "smart"],
+      "default": "verbatim",
+      "note": "generation_config.transcription_config.mode: the string \"smart\", or an object whose type is smart or verbatim (verbatim takes timestamp_granularities and diarization_mode, smart takes source_text)."
+    },
+    {
+      "name": "diarization_mode",
+      "values": ["speaker"],
+      "note": "generation_config.transcription_config.mode.diarization_mode (verbatim mode only): speaker identifies and labels distinct speakers."
+    },
+    {
+      "name": "timestamp_granularities",
+      "values": ["word"],
+      "note": "generation_config.transcription_config.mode.timestamp_granularities (verbatim mode only): [\"word\"] returns word start and end offsets."
+    },
+    {
+      "name": "source_text",
+      "input": "text",
+      "max_bytes": 65536,
+      "note": "generation_config.transcription_config.mode.source_text (smart mode only): pre-existing text to edit with spoken instructions."
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "google.transcribe",
+      "audio": {
+        "when": [
+          {
+            "when": [{"attr": "parameters.diarization_mode", "op": "is", "string": "speaker"}],
+            "max_input_duration": "PT30M",
+            "note": "Audio processing is limited to 30 minutes when speaker diarization or word-level timestamps are enabled."
+          },
+          {
+            "when": [{"attr": "parameters.timestamp_granularities", "op": "is", "string": "word"}],
+            "max_input_duration": "PT30M",
+            "note": "Audio processing is limited to 30 minutes when speaker diarization or word-level timestamps are enabled."
+          }
+        ]
+      },
+      "constraints": [
+        {
+          "target": "request_fields.timestamp_granularities",
+          "effect": "unavailable",
+          "when": [{"attr": "parameters.mode", "op": "is", "string": "smart"}],
+          "note": "Smart transcription cannot be combined with timestamps; verbatim mode is required for them.",
+          "sources": [{"ref": "transcribe"}, {"ref": "transcribe-generate-content-true"}]
+        },
+        {
+          "target": "request_fields.diarize",
+          "effect": "unavailable",
+          "when": [{"attr": "parameters.mode", "op": "is", "string": "smart"}],
+          "note": "Smart transcription cannot be combined with speaker diarization; verbatim mode is required for it.",
+          "sources": [{"ref": "transcribe"}, {"ref": "transcribe-generate-content-true"}]
+        },
+        {
+          "target": "parameters.source_text",
+          "effect": "unavailable",
+          "when": [{"attr": "parameters.mode", "op": "is_not", "string": "smart"}],
+          "note": "source_text is for smart mode only.",
+          "sources": [{"ref": "transcribe"}, {"ref": "transcribe-generate-content-true"}]
+        }
+      ],
+      "sources": [{"ref": "transcribe"}]
+    },
+    {
+      "dialect": "google.interactions",
+      "audio": {
+        "when": [
+          {
+            "when": [{"attr": "parameters.diarization_mode", "op": "is", "string": "speaker"}],
+            "max_input_duration": "PT30M",
+            "note": "Audio processing is limited to 30 minutes when speaker diarization or word-level timestamps are enabled."
+          },
+          {
+            "when": [{"attr": "parameters.timestamp_granularities", "op": "is", "string": "word"}],
+            "max_input_duration": "PT30M",
+            "note": "Audio processing is limited to 30 minutes when speaker diarization or word-level timestamps are enabled."
+          }
+        ]
+      },
+      "constraints": [
+        {
+          "target": "request_fields.timestamp_granularities",
+          "effect": "unavailable",
+          "when": [{"attr": "parameters.mode", "op": "is", "string": "smart"}],
+          "note": "Smart transcription cannot be combined with timestamps; verbatim mode is required for them.",
+          "sources": [{"ref": "transcribe"}, {"ref": "transcribe-generate-content-true"}]
+        },
+        {
+          "target": "request_fields.diarize",
+          "effect": "unavailable",
+          "when": [{"attr": "parameters.mode", "op": "is", "string": "smart"}],
+          "note": "Smart transcription cannot be combined with speaker diarization; verbatim mode is required for it.",
+          "sources": [{"ref": "transcribe"}, {"ref": "transcribe-generate-content-true"}]
+        },
+        {
+          "target": "parameters.source_text",
+          "effect": "unavailable",
+          "when": [{"attr": "parameters.mode", "op": "is_not", "string": "smart"}],
+          "note": "source_text is for smart mode only.",
+          "sources": [{"ref": "transcribe"}, {"ref": "transcribe-generate-content-true"}]
+        }
+      ],
+      "sources": [{"ref": "transcribe"}]
+    },
+    {
+      "dialect": "google.generate_content",
+      "audio": {
+        "when": [
+          {
+            "when": [{"attr": "parameters.diarization", "op": "is", "string": "true"}],
+            "max_input_duration": "PT30M",
+            "note": "Audio processing is limited to 30 minutes when speaker diarization or word-level timestamps are enabled."
+          },
+          {
+            "when": [{"attr": "parameters.word_timestamp", "op": "is", "string": "true"}],
+            "max_input_duration": "PT30M",
+            "note": "Audio processing is limited to 30 minutes when speaker diarization or word-level timestamps are enabled."
+          }
+        ]
+      },
+      "constraints": [
+        {
+          "target": "request_fields.timestamp_granularities",
+          "effect": "unavailable",
+          "when": [{"attr": "parameters.mode", "op": "is", "string": "SMART"}],
+          "note": "Smart transcription cannot be combined with timestamps; verbatim mode is required for them.",
+          "sources": [{"ref": "transcribe"}, {"ref": "transcribe-generate-content-true"}]
+        },
+        {
+          "target": "request_fields.diarize",
+          "effect": "unavailable",
+          "when": [{"attr": "parameters.mode", "op": "is", "string": "SMART"}],
+          "note": "Smart transcription cannot be combined with speaker diarization; verbatim mode is required for it.",
+          "sources": [{"ref": "transcribe"}, {"ref": "transcribe-generate-content-true"}]
+        },
+        {
+          "target": "parameters.source_text",
+          "effect": "unavailable",
+          "when": [{"attr": "parameters.mode", "op": "is_not", "string": "SMART"}],
+          "note": "source_text is for smart mode only.",
+          "sources": [{"ref": "transcribe"}, {"ref": "transcribe-generate-content-true"}]
+        }
+      ],
+      "parameters": [
+        {
+          "name": "mode",
+          "values": ["VERBATIM", "SMART"],
+          "default": "VERBATIM",
+          "note": "audio_transcription_config.mode in GenerateContentConfig (generationConfig.audioTranscriptionConfig.mode in REST)."
+        },
+        {
+          "name": "diarization",
+          "values": ["true", "false"],
+          "note": "audio_transcription_config.diarization: set to True to identify and label distinct speakers."
+        },
+        {
+          "name": "word_timestamp",
+          "values": ["true", "false"],
+          "default": "false",
+          "note": "audio_transcription_config.word_timestamp: set to True to include word start and end offsets; omitted or False, none are returned."
+        },
+        {
+          "name": "source_text",
+          "input": "text",
+          "max_bytes": 65536,
+          "note": "audio_transcription_config.source_text (smart mode only; requires mode SMART)."
+        }
+      ],
+      "note": "generateContent takes the settings in audio_transcription_config: language_codes, custom_vocabulary, word_timestamp and diarization (booleans), mode and source_text.",
+      "sources": [{"ref": "transcribe-generate-content-true"}]
+    }
+  ],
+  "tools": {"function": false, "sources": [{"ref": "gemini-3.5-transcribe"}]},
+  "cache": {"available": false, "sources": [{"ref": "gemini-3.5-transcribe"}]},
+  "constraints": [
+    {
+      "target": "request_fields.keywords",
+      "effect": "not_with",
+      "with": "request_fields.diarize",
+      "note": "custom_vocabulary cannot be combined with speaker diarization; the API rejects such requests.",
+      "sources": [{"ref": "transcribe"}, {"ref": "transcribe-generate-content-true"}]
+    },
+    {
+      "target": "request_fields.keywords",
+      "effect": "not_with",
+      "with": "request_fields.timestamp_granularities",
+      "note": "custom_vocabulary cannot be combined with word-level timestamps; the API rejects such requests.",
+      "sources": [{"ref": "transcribe"}, {"ref": "transcribe-generate-content-true"}]
+    }
+  ],
+  "note": "Real-time streaming transcription over WebSockets is the Live API model gemini-3.5-transcribe-live, which is not catalogued.",
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "tables": [
+        {
+          "keys": ["billing_tier"],
+          "columns": [
+            {"meter": "audio_in", "per": 1000000, "label": "Input price (audio)"},
+            {"meter": "text_out", "per": 1000000, "label": "Output price (including thinking tokens) (text)"}
+          ],
+          "rows": [{"billing_tier": null, "cells": ["2.00", "12.00"]}, {"billing_tier": "free", "cells": ["0", "0"]}]
+        }
+      ],
+      "rules": [
+        {
+          "meter": "text_in",
+          "unpriced": true,
+          "per": 1000000,
+          "note": "The pricing page prints only an audio input price; text input (source_text, custom vocabulary) has none."
+        }
+      ],
+      "equivalents": [
+        {
+          "label": "audio_in_per_minute",
+          "price": "0.003",
+          "per": "PT1M",
+          "meter": "audio_in_duration",
+          "kind": "estimate",
+          "note": "$0.003/min (audio): estimated at 25 audio tokens per second for input."
+        },
+        {
+          "label": "text_out_per_audio_minute",
+          "price": "0.002",
+          "per": "PT1M",
+          "meter": "audio_in_duration",
+          "kind": "estimate",
+          "note": "$0.002/min (text): estimated at 175 text tokens per minute for output."
+        },
+        {
+          "label": "blended_per_audio_minute",
+          "price": "0.005",
+          "per": "PT1M",
+          "meter": "audio_in_duration",
+          "kind": "estimate",
+          "note": "An effective blended rate of ~$0.005 per min for Transcribe."
+        }
+      ],
+      "note": "Paid Tier prices per 1M tokens; the per-minute figures are the page's estimates. Grounding with Google Search: Not Supported (free tier)."
+    }
+  ]
+}

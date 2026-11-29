@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3-next-80b-a3b-instruct",
+  "family": "qwen3",
+  "display_name": "Qwen3-Next-80B-A3B-Instruct",
+  "tasks": ["chat"],
+  "description": "Non-thinking open-source model of the Qwen3 generation (Model Studio release notes).",
+  "source": {"ref": "newly-released-models"},
+  "sites": [],
+  "lifecycle": "retired",
+  "released_at": "2025-09-11",
+  "dates": {"announced_at": "2026-06-08", "retires_at": "2026-10-10"},
+  "migration": {"suggested": ["qwen3.7-plus"], "sources": [{"ref": "118345"}]},
+  "sources": [{"ref": "118345"}]
+}

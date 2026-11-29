@@ -1,0 +1,8 @@
+{
+  "taskType": "SINGLE_EMBEDDING",
+  "singleEmbeddingParams": {
+    "embeddingPurpose": "GENERIC_INDEX",
+    "embeddingDimension": 3072,
+    "text": {"truncationMode": "END", "value": "Hello, World!"}
+  }
+}

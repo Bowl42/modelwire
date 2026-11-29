@@ -1,0 +1,189 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "openai", "id": "gpt-5.6-sol"},
+  "ids": [
+    {
+      "id": "openai.gpt-5.6-sol",
+      "inference_geo": "in_region",
+      "endpoints": ["mantle_openai"],
+      "regions": ["us-east-1", "us-east-2"]
+    },
+    {
+      "id": "us.openai.gpt-5.6-sol",
+      "inference_geo": "us",
+      "endpoints": ["runtime_openai", "runtime"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1"]
+    },
+    {
+      "id": "global.openai.gpt-5.6-sol",
+      "inference_geo": "global",
+      "endpoints": ["runtime_openai", "runtime"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "sa-east-1"],
+      "undecided_regions": ["af-south-1", "ap-southeast-6", "ca-west-1"]
+    }
+  ],
+  "source": {"ref": "model-card-openai-gpt-56-sol.html"},
+  "sources": [{"ref": "prompt-caching.html"}, {"ref": "models-region-compatibility.html"}],
+  "lifecycle": "stable",
+  "released_at": "2026-07-13",
+  "dates": {"retires_not_before": "2027-07-13"},
+  "sites": [
+    {
+      "site": "bedrock",
+      "endpoints": ["runtime", "runtime_openai"],
+      "structured_output": {
+        "formats": ["json_schema"],
+        "schema_limits": {"optional_fields": false, "additional_properties": "false_only", "root_object_only": true}
+      },
+      "constraints": [
+        {
+          "target": "structured_output.formats.json_schema",
+          "effect": "unavailable",
+          "when": [{"attr": "request", "op": "has", "string": "stream"}],
+          "note": "The card's JSON Schema output on bedrock-runtime applies to non-streaming calls."
+        }
+      ],
+      "note": "The card's JSON Schema output (Chat Completions, Responses, Converse) is for bedrock-runtime; its bedrock-mantle list does not mention structured outputs."
+    }
+  ],
+  "dialects": ["openai.chat_completions", "openai.responses", "bedrock.converse"],
+  "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "af-south-1", "sa-east-1"],
+  "inference_geos": {
+    "values": ["in_region", "us", "global"],
+    "source": {"ref": "model-card-openai-gpt-56-sol.html"},
+    "note": "Chosen by the model id: the bare id runs on bedrock-mantle in the Region the request is sent to; on bedrock-runtime the us. profile routes within its geography, global. to any supported commercial Region."
+  },
+  "modalities": {"input": ["image", "text"], "output": ["text"]},
+  "text": {"context_window": 1050000, "max_output_tokens": 128000},
+  "watermark": {"available": false},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1024,
+    "lifetimes": [{"name": "30m", "min": "PT30M", "default": true}],
+    "sources": [{"ref": "prompt-caching.html"}],
+    "note": "prompt_cache_options.mode implicit (the default: an automatic breakpoint on the latest message, plus any explicit ones) or explicit (only prompt_cache_breakpoint marks); prompt_cache_options.ttl 30m is the only value and a 30-minute minimum. Each request can create up to four cache writes. Explicit breakpoints (prompt_cache_breakpoint on input_text, input_image and input_file blocks) are taken on the Responses API; Converse does not take them; Chat Completions is disputed (see conflicts)."
+  },
+  "delivery": {"streaming": true},
+  "constraints": [
+    {
+      "target": "cache.modes.breakpoints",
+      "effect": "unavailable",
+      "when": [{"attr": "dialect", "op": "is_not", "string": "openai.responses"}],
+      "note": "Explicit prompt caching is supported on the Responses API only, on both endpoints."
+    },
+    {
+      "target": "cache",
+      "effect": "unavailable",
+      "when": [
+        {"attr": "endpoint", "op": "is", "string": "mantle_openai"},
+        {"attr": "dialect", "op": "is", "string": "openai.chat_completions"}
+      ],
+      "note": "On bedrock-mantle prompt caching (implicit and explicit) is supported on the Responses API only."
+    },
+    {
+      "target": "tools.server",
+      "effect": "unavailable",
+      "when": [{"attr": "endpoint", "op": "in", "strings": ["runtime", "runtime_openai"]}],
+      "note": "The card's bedrock-runtime list: no server-side tool use. Its bedrock-mantle list offers server-side tool calling without naming the tools."
+    },
+    {
+      "target": "cache.modes.breakpoints",
+      "effect": "unstated",
+      "when": [{"attr": "dialect", "op": "is", "string": "openai.chat_completions"}],
+      "note": "The card takes explicit prompt caching on the Responses API only; the prompt caching page also takes prompt_cache_breakpoint on text content parts on Chat Completions (see conflicts).",
+      "sources": [{"ref": "model-card-openai-gpt-56-sol.html"}, {"ref": "prompt-caching.html"}]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "bedrock.converse",
+      "pdf": {"available": false},
+      "note": "Converse accepts text and image content blocks in user messages; document blocks are rejected (ValidationException), and so are image blocks inside a toolResult.",
+      "tools": {"result_images": false},
+      "constraints": [
+        {
+          "target": "request_fields.additionalModelRequestFields.text.format.strict",
+          "effect": "required",
+          "value": true,
+          "when": [{"attr": "request", "op": "has", "string": "json_schema_output"}],
+          "note": "For JSON Schema output with Converse, in addition to the schema in outputConfig."
+        }
+      ],
+      "cache": {
+        "modes": ["automatic"],
+        "note": "Both pages say explicit caching is not taken on Converse (the card: Responses API only; the prompt caching page: Converse doesn't support explicit caching for this model).",
+        "sources": [{"ref": "prompt-caching.html"}]
+      }
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "model-card-openai-gpt-56-sol.html"},
+      "note": "Standard tier, as the card's tables state them for the commercial Regions: In-Region and Geo CRIS (us. profiles), and Global CRIS, short and long context (long context: more than 272K input tokens). Cache writes are billed at the 30-minute cache-write rate. Priority and Flex are not supported.",
+      "tables": [
+        {
+          "keys": ["inference_geo"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000},
+            {"meter": "cache_write_30m", "per": 1000000},
+            {"meter": "cache_read", "per": 1000000},
+            {"meter": "text_out", "per": 1000000}
+          ],
+          "rows": [
+            {"inference_geo": ["in_region", "us"], "cells": ["4.40", "5.50", "0.44", "22.00"]},
+            {"inference_geo": "global", "cells": ["4.00", "5.00", "0.40", "20.00"]}
+          ]
+        },
+        {
+          "when": [{"attr": "input_tokens", "number": "272000", "op": ">"}],
+          "keys": ["inference_geo"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000},
+            {"meter": "cache_write_30m", "per": 1000000},
+            {"meter": "cache_read", "per": 1000000},
+            {"meter": "text_out", "per": 1000000}
+          ],
+          "rows": [
+            {"inference_geo": ["in_region", "us"], "cells": ["8.80", "11.00", "0.88", "33.00"]},
+            {"inference_geo": "global", "cells": ["8.00", "10.00", "0.80", "30.00"]}
+          ]
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "cache.modes",
+      "detail": "Which APIs take explicit cache breakpoints.",
+      "statements": [
+        {
+          "says": "Explicit Prompt Caching: Responses API only, on bedrock-runtime and on bedrock-mantle.",
+          "source": {"ref": "model-card-openai-gpt-56-sol.html"}
+        },
+        {
+          "says": "prompt_cache_breakpoint on input_text, input_image, and input_file blocks (Responses API) and text content parts (Chat Completions and InvokeModel); Converse doesn't support explicit caching for this model.",
+          "source": {"ref": "prompt-caching.html"}
+        }
+      ],
+      "written": "Neither for Chat Completions, where the card (explicit caching on the Responses API only) and the prompt caching page (text content parts on Chat Completions and InvokeModel) disagree: breakpoints there are an unstated constraint. Both pages agree on the Responses API (breakpoints taken) and Converse (not taken)."
+    },
+    {
+      "about": "ids",
+      "detail": "The source Regions of the model's ids, per endpoint and inference option.",
+      "statements": [
+        {
+          "says": "The Regional availability table(s) list Global on bedrock-runtime: us-east-1, us-east-2, us-west-1, us-west-2, ca-central-1, ca-west-1, eu-central-1, eu-central-2, eu-north-1, eu-south-1, eu-south-2, eu-west-1, eu-west-2, eu-west-3, ap-east-2, ap-northeast-1, ap-northeast-2, ap-northeast-3, ap-south-1, ap-south-2, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-southeast-4, ap-southeast-5, ap-southeast-6, ap-southeast-7, il-central-1, me-central-1, me-south-1, af-south-1, sa-east-1.",
+          "source": {"ref": "model-card-openai-gpt-56-sol.html"}
+        },
+        {
+          "says": "Lists Global (bedrock-runtime): us-east-1, us-east-2, us-west-1, us-west-2, ca-central-1, eu-central-1, eu-central-2, eu-north-1, eu-south-1, eu-south-2, eu-west-1, eu-west-2, eu-west-3, ap-east-2, ap-northeast-1, ap-northeast-2, ap-northeast-3, ap-south-1, ap-south-2, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-southeast-4, ap-southeast-5, ap-southeast-7, il-central-1, me-central-1, me-south-1, sa-east-1.",
+          "source": {"ref": "models-region-compatibility.html"}
+        }
+      ],
+      "written": "Neither: each id's regions are the source Regions both pages list for its endpoint and inference option; the Regions only one page lists are its undecided_regions."
+    }
+  ],
+  "note": "Offered and billed through AWS Marketplace; charges appear under the model provider. bedrock-mantle serves the model under /openai/v1 with server-side tool calling. Count tokens is not supported on bedrock-runtime; the card's bedrock-mantle feature list does not mention it. On bedrock-runtime requests must name a cross-Region inference profile; in-Region inference is on bedrock-mantle only. On bedrock-runtime each output token consumes 10 tokens of the tokens-per-minute quota."
+}

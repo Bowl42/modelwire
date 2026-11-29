@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "stable-image/edit/search-and-recolor",
+  "family": "stable-image",
+  "tasks": ["image_edit"],
+  "display_name": "Search and Recolor",
+  "description": "Change the color of a specific object in an image using a prompt. A specific version of inpainting that does not require a mask: the service segments the object and recolors it using the colors requested in the prompt.",
+  "source": {"ref": "search-and-recolor"},
+  "sources": [{"ref": "release-notes"}, {"ref": "pricing"}],
+  "released_at": "2024-08-19",
+  "modalities": {"input": ["image", "text"], "output": ["image"]},
+  "image": {
+    "max_prompt_characters": 10000,
+    "input_formats": ["image/jpeg", "image/png", "image/webp"],
+    "input_pixels": {"max": "9437184"},
+    "max_request_size": "10 MiB",
+    "outputs": [{"formats": ["jpeg", "png", "webp"]}]
+  }
+}

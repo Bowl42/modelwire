@@ -1,0 +1,41 @@
+{
+  "description": "A price rule whose effective_until is before its effective_from.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {
+              "meter": "text_in",
+              "price": "1",
+              "per": 1000000,
+              "effective_from": "2026-03-01",
+              "effective_until": "2026-02-01"
+            }
+          ],
+          "source": {
+            "ref": "docs"
+          }
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: text_in rule ends before it starts"
+  ]
+}

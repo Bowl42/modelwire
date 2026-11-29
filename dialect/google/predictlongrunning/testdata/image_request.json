@@ -1,0 +1,16 @@
+{
+  "instances": [
+    {
+      "prompt": "TEXT_PROMPT",
+      "image": {
+        "bytesBase64Encoded": "iVBORw0KGgo=",
+        "mimeType": "image/png"
+      }
+    }
+  ],
+  "parameters": {
+    "storageUri": "gs://video-bucket/output/",
+    "sampleCount": 1,
+    "resizeMode": "pad"
+  }
+}

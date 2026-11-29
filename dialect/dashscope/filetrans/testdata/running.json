@@ -1,0 +1,14 @@
+{
+    "request_id": "6769df07-2768-4fb0-ad59-************",
+    "output": {
+        "task_id": "9be1700a-0f8e-4778-be74-************",
+        "task_status": "RUNNING",
+        "submit_time": "2025-10-27 14:19:31.150",
+        "scheduled_time": "2025-10-27 14:19:31.233",
+        "task_metrics": {
+            "TOTAL": 1,
+            "SUCCEEDED": 0,
+            "FAILED": 0
+        }
+    }
+}

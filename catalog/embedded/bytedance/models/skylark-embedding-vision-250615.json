@@ -1,0 +1,82 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "skylark-embedding-vision-250615",
+  "family": "skylark-embedding-vision",
+  "display_name": "Skylark Embedding Vision (250615)",
+  "description": "Skylark-embedding-vision multimodal embedding model developed by BytePlus: text, images and videos into unified vector representations for text-to-image, image-to-image and text-image hybrid search.",
+  "tasks": ["embedding"],
+  "source": {"ref": "model-list"},
+  "sources": [
+    {"ref": "multimodal-vectorization-api"},
+    {"ref": "vectorization"},
+    {"ref": "model-pricing"},
+    {"ref": "model-deprecation-notice"}
+  ],
+  "dialects": ["ark.multimodal_embeddings"],
+  "regions": ["ap-southeast-1"],
+  "sites": [{"site": "modelark", "regions": ["ap-southeast-1"]}],
+  "lifecycle": "deprecated",
+  "dates": {"announced_at": "2026-09-08", "end_of_sale_at": "2026-09-15"},
+  "migration": {
+    "suggested": ["skylark-embedding-vision-251215"],
+    "automatic": [
+      {
+        "outcome": "not_forced",
+        "note": "Automated Replacement: Not deactivated. Embedding models have only an EOM phase and no EOS phase; existing services continue to operate normally."
+      }
+    ],
+    "sources": [{"ref": "model-deprecation-notice"}]
+  },
+  "modalities": {"input": ["text", "image", "video"]},
+  "image": {
+    "input_tokens_rule": {
+      "pixels_per_token": 784,
+      "max": 1312,
+      "rounding": "unstated",
+      "usage_field": "usage.prompt_tokens_details.image_tokens",
+      "sources": [{"ref": "vectorization"}, {"ref": "model-pricing"}]
+    }
+  },
+  "video": {
+    "max_input_size": "50 MB",
+    "input_formats": ["mp4", "avi", "mov"],
+    "note": "Format: .mp4, .avi, .mov, video format must be lowercase; audio understanding is not supported for video files. The token usage range per video is [10k, 80k]; frame images are proportionally compressed to [128 tokens, 640 tokens].",
+    "sources": [{"ref": "multimodal-vectorization-api"}, {"ref": "vectorization"}],
+    "input_tokens_per_video": {"as_published": {"min": "10k", "max": "80k"}},
+    "input_tokens_per_frame": {"min": "128", "max": "640"}
+  },
+  "embedding": {
+    "max_input_tokens": 8000,
+    "max_input_bytes": 100000,
+    "dimensions": {"values": [1024, 2048], "default": 2048},
+    "vector_types": ["float", "sparse"],
+    "packings": ["json", "base64"],
+    "fuses_parts": true,
+    "note": "Unlimited mixed text, picture and video input, vectorized as a whole. Sparse vectors only for pure text input. No instructions field (251215 and later).",
+    "sources": [{"ref": "multimodal-vectorization-api"}, {"ref": "vectorization"}]
+  },
+  "parameters": [
+    {"name": "sparse_embedding", "input": "json", "note": "type disabled or enabled; pure text input only."}
+  ],
+  "constraints": [
+    {
+      "target": "request_fields.instructions",
+      "effect": "unavailable",
+      "note": "Only skylark-embedding-vision-251215 and the later model versions support the instructions field.",
+      "sources": [{"ref": "vectorization"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "modelark",
+      "currency": "USD",
+      "source": {"ref": "model-pricing"},
+      "rules": [
+        {"meter": "text_in", "per": 1000000, "unpriced": true},
+        {"meter": "image_in", "per": 1000000, "unpriced": true},
+        {"meter": "video_in", "per": 1000000, "unpriced": true}
+      ],
+      "note": "No page ties the id skylark-embedding-vision-250615 to the price row skylark-embedding-vision: the current model list does not name it and the price list has no versioned row, so it stays unpriced."
+    }
+  ]
+}

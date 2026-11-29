@@ -1,0 +1,10 @@
+event: image_generation.partial_succeeded
+data: {"type":"image_generation.partial_succeeded","model":"doubao-seedream-5-0-260128","created":1589478378,"image_index":0,"url":"https://...","size":"2048×2048"}
+
+event: image_generation.partial_failed
+data: {"type":"image_generation.partial_failed","model":"doubao-seedream-5-0-260128","created":1589478378,"image_index":2,"error":{"code":"OutputImageSensitiveContentDetected","message":"The request failed because the output image may contain sensitive information."}}
+
+event: error
+data: {"error":{"code":"BadRequest","message":"The request failed because it is missing one or multiple required parameters. Request ID: {id}"}}
+
+data: [DONE]

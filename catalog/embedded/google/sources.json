@@ -1,0 +1,397 @@
+{
+  "$schema": "../../../schema/sources.schema.json",
+  "sources": {
+    "ap-extend": {
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/extend-videos",
+      "verified_at": "2026-11-18T20:18:23Z"
+    },
+    "ap-first-last-frames": {
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/generate-videos-from-first-and-last-frames",
+      "verified_at": "2026-11-18T20:18:23Z"
+    },
+    "ap-get-multimodal-embeddings": {
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-multimodal-embeddings",
+      "verified_at": "2026-11-20T03:06:51Z"
+    },
+    "ap-get-text-embeddings": {
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/embeddings/get-text-embeddings",
+      "verified_at": "2026-11-20T03:06:51Z"
+    },
+    "ap-google-models": {
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/google-models",
+      "verified_at": "2026-11-18T20:18:23Z"
+    },
+    "ap-image-to-video": {
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/generate-videos-from-an-image",
+      "verified_at": "2026-11-18T20:18:23Z"
+    },
+    "ap-locations": {
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/resources/locations",
+      "verified_at": "2026-11-18T20:18:23Z"
+    },
+    "ap-model-versions": {
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/model-versions",
+      "verified_at": "2026-11-20T03:10:29Z"
+    },
+    "ap-multimodal-embeddings-api": {
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/multimodal-embeddings-api",
+      "verified_at": "2026-11-20T03:06:51Z"
+    },
+    "ap-pricing": {"url": "https://cloud.google.com/model-garden/pricing", "verified_at": "2026-11-20T03:06:51Z"},
+    "ap-references": {
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/generate-videos-from-references",
+      "verified_at": "2026-11-18T20:18:23Z"
+    },
+    "ap-text-embeddings-api": {
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/text-embeddings-api",
+      "verified_at": "2026-11-20T03:06:51Z"
+    },
+    "ap-text-to-video": {
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/generate-videos-from-text",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "ap-veo-3-1": {
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/veo/3-1-generate",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "ap-video-instance": {
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/VideoGenerationModelInstance",
+      "verified_at": "2026-11-18T20:18:23Z"
+    },
+    "ap-video-params": {
+      "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/rest/Shared.Types/VideoGenerationModelParams",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "api-key": {"url": "https://aistudio.google.com/docs/api-key", "verified_at": "2026-11-21T15:00:00Z"},
+    "api-reference": {"url": "https://aistudio.google.com/api-reference", "verified_at": "2026-11-18T14:00:00Z"},
+    "api-versions": {
+      "url": "https://aistudio.google.com/api-reference/api-versions",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "async-batch-embed-content": {
+      "url": "https://aistudio.google.com/api-reference/embeddings/async-batch-embed-content.md",
+      "verified_at": "2026-11-20T04:06:31Z"
+    },
+    "batch-api": {"url": "https://aistudio.google.com/docs/batch-api", "verified_at": "2026-11-20T04:06:31Z"},
+    "batch-embed-contents": {
+      "url": "https://aistudio.google.com/api-reference/embeddings/batch-embed-contents.md",
+      "verified_at": "2026-11-20T03:03:06Z"
+    },
+    "billing": {"url": "https://aistudio.google.com/docs/billing", "verified_at": "2026-11-18T11:06:06Z"},
+    "caching": {"url": "https://aistudio.google.com/docs/caching", "verified_at": "2026-11-18T11:24:48Z"},
+    "caching-generate-content-true": {
+      "url": "https://aistudio.google.com/docs/caching?generate-content=true",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "changelog": {"url": "https://aistudio.google.com/docs/changelog", "verified_at": "2026-11-19T12:10:00Z"},
+    "computer-use": {"url": "https://aistudio.google.com/docs/computer-use", "verified_at": "2026-11-18T11:28:51Z"},
+    "create-interaction": {
+      "url": "https://aistudio.google.com/api-reference/interactions-api/create-interaction",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "deprecations": {"url": "https://aistudio.google.com/docs/deprecations", "verified_at": "2026-11-20T03:03:06Z"},
+    "document-processing": {
+      "url": "https://aistudio.google.com/docs/document-processing",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "embed-content": {
+      "url": "https://aistudio.google.com/api-reference/embeddings/embed-content.md",
+      "verified_at": "2026-11-20T03:03:06Z"
+    },
+    "embeddings": {"url": "https://aistudio.google.com/docs/embeddings.md", "verified_at": "2026-11-20T03:03:06Z"},
+    "ephemeral-tokens": {
+      "url": "https://aistudio.google.com/docs/ephemeral-tokens",
+      "verified_at": "2026-11-18T14:00:00Z"
+    },
+    "file-input-methods": {
+      "url": "https://aistudio.google.com/docs/file-input-methods",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "flex-inference": {"url": "https://aistudio.google.com/docs/flex-inference", "verified_at": "2026-11-20T03:09:56Z"},
+    "flex-inference-generate-content-true": {
+      "url": "https://aistudio.google.com/docs/flex-inference?generate-content=true",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "function-calling": {
+      "url": "https://aistudio.google.com/docs/function-calling",
+      "verified_at": "2026-11-18T11:24:51Z"
+    },
+    "function-calling-generate-content-true": {
+      "url": "https://aistudio.google.com/docs/function-calling?generate-content=true",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "gemini-2.5-flash": {
+      "url": "https://aistudio.google.com/docs/models/gemini-2.5-flash",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "gemini-2.5-flash-image": {
+      "url": "https://aistudio.google.com/docs/models/gemini-2.5-flash-image",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "gemini-2.5-flash-lite": {
+      "url": "https://aistudio.google.com/docs/models/gemini-2.5-flash-lite",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "gemini-2.5-flash-preview-tts": {
+      "url": "https://aistudio.google.com/docs/models/gemini-2.5-flash-preview-tts.md",
+      "verified_at": "2026-11-20T04:25:10Z"
+    },
+    "gemini-2.5-pro": {
+      "url": "https://aistudio.google.com/docs/models/gemini-2.5-pro",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "gemini-2.5-pro-preview-tts": {
+      "url": "https://aistudio.google.com/docs/models/gemini-2.5-pro-preview-tts.md",
+      "verified_at": "2026-11-20T04:25:10Z"
+    },
+    "gemini-3-flash-preview": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3-flash-preview",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "gemini-3-pro-image": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3-pro-image",
+      "verified_at": "2026-11-18T11:23:28Z"
+    },
+    "gemini-3.1-flash-image": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.1-flash-image",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "gemini-3.1-flash-lite": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "gemini-3.1-flash-lite-image": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite-image",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "gemini-3.1-flash-tts-preview": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.1-flash-tts-preview.md",
+      "verified_at": "2026-11-20T04:25:10Z"
+    },
+    "gemini-3.1-pro-preview": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.1-pro-preview",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "gemini-3.5-flash": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.5-flash",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "gemini-3.5-flash-lite": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.5-flash-lite",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "gemini-3.5-transcribe": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.5-transcribe.md",
+      "verified_at": "2026-11-20T03:03:25Z"
+    },
+    "gemini-3.6-flash": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.6-flash",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "gemini-3.7-flash": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.7-flash",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "gemini-3.8-flash": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.8-flash",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "gemini-3.8-flash-lite-tts": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.8-flash-lite-tts.md",
+      "verified_at": "2026-11-20T04:25:10Z"
+    },
+    "gemini-3.8-flash-tts": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.8-flash-tts.md",
+      "verified_at": "2026-11-20T04:25:10Z"
+    },
+    "gemini-4-argon": {
+      "url": "https://aistudio.google.com/docs/models/gemini-4-argon",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "gemini-4-carbon": {
+      "url": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "gemini-4-hydrogen": {
+      "url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "gemini-api": {"url": "https://gemma.ai/deployment/gemini-api/", "verified_at": "2026-11-18T14:38:00Z"},
+    "gemini-embedding-001": {
+      "url": "https://aistudio.google.com/docs/models/gemini-embedding-001.md",
+      "verified_at": "2026-11-20T03:03:25Z"
+    },
+    "gemini-embedding-2": {
+      "url": "https://aistudio.google.com/docs/models/gemini-embedding-2.md",
+      "verified_at": "2026-11-20T03:03:25Z"
+    },
+    "gemini-embedding-2-preview": {
+      "url": "https://aistudio.google.com/docs/models/gemini-embedding-2-preview.md",
+      "verified_at": "2026-11-20T03:04:46Z"
+    },
+    "gemini-nano-banana-2.1": {
+      "url": "https://aistudio.google.com/docs/models/gemini-nano-banana-2.1",
+      "verified_at": "2026-11-18T11:23:33Z"
+    },
+    "gemini-omni-flash": {
+      "url": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "gemini-robotics-er-2-preview": {
+      "url": "https://aistudio.google.com/docs/models/gemini-robotics-er-2-preview",
+      "verified_at": "2026-11-18T11:23:33Z"
+    },
+    "gemma-3": {"url": "https://blog.google/technology/developers/gemma-3/", "verified_at": "2026-11-19T12:10:00Z"},
+    "gemma-3.md.txt": {"url": "https://gemma.ai/models/gemma-3.md.txt", "verified_at": "2026-11-18T14:37:40Z"},
+    "gemma-4": {
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/gemma-4/",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "generate-content": {
+      "url": "https://aistudio.google.com/api-reference/generate-content/generate-content",
+      "verified_at": "2026-11-20T12:00:00Z"
+    },
+    "get-model": {
+      "url": "https://aistudio.google.com/api-reference/models/get-model",
+      "verified_at": "2026-11-20T12:00:00Z"
+    },
+    "huggingface": {"url": "https://gemma.ai/deployment/huggingface/", "verified_at": "2026-11-18T14:37:10Z"},
+    "image-generation": {
+      "url": "https://aistudio.google.com/docs/image-generation",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "image-generation-generate-content-true": {
+      "url": "https://aistudio.google.com/docs/image-generation?generate-content=true",
+      "verified_at": "2026-11-18T11:23:26Z"
+    },
+    "image-understanding": {
+      "url": "https://aistudio.google.com/docs/image-understanding",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "interactions-overview": {
+      "url": "https://aistudio.google.com/docs/interactions-overview",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "list-models": {
+      "url": "https://aistudio.google.com/api-reference/models/list-models",
+      "verified_at": "2026-11-20T12:00:00Z"
+    },
+    "logs-policy": {"url": "https://aistudio.google.com/docs/logs-policy", "verified_at": "2026-11-18T11:06:06Z"},
+    "long-decode": {"url": "https://aistudio.google.com/docs/long-decode", "verified_at": "2026-11-19T12:10:00Z"},
+    "long-decode-generate-content-true": {
+      "url": "https://aistudio.google.com/docs/long-decode?generate-content=true",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card.md.txt": {
+      "url": "https://gemma.ai/models/gemma-4/model-card.md.txt",
+      "verified_at": "2026-11-18T14:41:30Z"
+    },
+    "models": {"url": "https://aistudio.google.com/docs/models", "verified_at": "2026-11-20T03:03:06Z"},
+    "oauth.md": {"url": "https://aistudio.google.com/docs/oauth.md", "verified_at": "2026-11-18T14:00:00Z"},
+    "omni": {"url": "https://aistudio.google.com/docs/omni", "verified_at": "2026-11-19T12:10:00Z"},
+    "openai.md": {"url": "https://aistudio.google.com/docs/openai.md", "verified_at": "2026-11-20T12:00:00Z"},
+    "pricing": {"url": "https://aistudio.google.com/docs/pricing", "verified_at": "2026-11-20T03:03:06Z"},
+    "priority-inference": {
+      "url": "https://aistudio.google.com/docs/priority-inference",
+      "verified_at": "2026-11-20T03:09:56Z"
+    },
+    "priority-inference-generate-content-true": {
+      "url": "https://aistudio.google.com/docs/priority-inference?generate-content=true",
+      "verified_at": "2026-11-20T03:09:56Z"
+    },
+    "rate-limits": {"url": "https://aistudio.google.com/docs/rate-limits", "verified_at": "2026-11-18T11:24:59Z"},
+    "releases": {"url": "https://gemma.ai/models/releases/", "verified_at": "2026-11-19T12:10:00Z"},
+    "robotics-agentic": {
+      "url": "https://aistudio.google.com/docs/robotics-agentic",
+      "verified_at": "2026-11-18T11:23:31Z"
+    },
+    "robotics-overview": {
+      "url": "https://aistudio.google.com/docs/robotics-overview",
+      "verified_at": "2026-11-18T11:23:32Z"
+    },
+    "robotics-overview-generate-content-true": {
+      "url": "https://aistudio.google.com/docs/robotics-overview?generate-content=true",
+      "verified_at": "2026-11-18T11:23:32Z"
+    },
+    "speech-generation": {
+      "url": "https://aistudio.google.com/docs/speech-generation.md",
+      "verified_at": "2026-11-20T04:25:10Z"
+    },
+    "speech-generation-generate-content-true": {
+      "url": "https://aistudio.google.com/docs/speech-generation.md?generate-content=true",
+      "verified_at": "2026-11-20T04:25:10Z"
+    },
+    "stream-generate-content": {
+      "url": "https://aistudio.google.com/api-reference/generate-content/stream-generate-content",
+      "verified_at": "2026-11-20T12:00:00Z"
+    },
+    "streaming": {"url": "https://aistudio.google.com/docs/streaming", "verified_at": "2026-11-18T11:06:06Z"},
+    "structured-output": {
+      "url": "https://aistudio.google.com/docs/structured-output",
+      "verified_at": "2026-11-18T14:49:03Z"
+    },
+    "terms": {"url": "https://gemma.ai/resources/terms/", "verified_at": "2026-11-18T14:39:45Z"},
+    "text-generation": {
+      "url": "https://aistudio.google.com/docs/text-generation",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "text-generation-generate-content-true": {
+      "url": "https://aistudio.google.com/docs/text-generation?generate-content=true",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "thinking": {"url": "https://aistudio.google.com/docs/thinking", "verified_at": "2026-11-18T11:06:06Z"},
+    "thinking-generate-content-true": {
+      "url": "https://aistudio.google.com/docs/thinking?generate-content=true",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "tokens": {"url": "https://aistudio.google.com/docs/tokens", "verified_at": "2026-11-19T12:10:00Z"},
+    "tools": {"url": "https://aistudio.google.com/docs/tools", "verified_at": "2026-11-18T11:24:46Z"},
+    "tools-generate-content-true": {
+      "url": "https://aistudio.google.com/docs/tools?generate-content=true",
+      "verified_at": "2026-11-18T11:24:47Z"
+    },
+    "transcribe": {"url": "https://aistudio.google.com/docs/transcribe.md", "verified_at": "2026-11-20T03:03:06Z"},
+    "transcribe-generate-content-true": {
+      "url": "https://aistudio.google.com/docs/transcribe.md?generate-content=true",
+      "verified_at": "2026-11-20T03:03:25Z"
+    },
+    "video": {"url": "https://aistudio.google.com/docs/video", "verified_at": "2026-11-18T11:23:34Z"},
+    "voice-design": {"url": "https://aistudio.google.com/docs/voice-design.md", "verified_at": "2026-11-20T03:03:25Z"},
+    "voice-remixing": {
+      "url": "https://aistudio.google.com/docs/voice-remixing.md",
+      "verified_at": "2026-11-20T03:03:25Z"
+    },
+    "voice-replication": {
+      "url": "https://aistudio.google.com/docs/voice-replication.md",
+      "verified_at": "2026-11-20T03:03:25Z"
+    },
+    "whats-new-gemini-3.5": {
+      "url": "https://aistudio.google.com/docs/whats-new-gemini-3.5",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "whats-new-gemini-3.6": {
+      "url": "https://aistudio.google.com/docs/whats-new-gemini-3.6",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "whats-new-gemini-3.7": {
+      "url": "https://aistudio.google.com/docs/whats-new-gemini-3.7",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "whats-new-gemini-3.8": {
+      "url": "https://aistudio.google.com/docs/whats-new-gemini-3.8",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "whats-new-gemini-4-argon": {
+      "url": "https://aistudio.google.com/docs/whats-new-gemini-4-argon",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "whats-new-gemini-4-carbon": {
+      "url": "https://aistudio.google.com/docs/whats-new-gemini-4-carbon",
+      "verified_at": "2026-11-18T11:06:06Z"
+    },
+    "whats-new-gemini-4-hydrogen": {
+      "url": "https://aistudio.google.com/docs/whats-new-gemini-4-hydrogen",
+      "verified_at": "2026-11-18T11:06:06Z"
+    }
+  }
+}

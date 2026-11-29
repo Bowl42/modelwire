@@ -1,0 +1,169 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "openai",
+  "display_name": "OpenAI",
+  "url": "https://openai.com",
+  "families": [
+    {"key": "chat-latest", "display_name": "Chat Latest"},
+    {"key": "gpt-5.2", "display_name": "GPT-5.2"},
+    {"key": "gpt-5.4", "display_name": "GPT-5.4"},
+    {"key": "gpt-5.5", "display_name": "GPT-5.5"},
+    {"key": "gpt-5.6", "display_name": "GPT-5.6"},
+    {"key": "gpt-6", "display_name": "GPT-6"},
+    {"key": "gpt-6.2", "display_name": "GPT-6.2"},
+    {"key": "gpt-4o", "display_name": "GPT-4o"},
+    {"key": "gpt-4.1", "display_name": "GPT-4.1"},
+    {"key": "o3", "display_name": "o3"},
+    {"key": "gpt-5", "display_name": "GPT-5"},
+    {"key": "gpt-5.1", "display_name": "GPT-5.1"},
+    {"key": "gpt-5.3", "display_name": "GPT-5.3"},
+    {"key": "gpt-oss", "display_name": "gpt-oss"},
+    {"key": "gpt-oss-safeguard", "display_name": "gpt-oss-safeguard"},
+    {"key": "gpt-rosalind", "display_name": "GPT-Rosalind"},
+    {"key": "gpt-image", "display_name": "GPT Image"},
+    {"key": "gpt-audio", "display_name": "GPT-Audio"},
+    {"key": "tts", "display_name": "TTS"},
+    {"key": "gpt-4o-mini-tts", "display_name": "GPT-4o mini TTS"},
+    {"key": "whisper", "display_name": "Whisper"},
+    {"key": "gpt-4o-transcribe", "display_name": "GPT-4o Transcribe"},
+    {"key": "gpt-transcribe", "display_name": "GPT-Transcribe"},
+    {"key": "text-embedding-3", "display_name": "text-embedding-3"},
+    {"key": "text-embedding-ada", "display_name": "text-embedding-ada"}
+  ],
+  "sites": [
+    {
+      "key": "api",
+      "docs": "https://developers.openai.com/api/docs",
+      "regions": ["global", "us", "eu", "au", "ca", "jp", "in", "sg", "kr", "gb", "ae"],
+      "endpoints": [
+        {
+          "key": "api",
+          "base_url": "https://api.openai.com/v1",
+          "dialects": ["openai.audio_speech", "openai.audio_transcriptions", "openai.audio_translations", "openai.chat_completions", "openai.embeddings", "openai.images_edits", "openai.images_generations", "openai.models", "openai.responses"]
+        },
+        {
+          "key": "regional",
+          "base_url": "https://{region}.api.openai.com/v1",
+          "dialects": ["openai.audio_speech", "openai.audio_transcriptions", "openai.audio_translations", "openai.chat_completions", "openai.embeddings", "openai.images_edits", "openai.images_generations", "openai.responses"],
+          "regions": ["us", "eu", "au", "ca", "jp", "in", "sg", "kr", "gb", "ae"],
+          "note": "Data-residency domains: a project's residency is set when it is created; a Global project with per-request data residency enabled may send its key to any regional domain."
+        }
+      ],
+      "auth": [
+        {
+          "kind": "bearer",
+          "note": "An API key, an admin key for administration endpoints, or a workload identity federation access token; OpenAI-Organization and OpenAI-Project headers are optional."
+        }
+      ],
+      "source": {"ref": "overview"},
+      "sources": [{"ref": "data-residency"}, {"ref": "realtime-websocket"}]
+    }
+  ],
+  "container_memory": {"values": ["1 GB", "4 GB", "16 GB", "64 GB"], "source": {"ref": "pricing"}},
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {"meter": "web_search", "price": "10.00", "per": 1000},
+        {"meter": "file_search", "price": "2.50", "per": 1000},
+        {"meter": "file_storage_gb_days", "price": "0.10", "per": 1}
+      ],
+      "tables": [
+        {
+          "keys": ["container_memory"],
+          "columns": [{"meter": "container_time", "per": "PT20M", "minimum": "PT5M", "increment": "PT1M"}],
+          "rows": [
+            {"container_memory": "1 GB", "cells": ["0.03"]},
+            {"container_memory": "4 GB", "cells": ["0.12"]},
+            {"container_memory": "16 GB", "cells": ["0.48"]},
+            {"container_memory": "64 GB", "cells": ["1.92"]}
+          ]
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "file_storage_gb_days",
+          "quantity": 1,
+          "period": "day",
+          "scope": "account",
+          "note": "1 GB of file search storage free."
+        }
+      ],
+      "source": {"ref": "pricing"},
+      "note": "Web search, web_search and web_search_preview with reasoning models: search content tokens are billed at the model's rates. File search calls are priced in the Responses API only. Containers serve hosted shell and code interpreter, priced per container by memory; GB are gibibytes."
+    }
+  ],
+  "services": [
+    {
+      "key": "voices",
+      "kind": "voice_creation",
+      "display_name": "Create voice (/v1/audio/voices)",
+      "parameters": [
+        {
+          "name": "type",
+          "values": ["prompt", "audio_sample"],
+          "default": "audio_sample",
+          "in": "body",
+          "note": "prompt: a voice from a text description (JSON or multipart); audio_sample: a voice from a consent recording ID and an audio sample (multipart)."
+        }
+      ],
+      "audio": {
+        "custom_voices": {
+          "from_prompt": true,
+          "from_recording": true,
+          "note": "Voices created from text prompts are supported only in Live, not in Realtime or the speech endpoint; voices from recordings can also be used with the Text to Speech API, the Realtime API and Chat Completions audio output. Recording samples: 60 seconds or less, mpeg, wav, ogg, aac, flac, webm or mp4.",
+          "source": {"ref": "custom-voices"},
+          "limits_by_method": [
+            {
+              "method": "from_recording",
+              "max_per_organization": 20,
+              "note": "At most 20 voices from recordings can be created per organization.",
+              "source": {"ref": "custom-voices"}
+            },
+            {
+              "method": "from_prompt",
+              "max_per_organization": 100,
+              "note": "You can create up to 100 prompt-generated voices per organization. This limit also applies when your application creates voices for its customers.",
+              "source": {"ref": "custom-voices"}
+            }
+          ]
+        }
+      },
+      "constraints": [
+        {
+          "target": "audio.custom_voices.from_recording",
+          "effect": "restricted",
+          "note": "Custom voices created from recordings are limited to eligible customers; contact sales.",
+          "sources": [{"ref": "custom-voices"}]
+        },
+        {
+          "target": "model",
+          "effect": "unavailable",
+          "when": [{"attr": "account", "op": "has", "string": "zero_data_retention"}],
+          "note": "Voice creation through /v1/audio/voices, including creation from recordings, isn't compatible with Zero Data Retention.",
+          "sources": [{"ref": "custom-voices"}]
+        }
+      ],
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {
+              "meter": "voices_created",
+              "price": "0",
+              "per": 1,
+              "when": [{"attr": "parameters.type", "op": "is", "string": "prompt"}],
+              "note": "Creating a prompt-generated voice is free."
+            }
+          ],
+          "source": {"ref": "custom-voices"},
+          "sources": [{"ref": "changelog"}],
+          "note": "No page states a price for creating a voice from a recording; it is unpriced."
+        }
+      ],
+      "note": "Creates a voice from a text prompt or from a consent recording and an audio sample; the type defaults to audio_sample when omitted. The response carries no preview audio.",
+      "source": {"ref": "voices-methods-create"},
+      "sources": [{"ref": "custom-voices"}]
+    }
+  ]
+}

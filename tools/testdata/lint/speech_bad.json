@@ -1,0 +1,47 @@
+{
+  "description": "Each speech and voice rule broken once.",
+  "files": {
+    "acme/models/tts-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "tts-1",
+      "family": "f",
+      "display_name": "tts-1",
+      "tasks": ["text_to_speech"],
+      "dialects": ["test.speech"],
+      "audio": {
+        "voices": ["alloy"],
+        "default_voice": "nova",
+        "voice_languages": {"ash": ["en"]},
+        "custom_voices": {"id_patterns": ["^voice_("]},
+        "output_formats": [
+          {"value": "pcm", "format": "pcm_s16le"},
+          {"value": "pcm", "format": "pcm"},
+          {"value": "x", "format": "pcm_s99"},
+          {"value": "y", "container": "cask"},
+          {"value": "z", "codec": "speex"}
+        ]
+      },
+      "speech": {
+        "billed_characters": {
+          "counts": "code_points",
+          "weights": [{"script": "Hanz", "weight": 2}, {"script": "Latn", "weight": 1}, {"script": "Latn", "weight": 1}],
+          "instructions": "unstated",
+          "ssml": "unstated",
+          "turns": "unstated",
+          "note": "1 Han character = 2 characters",
+          "source": {"ref": "docs"}
+        }
+      },
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [{"meter": "text_in_characters", "price": "15", "per": "PT1S"}],
+          "source": {"ref": "docs"}
+        }
+      ],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["custom voice id pattern ^voice_( does not compile", "default voice nova is neither one of its voices", "voice languages for ash, which is not one of its voices", "audio output format pcm twice", "audio output format x is unknown format pcm_s99", "audio output format y has unknown container cask", "audio output format z has unknown codec speex", "billed character weight for Hanz, which is not an ISO 15924", "billed character weight for Latn twice", "text_in_characters per PT1S: a character meter is priced per a number"]
+}

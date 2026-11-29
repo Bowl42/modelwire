@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "asr-1.0",
+  "family": "minimax-asr",
+  "display_name": "asr-1.0",
+  "description": "Transcribes an audio file into text, with streaming output, speaker diarization and subtitle export.",
+  "tasks": ["speech_to_text"],
+  "source": {"ref": "speech-to-text.md"},
+  "sources": [
+    {"ref": "speech-to-text-openapi.json"},
+    {"ref": "guides-speech-to-text.md"},
+    {"ref": "platform.minimax.cn-docs-api-reference-speech-to-text.md"},
+    {"ref": "platform.minimax.cn-docs-guides-speech-to-text.md"},
+    {"ref": "platform.minimax.io-docs-pricing-overview.md"},
+    {"ref": "platform.minimax.cn-docs-pricing-overview.md"}
+  ],
+  "dialects": ["minimax.speech_to_text"],
+  "modalities": {"input": ["audio"], "output": ["text"]},
+  "delivery": {"streaming": true},
+  "audio": {
+    "input_formats": [
+      {"value": "wav", "format": "wav"},
+      {"value": "aiff", "format": "aiff"},
+      {"value": "flac", "format": "flac"},
+      {"value": "alac", "format": "alac", "note": "alac (m4a)"},
+      {"value": "mp3", "format": "mp3"},
+      {"value": "aac", "format": "aac"},
+      {"value": "opus", "format": "opus"},
+      {"value": "ogg", "format": "ogg"}
+    ],
+    "input_forms": ["upload"],
+    "max_input_size": "50 MB",
+    "max_input_duration": "PT500S",
+    "note": "Raw PCM without a container is not supported; longer audio returns 400 and is never silently truncated, a larger file returns 413. Audio-side streaming input is not supported."
+  },
+  "transcription": {
+    "response_formats": ["json", "verbose_json", "srt", "vtt"],
+    "timestamps": ["segment", "word", "character"],
+    "diarization": {
+      "note": "verbose_json, srt and vtt enable speaker diarization and forced alignment; verbose_json returns n_speakers and a speaker identifier (S1, S2) per segment."
+    },
+    "languages": ["zh", "yue", "en", "ja", "ko", "th", "vi", "id", "ms", "fil", "ar", "tr", "fr", "de", "es", "it", "pt", "pl", "ru", "uk"],
+    "language_detection": true,
+    "usage_reports": "billed",
+    "note": "timestamp_level: empty or sentence (default) keeps sentence/segment timestamps; word returns character-level timestamps for Chinese and word-level timestamps for English; it only takes effect with verbose_json, srt or vtt. The language hint is a BCP-47 tag in the language header; without it, mixed-language recognition is enabled. Response duration: \"The duration of the input audio, in seconds. Billing is based on this duration.\" (计费以该时长为准)"
+  },
+  "parameters": [{"name": "response_format", "values": ["json", "verbose_json", "srt", "vtt"], "default": "json"}],
+  "constraints": [
+    {
+      "target": "request_fields.stream",
+      "effect": "unavailable",
+      "when": [{"attr": "parameters.response_format", "op": "in", "strings": ["verbose_json", "srt", "vtt"]}],
+      "note": "verbose_json / srt / vtt enable speaker diarization and forced alignment, and therefore cannot be combined with stream=true."
+    }
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "rules": [{"meter": "audio_in_duration", "price": "0.38", "per": "PT1H"}],
+      "note": "Automatic Speech Recognition (ASR): Speech Recognition, Speech-to-Text, $0.38 / hour.",
+      "source": {"ref": "platform.minimax.io-docs-pricing-overview.md"}
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "rules": [{"meter": "audio_in_duration", "price": "2.50", "per": "PT1H"}],
+      "note": "语音识别（ASR）: 单价 元/小时.",
+      "source": {"ref": "platform.minimax.cn-docs-pricing-overview.md"}
+    }
+  ],
+  "note": "POST /v1/speech_to_text, multipart/form-data; SSE events {index, delta, finish, duration} when stream=true (json only). The guide says speech recognition is used with pay-as-you-go or an M Plan subscription."
+}

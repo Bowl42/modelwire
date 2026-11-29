@@ -1,0 +1,101 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "twelvelabs", "id": "pegasus1.2"},
+  "ids": [
+    {
+      "id": "twelvelabs.pegasus-1-2-v1:0",
+      "inference_geo": "in_region",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.twelvelabs_pegasus"],
+      "regions": ["us-east-1", "ap-northeast-2"]
+    },
+    {
+      "id": "us.twelvelabs.pegasus-1-2-v1:0",
+      "inference_geo": "us",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.twelvelabs_pegasus"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2"]
+    },
+    {
+      "id": "eu.twelvelabs.pegasus-1-2-v1:0",
+      "inference_geo": "eu",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.twelvelabs_pegasus"],
+      "regions": ["eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3"]
+    },
+    {
+      "id": "apac.twelvelabs.pegasus-1-2-v1:0",
+      "inference_geo": "apac",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.twelvelabs_pegasus"],
+      "regions": ["ap-northeast-2"]
+    },
+    {
+      "id": "global.twelvelabs.pegasus-1-2-v1:0",
+      "inference_geo": "global",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.twelvelabs_pegasus"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "af-south-1", "sa-east-1"]
+    }
+  ],
+  "source": {"ref": "model-card-twelvelabs-pegasus-v1-2.html"},
+  "sources": [{"ref": "model-parameters-twelvelabs.html"}, {"ref": "model-lifecycle-legacy.html"}],
+  "lifecycle": "deprecated",
+  "released_at": "2025-02-11",
+  "dates": {"retires_not_before": "2026-02-11"},
+  "sites": [
+    {
+      "site": "bedrock",
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-7", "il-central-1", "af-south-1", "sa-east-1"],
+      "lifecycle": "deprecated",
+      "dates": {"deprecated_at": "2026-09-22", "retires_not_before": "2026-02-11", "retires_at": "2027-03-22"}
+    },
+    {
+      "site": "bedrock",
+      "regions": ["me-central-1", "me-south-1"],
+      "note": "The legacy lifecycle page covers no announced EOL for these Regions; the lifecycle and dates of the file (the card)."
+    }
+  ],
+  "dialects": ["bedrock.twelvelabs_pegasus"],
+  "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "af-south-1", "sa-east-1"],
+  "inference_geos": {
+    "values": ["in_region", "us", "eu", "apac", "global"],
+    "source": {"ref": "model-card-twelvelabs-pegasus-v1-2.html"},
+    "note": "Chosen by the model id: the bare id runs in the Region the request is sent to; us., eu., apac. profiles route within their geographies; global. routes to any supported commercial Region."
+  },
+  "modalities": {"input": ["text", "video"], "output": ["text"]},
+  "delivery": {"streaming": true},
+  "token_count_api": false,
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The TwelveLabs tables on the pricing page (global cross-Region inference; geo and in-Region inference), per source Region; NA cells are not written. Regions the page gives no value for are not priced. The page: \"Pegasus prices are applicable for US and Global CRIS.\"",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "video_in_seconds", "per": 1, "label": "Price per second of video input"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [
+            {"region": ["us-east-1", "us-east-2", "us-west-1", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "af-south-1", "sa-east-1"], "cells": ["0.00049", "7.50"]}
+          ],
+          "when": [{"attr": "inference_geo", "op": "is", "string": "global"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "video_in_seconds", "per": 1, "label": "Price per second of video input"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [
+            {"region": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-northeast-2"], "cells": ["0.00049", "7.50"]}
+          ],
+          "when": [{"attr": "inference_geo", "op": "is_not", "string": "global"}]
+        }
+      ]
+    }
+  ],
+  "note": "A third-party model offered and billed through AWS Marketplace; charges appear under the model provider, not under Amazon Bedrock (Marketplace product id prod-635pcy5x5pc2a)."
+}

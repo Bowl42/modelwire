@@ -1,0 +1,16 @@
+{
+  "description": "A model file whose name is not the slug of its id.",
+  "files": {
+    "acme/models/chat-x.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-2",
+      "family": "f",
+      "display_name": "chat-2",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-x.json: file name is not the slug of chat-2"]
+}

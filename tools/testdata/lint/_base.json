@@ -1,0 +1,49 @@
+{
+  "description": "A provider serving a chat model, with test dialects of the speech, transcriptions and embeddings kinds.",
+  "registry": {
+    "dialects": {
+      "test.speech": {"description": "Test speech dialect (POST audio/speech).", "kind": "speech"},
+      "test.transcriptions": {
+        "description": "Test transcription dialect (POST audio/transcriptions).",
+        "kind": "transcriptions"
+      },
+      "test.embeddings": {"description": "Test embeddings dialect (POST embeddings).", "kind": "embeddings"}
+    }
+  },
+  "files": {
+    "acme/sources.json": {
+      "$schema": "../../../schema/sources.schema.json",
+      "sources": {"docs": {"url": "https://example.com/docs", "verified_at": "2026-11-20T00:00:00Z"}}
+    },
+    "acme/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "acme",
+      "display_name": "Acme",
+      "url": "https://example.com/",
+      "families": [{"key": "f", "display_name": "F"}],
+      "sites": [
+        {
+          "key": "main",
+          "endpoints": [
+            {
+              "key": "api",
+              "base_url": "https://api.example.com/v1",
+              "dialects": ["openai.chat_completions", "test.speech", "test.transcriptions", "test.embeddings"]
+            }
+          ],
+          "auth": [{"kind": "bearer"}],
+          "source": {"ref": "docs"}
+        }
+      ]
+    },
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"}
+    }
+  }
+}

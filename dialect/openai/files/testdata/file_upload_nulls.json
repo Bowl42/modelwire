@@ -1,0 +1,11 @@
+{
+  "id": "file-abc123",
+  "object": "file",
+  "bytes": null,
+  "created_at": 1677610602,
+  "expires_at": null,
+  "filename": "mydata.jsonl",
+  "purpose": "batch",
+  "status": "uploaded",
+  "status_details": null
+}

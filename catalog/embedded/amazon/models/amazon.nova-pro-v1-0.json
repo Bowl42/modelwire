@@ -1,0 +1,463 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "amazon.nova-pro-v1:0",
+  "family": "nova",
+  "tasks": ["chat"],
+  "display_name": "Nova Pro",
+  "source": {"ref": "model-card-amazon-nova-pro.html"},
+  "sources": [
+    {"ref": "service-tiers-inference.html"},
+    {"ref": "model-parameters-nova.html"},
+    {"ref": "batch-inference-supported.html"},
+    {"ref": "prompt-caching.html"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2024-12-05",
+  "dates": {"retires_not_before": "2025-12-05"},
+  "knowledge_cutoff": "2024-10",
+  "dialects": ["bedrock.converse", "bedrock.nova_messages"],
+  "sites": [
+    {
+      "site": "bedrock",
+      "ids": [
+        {
+          "id": "amazon.nova-pro-v1:0",
+          "inference_geo": "in_region",
+          "endpoints": ["runtime"],
+          "dialects": ["bedrock.converse", "bedrock.nova_messages"],
+          "regions": ["us-east-1", "eu-west-2", "ap-southeast-2", "ap-southeast-3", "me-central-1", "us-gov-west-1"]
+        },
+        {
+          "id": "us.amazon.nova-pro-v1:0",
+          "inference_geo": "us",
+          "endpoints": ["runtime"],
+          "dialects": ["bedrock.converse", "bedrock.nova_messages"],
+          "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2"]
+        },
+        {
+          "id": "eu.amazon.nova-pro-v1:0",
+          "inference_geo": "eu",
+          "endpoints": ["runtime"],
+          "dialects": ["bedrock.converse", "bedrock.nova_messages"],
+          "regions": ["eu-central-1", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-3", "il-central-1"]
+        },
+        {
+          "id": "apac.amazon.nova-pro-v1:0",
+          "inference_geo": "apac",
+          "endpoints": ["runtime"],
+          "dialects": ["bedrock.converse", "bedrock.nova_messages"],
+          "regions": ["ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-south-1", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-7", "me-central-1"]
+        }
+      ]
+    }
+  ],
+  "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "eu-central-1", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-south-1", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-7", "il-central-1", "me-central-1", "us-gov-west-1"],
+  "inference_geos": {
+    "values": ["in_region", "us", "eu", "apac"],
+    "source": {"ref": "model-card-amazon-nova-pro.html"},
+    "note": "Chosen by the model id: the bare id runs in the Region the request is sent to; us., eu., apac. profiles route within their geographies."
+  },
+  "modes": [
+    {
+      "name": "priority",
+      "select": [
+        {"fields": {"serviceTier.type": "priority"}},
+        {"header": {"name": "x-amzn-bedrock-service-tier", "value": "priority"}}
+      ],
+      "note": "Fastest response times for a price premium. The card lists the tier for this model. Selected by Converse serviceTier.type; InvokeModel the X-Amzn-Bedrock-Service-Tier header. The on-demand quota is shared across the priority, default and flex tiers.",
+      "sources": [{"ref": "model-card-amazon-nova-pro.html"}, {"ref": "service-tiers-inference.html"}]
+    },
+    {
+      "name": "flex",
+      "select": [
+        {"fields": {"serviceTier.type": "flex"}},
+        {"header": {"name": "x-amzn-bedrock-service-tier", "value": "flex"}}
+      ],
+      "note": "Lower-cost access for flexible, non-time-sensitive workloads. The card lists the tier for this model. Selected by Converse serviceTier.type; InvokeModel the X-Amzn-Bedrock-Service-Tier header. The on-demand quota is shared across the priority, default and flex tiers.",
+      "sources": [{"ref": "model-card-amazon-nova-pro.html"}, {"ref": "service-tiers-inference.html"}]
+    },
+    {
+      "name": "provisioned",
+      "select": [{"setting": "account"}],
+      "note": "Provisioned Throughput: model units bought for the account, billed hourly with no commitment, a 1-month or a 6-month commitment (the commitment a price names: P1M, P6M); the request names the Provisioned Throughput's ARN as modelId. No new Provisioned Throughput can be created for a model in the Legacy state; inference profiles do not support Provisioned Throughput. To buy one through the API, name a contextual variant of the model: amazon.nova-pro-v1:0:24k, amazon.nova-pro-v1:0:300k (Provisioned Throughput supported Regions page).",
+      "sources": [
+        {"ref": "prov-throughput.html"},
+        {"ref": "model-lifecycle-legacy.html"},
+        {"ref": "pricing"},
+        {"ref": "prov-thru-supported.html"}
+      ]
+    },
+    {
+      "name": "batch",
+      "select": [{"endpoint": "model-invocation-job"}],
+      "note": "A batch inference job (CreateModelInvocationJob, POST /model-invocation-job) with input and output in Amazon S3. The batch page lists the model for batch in-Region in ap-southeast-3, me-central-1, us-east-1, us-gov-west-1 and through cross-Region inference profiles in ap-east-2, ap-northeast-1, ap-northeast-2, ap-south-1, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-southeast-4, ap-southeast-5, ap-southeast-7, eu-central-1, eu-north-1, eu-south-1, eu-south-2, eu-west-1, eu-west-3, il-central-1, me-central-1, us-east-1, us-east-2, us-west-1, us-west-2.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    },
+    {
+      "name": "latency_optimized",
+      "lifecycle": "preview",
+      "select": [{"fields": {"performanceConfig.latency": "optimized"}}],
+      "over_limit": "downgraded",
+      "note": "Latency-optimized inference (preview), through cross-Region inference profiles only, from us-east-1, us-east-2. Beyond the usage quota for latency optimization a request is served, and charged, at Standard latency.",
+      "sources": [{"ref": "latency-optimized-inference.html"}]
+    }
+  ],
+  "text": {"context_window": 300000, "max_output_tokens": 10000},
+  "thinking": {
+    "control": "nova_reasoning",
+    "modes": [{"name": "enabled", "thinks": "yes"}, {"name": "disabled", "thinks": "no", "default": true}],
+    "levels": [{"name": "low"}, {"name": "medium"}, {"name": "high"}],
+    "can_turn_off": true,
+    "note": "reasoningConfig (Amazon Nova Pro and Amazon Nova Lite only): type enabled or disabled (default disabled) and maxReasoningEffort low, medium or high, in inferenceConfig on InvokeModel and in additionalModelRequestFields on Converse. With low and medium, reasoning streams as it is generated; high returns it in a final chunk.",
+    "source": {"ref": "complete-request-schema.html"}
+  },
+  "modalities": {"input": ["text", "image", "video"], "output": ["text"]},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1000,
+    "max_breakpoints": 4,
+    "lifetimes": [{"name": "5m", "ttl": "PT5M", "default": true}],
+    "breakpoint_fields": ["system", "messages"]
+  },
+  "delivery": {"streaming": true},
+  "token_count_api": false,
+  "constraints": [
+    {
+      "target": "modes.provisioned",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "us-east-1"}],
+      "note": "The Provisioned Throughput page lists single-Region support in us-east-1 only.",
+      "sources": [{"ref": "prov-thru-supported.html"}]
+    },
+    {
+      "target": "modes.provisioned",
+      "effect": "unavailable",
+      "when": [{"attr": "inference_geo", "op": "is_not", "string": "in_region"}],
+      "note": "Inference profiles currently don't support Provisioned Throughput.",
+      "sources": [{"ref": "cross-region-inference.html"}]
+    },
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [
+        {"attr": "inference_geo", "op": "is", "string": "in_region"},
+        {"attr": "region", "op": "not_in", "strings": ["ap-southeast-3", "me-central-1", "us-east-1", "us-gov-west-1"]}
+      ],
+      "note": "In-Region batch inference is listed for this model only in these Regions.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    },
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [
+        {"attr": "inference_geo", "op": "is_not", "string": "in_region"},
+        {
+          "attr": "region",
+          "op": "not_in",
+          "strings": ["ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-south-1", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-7", "eu-central-1", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-3", "il-central-1", "me-central-1", "us-east-1", "us-east-2", "us-west-1", "us-west-2"]
+        }
+      ],
+      "note": "Batch through a cross-Region inference profile is listed for this model only in these source Regions.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    },
+    {
+      "target": "modes.latency_optimized",
+      "effect": "unavailable",
+      "when": [{"attr": "inference_geo", "op": "is", "string": "in_region"}],
+      "note": "Latency optimization is available through cross-Region inference only.",
+      "sources": [{"ref": "latency-optimized-inference.html"}]
+    },
+    {
+      "target": "modes.latency_optimized",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "not_in", "strings": ["us-east-1", "us-east-2"]}],
+      "note": "The latency-optimized inference page lists these source Regions only.",
+      "sources": [{"ref": "latency-optimized-inference.html"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The Amazon Nova understanding-model tables on the pricing page: geographic cross-Region and in-Region inference, each with Standard, Priority, Flex and Batch tables, one price per source Region. Input modalities text, image and video share one input price. Regions the page gives no value for are not priced. Model-customization prices on the page (training, custom-model storage) are not written. Provisioned Throughput: price per hour per model unit with no commitment and with a 1-month or 6-month commitment (P1M, P6M), per source Region. On-demand inference of a custom model: the page says only \"On-demand inference for custom Nova models is priced the same as base Nova inference\" and prints no custom-model prices, so no custom-model on-demand table is written (the base rules are the page's own); for the other tiers it states nothing, so those cells are unpriced.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [
+            {"region": ["ap-northeast-1", "us-gov-west-1"], "cells": ["0.96", "3.84"]},
+            {"region": "ap-southeast-5", "cells": ["0.96", null]},
+            {"region": ["eu-north-1", "ap-southeast-4"], "cells": ["0.87", "3.48"]},
+            {"region": "ap-south-1", "cells": ["0.94", "3.76"]},
+            {"region": "ap-northeast-2", "cells": ["0.95", "3.80"]},
+            {"region": "ap-southeast-1", "cells": ["1.08", "4.32"]},
+            {"region": "ap-southeast-2", "cells": ["0.84", "3.36"]},
+            {"region": "eu-central-1", "cells": ["1.05", "4.20"]},
+            {"region": "eu-west-1", "cells": ["0.92", "3.68"]},
+            {"region": "eu-west-2", "cells": ["1.13", "4.52"]},
+            {"region": "eu-south-1", "cells": ["1.28", "5.21"]},
+            {"region": "eu-west-3", "cells": ["1.18", "4.72"]},
+            {"region": "eu-south-2", "cells": ["0.88", "3.52"]},
+            {"region": "il-central-1", "cells": ["1.00", "4.00"]},
+            {"region": "me-central-1", "cells": ["0.80", "3.20"]},
+            {"region": "us-east-1", "cells": ["0.80", "3.20"]},
+            {"region": ["us-east-2", "us-west-2"], "cells": ["0.80", "3.20"]},
+            {"region": "us-west-1", "cells": ["1.03", "4.12"]}
+          ]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "priority"}],
+          "keys": ["region"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [
+            {"region": "ap-east-2", "cells": ["1.68", "6.72"]},
+            {"region": "ap-southeast-5", "cells": ["1.68", "6.72"]},
+            {"region": ["ap-northeast-1", "us-gov-west-1"], "cells": ["1.68", "6.72"]},
+            {"region": "ap-southeast-7", "cells": ["1.68", "6.72"]},
+            {"region": "ap-southeast-3", "cells": ["1.47", "5.88"]},
+            {"region": "ap-southeast-2", "cells": ["1.47", "5.88"]},
+            {"region": ["eu-north-1", "ap-southeast-4"], "cells": ["1.5225", "6.09"]},
+            {"region": "ap-south-1", "cells": ["1.645", "6.58"]},
+            {"region": "ap-northeast-2", "cells": ["1.6625", "6.65"]},
+            {"region": "ap-southeast-1", "cells": ["1.89", "7.56"]},
+            {"region": "eu-central-1", "cells": ["1.8375", "7.35"]},
+            {"region": "eu-west-1", "cells": ["1.61", "6.44"]},
+            {"region": "eu-west-2", "cells": ["1.9775", "7.91"]},
+            {"region": "eu-south-1", "cells": ["2.24", "9.1175"]},
+            {"region": "eu-west-3", "cells": ["2.065", "8.26"]},
+            {"region": "eu-south-2", "cells": ["1.54", "6.16"]},
+            {"region": "il-central-1", "cells": ["1.75", "7.00"]},
+            {"region": "me-central-1", "cells": ["1.40", "5.60"]},
+            {"region": "us-east-1", "cells": ["1.40", "5.60"]},
+            {"region": ["us-east-2", "us-west-2"], "cells": ["1.40", "5.60"]},
+            {"region": "us-west-1", "cells": ["1.8025", "7.21"]}
+          ]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "flex"}],
+          "keys": ["region"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [
+            {"region": "ap-east-2", "cells": ["0.48", "1.92"]},
+            {"region": "ap-southeast-5", "cells": ["0.48", "1.92"]},
+            {"region": ["ap-northeast-1", "us-gov-west-1"], "cells": ["0.48", "1.92"]},
+            {"region": "ap-southeast-7", "cells": ["0.48", "1.92"]},
+            {"region": "ap-southeast-3", "cells": ["0.42", "1.68"]},
+            {"region": "ap-southeast-2", "cells": ["0.42", "1.68"]},
+            {"region": ["eu-north-1", "ap-southeast-4"], "cells": ["0.435", "1.74"]},
+            {"region": "ap-south-1", "cells": ["0.47", "1.88"]},
+            {"region": "ap-northeast-2", "cells": ["0.475", "1.90"]},
+            {"region": "ap-southeast-1", "cells": ["0.54", "2.16"]},
+            {"region": "eu-central-1", "cells": ["0.525", "2.10"]},
+            {"region": "eu-west-1", "cells": ["0.46", "1.84"]},
+            {"region": "eu-west-2", "cells": ["0.565", "2.26"]},
+            {"region": "eu-south-1", "cells": ["0.64", "2.605"]},
+            {"region": "eu-west-3", "cells": ["0.59", "2.36"]},
+            {"region": "eu-south-2", "cells": ["0.44", "1.76"]},
+            {"region": "il-central-1", "cells": ["0.50", "2.00"]},
+            {"region": "me-central-1", "cells": ["0.40", "1.60"]},
+            {"region": "us-east-1", "cells": ["0.40", "1.60"]},
+            {"region": ["us-east-2", "us-west-2"], "cells": ["0.40", "1.60"]},
+            {"region": "us-west-1", "cells": ["0.515", "2.06"]}
+          ]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "keys": ["region"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [
+            {"region": ["ap-northeast-1", "us-gov-west-1"], "cells": ["0.48", "1.92"]},
+            {"region": "ap-southeast-7", "cells": ["0.48", "1.92"]},
+            {"region": ["eu-north-1", "ap-southeast-4"], "cells": ["0.435", "1.74"]},
+            {"region": "ap-south-1", "cells": ["0.47", "1.88"]},
+            {"region": "ap-northeast-2", "cells": ["0.475", "1.90"]},
+            {"region": "ap-southeast-1", "cells": ["0.54", "2.16"]},
+            {"region": "ap-southeast-2", "cells": ["0.42", "1.68"]},
+            {"region": "ap-east-2", "cells": [null, "1.92"]},
+            {"region": "eu-central-1", "cells": ["0.525", "2.10"]},
+            {"region": "eu-west-1", "cells": ["0.46", "1.84"]},
+            {"region": "eu-west-3", "cells": ["0.59", "2.36"]},
+            {"region": "il-central-1", "cells": ["0.50", "2.00"]},
+            {"region": "me-central-1", "cells": ["0.40", "1.60"]},
+            {"region": "us-east-1", "cells": ["0.40", "1.60"]},
+            {"region": ["us-east-2", "us-west-2"], "cells": ["0.40", "1.60"]}
+          ]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "latency_optimized"}],
+          "keys": ["region"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [
+            {"region": "us-east-1", "cells": ["1.00", "4.00"]},
+            {"region": ["us-east-2", "us-west-2"], "cells": ["1.00", "4.00"]}
+          ]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "provisioned"}],
+          "keys": ["region", "commitment"],
+          "columns": [{"meter": "model_unit_hours", "per": 1, "label": "Price per hour per model unit"}],
+          "rows": [
+            {"region": "us-east-1", "commitment": null, "cells": ["60.50"]},
+            {"region": "us-east-1", "commitment": "P1M", "cells": ["55.00"]},
+            {"region": "us-east-1", "commitment": "P6M", "cells": ["30.25"]}
+          ]
+        },
+        {
+          "when": [
+            {"attr": "request", "op": "has", "string": "custom_model"},
+            {"attr": "mode", "op": "is", "string": "priority"}
+          ],
+          "keys": ["region"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000},
+            {"meter": "text_out", "per": 1000000}
+          ],
+          "rows": [
+            {"region": ["ap-northeast-1", "us-gov-west-1"], "cells": [null, null]},
+            {"region": "ap-southeast-5", "cells": [null, null]},
+            {"region": ["eu-north-1", "ap-southeast-4"], "cells": [null, null]},
+            {"region": "ap-south-1", "cells": [null, null]},
+            {"region": "ap-northeast-2", "cells": [null, null]},
+            {"region": "ap-southeast-1", "cells": [null, null]},
+            {"region": "ap-southeast-2", "cells": [null, null]},
+            {"region": "eu-central-1", "cells": [null, null]},
+            {"region": "eu-west-1", "cells": [null, null]},
+            {"region": "eu-west-2", "cells": [null, null]},
+            {"region": "eu-south-1", "cells": [null, null]},
+            {"region": "eu-west-3", "cells": [null, null]},
+            {"region": "eu-south-2", "cells": [null, null]},
+            {"region": "il-central-1", "cells": [null, null]},
+            {"region": "me-central-1", "cells": [null, null]},
+            {"region": ["us-east-2", "us-west-2"], "cells": [null, null]},
+            {"region": "us-east-1", "cells": [null, null]},
+            {"region": "us-west-1", "cells": [null, null]}
+          ]
+        },
+        {
+          "when": [
+            {"attr": "request", "op": "has", "string": "custom_model"},
+            {"attr": "mode", "op": "is", "string": "flex"}
+          ],
+          "keys": ["region"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000},
+            {"meter": "text_out", "per": 1000000}
+          ],
+          "rows": [
+            {"region": ["ap-northeast-1", "us-gov-west-1"], "cells": [null, null]},
+            {"region": "ap-southeast-5", "cells": [null, null]},
+            {"region": ["eu-north-1", "ap-southeast-4"], "cells": [null, null]},
+            {"region": "ap-south-1", "cells": [null, null]},
+            {"region": "ap-northeast-2", "cells": [null, null]},
+            {"region": "ap-southeast-1", "cells": [null, null]},
+            {"region": "ap-southeast-2", "cells": [null, null]},
+            {"region": "eu-central-1", "cells": [null, null]},
+            {"region": "eu-west-1", "cells": [null, null]},
+            {"region": "eu-west-2", "cells": [null, null]},
+            {"region": "eu-south-1", "cells": [null, null]},
+            {"region": "eu-west-3", "cells": [null, null]},
+            {"region": "eu-south-2", "cells": [null, null]},
+            {"region": "il-central-1", "cells": [null, null]},
+            {"region": "me-central-1", "cells": [null, null]},
+            {"region": ["us-east-2", "us-west-2"], "cells": [null, null]},
+            {"region": "us-east-1", "cells": [null, null]},
+            {"region": "us-west-1", "cells": [null, null]}
+          ]
+        },
+        {
+          "when": [
+            {"attr": "request", "op": "has", "string": "custom_model"},
+            {"attr": "mode", "op": "is", "string": "batch"}
+          ],
+          "keys": ["region"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000},
+            {"meter": "text_out", "per": 1000000}
+          ],
+          "rows": [
+            {"region": ["ap-northeast-1", "us-gov-west-1"], "cells": [null, null]},
+            {"region": "ap-southeast-5", "cells": [null, null]},
+            {"region": ["eu-north-1", "ap-southeast-4"], "cells": [null, null]},
+            {"region": "ap-south-1", "cells": [null, null]},
+            {"region": "ap-northeast-2", "cells": [null, null]},
+            {"region": "ap-southeast-1", "cells": [null, null]},
+            {"region": "ap-southeast-2", "cells": [null, null]},
+            {"region": "eu-central-1", "cells": [null, null]},
+            {"region": "eu-west-1", "cells": [null, null]},
+            {"region": "eu-west-2", "cells": [null, null]},
+            {"region": "eu-south-1", "cells": [null, null]},
+            {"region": "eu-west-3", "cells": [null, null]},
+            {"region": "eu-south-2", "cells": [null, null]},
+            {"region": "il-central-1", "cells": [null, null]},
+            {"region": "me-central-1", "cells": [null, null]},
+            {"region": ["us-east-2", "us-west-2"], "cells": [null, null]},
+            {"region": "us-east-1", "cells": [null, null]},
+            {"region": "us-west-1", "cells": [null, null]}
+          ]
+        },
+        {
+          "when": [
+            {"attr": "request", "op": "has", "string": "custom_model"},
+            {"attr": "mode", "op": "is", "string": "latency_optimized"}
+          ],
+          "keys": ["region"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000},
+            {"meter": "text_out", "per": 1000000}
+          ],
+          "rows": [
+            {"region": ["ap-northeast-1", "us-gov-west-1"], "cells": [null, null]},
+            {"region": "ap-southeast-5", "cells": [null, null]},
+            {"region": ["eu-north-1", "ap-southeast-4"], "cells": [null, null]},
+            {"region": "ap-south-1", "cells": [null, null]},
+            {"region": "ap-northeast-2", "cells": [null, null]},
+            {"region": "ap-southeast-1", "cells": [null, null]},
+            {"region": "ap-southeast-2", "cells": [null, null]},
+            {"region": "eu-central-1", "cells": [null, null]},
+            {"region": "eu-west-1", "cells": [null, null]},
+            {"region": "eu-west-2", "cells": [null, null]},
+            {"region": "eu-south-1", "cells": [null, null]},
+            {"region": "eu-west-3", "cells": [null, null]},
+            {"region": "eu-south-2", "cells": [null, null]},
+            {"region": "il-central-1", "cells": [null, null]},
+            {"region": "me-central-1", "cells": [null, null]},
+            {"region": ["us-east-2", "us-west-2"], "cells": [null, null]},
+            {"region": "us-east-1", "cells": [null, null]},
+            {"region": "us-west-1", "cells": [null, null]}
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "meter": "cache_read",
+          "per": 1000000,
+          "unpriced": true,
+          "note": "The pricing page prints no cache read price for this model."
+        },
+        {
+          "meter": "cache_write",
+          "per": 1000000,
+          "unpriced": true,
+          "note": "The pricing page prints no cache write price for this model."
+        }
+      ]
+    }
+  ],
+  "note": "Prompt caching: Amazon Nova models support a maximum of 20K tokens for prompt caching. Prompt caching is primarily for text prompts."
+}

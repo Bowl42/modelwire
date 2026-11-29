@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Bowl42/modelwire/main/schema/bundle.schema.json",
+  "title": "A catalog bundle: the whole catalog as one document",
+  "description": "What go run ./cmd/catalog-export writes (catalog.json) and catalog/embedded.Bundle returns: catalog/registry.json and every provider's files, each document as its file states it without its $schema member. Compact JSON whose first two members are format and digest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "digest", "registry", "providers"],
+  "properties": {
+    "format": {
+      "description": "The version of this layout. It changes only when the layout around the documents changes; the documents follow the catalog's schemas.",
+      "const": 1
+    },
+    "digest": {
+      "description": "sha256: and the hex SHA-256 of the bundle without its digest member (the same bytes with \"digest\":\"<this value>\", removed). Equal catalogs have equal digests: use it as the ETag and the sync version.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "registry": {
+      "description": "catalog/registry.json: every name the documents use, with what it means.",
+      "$ref": "registry.schema.json"
+    },
+    "providers": {
+      "description": "Every provider, by key (its directory under catalog/embedded).",
+      "type": "object",
+      "propertyNames": {"$ref": "common.schema.json#/$defs/key"},
+      "additionalProperties": {"$ref": "#/$defs/providerFiles"}
+    }
+  },
+  "$defs": {
+    "providerFiles": {
+      "description": "A provider's files.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "models", "offers"],
+      "properties": {
+        "provider": {"description": "<key>/provider.json.", "$ref": "provider.schema.json"},
+        "sources": {
+          "description": "The sources member of <key>/sources.json: the pages the provider's files cite, by key. Absent when the provider has no sources.json.",
+          "$ref": "sources.schema.json#/properties/sources"
+        },
+        "models": {
+          "description": "<key>/models/*.json, in file path order.",
+          "type": "array",
+          "items": {"$ref": "model.schema.json"}
+        },
+        "offers": {
+          "description": "<key>/offers/*/*.json, in file path order.",
+          "type": "array",
+          "items": {"$ref": "offer.schema.json"}
+        }
+      }
+    }
+  }
+}

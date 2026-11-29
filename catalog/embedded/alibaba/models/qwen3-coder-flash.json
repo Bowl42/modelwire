@@ -1,0 +1,610 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3-coder-flash",
+  "family": "qwen3-coder",
+  "display_name": "qwen3-coder-flash",
+  "tasks": ["chat"],
+  "description": "Based on Qwen3, this code generation model inherits the coding agent capabilities of Qwen3-Coder-Plus and supports multi-turn tool interaction. It features focused optimizations on repository-level understanding and enhanced tool-calling stability. This model version is functionally equivalent to the snapshot model qwen3-coder-flash-2025-07-28.",
+  "source": {"ref": "en-model-studio-qwen3-coder-flash"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-coder-flash"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions", "anthropic.messages", "dashscope.text_generation"],
+  "sites": [
+    {
+      "site": "cn",
+      "regions": ["cn-beijing"],
+      "constraints": [{"target": "conversation.assistant_prefill", "effect": "unavailable"}]
+    },
+    {
+      "site": "cn",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "constraints": [{"target": "tools.function", "effect": "unavailable"}]
+    },
+    {
+      "site": "cn",
+      "regions": ["us-east-1"],
+      "scopes": ["global"],
+      "constraints": [{"target": "tools.function", "effect": "unavailable"}]
+    },
+    {
+      "site": "cn",
+      "regions": ["eu-central-1"],
+      "scopes": ["global"],
+      "constraints": [{"target": "tools.function", "effect": "unavailable"}]
+    },
+    {
+      "site": "intl",
+      "regions": ["cn-beijing"],
+      "constraints": [{"target": "conversation.assistant_prefill", "effect": "unavailable"}]
+    },
+    {
+      "site": "intl",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "constraints": [{"target": "tools.function", "effect": "unavailable"}]
+    },
+    {
+      "site": "intl",
+      "regions": ["us-east-1"],
+      "scopes": ["global"],
+      "constraints": [{"target": "tools.function", "effect": "unavailable"}]
+    },
+    {
+      "site": "intl",
+      "regions": ["eu-central-1"],
+      "scopes": ["global"],
+      "constraints": [{"target": "tools.function", "effect": "unavailable"}]
+    }
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1"],
+  "scopes": ["global", "international"],
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": true},
+  "structured_output": {"available": false},
+  "conversation": {"assistant_prefill": true},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1024,
+    "max_breakpoints": 4,
+    "lookback_blocks": 20,
+    "breakpoint_fields": ["cache_control"],
+    "sources": [{"ref": "context-cache"}],
+    "lifetimes": [{"name": "ephemeral", "ttl": "PT5M", "default": true, "expiry": "sliding"}]
+  },
+  "text": {"context_window": 1000000, "max_input_tokens": 997952, "max_output_tokens": 65536, "reasoning": true},
+  "thinking": {
+    "control": "dashscope_thinking",
+    "source": {"ref": "deep-thinking"},
+    "modes": [{"name": "thinking", "thinks": "yes"}, {"name": "non_thinking", "thinks": "no"}],
+    "can_turn_off": true
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["1", "4", "0.2", "1.25", "0.1"]}],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "32000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["1.5", "6", "0.3", "1.875", "0.15"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "32000"},
+            {"attr": "input_tokens", "op": "<=", "number": "128000"}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["2.5", "10", "0.5", "3.125", "0.25"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["5", "25", "1", "6.25", "0.5"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["2.202", "11.009", "0.44", "2.752", "0.22"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["1", "4", "0.2", "1.25", "0.1"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["1", "4", "0.2", "1.25", "0.1"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "32000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["3.67", "18.348", "0.734", "4.587", "0.367"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["1.5", "6", "0.3", "1.875", "0.15"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["1.5", "6", "0.3", "1.875", "0.15"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "32000"},
+            {"attr": "input_tokens", "op": "<=", "number": "128000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["5.871", "29.357", "1.174", "7.339", "0.587"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["2.5", "10", "0.5", "3.125", "0.25"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["2.5", "10", "0.5", "3.125", "0.25"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["11.743", "70.457", "2.349", "14.678", "1.174"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["5", "25", "1", "6.25", "0.5"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["5", "25", "1", "6.25", "0.5"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen3-coder-flash"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.144", "0.574", "0.029", "0.18", "0.014"]}],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "32000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.216", "0.861", "0.044", "0.27", "0.022"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "32000"},
+            {"attr": "input_tokens", "op": "<=", "number": "128000"}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.359", "1.434", "0.072", "0.449", "0.036"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.717", "3.584", "0.144", "0.896", "0.072"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.3", "1.5", "0.06", "0.375", "0.03"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.144", "0.574", "0.029", "0.18", "0.014"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.144", "0.574", "0.029", "0.18", "0.014"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "32000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.5", "2.5", "0.1", "0.625", "0.05"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.216", "0.861", "0.044", "0.27", "0.022"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.216", "0.861", "0.044", "0.27", "0.022"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "32000"},
+            {"attr": "input_tokens", "op": "<=", "number": "128000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.8", "4", "0.16", "1", "0.08"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.359", "1.434", "0.072", "0.449", "0.036"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.359", "1.434", "0.072", "0.449", "0.036"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["1.6", "9.6", "0.32", "2", "0.16"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.717", "3.584", "0.144", "0.896", "0.072"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.717", "3.584", "0.144", "0.896", "0.072"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen3-coder-flash"}
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "qwen-api-via-openai-chat-completions"}]
+    }
+  ]
+}

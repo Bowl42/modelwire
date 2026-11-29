@@ -1,0 +1,185 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "doubao-seedream-4-0-250828",
+  "family": "seedream",
+  "display_name": "Doubao Seedream 4.0",
+  "tasks": ["image_generation", "image_edit"],
+  "versioning": "snapshot",
+  "source": {"ref": "2742760"},
+  "sources": [
+    {"ref": "1330310"},
+    {"ref": "1541523"},
+    {"ref": "1824137"},
+    {"ref": "2172655"},
+    {"ref": "1350667"},
+    {"ref": "2763175"}
+  ],
+  "support_class": "standard",
+  "released_at": "2025-08",
+  "lifecycle": "deprecated",
+  "dates": {
+    "announced_at": "2026-09-22T10:00:00+08:00",
+    "end_of_sale_at": "2026-09-24T10:00:00+08:00",
+    "retires_at": "2026-11-24T14:00+08:00"
+  },
+  "migration": {
+    "suggested": ["doubao-seedream-4-0-20260415"],
+    "uncatalogued": ["doubao-seedream-4-0-20260415"],
+    "sources": [{"ref": "1350667"}]
+  },
+  "dialects": ["ark.images"],
+  "sites": [{"site": "ark"}],
+  "watermark": {
+    "marks": [
+      {
+        "kind": "visible_label",
+        "text": "AI 生成",
+        "position": "bottom_right",
+        "default": true,
+        "opt_out": "request_field",
+        "field": "watermark"
+      },
+      {
+        "kind": "metadata",
+        "standard": "GB 45438-2025",
+        "fields": ["Label", "ContentProducer", "ContentPropagator"],
+        "lifecycle": "beta",
+        "default": false,
+        "opt_out": "endpoint",
+        "note": "Switched on per custom inference endpoint in the console; adds about 4 ms latency; the national verification platform cannot yet verify it on images.",
+        "billing": {
+          "free": true,
+          "promotional": true,
+          "source": {"ref": "add-invisible-watermark-to-ai-generated-content.md"}
+        }
+      }
+    ],
+    "sources": [{"ref": "1541523"}, {"ref": "2742760"}, {"ref": "add-invisible-watermark-to-ai-generated-content.md"}]
+  },
+  "modalities": {"input": ["text", "image"], "output": ["image"]},
+  "image": {
+    "max_input_images": 14,
+    "max_input_and_output_images": 15,
+    "max_input_size": "30 MB",
+    "max_input_size_of": "file",
+    "input_edge_px": {"min": "14", "min_exclusive": true},
+    "input_pixels": {"min": "196", "max": "36000000"},
+    "input_aspect_ratio": {"min": "1:16", "max": "16:1"},
+    "input_forms": ["url", "base64"],
+    "input_formats": ["image/jpeg", "image/png", "image/webp", "image/bmp", "image/tiff", "image/gif", "image/heic", "image/heif"],
+    "reference_parameter": "image",
+    "outputs": [
+      {"size": "1K", "formats": ["jpeg"], "max_count": 15},
+      {"size": "2K", "formats": ["jpeg"], "max_count": 15},
+      {"size": "4K", "formats": ["jpeg"], "max_count": 15},
+      {"size": "1024x1024", "aspect_ratio": "1:1", "resolution": "1K"},
+      {"size": "1152x864", "aspect_ratio": "4:3", "resolution": "1K"},
+      {"size": "864x1152", "aspect_ratio": "3:4", "resolution": "1K"},
+      {"size": "1280x720", "aspect_ratio": "16:9", "resolution": "1K"},
+      {"size": "720x1280", "aspect_ratio": "9:16", "resolution": "1K"},
+      {"size": "1248x832", "aspect_ratio": "3:2", "resolution": "1K"},
+      {"size": "832x1248", "aspect_ratio": "2:3", "resolution": "1K"},
+      {"size": "1512x648", "aspect_ratio": "21:9", "resolution": "1K"},
+      {"size": "2048x2048", "aspect_ratio": "1:1", "resolution": "2K"},
+      {"size": "2304x1728", "aspect_ratio": "4:3", "resolution": "2K"},
+      {"size": "1728x2304", "aspect_ratio": "3:4", "resolution": "2K"},
+      {"size": "2848x1600", "aspect_ratio": "16:9", "resolution": "2K"},
+      {"size": "1600x2848", "aspect_ratio": "9:16", "resolution": "2K"},
+      {"size": "2496x1664", "aspect_ratio": "3:2", "resolution": "2K"},
+      {"size": "1664x2496", "aspect_ratio": "2:3", "resolution": "2K"},
+      {"size": "3136x1344", "aspect_ratio": "21:9", "resolution": "2K"},
+      {"size": "4096x4096", "aspect_ratio": "1:1", "resolution": "4K"},
+      {"size": "4704x3520", "aspect_ratio": "4:3", "resolution": "4K"},
+      {"size": "3520x4704", "aspect_ratio": "3:4", "resolution": "4K"},
+      {"size": "5504x3040", "aspect_ratio": "16:9", "resolution": "4K"},
+      {"size": "3040x5504", "aspect_ratio": "9:16", "resolution": "4K"},
+      {"size": "4992x3328", "aspect_ratio": "3:2", "resolution": "4K"},
+      {"size": "3328x4992", "aspect_ratio": "2:3", "resolution": "4K"},
+      {"size": "6240x2656", "aspect_ratio": "21:9", "resolution": "4K"}
+    ],
+    "output_tokens_rule": {"pixels_per_token": 256, "rounding": "unstated", "usage_field": "usage.output_tokens"},
+    "languages": ["Chinese", "English"],
+    "sources": [{"ref": "1541523"}, {"ref": "2742760"}]
+  },
+  "parameters": [
+    {
+      "name": "size",
+      "forms": [
+        {"values": ["1K", "2K", "4K"]},
+        {"dimensions": {"min_pixels": 921600, "max_pixels": 16777216, "aspect_min": "1:16", "aspect_max": "16:1"}}
+      ],
+      "default": "2048x2048",
+      "source": {"ref": "1541523"}
+    },
+    {
+      "name": "optimize_prompt_options.mode",
+      "values": ["standard", "fast"],
+      "default": "standard",
+      "note": "Prompt optimization: standard (higher quality, slower) or fast (faster, slightly lower quality)."
+    },
+    {"name": "response_format", "values": ["url", "b64_json"], "default": "url"},
+    {
+      "name": "sequential_image_generation",
+      "values": ["auto", "disabled"],
+      "default": "disabled",
+      "value_meanings": [{"value": "auto", "means": "model_decides"}]
+    },
+    {
+      "name": "sequential_image_generation_options.max_images",
+      "min": "1",
+      "max": "15",
+      "default": "15",
+      "when": [{"attr": "parameters.sequential_image_generation", "op": "is", "string": "auto"}],
+      "note": "Most images the request generates."
+    },
+    {"name": "watermark", "values": ["true", "false"], "default": "true"}
+  ],
+  "tools": {"server": [], "sources": [{"ref": "1541523"}, {"ref": "2742760"}]},
+  "delivery": {"streaming": true, "result_url_ttl": "PT24H", "sources": [{"ref": "1541523"}, {"ref": "1824137"}]},
+  "request_fields": {"stream": true, "background": false, "layer_decomposition": false, "output_format": false},
+  "constraints": [{"target": "request_fields.prompt", "effect": "required", "sources": [{"ref": "1541523"}]}],
+  "prices": [
+    {
+      "site": "ark",
+      "currency": "CNY",
+      "rules": [{"meter": "images_in", "price": "0", "per": 1}, {"meter": "images_out", "price": "0.20", "per": 1}],
+      "unbilled": [
+        {
+          "when": [{"attr": "outcome", "op": "is_not", "string": "succeeded"}],
+          "note": "Images not output (for example after moderation) are not billed."
+        }
+      ],
+      "source": {"ref": "1544106"}
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "migration",
+      "statements": [
+        {
+          "says": "Batch 10 table: doubao-seedream-4-0-250828, suggested migration doubao-seedream-4-0-20260415, replaced automatically at expiry by doubao-seedream-4-0-20260415.",
+          "source": {"ref": "1350667"}
+        },
+        {
+          "says": "Batch 10 note on the same page: image and video generation models are not migrated to new models automatically.",
+          "source": {"ref": "1350667"}
+        },
+        {
+          "says": "The image generation table lists doubao-seedream-4-0-250828 as the only Seedream 4.0 model id; no doubao-seedream-4-0-20260415 appears.",
+          "source": {"ref": "1330310"}
+        }
+      ],
+      "written": "Neither: no automatic migration is written; the batch table's 到期自动替换为 column names doubao-seedream-4-0-20260415 while the same batch's note says 生图生视频模型不会自动迁移到新模型. The suggested replacement stands."
+    },
+    {
+      "about": "id",
+      "detail": "The id's spelling.",
+      "statements": [
+        {"says": "The 2025 release table names the model doubao-seedream-4.0-250828.", "source": {"ref": "2172655"}},
+        {"says": "The model list and API pages name it doubao-seedream-4-0-250828.", "source": {"ref": "1330310"}}
+      ],
+      "written": "Neither: the id stays only because a file needs one. The 2025 release table prints doubao-seedream-4.0-250828 in its 模型 ID column; the model list and API pages give doubao-seedream-4-0-250828. No page says which governs.",
+      "undecided": true
+    }
+  ]
+}

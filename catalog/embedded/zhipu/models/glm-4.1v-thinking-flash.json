@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-4.1v-thinking-flash",
+  "family": "glm-4.1v-thinking",
+  "display_name": "GLM-4.1V-Thinking-Flash",
+  "description": "10B visual reasoning model with built-in chain-of-thought (默认内置深度思考).",
+  "tasks": ["chat"],
+  "source": {"ref": "glm-4.1v-thinking"},
+  "sources": [
+    {"ref": "glm-4.1v-thinking-flash"},
+    {"ref": "start-concept-param"},
+    {"ref": "new-releases"},
+    {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}
+  ],
+  "released_at": "2025-07-02",
+  "dialects": ["openai.chat_completions", "zhipu.chat_async"],
+  "sites": [{"site": "cn"}],
+  "text": {
+    "max_output_tokens": 32768,
+    "default_output_tokens": 32768,
+    "sources": [{"ref": "glm-4.1v-thinking"}, {"ref": "start-concept-param"}],
+    "reasoning": true,
+    "as_published": {"context_window": "64K"}
+  },
+  "modalities": {"input": ["text", "image", "video"], "output": ["text"]},
+  "tools": {"function": false, "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]},
+  "conversation": {"system": true},
+  "delivery": {"streaming": true, "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]},
+  "request_fields": {"temperature": true, "top_p": true, "do_sample": true, "stop": true, "max_tokens": true},
+  "recommended_sampling": {"temperature": "0.8", "top_p": "0.6"},
+  "cache": {"available": false, "sources": [{"ref": "start-pricing"}]},
+  "constraints": [
+    {
+      "target": "request_fields.temperature",
+      "effect": "range",
+      "min": "0",
+      "max": "1",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "range",
+      "min": "0.01",
+      "max": "1",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+    }
+  ],
+  "image": {
+    "max_input_images": 50,
+    "max_input_size": "5 MB",
+    "input_forms": ["url", "base64"],
+    "input_formats": ["image/jpeg", "image/png"],
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}],
+    "input_edge_px": {"max": "6000"}
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "rules": [
+        {"meter": ["text_in", "image_in", "video_in"], "price": "0", "per": 1000000},
+        {"meter": "text_out", "price": "0", "per": 1000000},
+        {"meter": "cache_read", "unpriced": true, "per": 1000000},
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "缓存存储（元/百万 Tokens/小时）: 限时免费. The page does not show the standard price after the free period."
+        }
+      ]
+    }
+  ],
+  "video": {
+    "max_input_size": "200 MB",
+    "input_formats": ["video/mp4", "video/x-matroska", "video/quicktime"],
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+  }
+}

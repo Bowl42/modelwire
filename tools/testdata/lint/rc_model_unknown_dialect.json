@@ -1,0 +1,16 @@
+{
+  "description": "A model on a dialect the registry does not have.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions", "nope.dialect"],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: unknown dialect nope.dialect"]
+}

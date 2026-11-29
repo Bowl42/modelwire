@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "claude-opus-4-1-20250805",
+  "family": "claude-opus",
+  "display_name": "Claude Opus 4.1",
+  "source": {"ref": "model-deprecations"},
+  "sources": [
+    {"ref": "models-overview"},
+    {"ref": "claude-opus-4-1"},
+    {"ref": "transparency"},
+    {"ref": "claude-on-amazon-bedrock-legacy"}
+  ],
+  "lifecycle": "retired",
+  "migration": {"suggested": ["claude-opus-4-8"]},
+  "released_at": "2025-08-05",
+  "dates": {"deprecated_at": "2026-06-05", "retires_at": "2026-08-05"},
+  "open_weights": false,
+  "sites": [],
+  "text": {"context_window": 200000, "max_output_tokens": 32000},
+  "note": "The models overview lists it as \"retired, except on Claude Models on Google Cloud (Google managed) and Bedrock\". Anthropic's own platforms (the Claude API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Microsoft Foundry) no longer serve it; partner-operated platforms (Amazon Bedrock, Claude Models on Google Cloud (Google managed)) set their own retirement schedules. The Transparency Hub describes it as incremental improvements over Claude Opus 4 and states no modalities or knowledge cutoff of its own."
+}

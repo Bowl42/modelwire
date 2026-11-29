@@ -1,0 +1,100 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "anthropic",
+  "display_name": "Anthropic",
+  "url": "https://www.anthropic.com",
+  "families": [
+    {"key": "claude-fable", "display_name": "Claude Fable"},
+    {"key": "claude-haiku", "display_name": "Claude Haiku"},
+    {"key": "claude-mythos", "display_name": "Claude Mythos"},
+    {"key": "claude-opus", "display_name": "Claude Opus"},
+    {"key": "claude-sonnet", "display_name": "Claude Sonnet"}
+  ],
+  "sites": [
+    {
+      "key": "api",
+      "docs": "https://platform.claude.com/docs",
+      "endpoints": [
+        {
+          "key": "api",
+          "base_url": "https://api.anthropic.com",
+          "dialects": ["anthropic.messages", "anthropic.count_tokens", "anthropic.models", "anthropic.files"],
+          "dialect_behavior": [
+            {
+              "dialect": "anthropic.models",
+              "verifies_credentials": true,
+              "note": "The API overview's authentication table lists Authorization (Bearer <API key or access token>) as required on requests to the Claude API, unless x-api-key is set. The statement covers the whole API, GET /v1/models among its APIs; no page says it of the list alone.",
+              "source": {"ref": "api-overview"}
+            }
+          ]
+        },
+        {
+          "key": "openai_compat",
+          "base_url": "https://api.anthropic.com/v1",
+          "dialects": ["openai.chat_completions"],
+          "note": "OpenAI SDK compatibility layer, which Anthropic says is primarily intended to test and compare model capabilities; inference_geo is not available on it."
+        }
+      ],
+      "auth": [
+        {
+          "kind": "bearer",
+          "note": "An API key, or a short-lived access token from POST /v1/oauth/token (workload identity federation)."
+        },
+        {
+          "kind": "header",
+          "name": "x-api-key",
+          "note": "Documented as the legacy fallback for Authorization, still supported."
+        }
+      ],
+      "note": "Every request sends anthropic-version; anthropic-workspace-id is required with an API key not scoped to a workspace. Every request must send an anthropic-version header; there is no default version.",
+      "source": {"ref": "api-overview"},
+      "sources": [{"ref": "openai-sdk"}, {"ref": "data-residency"}]
+    }
+  ],
+  "api_versions": [
+    {"name": "2023-01-01", "note": "Initial release.", "source": {"ref": "versioning"}},
+    {"name": "2023-06-01", "source": {"ref": "versioning"}},
+    {
+      "name": "2026-10-21",
+      "note": "Messages API: removes temperature, top_p and top_k (any of them returns 400 on every model); a document block placed directly in an assistant message returns 400; a text block with a non-empty citations array in a user message, directly or inside a search_result block, returns 400. See the migration guide.",
+      "source": {"ref": "versioning"}
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {"meter": "web_search", "price": "10", "per": 1000},
+        {"meter": "web_fetch", "price": "0", "per": 1},
+        {"meter": "container_time", "price": "0.05", "per": "PT1H", "minimum": "PT5M"}
+      ],
+      "tables": [
+        {
+          "keys": ["tool_types"],
+          "columns": [{"meter": "container_time", "per": "PT1H"}],
+          "rows": [
+            {"tool_types": {"op": "has", "string": "web_search_20260209"}, "cells": ["0"]},
+            {"tool_types": {"op": "has", "string": "web_search_20260318"}, "cells": ["0"]},
+            {"tool_types": {"op": "has", "string": "web_fetch_20260209"}, "cells": ["0"]},
+            {"tool_types": {"op": "has", "string": "web_fetch_20260309"}, "cells": ["0"]},
+            {"tool_types": {"op": "has", "string": "web_fetch_20260318"}, "cells": ["0"]}
+          ]
+        }
+      ],
+      "allowances": [{"meter": "container_time", "quantity": "PT1550H", "period": "month", "scope": "account"}],
+      "source": {"ref": "pricing"},
+      "note": "web_search: per search; a failed search is not billed. container_time: code execution time per container; free when the request declares web search or web fetch at version 20260209 or later; with files in the request it is billed even if the tool is not called."
+    }
+  ],
+  "services": [
+    {
+      "key": "count_tokens",
+      "kind": "token_count",
+      "display_name": "Count Message Tokens",
+      "dialect": "anthropic.count_tokens",
+      "endpoints": ["api"],
+      "limits": "POST /v1/messages/count_tokens with a Messages request's model, messages, system, tools, tool_choice, thinking, cache_control, output_config and speed; it answers with input_tokens, the request's input as the model would read it, without running it.",
+      "source": {"ref": "messages-count-tokens"}
+    }
+  ]
+}

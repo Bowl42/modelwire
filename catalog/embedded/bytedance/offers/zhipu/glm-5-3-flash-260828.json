@@ -1,0 +1,372 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "zhipu", "id": "glm-5.3-flash"},
+  "ids": [{"id": "glm-5-3-flash-260828"}],
+  "source": {"ref": "1330310"},
+  "sources": [
+    {"ref": "1449737"},
+    {"ref": "1956279"},
+    {"ref": "1398933"},
+    {"ref": "1544106"},
+    {"ref": "1494384"},
+    {"ref": "1569618"},
+    {"ref": "2636748"},
+    {"ref": "1544681"},
+    {"ref": "model-list"},
+    {"ref": "deep-thinking"},
+    {"ref": "responses-api-deep-thinking"},
+    {"ref": "context-cache"},
+    {"ref": "model-pricing"},
+    {"ref": "chat-api"},
+    {"ref": "1159178"},
+    {"ref": "2655179"}
+  ],
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages"],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "text": {
+    "context_window": 1048576,
+    "max_input_tokens": 1048576,
+    "max_output_tokens": 131072,
+    "max_reasoning_tokens": 131072,
+    "default_output_tokens": 4096,
+    "reasoning": true,
+    "sources": [{"ref": "1330310"}, {"ref": "1956279"}, {"ref": "model-list"}, {"ref": "chat-api"}],
+    "output_fields": [
+      {"dialect": "openai.chat_completions", "field": "max_tokens", "counts": "answer", "default": 4096},
+      {
+        "dialect": "openai.chat_completions",
+        "field": "max_completion_tokens",
+        "counts": "answer_and_reasoning",
+        "max": 65536,
+        "note": "Not with max_tokens; once set, the max_tokens default no longer applies."
+      },
+      {"dialect": "openai.responses", "field": "max_output_tokens", "counts": "answer_and_reasoning"}
+    ],
+    "reasoning_counts_toward_output": false
+  },
+  "modalities": {"input": ["text", "image"], "output": ["text"], "sources": [{"ref": "1330310"}, {"ref": "model-list"}]},
+  "tools": {"function": true, "sources": [{"ref": "1330310"}, {"ref": "model-list"}]},
+  "delivery": {"streaming": true, "sources": [{"ref": "1494384"}]},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "explicit"],
+    "routing": [{"field": "prompt_cache_key"}],
+    "note": "Implicit cache: a prefix under the minimum is not written. Explicit cache only on the Responses API. Which APIs each site marks is in the site listings.",
+    "sources": [{"ref": "1330310"}, {"ref": "1398933"}, {"ref": "model-list"}, {"ref": "context-cache"}],
+    "by_mode": [
+      {"mode": "automatic", "min_tokens": 8960},
+      {
+        "mode": "explicit",
+        "variant": "prefix",
+        "min_tokens": 256,
+        "note": "Created by a request that only writes the cache (request has cache_creation).",
+        "select": [{"fields": {"caching.type": "enabled"}}],
+        "requires": ["cache_pricing_activated"]
+      },
+      {
+        "mode": "explicit",
+        "variant": "session",
+        "no_minimum": true,
+        "note": "Session cache chained by previous_response_id.",
+        "select": [{"fields": {"caching.type": "enabled"}}],
+        "requires": ["cache_pricing_activated"]
+      }
+    ],
+    "can_turn_off": false
+  },
+  "thinking": {
+    "control": "ark_thinking",
+    "modes": [
+      {
+        "name": "enabled",
+        "thinks": "yes",
+        "default": true,
+        "note": "Always thinks; disabling thinking is no longer supported."
+      }
+    ],
+    "can_turn_off": false,
+    "carrier": "field",
+    "unlisted": {
+      "gets": "accepted",
+      "of": "level",
+      "source": {
+        "ref": "1449737",
+        "note": "所有支持该字段的模型均接受全部 7 档取值，部分取值将按表中规则自动映射至等效档位 (BytePlus deep-thinking: all models that support this parameter accept all seven values)."
+      }
+    },
+    "source": {
+      "ref": "1449737",
+      "note": "The per-model thinking.type list; 1956279 and the BytePlus pages give the same thinking.type entry. Levels are in the Ark listing."
+    },
+    "unsupported": [
+      {
+        "word": "disabled",
+        "of": "mode",
+        "response": "unstated",
+        "note": "始终启用思考，不再支持禁用思考 (always thinks; disabling is no longer supported).",
+        "sources": [
+          {"ref": "1449737"},
+          {"ref": "1956279"},
+          {"ref": "deep-thinking"},
+          {"ref": "responses-api-deep-thinking"}
+        ]
+      }
+    ],
+    "note": "All models that take the effort field accept all seven words."
+  },
+  "sites": [
+    {
+      "site": "ark",
+      "regions": ["cn-beijing"],
+      "structured_output": {"formats": ["json_object", "json_schema"], "sources": [{"ref": "1330310"}]},
+      "apis": [
+        {
+          "dialect": "openai.chat_completions",
+          "cache": {"modes": ["automatic"], "sources": [{"ref": "1330310"}, {"ref": "1398933"}]},
+          "structured_output": {"formats": ["json_object"], "sources": [{"ref": "1330310"}]}
+        },
+        {
+          "dialect": "openai.responses",
+          "cache": {
+            "modes": ["automatic", "explicit"],
+            "lifetimes": [
+              {
+                "name": "expire_at",
+                "max": "PT604800S",
+                "default_ttl": "PT259200S",
+                "expiry": "absolute",
+                "field": "expire_at",
+                "note": "UTC Unix seconds, at most creation + 604800 s; default creation + 259200 s; use does not extend it.",
+                "applies_to": ["stored_response"]
+              }
+            ],
+            "sources": [{"ref": "1330310"}, {"ref": "1398933"}]
+          },
+          "tools": {
+            "server": [
+              {
+                "name": "web_search",
+                "types": ["web_search"],
+                "note": "The web content plugin (联网内容插件), activated in the console and billed by its own pricing."
+              },
+              {
+                "name": "knowledge_retrieval",
+                "types": ["knowledge_search"],
+                "note": "Searches a knowledge base of the account."
+              },
+              {"name": "mcp", "types": ["mcp"], "note": "Cloud-deployed and remote MCP servers."}
+            ],
+            "sources": [{"ref": "1330310"}]
+          }
+        },
+        {
+          "dialect": "anthropic.messages",
+          "cache": {"modes": ["automatic"], "sources": [{"ref": "1330310"}, {"ref": "1398933"}]}
+        }
+      ],
+      "thinking": {
+        "levels": [
+          {"name": "none", "treated_as": "low", "note": "Mapped to low."},
+          {"name": "minimal", "treated_as": "low", "note": "Mapped to low (see conflicts)."},
+          {"name": "low", "anchor": "low"},
+          {"name": "medium", "treated_as": "high", "note": "Mapped to high."},
+          {"name": "high", "anchor": "high"},
+          {"name": "xhigh", "treated_as": "max", "note": "Mapped to max."},
+          {"name": "max", "anchor": "max", "default": true}
+        ],
+        "source": {
+          "ref": "1449737",
+          "note": "The per-model reasoning_effort (Chat API) and reasoning.effort (Responses API) default and mapping table; 1956279 gives the same row for reasoning.effort."
+        }
+      }
+    },
+    {
+      "site": "modelark",
+      "regions": ["ap-southeast-1"],
+      "structured_output": {"available": false, "sources": [{"ref": "model-list"}]},
+      "apis": [
+        {
+          "dialect": "openai.chat_completions",
+          "cache": {"modes": ["automatic"], "sources": [{"ref": "model-list"}, {"ref": "context-cache"}]}
+        },
+        {
+          "dialect": "openai.responses",
+          "cache": {
+            "modes": ["automatic", "explicit"],
+            "lifetimes": [
+              {
+                "name": "expire_at",
+                "max": "PT604800S",
+                "default_ttl": "PT259200S",
+                "expiry": "absolute",
+                "field": "expire_at",
+                "note": "UTC Unix seconds, at most creation + 604800 s; default creation + 259200 s; use does not extend it.",
+                "applies_to": ["stored_response"]
+              }
+            ],
+            "sources": [{"ref": "model-list"}, {"ref": "context-cache"}]
+          },
+          "tools": {
+            "server": [{"name": "mcp", "types": ["mcp"], "note": "Cloud-deployed and remote MCP servers."}],
+            "sources": [{"ref": "model-list"}]
+          },
+          "constraints": [
+            {
+              "target": "request_fields.input.role",
+              "effect": "required",
+              "value": "user",
+              "when": [{"attr": "request", "op": "has", "string": "cache_creation"}],
+              "note": "Creating a prefix cache with glm-5-3-flash-260828 needs role user.",
+              "sources": [{"ref": "context-cache"}]
+            }
+          ]
+        },
+        {
+          "dialect": "anthropic.messages",
+          "cache": {"modes": ["automatic"], "sources": [{"ref": "model-list"}, {"ref": "context-cache"}]}
+        }
+      ],
+      "text": {
+        "reasoning_counts_toward_output": true,
+        "sources": [{"ref": "model-list", "note": "\"Max output includes CoT.\""}]
+      }
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"frequency_penalty": true, "presence_penalty": true, "stop": false},
+      "sources": [{"ref": "1494384"}, {"ref": "chat-api"}],
+      "constraints": [
+        {
+          "target": "request_fields.max_completion_tokens",
+          "effect": "not_with",
+          "with": "request_fields.max_tokens",
+          "sources": [{"ref": "1494384"}, {"ref": "chat-api"}]
+        }
+      ]
+    },
+    {
+      "dialect": "anthropic.messages",
+      "unknown": ["thinking.levels"],
+      "note": "The effort tables cover reasoning_effort (Chat) and reasoning.effort (Responses) only; output_config.effort on the Messages API is not stated for this model.",
+      "request_fields": {"stop_sequences": false}
+    },
+    {
+      "dialect": "openai.responses",
+      "constraints": [
+        {
+          "target": "request_fields.stream",
+          "effect": "unavailable",
+          "when": [{"attr": "request", "op": "has", "string": "cache_creation"}],
+          "note": "A prefix cache cannot be created with stream true.",
+          "sources": [{"ref": "1398933"}, {"ref": "context-cache"}]
+        }
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "site": "ark",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "输入(非音频)"},
+            {"meter": "audio_in", "per": 1000000, "label": "输入(音频)"},
+            {"meter": "cache_storage_token_hours", "per": 1000000, "label": "缓存存储"},
+            {"meter": ["cache_read", "cache_read_image", "cache_read_video"], "per": 1000000, "label": "缓存命中(非音频)"},
+            {"meter": "cache_read_audio", "per": 1000000, "label": "缓存命中(音频)"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [{"mode": null, "cells": ["0.80", null, "0.017", "0.23", null, "2.80"]}]
+        }
+      ],
+      "storage_billing": [
+        {
+          "meter": "cache_storage_token_hours",
+          "period": "clock_hour",
+          "basis": "unstated",
+          "note": "Per natural clock hour; the billing rules page bills the most tokens stored in the hour, the context cache page the tokens newly cached in the hour (see conflicts)."
+        }
+      ],
+      "source": {"ref": "1544106"},
+      "note": "The price page names the row glm-5.3-flash; the model list links glm-5-3-flash-260828 to glm-5-3-flash. A printed - is unpriced."
+    },
+    {
+      "site": "modelark",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "Input"},
+            {"meter": ["cache_read", "cache_read_image", "cache_read_video"], "per": 1000000, "label": "Cached input"},
+            {"meter": "cache_storage_token_hours", "per": 1000000, "label": "Cache storage"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [{"mode": null, "cells": ["0.15", "0.03", "0.0083", "0.5"]}]
+        }
+      ],
+      "source": {"ref": "model-pricing"},
+      "note": "Prompt-length condition: not applicable."
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "thinking.levels",
+      "detail": "What reasoning effort none and minimal do on Ark.",
+      "statements": [
+        {
+          "says": "The list of effort values: none turns thinking off; minimal turns thinking off and answers directly.",
+          "source": {"ref": "1449737"}
+        },
+        {
+          "says": "With thinking.type enabled, reasoning.effort minimal turns thinking off and the model answers directly.",
+          "source": {"ref": "1956279"}
+        },
+        {
+          "says": "glm-5-3-flash-260828: none, minimal and low are mapped to low (传入 none / minimal / low：将映射为 low).",
+          "source": {"ref": "1449737"}
+        }
+      ],
+      "written": "The per-model row: the page says that some values are mapped to equivalent levels by the table's rules (部分取值将按表中规则自动映射至等效档位), so the row, not the general list, states what this model does. The Ark listing writes none and minimal as treated as low."
+    },
+    {
+      "about": "thinking.levels",
+      "detail": "The default and mapping of the effort field on ModelArk: BytePlus prints glm-5-3-flash-260828 in one cell with the Seed models and two defaults and mapping lists.",
+      "statements": [
+        {
+          "says": "The table for reasoning_effort (Chat API) and reasoning.effort (Responses API), one cell for seed-2-0-lite-260428, seed-2-0-mini-260428, seed-2-0-pro-260328, seed-2-0-lite-260228, seed-2-0-mini-260215, seed-2-0-code-preview-260328, seed-1-8-251228, seed-1-6-250915, glm-5-3-flash-260828 and glm-5-2-260617: first default medium; minimal turns reasoning off, none is mapped to minimal, xhigh/max to high.",
+          "source": {"ref": "deep-thinking"}
+        },
+        {
+          "says": "The same cell: second default max; none/minimal/low mapped to low, medium/high to high, xhigh/max to max.",
+          "source": {"ref": "deep-thinking"}
+        },
+        {
+          "says": "The reasoning.effort table (Responses API) prints glm-5-3-flash-260828 in the same merged cell, with both defaults and both mapping lists.",
+          "source": {"ref": "responses-api-deep-thinking"}
+        }
+      ],
+      "written": "Neither: no levels are written for ModelArk. Ark prints the model in a row of its own (1449737); its levels are in the Ark listing."
+    },
+    {
+      "about": "prices",
+      "detail": "What a clock hour of explicit cache storage bills on Ark.",
+      "statements": [
+        {
+          "says": "Cache storage is billed hourly, on the most tokens stored in each natural hour (基于每个自然小时内存储的最大 token 数).",
+          "source": {"ref": "1544681"}
+        },
+        {
+          "says": "Newly added cache tokens are charged storage per natural-hour billing period (新增缓存 Token 按自然小时账期收取存储费); only each turn's new cache content counts toward that hour.",
+          "source": {"ref": "1398933"}
+        }
+      ],
+      "written": "Neither: storage_billing basis is unstated."
+    }
+  ],
+  "request_field_defaults": [{"field": "top_p", "value": "0.95"}]
+}

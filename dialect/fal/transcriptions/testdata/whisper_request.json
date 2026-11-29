@@ -1,0 +1,9 @@
+{
+  "audio_url": "https://storage.googleapis.com/falserverless/model_tests/whisper/dinner_conversation.mp3",
+  "task": "transcribe",
+  "diarize": false,
+  "chunk_level": "segment",
+  "batch_size": 64,
+  "prompt": "",
+  "num_speakers": null
+}

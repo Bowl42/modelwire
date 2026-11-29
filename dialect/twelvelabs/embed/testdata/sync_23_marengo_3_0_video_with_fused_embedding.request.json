@@ -1,0 +1,20 @@
+{
+  "input_type": "video",
+  "model_name": "marengo3.0",
+  "video": {
+    "media_source": {
+      "url": "https://user-bucket.com/video/clip.mp4"
+    },
+    "embedding_option": [
+      "visual",
+      "audio"
+    ],
+    "embedding_scope": [
+      "clip"
+    ],
+    "embedding_type": [
+      "separate_embedding",
+      "fused_embedding"
+    ]
+  }
+}

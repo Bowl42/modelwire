@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "InvalidParameter",
+    "message": "One or more parameters specified in the request are not valid. Request ID: {id}.",
+    "param": "",
+    "type": "BadRequest"
+  }
+}

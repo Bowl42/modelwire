@@ -1,0 +1,26 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "stable-image/generate/core",
+  "family": "stable-image",
+  "tasks": ["image_generation"],
+  "display_name": "Stable Image Core",
+  "description": "Our primary service for text-to-image generation, Stable Image Core represents the best quality achievable at high speed. No prompt engineering is required.",
+  "source": {"ref": "stable-image-core"},
+  "sources": [{"ref": "release-notes"}, {"ref": "pricing"}],
+  "released_at": "2024-03-21",
+  "modalities": {"input": ["text"], "output": ["image"]},
+  "image": {
+    "max_prompt_characters": 10000,
+    "outputs": [
+      {"aspect_ratio": "21:9", "resolution": "1.5MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "16:9", "resolution": "1.5MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "3:2", "resolution": "1.5MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "5:4", "resolution": "1.5MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "1:1", "resolution": "1.5MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "4:5", "resolution": "1.5MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "2:3", "resolution": "1.5MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "9:16", "resolution": "1.5MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "9:21", "resolution": "1.5MP", "formats": ["png", "jpeg", "webp"]}
+    ]
+  }
+}

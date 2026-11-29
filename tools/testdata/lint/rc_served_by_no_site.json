@@ -1,0 +1,17 @@
+{
+  "description": "A model listed only on an unknown site, so none of the provider's sites serves its dialects.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "sites": [{"site": "nope"}]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: unknown site nope", "acme/models/chat-1.json: dialects though none of acme's sites serves it"]
+}

@@ -1,0 +1,17 @@
+{
+  "description": "output_unlimited with max_output_tokens.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "text": {"output_unlimited": true, "max_output_tokens": 8192}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: output_unlimited with max_output_tokens"]
+}

@@ -1,0 +1,646 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen-plus-latest",
+  "family": "qwen",
+  "display_name": "qwen-plus-latest",
+  "tasks": ["chat"],
+  "description": "The Qwen series model optimized for balanced performance, offering inference efficiency between Qwen-Max and Qwen-Turbo, is designed to handle moderately complex tasks effectively. This dynamically updated version implements changes without prior notice.",
+  "source": {"ref": "en-model-studio-qwen-plus"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen-plus"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions", "anthropic.messages", "dashscope.text_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {
+      "site": "cn",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    },
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {
+      "site": "intl",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    }
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": true, "server": [{"name": "web_search", "types": ["web_search"]}]},
+  "structured_output": {"available": true},
+  "conversation": {"assistant_prefill": true},
+  "cache": {"available": false},
+  "text": {"context_window": 1000000, "max_input_tokens": 995904, "max_output_tokens": 32768, "reasoning": true},
+  "thinking": {
+    "control": "dashscope_thinking",
+    "source": {"ref": "deep-thinking"},
+    "modes": [{"name": "thinking", "thinks": "yes"}, {"name": "non_thinking", "thinks": "no", "default": true}],
+    "can_turn_off": true
+  },
+  "modes": [
+    {
+      "name": "batch_file",
+      "select": [{"endpoint": "/compatible-mode/v1/batches"}],
+      "window": {"field": "completion_window", "min": "PT24H", "max": "PT336H"},
+      "limits": {"max_requests": 50000, "max_file_size": "500 MB", "max_line_size": "6 MB", "single_model": true},
+      "note": "OpenAI-compatible Batch (file input): JSONL files; the batch and context-cache discounts never apply together.",
+      "sources": [{"ref": "batch-interfaces-compatible-with-openai"}]
+    }
+  ],
+  "constraints": [
+    {
+      "target": "modes.batch_file",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "cn-beijing"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "思考模式输出（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考模式 Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.8", "2", "0.8", "8", "4", "0.4", "1", "0.4"]}],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "128000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "思考模式输出（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考模式 Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["2.4", "20", "2.4", "24", "12", "1.2", "10", "1.2"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "思考模式输出（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考模式 Batch File）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["4.8", "48", "4.8", "64", "32", "2.4", "24", "2.4"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["2.936", "8.807", "2.936", "29.357"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "128000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["8.807", "26.421", "8.807", "88.071"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen-plus"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Thinking Output(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["0.115", "0.287", "0.115", "1.147", "0.573", "0.057", "0.143", "0.057"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "128000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Thinking Output(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["0.345", "2.868", "0.345", "3.441", "1.72", "0.172", "1.434", "0.172"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Thinking Output(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking Batch File)",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_file"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["0.689", "6.881", "0.689", "9.175", "4.587", "0.344", "3.44", "0.344"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.4", "1.2", "0.4", "4"]}],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "256000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["1.2", "3.6", "1.2", "12"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen-plus"}
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "qwen-api-via-openai-chat-completions"}]
+    }
+  ]
+}

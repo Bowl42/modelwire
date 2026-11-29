@@ -1,0 +1,151 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "twelvelabs", "id": "marengo3.0"},
+  "ids": [
+    {
+      "id": "twelvelabs.marengo-embed-3-0-v1:0",
+      "inference_geo": "in_region",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.twelvelabs_marengo"],
+      "regions": ["us-east-1", "ap-northeast-2"],
+      "undecided_regions": ["eu-west-1"],
+      "note": "InvokeModel takes the base model in us-east-1 and ap-northeast-2; StartAsyncInvoke takes the base model in us-east-1, eu-west-1 and ap-northeast-2 (parameters page)."
+    },
+    {
+      "id": "us.twelvelabs.marengo-embed-3-0-v1:0",
+      "inference_geo": "us",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.twelvelabs_marengo"],
+      "regions": ["us-east-1"],
+      "operations": ["invoke"],
+      "note": "Destination Regions us-east-1, us-east-2, us-west-2."
+    },
+    {
+      "id": "eu.twelvelabs.marengo-embed-3-0-v1:0",
+      "inference_geo": "eu",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.twelvelabs_marengo"],
+      "regions": ["eu-west-1"],
+      "operations": ["invoke"],
+      "note": "Destination Regions eu-central-1, eu-north-1, eu-south-1, eu-south-2, eu-west-1, eu-west-3."
+    }
+  ],
+  "source": {"ref": "model-card-twelvelabs-marengo-embed-3-0.html"},
+  "sources": [
+    {"ref": "model-parameters-marengo-3.html"},
+    {"ref": "model-parameters-twelvelabs.html"},
+    {"ref": "model-lifecycle-legacy.html"},
+    {"ref": "models-region-compatibility.html"},
+    {"ref": "twelvelabs-amazon-bedrock-create-embeddings"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2025-10-29",
+  "dates": {"retires_not_before": "2026-10-29"},
+  "sites": [
+    {
+      "site": "bedrock",
+      "regions": ["ap-northeast-2"],
+      "lifecycle": "deprecated",
+      "dates": {"deprecated_at": "2026-09-22", "retires_not_before": "2026-10-29", "retires_at": "2027-03-22"},
+      "note": "Card: \"Model lifecycle: Legacy in ap-northeast-2; Active in other Regions\"; \"Model EOL date: March 22, 2027 (ap-northeast-2 only)\". The lifecycle page prints the public extended access start date as \"—\"."
+    }
+  ],
+  "dialects": ["bedrock.twelvelabs_marengo"],
+  "regions": ["us-east-1", "eu-west-1", "ap-northeast-2"],
+  "inference_geos": {
+    "values": ["in_region", "us", "eu"],
+    "source": {"ref": "model-card-twelvelabs-marengo-embed-3-0.html"},
+    "note": "Chosen by the model id: the base id runs in the Region the request is sent to; us. and eu. profiles route within their geographies. Global inference ID \"Not supported\"."
+  },
+  "modalities": {"input": ["text", "image", "audio", "video"]},
+  "audio": {
+    "max_input_size": "6 GB",
+    "max_input_duration": "PT4H",
+    "note": "Input quotas: \"Audio (S3) | 6 GB, 4 hour length\"; TwelveLabs' page for Bedrock adds base64 36 MB.",
+    "sources": [{"ref": "model-parameters-marengo-3.html"}, {"ref": "twelvelabs-amazon-bedrock-create-embeddings"}]
+  },
+  "embedding": {
+    "dimensions": {
+      "values": [512],
+      "note": "\"Reduced embedding dimension – Reduced from 1024 to 512\"; the request has no dimension field."
+    },
+    "vector_types": ["float"],
+    "max_input_tokens": 500,
+    "fuses_parts": true,
+    "over_length": "truncated",
+    "note": "InvokeModel takes text, image, multi-input (text with multiple images) and text_image (one embedding). \"Use InvokeModel to generate embeddings for search query. Use StartAsyncInvoke to generate embeddings for assets at a large scale.\" Input quotas: text 500 tokens, image 5 MB per image, video and audio (S3) 6 GB and 4 hours; inline base64 bodies must stay within the 25 MB model invocation quota. multi_input inputText may reference images as <@name> (maximum 500 tokens including placeholders). Video and audio: segmentation dynamic (video, minDurationSec 1-5, default 4) or fixed (durationSec 1-10, default 6), embeddingOption visual, audio, transcription (defaults: all three for video, audio and transcription for audio), embeddingScope clip and/or asset, embeddingType separate_embedding (default) or fused_embedding. Text, image, text_image and multi_input return a single embedding. Embeddings are returned as an array of floats. TwelveLabs' page for Bedrock: text over 500 tokens is truncated from the end automatically; video and audio base64 limit 36 MB; similarity metric cosine.",
+    "sources": [{"ref": "model-parameters-marengo-3.html"}, {"ref": "twelvelabs-amazon-bedrock-create-embeddings"}]
+  },
+  "delivery": {"streaming": false},
+  "token_count_api": false,
+  "constraints": [
+    {
+      "target": "modalities.input.video",
+      "effect": "unavailable",
+      "when": [{"attr": "operation", "op": "is", "string": "invoke"}],
+      "note": "API operations: InvokeModel input modalities Text, Image, Multi-input (text with multiple images); StartAsyncInvoke Video, Audio, Image, Text, Multi-input. \"InvokeModel supports text, image, multi-input, and text with image interleaved input. For video and audio input, use StartAsyncInvoke.\"",
+      "sources": [{"ref": "model-parameters-marengo-3.html"}]
+    },
+    {
+      "target": "modalities.input.audio",
+      "effect": "unavailable",
+      "when": [{"attr": "operation", "op": "is", "string": "invoke"}],
+      "note": "API operations: InvokeModel input modalities Text, Image, Multi-input (text with multiple images); StartAsyncInvoke Video, Audio, Image, Text, Multi-input. \"InvokeModel supports text, image, multi-input, and text with image interleaved input. For video and audio input, use StartAsyncInvoke.\"",
+      "sources": [{"ref": "model-parameters-marengo-3.html"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "sources": [
+        {
+          "ref": "amazonbedrockfoundationmodels-us-east-1-index.json",
+          "note": "The AWS Price List names the row's model \"Marengo Embed 3.0\", provider TwelveLabs."
+        }
+      ],
+      "note": "The \"Marengo Embed 3.0\" row of the TwelveLabs \"Geo and In-region Cross-region Inference\" table on the pricing page (the model has no global profile, so the table carries no inference-geo condition), per source Region (the output-token cell is printed NA and not written). Regions the page gives no value for are not priced. The page's examples bill a text-and-image request as \"1 text request * $0.00007 +1 image request * $0.0001\" and video by its duration (\"100 minutes (i.e. 6000 secs) * $0.00070\").",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "video_in_seconds", "per": 1, "label": "Price per second of video input"},
+            {"meter": "audio_in_duration", "per": "PT1S", "label": "Price per second of audio input"},
+            {"meter": "images_in", "per": 1, "label": "Price per image input"},
+            {
+              "meter": "requests",
+              "per": 1,
+              "label": "Price per text request",
+              "when": [{"attr": "input_modalities", "op": "has", "string": "text"}]
+            }
+          ],
+          "rows": [
+            {"region": ["us-east-1", "eu-west-1", "ap-northeast-2"], "cells": ["0.0007", "0.00014", "0.0001", "0.00007"]}
+          ]
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "ids",
+      "detail": "Whether requests in eu-west-1 can name the base model id.",
+      "statements": [
+        {
+          "says": "Regional availability: eu-west-1 (Ireland) In-Region supported, Geo supported.",
+          "source": {"ref": "model-card-twelvelabs-marengo-embed-3-0.html"}
+        },
+        {
+          "says": "eu-west-1 (Ireland): In-Region not supported, Geo supported.",
+          "source": {"ref": "models-region-compatibility.html"}
+        },
+        {
+          "says": "InvokeModel: \"Europe (Ireland) – Inference profiles\"; StartAsyncInvoke: \"Europe (Ireland) – Base models\".",
+          "source": {"ref": "model-parameters-marengo-3.html"}
+        }
+      ],
+      "written": "Neither: no page says which governs; eu-west-1 is an undecided Region of the base id."
+    }
+  ],
+  "note": "A third-party model offered and billed through AWS Marketplace; charges appear under the model provider, not under Amazon Bedrock (Marketplace product id prod-ibqpnh3htjd4s)."
+}

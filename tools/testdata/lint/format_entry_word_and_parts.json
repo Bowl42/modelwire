@@ -1,0 +1,18 @@
+{
+  "description": "A format entry names a registry word or describes the parts, not both.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "chat-1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "audio": {"input_formats": [{"value": "wav", "format": "wav", "codec": "pcm"}]},
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["/audio/input_formats/* must NOT be valid"],
+  "lint": []
+}

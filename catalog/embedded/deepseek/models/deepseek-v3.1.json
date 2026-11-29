@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "DeepSeek-V3.1",
+  "family": "deepseek-v3",
+  "display_name": "DeepSeek-V3.1",
+  "description": "Hybrid inference model, thinking and non-thinking in one model, with faster thinking than DeepSeek-R1-0528 and stronger tool use and multi-step agent tasks.",
+  "source": {"ref": "news250821"},
+  "sources": [{"ref": "updates"}, {"ref": "news250922"}, {"ref": "news260424"}],
+  "released_at": "2025-08-21",
+  "open_weights": true,
+  "sites": [],
+  "note": "Open weights at huggingface.co/deepseek-ai/DeepSeek-V3.1 (base model DeepSeek-V3.1-Base: 840B tokens of continued pretraining for long context on top of V3; tokenizer and chat template updated). On DeepSeek's API it was served as deepseek-chat (non-thinking) and deepseek-reasoner (thinking) with 128K context for both, then upgraded to V3.1-Terminus on 2025-09-22; those names were fully retired after 2026-07-24 15:59 UTC.",
+  "thinking": {
+    "modes": [{"name": "thinking", "thinks": "yes"}, {"name": "non-thinking", "thinks": "no"}],
+    "can_turn_off": true,
+    "source": {"ref": "news250821"}
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "ids": [{"id": "vidu/vidu-image-lite_reference2image"}],
+  "display_name": "vidu/vidu-image-lite_reference2image",
+  "dialects": ["dashscope.image_generation"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "image": {"outputs": [{"resolution": "1K"}, {"resolution": "2K"}, {"resolution": "4K"}]},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "输出单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1K"}]
+            },
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "输出单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "2K"}]
+            },
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "输出单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "4K"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.3125", "0.34375", "0.40625"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "zh-model-studio-model-pricing"}
+}

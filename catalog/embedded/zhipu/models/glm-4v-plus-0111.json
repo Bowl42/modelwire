@@ -1,0 +1,100 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-4v-plus-0111",
+  "family": "glm-4v",
+  "display_name": "GLM-4V-Plus-0111",
+  "description": "Image and video understanding, up to 5 images per request.",
+  "tasks": ["chat"],
+  "source": {"ref": "start-concept-param"},
+  "sources": [{"ref": "start-pricing"}, {"ref": "api-issues"}, {"ref": "batch"}],
+  "dialects": ["openai.chat_completions"],
+  "sites": [{"site": "cn"}],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "batches"}],
+      "requires": ["real_name_verified"],
+      "result_retention": "P30D",
+      "cancel_after": "P7D",
+      "note": "Batch API: a .jsonl file of /v4/chat/completions requests (file purpose batch); cancelled if not done in 7 days; results kept 30 days.",
+      "sources": [
+        {"ref": "batch"},
+        {"ref": "batch-api-issues"},
+        {"ref": "e5-88-9b-e5-bb-ba-e6-89-b9-e5-a4-84-e7-90-86-e4-bb-bb-e5-8a-a1"}
+      ],
+      "limits": {
+        "max_requests": 50000,
+        "max_file_size": "100 MB",
+        "single_model": true,
+        "required_fields": ["custom_id"],
+        "expected_completion": "PT24H"
+      }
+    }
+  ],
+  "text": {
+    "max_output_tokens": 8192,
+    "default_output_tokens": 1024,
+    "sources": [{"ref": "start-concept-param"}, {"ref": "start-pricing"}],
+    "as_published": {"context_window": "16K"}
+  },
+  "modalities": {"input": ["text", "image", "video"], "output": ["text"]},
+  "conversation": {"system": true},
+  "request_fields": {"temperature": true, "top_p": true, "do_sample": true, "stop": true, "max_tokens": true},
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "note": "Implicit caching of repeated prefixes; retention is not published.",
+    "sources": [{"ref": "guide-capabilities-cache"}, {"ref": "guides-capabilities-cache"}, {"ref": "faq"}],
+    "recommended_min_tokens": 500
+  },
+  "image": {
+    "max_input_images": 5,
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "api-issues"}],
+    "note": "The API reference names GLM-4V-Plus-0111 (限制5张) in the vision request body, whose model enum does not include it; its size, form and format rules there apply to the enum's models only."
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "rules": [
+        {"meter": ["text_in", "image_in", "video_in"], "price": "4", "per": 1000000},
+        {"meter": "text_out", "price": "4", "per": 1000000},
+        {"meter": "cache_read", "price": "2", "per": 1000000},
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "缓存存储（元/百万 Tokens/小时）: 限时免费. The page does not show the standard price after the free period."
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "note": "支持 Batch API 的模型可享受标准调用价格的 5 折."
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "modalities",
+      "detail": "Video size limit",
+      "statements": [
+        {"says": "GLM-4V-Plus-0111 ... 支持视频内容理解（视频大小 ＜200M）.", "source": {"ref": "api-issues"}},
+        {"says": "GLM-4V-Plus 视频大小限制为 20M 以内，视频时长不超过 30s.", "source": {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}}
+      ],
+      "written": "Neither: no video size limit is written."
+    }
+  ],
+  "constraints": [
+    {
+      "target": "modalities.input.video",
+      "effect": "must_be_first",
+      "note": "video_url 参数必须在 content 数组的第一位.",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+    }
+  ]
+}

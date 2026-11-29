@@ -1,0 +1,151 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-5v-turbo",
+  "family": "glm-5v",
+  "display_name": "GLM-5V-Turbo",
+  "description": "智谱首个多模态 Coding 基座模型: native image, video and text input for vision-based coding and agent workflows.",
+  "tasks": ["chat"],
+  "source": {"ref": "models-vlm-glm-5v-turbo"},
+  "sources": [
+    {"ref": "guides-vlm-glm-5v-turbo"},
+    {"ref": "start-concept-param"},
+    {"ref": "new-releases"},
+    {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"},
+    {"ref": "bigmodel.cn-pricing"},
+    {"ref": "overview-pricing"}
+  ],
+  "released_at": "2026-04-02",
+  "dialects": ["openai.chat_completions", "zhipu.chat_async"],
+  "sites": [
+    {
+      "site": "cn",
+      "constraints": [
+        {
+          "target": "request_fields.temperature",
+          "effect": "range",
+          "min": "0",
+          "max": "1",
+          "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+        },
+        {
+          "target": "request_fields.top_p",
+          "effect": "range",
+          "min": "0.01",
+          "max": "1",
+          "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "text": {
+        "sources": [{"ref": "guides-vlm-glm-5v-turbo"}],
+        "as_published": {"context_window": "200K", "max_output_tokens": "128K"}
+      },
+      "unknown": ["text.default_output_tokens", "thinking.modes", "thinking.can_turn_off", "tools.choice", "tools.forced_choice", "image", "video"],
+      "note": "Served on z.ai: its model page calls api.z.ai with this model. The z.ai pricing page lists no price for it, and z.ai's thinking and core parameters pages do not name it.",
+      "sources": [{"ref": "guides-vlm-glm-5v-turbo"}, {"ref": "overview-pricing"}]
+    }
+  ],
+  "text": {
+    "default_output_tokens": 65536,
+    "sources": [{"ref": "models-vlm-glm-5v-turbo"}, {"ref": "start-concept-param"}],
+    "reasoning": true,
+    "as_published": {"context_window": "200K", "max_output_tokens": "128K"}
+  },
+  "thinking": {
+    "control": "zhipu_thinking",
+    "can_turn_off": true,
+    "modes": [
+      {
+        "name": "enabled",
+        "thinks": "dynamic",
+        "default": true,
+        "note": "With thinking enabled the model decides whether to think (为模型自动判断是否思考)."
+      },
+      {"name": "disabled", "thinks": "no"}
+    ],
+    "carrier": "field",
+    "replay": {
+      "field": "reasoning_content",
+      "rules": [
+        {
+          "send": "used",
+          "note": "Preserved thinking: with thinking.clear_thinking false, earlier turns' reasoning_content is kept; it must be sent back complete, unmodified and in its original order, or results degrade and cache hits drop."
+        },
+        {
+          "send": "required",
+          "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+          "note": "Interleaved thinking with tools: reasoning content must be kept explicitly and returned together with the tool results (必须显式保留 Reasoning content，并在返回工具结果时一并返回)."
+        }
+      ],
+      "server_retention": "none",
+      "selected_by": {
+        "field": "thinking.clear_thinking",
+        "default": true,
+        "note": "true (default): the system ignores or removes reasoning_content of previous turns; false: keeps it (Preserved Thinking). On by default (false) on the Coding Plan endpoint, off by default on the standard API endpoint."
+      },
+      "source": {"ref": "guide-capabilities-thinking-mode"}
+    },
+    "source": {"ref": "guide-capabilities-thinking"}
+  },
+  "modalities": {"input": ["text", "image", "video"], "output": ["text"]},
+  "tools": {"function": false, "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]},
+  "conversation": {"system": true},
+  "delivery": {
+    "streaming": true,
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "guides-vlm-glm-5v-turbo"}]
+  },
+  "request_fields": {"temperature": true, "top_p": true, "do_sample": true, "stop": true, "max_tokens": true},
+  "recommended_sampling": {"temperature": "0.8", "top_p": "0.6"},
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "note": "Implicit caching of repeated prefixes; retention is not published.",
+    "sources": [{"ref": "guide-capabilities-cache"}, {"ref": "guides-capabilities-cache"}, {"ref": "faq"}],
+    "recommended_min_tokens": 500
+  },
+  "image": {
+    "max_input_images": 50,
+    "max_input_size": "5 MB",
+    "input_forms": ["url", "base64"],
+    "input_formats": ["image/jpeg", "image/png"],
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}],
+    "input_edge_px": {"max": "6000"}
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "tables": [
+        {
+          "keys": ["input_tokens"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "输入单价（元/百万 Tokens）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（元/百万 Tokens）"},
+            {"meter": "cache_read", "per": 1000000, "label": "缓存命中（元/百万 Tokens）"}
+          ],
+          "rows": [
+            {"input_tokens": {"op": "<", "number": "32000"}, "cells": ["5", "22", "1.2"]},
+            {"input_tokens": {"op": ">=", "number": "32000"}, "cells": ["7", "26", "1.8"]}
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "缓存存储（元/百万 Tokens/小时）: 限时免费. The page does not show the standard price after the free period."
+        }
+      ]
+    }
+  ],
+  "video": {
+    "max_input_size": "200 MB",
+    "input_formats": ["video/mp4", "video/x-matroska", "video/quicktime"],
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+  }
+}

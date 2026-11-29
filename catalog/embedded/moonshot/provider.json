@@ -1,0 +1,177 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "moonshot",
+  "display_name": "Moonshot AI",
+  "url": "https://platform.kimi.ai",
+  "families": [
+    {"key": "kimi-k3.1", "display_name": "Kimi K3.1"},
+    {"key": "kimi-k3", "display_name": "Kimi K3"},
+    {"key": "kimi-k2.7", "display_name": "Kimi K2.7"},
+    {"key": "kimi-k2.6", "display_name": "Kimi K2.6"},
+    {"key": "kimi-k2.5", "display_name": "Kimi K2.5"},
+    {"key": "kimi-k2", "display_name": "Kimi K2"}
+  ],
+  "sites": [
+    {
+      "key": "intl",
+      "display_name": "Kimi API Platform (global)",
+      "docs": "https://platform.kimi.ai/docs",
+      "endpoints": [
+        {
+          "key": "openai",
+          "base_url": "https://api.moonshot.ai/v1",
+          "dialects": ["openai.chat_completions", "openai.responses", "openai.files", "openai.batches", "openai.models"],
+          "note": "OpenAI-compatible: POST /v1/chat/completions, POST /v1/responses, /v1/files (purposes file-extract, image, video, batch; up to 100 MiB per file, 10 GiB of storage per organization by default) and /v1/batches (only /v1/chat/completions requests; JSONL input up to 100MB; one model per batch). Kimi-specific fields such as thinking go in the OpenAI SDK's extra_body; partial is a field of an assistant message.",
+          "sources": [{"ref": "list-models"}],
+          "dialect_behavior": [
+            {
+              "dialect": "openai.models",
+              "verifies_credentials": true,
+              "note": "\"This endpoint requires a valid API Key for authentication\"; a missing or invalid key gets 401.",
+              "source": {"ref": "list-models"}
+            }
+          ]
+        },
+        {
+          "key": "anthropic",
+          "base_url": "https://api.moonshot.ai/anthropic",
+          "dialects": ["anthropic.messages"],
+          "note": "Anthropic Messages compatible: POST /anthropic/v1/messages, for kimi-k3.1-pro, kimi-k3.1-pro-highspeed and kimi-k3 only."
+        },
+        {
+          "key": "tools",
+          "base_url": "https://api.moonshot.ai",
+          "dialects": ["moonshot.token_estimate"],
+          "note": "Kimi's own endpoints under the service address: /v1/tools/search, /v1/tools/search_pro, /v1/tools/fetch, the Formula API (/v1/formulas/{uri}/tools, /v1/formulas/{uri}/fibers) and /v1/tokenizers/estimate-token-count."
+        }
+      ],
+      "auth": [
+        {
+          "kind": "bearer",
+          "note": "Authorization: Bearer $MOONSHOT_API_KEY on every endpoint, the Anthropic-compatible one included; keys are created in the platform console and belong to a project of an organization."
+        }
+      ],
+      "request_signature": {
+        "request_header": "X-Msh-Request-Nonce",
+        "response_headers": ["Msh-Request-Timestamp", "Msh-Request-Signature"],
+        "verify_path": "/v1/signatures/verify",
+        "note": "For the Chat Completions, Responses and Messages APIs: the endpoint returns valid true when the signature (prefixed reqsigv1_) matches the nonce, the timestamp and the request's model exactly, proving the Kimi API served that model rather than a relay.",
+        "source": {"ref": "platform.kimi.ai-docs-api-signatures-verify"}
+      },
+      "source": {"ref": "platform.kimi.ai-docs-api-overview"},
+      "sources": [
+        {"ref": "platform.kimi.ai-docs-guide-product-plans"},
+        {"ref": "zero-data-retention"},
+        {"ref": "platform.kimi.ai-docs-api-files-upload"},
+        {"ref": "platform.kimi.ai-docs-guide-use-batch-api"},
+        {"ref": "platform.kimi.ai-docs-pricing-limits"}
+      ],
+      "access_conditions": [
+        {
+          "kind": "top_up_at_least",
+          "amount": "1",
+          "currency": "USD",
+          "note": "To prevent abuse, a minimum recharge of $1 is required to start using the API; vouchers do not count toward cumulative recharge.",
+          "source": {"ref": "platform.kimi.ai-docs-pricing-limits"}
+        }
+      ],
+      "note": "International site (platform.kimi.ai, formerly platform.moonshot.ai), billed in USD. Pay-as-you-go only; the platform has no subscription plan (Kimi membership and Kimi Code are other products). The Files API (content extraction and storage) is free for a limited time. Zero Data Retention is available to enterprise customers on request; it does not cover Batch API jobs or images and videos uploaded through the Files API."
+    },
+    {
+      "key": "cn",
+      "display_name": "Kimi 开放平台 (China)",
+      "docs": "https://platform.kimi.com/docs",
+      "endpoints": [
+        {
+          "key": "openai",
+          "base_url": "https://api.moonshot.cn/v1",
+          "dialects": ["openai.chat_completions", "openai.responses", "openai.files", "openai.batches", "openai.models"],
+          "note": "OpenAI-compatible: POST /v1/chat/completions, POST /v1/responses, /v1/files (purposes file-extract, image, video, batch; up to 100 MiB per file, 10 GiB of storage per organization by default) and /v1/batches (only /v1/chat/completions requests; JSONL input up to 100MB; one model per batch). Kimi-specific fields such as thinking go in the OpenAI SDK's extra_body; partial is a field of an assistant message.",
+          "sources": [{"ref": "platform.kimi.com-docs-api-list-models"}],
+          "dialect_behavior": [
+            {
+              "dialect": "openai.models",
+              "verifies_credentials": true,
+              "note": "\"本接口需要有效的 API Key 进行认证\" (this endpoint requires a valid API key); a missing or invalid key gets 401.",
+              "source": {"ref": "platform.kimi.com-docs-api-list-models"}
+            }
+          ]
+        },
+        {
+          "key": "anthropic",
+          "base_url": "https://api.moonshot.cn/anthropic",
+          "dialects": ["anthropic.messages"],
+          "note": "Anthropic Messages compatible: POST /anthropic/v1/messages, for kimi-k3.1-pro, kimi-k3.1-pro-highspeed and kimi-k3 only."
+        },
+        {
+          "key": "tools",
+          "base_url": "https://api.moonshot.cn",
+          "dialects": ["moonshot.token_estimate"],
+          "note": "Kimi's own endpoints under the service address: /v1/tools/search, /v1/tools/search_pro, /v1/tools/fetch, the Formula API (/v1/formulas/{uri}/tools, /v1/formulas/{uri}/fibers) and /v1/tokenizers/estimate-token-count."
+        }
+      ],
+      "auth": [
+        {
+          "kind": "bearer",
+          "note": "Authorization: Bearer $MOONSHOT_API_KEY on every endpoint, the Anthropic-compatible one included; keys are created in the platform console and belong to a project of an organization."
+        }
+      ],
+      "request_signature": {
+        "request_header": "X-Msh-Request-Nonce",
+        "response_headers": ["Msh-Request-Timestamp", "Msh-Request-Signature"],
+        "verify_path": "/v1/signatures/verify",
+        "note": "For the Chat Completions, Responses and Messages APIs: the endpoint returns valid true when the signature (prefixed reqsigv1_) matches the nonce, the timestamp and the request's model exactly, proving the Kimi API served that model rather than a relay.",
+        "source": {"ref": "platform.kimi.com-docs-api-signatures-verify"}
+      },
+      "source": {"ref": "platform.kimi.com-docs-api-overview"},
+      "sources": [
+        {"ref": "platform.kimi.com-docs-guide-product-plans"},
+        {"ref": "platform.kimi.com-docs-api-files-upload"},
+        {"ref": "platform.kimi.com-docs-guide-use-batch-api"},
+        {"ref": "platform.kimi.com-docs-pricing-limits"}
+      ],
+      "note": "China site (platform.kimi.com, formerly platform.moonshot.cn), billed in CNY, with the same models, endpoints and parameters as the international site. Kimi Hosted Agents (beta, for verified enterprise users in China) run on this site; they are an agent product, not a model API, and are not catalogued. Pay-as-you-go only; the platform has no subscription plan (Kimi membership and Kimi Code are other products). The Files API (content extraction and storage) is free for a limited time. Zero Data Retention is available to enterprise customers on request; it does not cover Batch API jobs or images and videos uploaded through the Files API."
+    }
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "rules": [
+        {
+          "meter": "web_search",
+          "price": "0.005",
+          "per": 1,
+          "note": "The Responses API web_search tool: one charge each time the server runs a search (a web_search_call item in output); none when the model does not search. Image search (search_content_types with image) costs the same. Model tokens are billed on top."
+        }
+      ],
+      "source": {"ref": "platform.kimi.ai-docs-pricing-websearch"},
+      "tax": "excluded"
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "rules": [
+        {
+          "meter": "web_search",
+          "price": "0.03",
+          "per": 1,
+          "note": "The Responses API web_search tool: one charge each time the server runs a search (a web_search_call item in output); none when the model does not search. Image search (search_content_types with image) costs the same. Model tokens are billed on top."
+        }
+      ],
+      "source": {"ref": "platform.kimi.com-docs-pricing-websearch"}
+    }
+  ],
+  "services": [
+    {
+      "key": "token_estimate",
+      "kind": "token_count",
+      "display_name": "Estimate Tokens",
+      "dialect": "moonshot.token_estimate",
+      "endpoints": ["tools"],
+      "limits": "POST /v1/tokenizers/estimate-token-count with model and messages, shaped like a chat completion request; models kimi-k3.1-pro, kimi-k3.1-pro-highspeed, kimi-k3, kimi-k2.7-code, kimi-k2.7-code-highspeed and kimi-k2.6. It also estimates requests with images or videos.",
+      "source": {"ref": "estimate"},
+      "sources": [{"ref": "use-kimi-vision-model"}]
+    }
+  ]
+}

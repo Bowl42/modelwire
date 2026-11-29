@@ -1,0 +1,21 @@
+{
+    "output": {
+        "embeddings": [
+            {
+                "index": 0,
+                "embedding": [
+                    -0.026611328125,
+                    -0.016571044921875,
+                    -0.02227783203125
+                ],
+                "type": "fusion"
+            }
+        ]
+    },
+    "usage": {
+        "input_tokens": 43,
+        "image_tokens": 1247,
+        "total_tokens": 1290
+    },
+    "request_id": "1fff9502-a6c5-9472-9ee1-73930fdd04c5"
+}

@@ -1,0 +1,11 @@
+{
+    "model": "qwen-audio-3.1-tts-next",
+    "input": {
+        "text_prompt": "@voice1 says: It is sunny today. Shall we take a walk? @voice2 replies: Sure, let us go to the park.",
+        "references": [
+            {"audio_data": "data:audio/wav;base64,UklGRg=="},
+            {"audio_data": "data:audio/wav;base64,UklGRiQ="}
+        ],
+        "format": "wav"
+    }
+}

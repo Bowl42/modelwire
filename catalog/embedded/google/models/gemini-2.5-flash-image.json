@@ -1,0 +1,309 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemini-2.5-flash-image",
+  "family": "gemini-2.5",
+  "display_name": "Gemini 2.5 Flash Image (Nano Banana)",
+  "description": "Our best engine for high-velocity visual creation, offering state-of-the-art speed and efficiency.",
+  "tasks": ["image_generation", "image_edit"],
+  "source": {"ref": "gemini-2.5-flash-image"},
+  "sources": [
+    {"ref": "pricing"},
+    {"ref": "deprecations"},
+    {"ref": "changelog"},
+    {"ref": "models"},
+    {"ref": "image-generation"},
+    {"ref": "image-generation-generate-content-true"}
+  ],
+  "lifecycle": "deprecated",
+  "migration": {"suggested": ["gemini-3.1-flash-lite-image"]},
+  "released_at": "2025-10-02",
+  "dates": {"retires_at": "2027-03-15"},
+  "knowledge_cutoff": "2025-06",
+  "dialects": ["google.interactions", "google.generate_content", "openai.images_generations"],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "v1beta/models/{model}:batchGenerateContent"}],
+      "note": "The Batch API, on generateContent only (also on v1). A 24-hour target turnaround; jobs pending or running over 48 hours expire. Inline requests up to 20 MB in total, or a JSONL input file up to 2 GB.",
+      "sources": [{"ref": "batch-api"}, {"ref": "rate-limits"}]
+    },
+    {
+      "name": "flex",
+      "note": "Whether the model offers this mode is disputed (see conflicts).",
+      "sources": [{"ref": "gemini-2.5-flash-image"}, {"ref": "flex-inference"}, {"ref": "pricing"}]
+    },
+    {
+      "name": "priority",
+      "note": "Whether the model offers this mode is disputed (see conflicts).",
+      "sources": [
+        {"ref": "gemini-2.5-flash-image"},
+        {"ref": "priority-inference-generate-content-true"},
+        {"ref": "pricing"}
+      ]
+    }
+  ],
+  "text": {"max_input_tokens": 65536, "max_output_tokens": 32768, "reasoning": false},
+  "modalities": {"input": ["text", "image"], "output": ["text", "image"]},
+  "tools": {"function": false, "server": [], "sources": [{"ref": "tools"}]},
+  "cache": {"available": false},
+  "structured_output": {"available": false, "sources": [{"ref": "gemini-2.5-flash-image"}]},
+  "image": {
+    "outputs": [
+      {"size": "1024x1024", "aspect_ratio": "1:1"},
+      {"size": "832x1248", "aspect_ratio": "2:3"},
+      {"size": "1248x832", "aspect_ratio": "3:2"},
+      {"size": "864x1184", "aspect_ratio": "3:4"},
+      {"size": "1184x864", "aspect_ratio": "4:3"},
+      {"size": "896x1152", "aspect_ratio": "4:5"},
+      {"size": "1152x896", "aspect_ratio": "5:4"},
+      {"size": "768x1344", "aspect_ratio": "9:16"},
+      {"size": "1344x768", "aspect_ratio": "16:9"},
+      {"size": "1536x672", "aspect_ratio": "21:9"}
+    ],
+    "output_tokens": {
+      "1024x1024": 1290,
+      "832x1248": 1290,
+      "1248x832": 1290,
+      "864x1184": 1290,
+      "1184x864": 1290,
+      "896x1152": 1290,
+      "1152x896": 1290,
+      "768x1344": 1290,
+      "1344x768": 1290,
+      "1536x672": 1290
+    },
+    "input_tokens_per_image": 258,
+    "note": "Works best with up to 3 input images.",
+    "languages": ["EN", "ar-EG", "de-DE", "es-MX", "fr-FR", "hi-IN", "id-ID", "it-IT", "ja-JP", "ko-KR", "pt-BR", "ru-RU", "ua-UA", "vi-VN", "zh-CN"],
+    "sources": [
+      {"ref": "image-generation"},
+      {"ref": "image-generation-generate-content-true"},
+      {"ref": "pricing"},
+      {"ref": "changelog"}
+    ]
+  },
+  "parameters": [
+    {
+      "name": "aspect_ratio",
+      "key": "aspect_ratio",
+      "values": ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"],
+      "note": "response_format.aspect_ratio (with type image). Without it the output matches the input image's size, otherwise 1:1."
+    }
+  ],
+  "watermark": {
+    "marks": [{"name": "SynthID", "default": true}],
+    "sources": [{"ref": "image-generation"}, {"ref": "image-generation-generate-content-true"}]
+  },
+  "constraints": [
+    {
+      "target": "model",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+      "note": "The pricing page marks the model Not available on the free tier.",
+      "sources": [{"ref": "pricing"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "rules": [
+        {"meter": ["text_in", "image_in"], "price": "0.30", "per": 1000000},
+        {"meter": "image_out", "price": "30", "per": 1000000},
+        {
+          "meter": ["text_in", "image_in", "text_out", "image_out"],
+          "unpriced": true,
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {
+          "meter": ["text_in", "image_in", "text_out", "image_out"],
+          "unpriced": true,
+          "per": 1000000,
+          "when": [
+            {"attr": "billing_tier", "op": "is", "string": "free"},
+            {"attr": "mode", "op": "is", "string": "batch"}
+          ]
+        },
+        {
+          "meter": ["text_in", "image_in", "text_out", "image_out"],
+          "unpriced": true,
+          "per": 1000000,
+          "when": [
+            {"attr": "billing_tier", "op": "is", "string": "free"},
+            {"attr": "mode", "op": "is", "string": "flex"}
+          ]
+        },
+        {
+          "meter": ["text_in", "image_in", "text_out", "image_out"],
+          "unpriced": true,
+          "per": 1000000,
+          "when": [
+            {"attr": "billing_tier", "op": "is", "string": "free"},
+            {"attr": "mode", "op": "is", "string": "priority"}
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [{"meter": ["text_in", "image_in"], "per": 1000000}, {"meter": "image_out", "per": 1000000}],
+          "rows": [
+            {"mode": "batch", "cells": ["0.15", null]},
+            {"mode": "flex", "cells": ["0.15", null]},
+            {"mode": "priority", "cells": ["0.54", null]}
+          ]
+        }
+      ],
+      "equivalents": [
+        {"label": "image_out_per_image", "price": "0.039", "per": 1, "kind": "estimate"},
+        {
+          "label": "image_out_per_image",
+          "price": "0.0195",
+          "per": 1,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "kind": "estimate"
+        },
+        {
+          "label": "image_out_per_image",
+          "price": "0.0195",
+          "per": 1,
+          "when": [{"attr": "mode", "op": "is", "string": "flex"}],
+          "kind": "estimate"
+        },
+        {
+          "label": "image_out_per_image",
+          "price": "0.0702",
+          "per": 1,
+          "when": [{"attr": "mode", "op": "is", "string": "priority"}],
+          "kind": "estimate"
+        }
+      ],
+      "note": "Text output is not priced here: the section says only \"Text input and output is priced the same as 2.5 Flash\" and prints no text output price for this model, so text_out is unknown. The Batch, Flex and Priority tables print image output only per image; the footnote prices image output at $30 per 1M tokens, 1290 tokens per image up to 1024x1024."
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "google.interactions",
+      "modes": [
+        {
+          "name": "batch",
+          "available": false,
+          "note": "The Batch API is only available with generateContent.",
+          "sources": [{"ref": "batch-api"}]
+        }
+      ],
+      "sources": [{"ref": "batch-api"}]
+    },
+    {
+      "dialect": "google.generate_content",
+      "tools": {"server": []},
+      "parameters": [
+        {
+          "name": "generationConfig.imageConfig.aspectRatio",
+          "key": "aspect_ratio",
+          "values": ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"]
+        }
+      ],
+      "sources": [{"ref": "tools-generate-content-true"}, {"ref": "image-generation-generate-content-true"}]
+    },
+    {
+      "dialect": "openai.images_generations",
+      "parameters": [
+        {
+          "name": "aspect_ratio",
+          "key": "aspect_ratio",
+          "in": "body",
+          "note": "extra_body field: output aspect ratio (e.g. \"16:9\", \"1:1\", \"9:16\")."
+        },
+        {
+          "name": "generation_config",
+          "in": "body",
+          "input": "json",
+          "note": "extra_body field: a Gemini generation config object (e.g. {\"responseModalities\": [\"IMAGE\"], \"candidateCount\": 2})."
+        },
+        {
+          "name": "safety_settings",
+          "in": "body",
+          "input": "json",
+          "note": "extra_body field: custom safety threshold filters."
+        }
+      ],
+      "note": "OpenAI compatibility (beta). Supported parameters are prompt, model, n, size and response_format, plus the extra_body fields; any other parameter is silently ignored.",
+      "sources": [{"ref": "openai.md"}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "modes.flex",
+      "detail": "Whether the model offers flex inference.",
+      "statements": [
+        {
+          "says": "Consumption options: Flex inference not supported; Priority inference not supported.",
+          "source": {"ref": "gemini-2.5-flash-image"}
+        },
+        {
+          "says": "The models that support Flex inference: the list does not include Gemini 2.5 Flash Image.",
+          "source": {"ref": "flex-inference"}
+        },
+        {
+          "says": "Flex tab: input $0.15 (text / image), output $0.0195 per image; Free Tier Not available.",
+          "source": {"ref": "pricing"}
+        }
+      ],
+      "written": "Neither: the mode and the pricing page's flex prices are kept only because the price rows need it; whether the model offers flex is undecided.",
+      "undecided": true
+    },
+    {
+      "about": "modes.priority",
+      "detail": "Whether the model offers priority inference.",
+      "statements": [
+        {
+          "says": "Consumption options: Flex inference not supported; Priority inference not supported.",
+          "source": {"ref": "gemini-2.5-flash-image"}
+        },
+        {
+          "says": "The models that support Priority inference: Gemini 2.5 Flash Image ✔️.",
+          "source": {"ref": "priority-inference-generate-content-true"}
+        },
+        {
+          "says": "Priority tab: input $0.54 (text / image), output $0.0702 per image; Free Tier Not available.",
+          "source": {"ref": "pricing"}
+        }
+      ],
+      "written": "Neither: the mode and the pricing page's priority prices are kept only because the price rows need it; whether the model offers priority is undecided.",
+      "undecided": true
+    },
+    {
+      "about": "legacy_ids",
+      "statements": [
+        {"says": "Versions: Deprecated: gemini-2.5-flash-image-preview.", "source": {"ref": "gemini-2.5-flash-image"}},
+        {
+          "says": "The gemini-2.5-flash-image-preview model has been shut down (January 2026).",
+          "source": {"ref": "changelog"}
+        },
+        {
+          "says": "gemini-2.5-flash-image-preview: shutdown date January 15, 2026; a shut-down model's endpoint is no longer available.",
+          "source": {"ref": "deprecations"}
+        }
+      ],
+      "written": "The pages agree: the model page lists gemini-2.5-flash-image-preview as a Deprecated version, and the changelog and deprecations page say it was shut down (January 15, 2026). No page says the API still takes the id, so no legacy id is written."
+    },
+    {
+      "about": "prices",
+      "detail": "The footnote on the Batch, Flex and Priority image output cells gives the standard token price, while the cells print other per-image figures.",
+      "statements": [
+        {
+          "says": "Batch and Flex tables: image output $0.0195 per image; Priority table: $0.0702 per image.",
+          "source": {"ref": "pricing"}
+        },
+        {
+          "says": "Footnote on those cells: image output is priced at $30 per 1,000,000 tokens; images up to 1024x1024px consume 1290 tokens and are equivalent to $0.039 per image.",
+          "source": {"ref": "pricing"}
+        }
+      ],
+      "written": "Neither for Batch, Flex and Priority: their image output token price is not written (the cells' per-image figures are kept as equivalents). Standard image output is $30 per 1M tokens, which the Standard table's $0.039 per image matches."
+    }
+  ]
+}

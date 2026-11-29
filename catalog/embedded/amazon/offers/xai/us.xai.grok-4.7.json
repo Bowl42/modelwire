@@ -1,0 +1,122 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "xai", "id": "grok-4.7"},
+  "ids": [
+    {
+      "id": "us.xai.grok-4.7",
+      "inference_geo": "us",
+      "endpoints": ["runtime_openai", "runtime"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1"]
+    },
+    {
+      "id": "global.xai.grok-4.7",
+      "inference_geo": "global",
+      "endpoints": ["runtime_openai", "runtime"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-7", "il-central-1", "me-central-1", "sa-east-1"]
+    }
+  ],
+  "source": {"ref": "model-card-xai-grok-4-7.html"},
+  "sources": [{"ref": "structured-output.html"}],
+  "lifecycle": "stable",
+  "released_at": "2026-09-28",
+  "dates": {"retires_not_before": "2027-09-28"},
+  "dialects": ["openai.chat_completions", "openai.responses", "bedrock.converse"],
+  "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-7", "il-central-1", "me-central-1", "sa-east-1", "us-gov-east-1", "us-gov-west-1"],
+  "inference_geos": {
+    "values": ["us", "global"],
+    "source": {"ref": "model-card-xai-grok-4-7.html"},
+    "note": "Chosen by the model id: us. in the US geography, global. in any supported commercial Region; no in-Region inference. The card also lists us-gov-east-1 and us-gov-west-1 under Geo but names no inference profile for them, and prices Geo CRIS in AWS GovCloud (US)."
+  },
+  "modes": [
+    {
+      "name": "priority",
+      "select": [{"fields": {"service_tier": "priority"}}],
+      "note": "Faster, prioritized processing for a price premium. The card: Standard (service_tier default or omitted), Priority (service_tier priority) and Flex (service_tier flex). Available on the Responses, Chat Completions and Invoke APIs only.",
+      "sources": [{"ref": "model-card-xai-grok-4-7.html"}]
+    },
+    {
+      "name": "flex",
+      "select": [{"fields": {"service_tier": "flex"}}],
+      "note": "Lower-cost access for flexible, non-time-sensitive workloads. The card: Standard (service_tier default or omitted), Priority (service_tier priority) and Flex (service_tier flex). Available on the Responses, Chat Completions and Invoke APIs only.",
+      "sources": [{"ref": "model-card-xai-grok-4-7.html"}]
+    }
+  ],
+  "modalities": {"input": ["image", "text"], "output": ["text"]},
+  "text": {"context_window": 524288, "shared_context_budget": true, "reasoning": true},
+  "tools": {"function": true, "server": []},
+  "structured_output": {"formats": ["json_schema"], "sources": [{"ref": "structured-output.html"}]},
+  "watermark": {"available": false},
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "note": "Implicit prompt caching; explicit prompt caching is not supported."
+  },
+  "delivery": {"streaming": true},
+  "token_count_api": false,
+  "constraints": [
+    {
+      "target": "modes.priority",
+      "effect": "unavailable",
+      "when": [{"attr": "dialect", "op": "is", "string": "bedrock.converse"}],
+      "note": "Converse supports the Standard tier only for this model; requesting priority or flex returns a validation error."
+    },
+    {
+      "target": "modes.flex",
+      "effect": "unavailable",
+      "when": [{"attr": "dialect", "op": "is", "string": "bedrock.converse"}],
+      "note": "Converse supports the Standard tier only for this model; requesting priority or flex returns a validation error."
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "model-card-xai-grok-4-7.html"},
+      "note": "Standard tier per 1M tokens, as the card's tables state them: Geo CRIS and Global CRIS, and Geo CRIS in AWS GovCloud (US) (written for both GovCloud Regions, which the card lists under Geo). Priority and Flex as the card states them: multipliers on the Standard rates (adjustments). The card prices no cache write.",
+      "tables": [
+        {
+          "keys": ["inference_geo", "region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000},
+            {"meter": "text_out", "per": 1000000},
+            {"meter": "cache_read", "per": 1000000}
+          ],
+          "rows": [
+            {"inference_geo": {"op": "is_not", "string": "global"}, "region": ["ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-7", "ca-central-1", "ca-west-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "il-central-1", "me-central-1", "sa-east-1", "us-east-1", "us-east-2", "us-west-1", "us-west-2"], "cells": ["2.20", "6.60", "0.55"]},
+            {"inference_geo": "global", "region": ["ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-7", "ca-central-1", "ca-west-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "il-central-1", "me-central-1", "sa-east-1", "us-east-1", "us-east-2", "us-west-1", "us-west-2"], "cells": ["2.00", "6.00", "0.50"]},
+            {"inference_geo": {"op": "is_not", "string": "global"}, "region": ["us-gov-east-1", "us-gov-west-1"], "cells": ["2.64", "7.92", "0.66"]}
+          ]
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "1.75",
+          "when": [{"attr": "mode", "op": "is", "string": "priority"}],
+          "note": "Priority is billed at 1.75x the Standard per-token rate (a 75% premium)."
+        },
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "flex"}],
+          "note": "Flex is billed at 0.5x the Standard rate (a 50% discount)."
+        }
+      ]
+    }
+  ],
+  "note": "bedrock-runtime only (base URL /openai/v1 for Responses and Chat Completions). The card marks InvokeModel (bedrock-runtime /model/{modelId}/invoke) as supported, but Amazon documents no InvokeModel body format for xAI models (there is no xAI model-parameters page), so no dialect is written for it. Max output tokens: 524,288 minus input tokens. Prompt optimization and model evaluation take the base model ID xai.grok-4.7 only.",
+  "conflicts": [
+    {
+      "about": "ids",
+      "detail": "The US geographic inference profile from the AWS GovCloud (US) Regions.",
+      "statements": [
+        {
+          "says": "The availability table marks Geo in us-gov-east-1 and us-gov-west-1, and the pricing has an AWS GovCloud (US) Geo CRIS table ($2.64 / $7.92 / $0.66); the Geo inference details table for us.xai.grok-4.7 lists only us-east-1, us-east-2, us-west-1, us-west-2, ca-central-1 and ca-west-1 as source Regions, and the Programmatic Access table names no other Geo inference ID.",
+          "source": {"ref": "model-card-xai-grok-4-7.html"}
+        },
+        {
+          "says": "Lists Geo (bedrock-runtime) in us-gov-east-1 and us-gov-west-1.",
+          "source": {"ref": "models-region-compatibility.html"}
+        }
+      ],
+      "written": "Not a disagreement about the Regions: both pages mark Geo in us-gov-east-1 and us-gov-west-1. No page names the inference ID requests use from them, so none is written; us.xai.grok-4.7 takes the source Regions of the card's Geo inference details table, the only page that names it. The card's GovCloud prices are kept for those Regions."
+    }
+  ]
+}

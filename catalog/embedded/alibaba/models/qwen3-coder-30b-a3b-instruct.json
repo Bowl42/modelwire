@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3-coder-30b-a3b-instruct",
+  "family": "qwen3-coder",
+  "display_name": "Qwen3-Coder-30B-A3B-Instruct",
+  "tasks": ["chat"],
+  "description": "Qwen3-Coder instruct model; context length 256k.",
+  "source": {"ref": "qwen3-coder-blob-main-readme.md"},
+  "sites": [],
+  "lifecycle": "retired",
+  "released_at": "2025-07-31",
+  "dates": {"announced_at": "2026-06-08", "retires_at": "2026-10-10"},
+  "migration": {"suggested": ["qwen3.7-plus"], "sources": [{"ref": "118345"}]},
+  "sources": [{"ref": "newly-released-models"}, {"ref": "118345"}],
+  "open_weights": true,
+  "license": "Apache 2.0",
+  "parameter_count": {"total": "30B", "active": "3B"},
+  "text": {"context_window": 262144, "sources": [{"ref": "qwen3-coder-blob-main-readme.md"}]}
+}

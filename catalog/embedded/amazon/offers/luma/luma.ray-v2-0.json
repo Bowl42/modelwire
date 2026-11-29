@@ -1,0 +1,94 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "luma", "id": "ray-2"},
+  "ids": [
+    {
+      "id": "luma.ray-v2:0",
+      "inference_geo": "in_region",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.luma_ray"],
+      "regions": ["us-west-2"]
+    }
+  ],
+  "source": {"ref": "model-card-luma-ai-ray2.html"},
+  "sources": [{"ref": "model-parameters-luma.html"}],
+  "lifecycle": "stable",
+  "released_at": "2025-01-23",
+  "dates": {"retires_not_before": "2026-01-23"},
+  "dialects": ["bedrock.luma_ray"],
+  "regions": ["us-west-2"],
+  "inference_geos": {
+    "values": ["in_region"],
+    "source": {"ref": "model-card-luma-ai-ray2.html"},
+    "note": "The card: Geo inference ID \"Not supported\", Global inference ID \"Not supported\"; In-Region in us-west-2 (Oregon) only."
+  },
+  "modalities": {"input": ["text", "image"], "output": ["video"]},
+  "video": {
+    "output_modes": [
+      {"input_type": "text", "operation": "generate", "resolution": "540p", "aspect_ratio": "1:1", "seconds": [5, 9]},
+      {"input_type": "text", "operation": "generate", "resolution": "540p", "aspect_ratio": "16:9", "seconds": [5, 9]},
+      {"input_type": "text", "operation": "generate", "resolution": "540p", "aspect_ratio": "9:16", "seconds": [5, 9]},
+      {"input_type": "text", "operation": "generate", "resolution": "540p", "aspect_ratio": "4:3", "seconds": [5, 9]},
+      {"input_type": "text", "operation": "generate", "resolution": "540p", "aspect_ratio": "3:4", "seconds": [5, 9]},
+      {"input_type": "text", "operation": "generate", "resolution": "540p", "aspect_ratio": "21:9", "seconds": [5, 9]},
+      {"input_type": "text", "operation": "generate", "resolution": "540p", "aspect_ratio": "9:21", "seconds": [5, 9]},
+      {"input_type": "text", "operation": "generate", "resolution": "720p", "aspect_ratio": "1:1", "seconds": [5, 9]},
+      {"input_type": "text", "operation": "generate", "resolution": "720p", "aspect_ratio": "16:9", "seconds": [5, 9]},
+      {"input_type": "text", "operation": "generate", "resolution": "720p", "aspect_ratio": "9:16", "seconds": [5, 9]},
+      {"input_type": "text", "operation": "generate", "resolution": "720p", "aspect_ratio": "4:3", "seconds": [5, 9]},
+      {"input_type": "text", "operation": "generate", "resolution": "720p", "aspect_ratio": "3:4", "seconds": [5, 9]},
+      {"input_type": "text", "operation": "generate", "resolution": "720p", "aspect_ratio": "21:9", "seconds": [5, 9]},
+      {"input_type": "text", "operation": "generate", "resolution": "720p", "aspect_ratio": "9:21", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "540p", "aspect_ratio": "1:1", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "540p", "aspect_ratio": "16:9", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "540p", "aspect_ratio": "9:16", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "540p", "aspect_ratio": "4:3", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "540p", "aspect_ratio": "3:4", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "540p", "aspect_ratio": "21:9", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "540p", "aspect_ratio": "9:21", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "720p", "aspect_ratio": "1:1", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "720p", "aspect_ratio": "16:9", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "720p", "aspect_ratio": "9:16", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "720p", "aspect_ratio": "4:3", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "720p", "aspect_ratio": "3:4", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "720p", "aspect_ratio": "21:9", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "720p", "aspect_ratio": "9:21", "seconds": [5, 9]}
+    ],
+    "frame_images": ["first_frame", "last_frame"],
+    "max_prompt_characters": 5000,
+    "input_image": {
+      "formats": ["image/jpeg", "image/png"],
+      "note": "Images must be in supported formats (JPEG, PNG). Input images should be high quality with minimum resolution of 512x512 pixels. Maximum supported image size is 4096x4096 pixels."
+    },
+    "output_encodings": [{"container": "mp4"}],
+    "note": "The request fields aspect_ratio (\"1:1\", \"16:9\", \"9:16\", \"4:3\", \"3:4\", \"21:9\", \"9:21\"), duration (\"5s\", \"9s\") and resolution (\"540p\", \"720p\") are independent enums; keyframes frame0 (start) and/or frame1 (end) carry input images. The MP4 file is stored in the Amazon S3 bucket of outputDataConfig.",
+    "sources": [{"ref": "model-parameters-luma.html"}]
+  },
+  "parameters": [
+    {
+      "name": "resolution",
+      "values": ["540p", "720p"],
+      "in": "body",
+      "priced": true,
+      "note": "The resolution of the output video."
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The Luma AI table on the pricing page: per second of video generated, by video resolution (720p, 24 fps and 540p, 24 fps), per source Region. Regions the page gives no value for are not priced.",
+      "tables": [
+        {
+          "keys": ["region", "output_resolution"],
+          "columns": [{"meter": "video_out_seconds", "per": 1, "label": "Price per second of video generated"}],
+          "rows": [
+            {"region": "us-west-2", "output_resolution": "720p", "cells": ["1.50"]},
+            {"region": "us-west-2", "output_resolution": "540p", "cells": ["0.75"]}
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "The prompt request field accepts 1–5,000 characters. Ray2 also has a maximum model input of 300 tokens, so prompts must satisfy both limits. A third-party model offered and billed through AWS Marketplace; charges appear under the model provider, not under Amazon Bedrock (Marketplace product id prod-bi33bxqeqavl6)."
+}

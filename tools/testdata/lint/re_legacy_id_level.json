@@ -1,0 +1,18 @@
+{
+  "description": "A legacy id answered at a level the model does not have.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "legacy_ids": [{"id": "chat-0", "thinking_level": "high", "source": {"ref": "docs"}}],
+      "thinking": {"levels": [{"name": "low"}], "source": {"ref": "docs"}}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: legacy id chat-0 names unknown level high"]
+}

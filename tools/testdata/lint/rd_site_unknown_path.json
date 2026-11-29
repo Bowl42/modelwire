@@ -1,0 +1,17 @@
+{
+  "description": "A site listing whose unknown names a path that is no model field.",
+  "files": {
+    "acme/models/chat-2.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-2",
+      "family": "f",
+      "display_name": "chat-2",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "sites": [{"site": "main", "unknown": ["bogus_field"]}]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["unknown path bogus_field is not a model field"]
+}

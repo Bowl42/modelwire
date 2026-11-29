@@ -1,0 +1,1 @@
+{"model":"MiniMax-H3-Image","prompt":"Replace the cat in Picture 1 with the Shiba Inu in Picture 2 and keep the background unchanged","images":[{"image_url":"https://example.com/cat.jpg"},{"image_url":"https://example.com/dog.png"}],"aspect_ratio":"auto","area":"2K"}

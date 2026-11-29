@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "ids": [{"id": "viduq1-start-end"}],
+  "display_name": "Vidu Q1 首尾帧",
+  "source": {"ref": "viduq1"},
+  "sources": [{"ref": "e8-a7-86-e9-a2-91-e7-94-9f-e6-88-90-e5-bc-82-e6-ad-a5"}, {"ref": "start-pricing"}],
+  "dialects": ["zhipu.videos"],
+  "sites": [{"site": "cn"}],
+  "modalities": {"input": ["text", "image"], "output": ["video"]},
+  "video": {
+    "output_modes": [{"input_type": "image", "size": "1920x1080", "seconds": [5], "fps": [24]}],
+    "frame_images": ["first_frame", "last_frame"],
+    "max_prompt_characters": 512,
+    "input_image": {
+      "formats": ["image/png", "image/jpeg", "image/webp"],
+      "max_size": "50 MB",
+      "aspect_ratio": {"min": "1:4", "max": "4:1"},
+      "note": "png, jpeg, jpg, webp; base64 decoded size under 50 MB.",
+      "frame_ratio": {"min": "0.8", "max": "1.25"}
+    }
+  },
+  "parameters": [{"name": "movement_amplitude", "values": ["auto", "small", "medium", "large"], "default": "auto"}],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "rules": [{"meter": "videos_out", "price": "2.5", "per": 1}]
+    }
+  ],
+  "delivery": {"result_url_ttl": "P1D", "sources": [{"ref": "viduq1"}]}
+}

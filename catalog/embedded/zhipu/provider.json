@@ -1,0 +1,983 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "zhipu",
+  "display_name": "Zhipu AI (Z.ai)",
+  "url": "https://docs.bigmodel.cn",
+  "families": [
+    {"key": "glm-5.3", "display_name": "GLM-5.3"},
+    {"key": "glm-5.3-flash", "display_name": "GLM-5.3-Flash"},
+    {"key": "glm-5.2", "display_name": "GLM-5.2"},
+    {"key": "glm-5.1", "display_name": "GLM-5.1"},
+    {"key": "glm-5", "display_name": "GLM-5"},
+    {"key": "glm-5v", "display_name": "GLM-5V"},
+    {"key": "glm-4.7", "display_name": "GLM-4.7"},
+    {"key": "glm-4.6", "display_name": "GLM-4.6"},
+    {"key": "glm-4.6v", "display_name": "GLM-4.6V"},
+    {"key": "glm-4.5", "display_name": "GLM-4.5"},
+    {"key": "glm-4.5v", "display_name": "GLM-4.5V"},
+    {"key": "glm-4.1v-thinking", "display_name": "GLM-4.1V-Thinking"},
+    {"key": "glm-4", "display_name": "GLM-4"},
+    {"key": "glm-4v", "display_name": "GLM-4V"},
+    {"key": "autoglm", "display_name": "AutoGLM"},
+    {"key": "codegeex", "display_name": "CodeGeeX"},
+    {"key": "glm-image", "display_name": "GLM-Image"},
+    {"key": "cogview", "display_name": "CogView"},
+    {"key": "cogvideox", "display_name": "CogVideoX"},
+    {"key": "glm-4-voice", "display_name": "GLM-4-Voice"},
+    {"key": "glm-tts", "display_name": "GLM-TTS"},
+    {"key": "glm-asr", "display_name": "GLM-ASR"},
+    {"key": "glm-embedding", "display_name": "GLM Embedding"}
+  ],
+  "sites": [
+    {
+      "key": "cn",
+      "display_name": "智谱AI开放平台 (bigmodel.cn), China mainland",
+      "docs": "https://docs.bigmodel.cn",
+      "key_kinds": [
+        {
+          "key": "standard",
+          "note": "模型标准 API key: pay-as-you-go balance or resource packs. 个人套餐、团队套餐、模型标准 API 的 API Key 已分开管理，新建的三种产品类型的 API Key 互不通用.",
+          "source": {"ref": "coding-plan-notice-api-key-management"},
+          "billing": [{"bills": "balance"}]
+        },
+        {
+          "key": "coding_plan",
+          "note": "Individual Coding Plan key (个人编程套餐 > 套餐概览): calls use the individual plan's credits.",
+          "source": {"ref": "coding-plan-notice-api-key-management"},
+          "billing": [{"bills": "plan"}]
+        },
+        {
+          "key": "team_plan",
+          "note": "Team Coding Plan key (团队编程套餐 > 我的套餐): usage follows the team plan and its seats.",
+          "source": {"ref": "coding-plan-notice-api-key-management"},
+          "billing": [{"bills": "plan"}]
+        },
+        {
+          "key": "compatible",
+          "note": "A key created before the separation into key kinds, on an account that ever had a Coding Plan, outside a team plan project.",
+          "source": {"ref": "coding-plan-notice-api-key-management"},
+          "billing": [
+            {"endpoints": ["standard"], "bills": "balance"},
+            {"endpoints": ["coding", "anthropic", "responses"], "bills": "balance"},
+            {
+              "endpoints": ["coding", "anthropic", "responses"],
+              "bills": "plan",
+              "when": [{"attr": "account", "op": "has", "string": "coding_plan_history"}],
+              "note": "Calls stop when the plan expires."
+            }
+          ]
+        }
+      ],
+      "plans": [
+        {
+          "key": "lite",
+          "prices": [
+            {
+              "price": "118",
+              "currency": "CNY",
+              "period": "P1M",
+              "source": {"ref": "glm-coding"},
+              "note": "连续包月 (auto-renewing monthly): ¥118/月."
+            },
+            {
+              "price": "94.4",
+              "currency": "CNY",
+              "period": "P1M",
+              "billed_every": "P3M",
+              "list_price": "118",
+              "source": {"ref": "glm-coding"},
+              "note": "连续包季 (auto-renewing quarterly), 8折: ¥94.4/月."
+            },
+            {
+              "price": "82.6",
+              "currency": "CNY",
+              "period": "P1M",
+              "billed_every": "P1Y",
+              "list_price": "118",
+              "source": {"ref": "glm-coding"},
+              "note": "连续包年 (auto-renewing yearly), 7折: ¥82.6/月."
+            }
+          ],
+          "models": ["glm-5.3", "glm-5.3-flash"],
+          "endpoints": ["coding", "anthropic", "responses"],
+          "note": "Only in the officially supported tools; when credits run out, calls wait for the next 5-hour period and no balance or packs are used.",
+          "source": {"ref": "coding-plan-overview"},
+          "quotas": [
+            {"period": "PT5H", "credits": 2000, "note": "Refreshed 5 hours after the credits are used."},
+            {"period": "P1W", "credits": 10000, "note": "A 7-day cycle from the subscription."}
+          ],
+          "credit_rule": {
+            "divisor": 10000,
+            "multipliers": [
+              {"meter": "text_in", "factor": "6.9", "models": ["glm-5.3"]},
+              {"meter": "cache_read", "factor": "1.7", "models": ["glm-5.3"]},
+              {"meter": "text_out", "factor": "24", "models": ["glm-5.3"]},
+              {"meter": "text_in", "factor": "2.3", "models": ["glm-5.3-flash"]},
+              {"meter": "cache_read", "factor": "0.56", "models": ["glm-5.3-flash"]},
+              {
+                "meter": "text_out",
+                "factor": "8",
+                "models": ["glm-5.3-flash"],
+                "note": "Including the visual-understanding MCP."
+              },
+              {
+                "meter": "mcp",
+                "factor": "1.2",
+                "note": "Web Search, Web Reader and Zread MCP tools: calls × the Output multiplier 1.2."
+              }
+            ],
+            "rates": [
+              {
+                "when": [{"attr": "time", "op": "within", "window": "coding_off_peak_cn"}],
+                "factor": "0.5",
+                "note": "Outside peak hours (peak: Monday to Friday 14:00-18:00 UTC+8) model calls use 50% of the standard credits."
+              }
+            ]
+          }
+        },
+        {
+          "key": "pro",
+          "prices": [
+            {
+              "price": "538",
+              "currency": "CNY",
+              "period": "P1M",
+              "source": {"ref": "glm-coding"},
+              "note": "连续包月 (auto-renewing monthly): ¥538/月."
+            },
+            {
+              "price": "430.4",
+              "currency": "CNY",
+              "period": "P1M",
+              "billed_every": "P3M",
+              "list_price": "538",
+              "source": {"ref": "glm-coding"},
+              "note": "连续包季 (auto-renewing quarterly), 8折: ¥430.4/月."
+            },
+            {
+              "price": "376.6",
+              "currency": "CNY",
+              "period": "P1M",
+              "billed_every": "P1Y",
+              "list_price": "538",
+              "source": {"ref": "glm-coding"},
+              "note": "连续包年 (auto-renewing yearly), 7折: ¥376.6/月."
+            }
+          ],
+          "models": ["glm-5.3", "glm-5.3-flash"],
+          "endpoints": ["coding", "anthropic", "responses"],
+          "note": "Only in the officially supported tools; when credits run out, calls wait for the next 5-hour period and no balance or packs are used.",
+          "source": {"ref": "coding-plan-overview"},
+          "quotas": [
+            {"period": "PT5H", "credits": 12000, "note": "Refreshed 5 hours after the credits are used."},
+            {"period": "P1W", "credits": 60000, "note": "A 7-day cycle from the subscription."}
+          ],
+          "credit_rule": {
+            "divisor": 10000,
+            "multipliers": [
+              {"meter": "text_in", "factor": "6.9", "models": ["glm-5.3"]},
+              {"meter": "cache_read", "factor": "1.7", "models": ["glm-5.3"]},
+              {"meter": "text_out", "factor": "24", "models": ["glm-5.3"]},
+              {"meter": "text_in", "factor": "2.3", "models": ["glm-5.3-flash"]},
+              {"meter": "cache_read", "factor": "0.56", "models": ["glm-5.3-flash"]},
+              {
+                "meter": "text_out",
+                "factor": "8",
+                "models": ["glm-5.3-flash"],
+                "note": "Including the visual-understanding MCP."
+              },
+              {
+                "meter": "mcp",
+                "factor": "1.2",
+                "note": "Web Search, Web Reader and Zread MCP tools: calls × the Output multiplier 1.2."
+              }
+            ],
+            "rates": [
+              {
+                "when": [{"attr": "time", "op": "within", "window": "coding_off_peak_cn"}],
+                "factor": "0.5",
+                "note": "Outside peak hours (peak: Monday to Friday 14:00-18:00 UTC+8) model calls use 50% of the standard credits."
+              }
+            ]
+          }
+        },
+        {
+          "key": "max",
+          "prices": [
+            {
+              "price": "1078",
+              "currency": "CNY",
+              "period": "P1M",
+              "source": {"ref": "glm-coding"},
+              "note": "连续包月 (auto-renewing monthly): ¥1078/月."
+            },
+            {
+              "price": "862.4",
+              "currency": "CNY",
+              "period": "P1M",
+              "billed_every": "P3M",
+              "list_price": "1078",
+              "source": {"ref": "glm-coding"},
+              "note": "连续包季 (auto-renewing quarterly), 8折: ¥862.4/月."
+            },
+            {
+              "price": "754.6",
+              "currency": "CNY",
+              "period": "P1M",
+              "billed_every": "P1Y",
+              "list_price": "1078",
+              "source": {"ref": "glm-coding"},
+              "note": "连续包年 (auto-renewing yearly), 7折: ¥754.6/月."
+            }
+          ],
+          "models": ["glm-5.3", "glm-5.3-flash"],
+          "endpoints": ["coding", "anthropic", "responses"],
+          "note": "Only in the officially supported tools; when credits run out, calls wait for the next 5-hour period and no balance or packs are used.",
+          "source": {"ref": "coding-plan-overview"},
+          "quotas": [
+            {"period": "PT5H", "credits": 28000, "note": "Refreshed 5 hours after the credits are used."},
+            {"period": "P1W", "credits": 140000, "note": "A 7-day cycle from the subscription."}
+          ],
+          "credit_rule": {
+            "divisor": 10000,
+            "multipliers": [
+              {"meter": "text_in", "factor": "6.9", "models": ["glm-5.3"]},
+              {"meter": "cache_read", "factor": "1.7", "models": ["glm-5.3"]},
+              {"meter": "text_out", "factor": "24", "models": ["glm-5.3"]},
+              {"meter": "text_in", "factor": "2.3", "models": ["glm-5.3-flash"]},
+              {"meter": "cache_read", "factor": "0.56", "models": ["glm-5.3-flash"]},
+              {
+                "meter": "text_out",
+                "factor": "8",
+                "models": ["glm-5.3-flash"],
+                "note": "Including the visual-understanding MCP."
+              },
+              {
+                "meter": "mcp",
+                "factor": "1.2",
+                "note": "Web Search, Web Reader and Zread MCP tools: calls × the Output multiplier 1.2."
+              }
+            ],
+            "rates": [
+              {
+                "when": [{"attr": "time", "op": "within", "window": "coding_off_peak_cn"}],
+                "factor": "0.5",
+                "note": "Outside peak hours (peak: Monday to Friday 14:00-18:00 UTC+8) model calls use 50% of the standard credits."
+              }
+            ]
+          }
+        },
+        {
+          "key": "team_standard",
+          "prices": [
+            {
+              "price": "598",
+              "currency": "CNY",
+              "period": "P1M",
+              "per_seat": true,
+              "source": {"ref": "glm-coding"},
+              "note": "团队套餐 card: ¥598/月."
+            },
+            {
+              "price": "538.2",
+              "currency": "CNY",
+              "period": "P1M",
+              "billed_every": "P1Y",
+              "per_seat": true,
+              "source": {"ref": "glm-coding"},
+              "note": "年付9折 折后价低至 ¥538.2/月 (yearly payment 10% off, \"as low as\")."
+            }
+          ],
+          "models": ["glm-5.3", "glm-5.3-flash"],
+          "endpoints": ["coding", "anthropic", "responses"],
+          "note": "GLM Coding Plan team edition, 团队标准版 (Standard Seat): at least 2 seats, no upper limit; standard and premium seats cannot currently be mixed.",
+          "source": {"ref": "team"},
+          "quotas": [
+            {"period": "PT5H", "credits": 15000, "note": "Refreshed 5 hours after the credits are used."},
+            {"period": "P1W", "credits": 66000, "note": "A 7-day cycle from the order."}
+          ],
+          "credit_rule": {
+            "divisor": 10000,
+            "multipliers": [
+              {"meter": "text_in", "factor": "6.9", "models": ["glm-5.3"]},
+              {"meter": "cache_read", "factor": "1.7", "models": ["glm-5.3"]},
+              {"meter": "text_out", "factor": "24", "models": ["glm-5.3"]},
+              {"meter": "text_in", "factor": "2.3", "models": ["glm-5.3-flash"]},
+              {"meter": "cache_read", "factor": "0.56", "models": ["glm-5.3-flash"]},
+              {
+                "meter": "text_out",
+                "factor": "8",
+                "models": ["glm-5.3-flash"],
+                "note": "Including the visual-understanding MCP."
+              },
+              {
+                "meter": "mcp",
+                "factor": "1.2",
+                "note": "Web Search, Web Reader and Zread MCP tools: calls × the Output multiplier 1.2."
+              }
+            ],
+            "rates": [
+              {
+                "when": [{"attr": "time", "op": "within", "window": "coding_off_peak_cn"}],
+                "factor": "0.5",
+                "note": "Outside peak hours (peak: Monday to Friday 14:00-18:00 UTC+8) model calls use 50% of the standard credits."
+              }
+            ]
+          },
+          "overage": {"factor": "0.9", "promotional": true, "note": "限时优惠 / limited-time offer."}
+        },
+        {
+          "key": "team_premium",
+          "prices": [
+            {
+              "price": "1198",
+              "currency": "CNY",
+              "period": "P1M",
+              "per_seat": true,
+              "source": {"ref": "glm-coding"},
+              "note": "团队套餐 card: ¥1198/月."
+            },
+            {
+              "price": "1078.2",
+              "currency": "CNY",
+              "period": "P1M",
+              "billed_every": "P1Y",
+              "per_seat": true,
+              "source": {"ref": "glm-coding"},
+              "note": "年付9折 折后价低至 ¥1078.2/月 (yearly payment 10% off, \"as low as\")."
+            }
+          ],
+          "models": ["glm-5.3", "glm-5.3-flash"],
+          "endpoints": ["coding", "anthropic", "responses"],
+          "note": "GLM Coding Plan team edition, 团队高级版 (Premium Seat): at least 2 seats, no upper limit; standard and premium seats cannot currently be mixed.",
+          "source": {"ref": "team"},
+          "quotas": [
+            {"period": "PT5H", "credits": 35000, "note": "Refreshed 5 hours after the credits are used."},
+            {"period": "P1W", "credits": 155000, "note": "A 7-day cycle from the order."}
+          ],
+          "credit_rule": {
+            "divisor": 10000,
+            "multipliers": [
+              {"meter": "text_in", "factor": "6.9", "models": ["glm-5.3"]},
+              {"meter": "cache_read", "factor": "1.7", "models": ["glm-5.3"]},
+              {"meter": "text_out", "factor": "24", "models": ["glm-5.3"]},
+              {"meter": "text_in", "factor": "2.3", "models": ["glm-5.3-flash"]},
+              {"meter": "cache_read", "factor": "0.56", "models": ["glm-5.3-flash"]},
+              {
+                "meter": "text_out",
+                "factor": "8",
+                "models": ["glm-5.3-flash"],
+                "note": "Including the visual-understanding MCP."
+              },
+              {
+                "meter": "mcp",
+                "factor": "1.2",
+                "note": "Web Search, Web Reader and Zread MCP tools: calls × the Output multiplier 1.2."
+              }
+            ],
+            "rates": [
+              {
+                "when": [{"attr": "time", "op": "within", "window": "coding_off_peak_cn"}],
+                "factor": "0.5",
+                "note": "Outside peak hours (peak: Monday to Friday 14:00-18:00 UTC+8) model calls use 50% of the standard credits."
+              }
+            ]
+          },
+          "overage": {"factor": "0.9", "promotional": true, "note": "限时优惠 / limited-time offer."}
+        }
+      ],
+      "endpoints": [
+        {
+          "key": "standard",
+          "base_url": "https://open.bigmodel.cn/api/paas/v4",
+          "dialects": ["openai.chat_completions", "zhipu.chat_async", "zhipu.images", "zhipu.videos", "zhipu.tokenizer", "zhipu.audio_speech", "openai.audio_transcriptions", "openai.embeddings"],
+          "note": "The general API endpoint (通用 API 端点). Chat Completions at /chat/completions; the async chat, image, video and tokenizer APIs, speech synthesis (/audio/speech), transcription (/audio/transcriptions), embeddings (/embeddings) and voice clone, list and delete (/voice/clone, /voice/list, /voice/delete) under the same base. Batch jobs: POST /batches.",
+          "dialect_behavior": [
+            {
+              "dialect": "openai.audio_transcriptions",
+              "stream_done_marker": true,
+              "note": "stream true: transcript.text.delta and transcript.text.done events; 当Event Stream结束时，将返回一个data: [DONE]消息.",
+              "source": {"ref": "e8-af-ad-e9-9f-b3-e8-bd-ac-e6-96-87-e6-9c-ac"}
+            }
+          ]
+        },
+        {
+          "key": "responses",
+          "base_url": "https://open.bigmodel.cn/api/v1",
+          "dialects": ["openai.responses"],
+          "timeout": "PT7200S",
+          "note": "Zhipu's Response API: POST /responses, GET /responses/{response_id}, GET /responses/{response_id}/input_items, DELETE /responses/{response_id}.",
+          "dialect_behavior": [
+            {
+              "dialect": "openai.responses",
+              "store_default": false,
+              "stream_done_marker": false,
+              "cancel": false,
+              "response_retention": "P7D",
+              "note": "A stream ends on response.completed, failed, incomplete or error; previous_response_id needs store=true.",
+              "source": {"ref": "responses-introduction"}
+            }
+          ]
+        },
+        {
+          "key": "anthropic",
+          "base_url": "https://open.bigmodel.cn/api/anthropic",
+          "dialects": ["anthropic.messages"],
+          "note": "Claude API compatible (POST /v1/messages). The page warns that Zhipu and the Claude API still differ in some cases, without listing them.",
+          "id_mapping": [
+            {
+              "pattern": "claude-*",
+              "model": "glm-4.7",
+              "when": [{"attr": "key_kind", "op": "in", "strings": ["coding_plan", "team_plan"]}],
+              "note": "服务端模型映射: the Claude Code guide's default mapping of Opus, Sonnet and Haiku is GLM-4.7; the model switch guide configures glm-5.3 and glm-5.3-flash explicitly."
+            }
+          ]
+        },
+        {
+          "key": "coding",
+          "base_url": "https://open.bigmodel.cn/api/coding/paas/v4",
+          "dialects": ["openai.chat_completions"],
+          "purpose": {
+            "kind": "plan",
+            "note": "The GLM Coding Plan's endpoint (套餐端点): requests draw on the Coding Plan quota where the account has had a plan; the standard base is billed by the standard API rules.",
+            "source": {"ref": "coding-plan-notice-api-key-management"}
+          },
+          "note": "The GLM Coding Plan endpoint for OpenAI-compatible tools. Preserved thinking is on by default here (off on the standard endpoint), and reasoning_effort words are folded differently (the models' level aliases)."
+        }
+      ],
+      "auth": [
+        {
+          "kind": "bearer",
+          "note": "HTTP Bearer API key, created on the API Keys page (https://bigmodel.cn/usercenter/proj-mgmt/apikeys)."
+        }
+      ],
+      "source": {"ref": "api-introduction"},
+      "sources": [
+        {"ref": "responses-introduction"},
+        {"ref": "claude-introduction"},
+        {"ref": "claude"},
+        {"ref": "coding-plan-latest-model"},
+        {"ref": "coding-plan-notice-api-key-management"},
+        {"ref": "glm-realtime"},
+        {"ref": "realtime"},
+        {"ref": "text-glm-5.3"}
+      ]
+    },
+    {
+      "key": "intl",
+      "display_name": "Z.ai (z.ai), international",
+      "docs": "https://docs.z.ai",
+      "key_kinds": [
+        {
+          "key": "standard",
+          "note": "Standard API Key: pay-as-you-go balance or usage bundles; never Coding Plan quota. Since October 16, 2026 the key type, not the endpoint, decides billing.",
+          "source": {"ref": "devpack-notice-api-key-management"},
+          "billing": [{"bills": "balance"}]
+        },
+        {
+          "key": "coding_plan",
+          "note": "Individual Plan key (API Keys > Personal Coding Plan): calls use the Individual Plan quota.",
+          "source": {"ref": "devpack-notice-api-key-management"},
+          "billing": [{"bills": "plan"}]
+        },
+        {
+          "key": "team_plan",
+          "note": "Team Plan Key (Team Coding Plan > My Plan): follows Team Plan and seat rules.",
+          "source": {"ref": "devpack-notice-api-key-management"},
+          "billing": [{"bills": "plan"}]
+        },
+        {
+          "key": "compatible",
+          "note": "A key created before the separation into key kinds, on an account that ever had a Coding Plan, outside a team plan project.",
+          "source": {"ref": "devpack-notice-api-key-management"},
+          "billing": [
+            {"endpoints": ["standard"], "bills": "balance"},
+            {"endpoints": ["coding", "anthropic", "responses"], "bills": "balance"},
+            {
+              "endpoints": ["coding", "anthropic", "responses"],
+              "bills": "plan",
+              "when": [{"attr": "account", "op": "has", "string": "coding_plan_history"}],
+              "note": "Calls stop when the plan expires."
+            }
+          ]
+        }
+      ],
+      "plans": [
+        {
+          "key": "lite",
+          "prices": [
+            {
+              "price": "18",
+              "currency": "USD",
+              "period": "P1M",
+              "source": {"ref": "subscribe"},
+              "note": "Monthly: $18/month."
+            },
+            {
+              "price": "14.4",
+              "currency": "USD",
+              "period": "P1M",
+              "billed_every": "P3M",
+              "list_price": "18",
+              "source": {"ref": "subscribe"},
+              "note": "Quarterly · 20% off: $14.4/month. Tooltip: \"Continuous quarterly subscriptions enjoy a 20% discount\"."
+            },
+            {
+              "price": "12.6",
+              "currency": "USD",
+              "period": "P1M",
+              "billed_every": "P1Y",
+              "list_price": "18",
+              "source": {"ref": "subscribe"},
+              "note": "Yearly · 30% off: $12.6/month. Tooltip: \"Continuous annual subscription enjoys a 30% discount\"."
+            }
+          ],
+          "models": ["glm-5.3", "glm-5.3-flash"],
+          "endpoints": ["coding", "anthropic", "responses"],
+          "source": {"ref": "devpack-overview"},
+          "quotas": [
+            {"period": "PT5H", "credits": 2000, "note": "Refreshed 5 hours after the credits are used."},
+            {"period": "P1W", "credits": 10000, "note": "A 7-day cycle from the subscription."}
+          ],
+          "credit_rule": {
+            "divisor": 10000,
+            "multipliers": [
+              {"meter": "text_in", "factor": "6.9", "models": ["glm-5.3"]},
+              {"meter": "cache_read", "factor": "1.7", "models": ["glm-5.3"]},
+              {"meter": "text_out", "factor": "24", "models": ["glm-5.3"]},
+              {"meter": "text_in", "factor": "2.3", "models": ["glm-5.3-flash"]},
+              {"meter": "cache_read", "factor": "0.56", "models": ["glm-5.3-flash"]},
+              {
+                "meter": "text_out",
+                "factor": "8",
+                "models": ["glm-5.3-flash"],
+                "note": "Including the visual-understanding MCP."
+              },
+              {
+                "meter": "mcp",
+                "factor": "1.2",
+                "note": "Web Search, Web Reader and Zread MCP tools: calls × the Output multiplier 1.2."
+              }
+            ],
+            "rates": [
+              {
+                "when": [{"attr": "time", "op": "within", "window": "coding_off_peak_intl"}],
+                "factor": "0.5",
+                "note": "Outside peak hours (peak: Monday to Friday 14:00-18:00 UTC+8) model calls use 50% of the standard credits."
+              }
+            ]
+          }
+        },
+        {
+          "key": "pro",
+          "prices": [
+            {
+              "price": "80",
+              "currency": "USD",
+              "period": "P1M",
+              "source": {"ref": "subscribe"},
+              "note": "Monthly: $80/month."
+            },
+            {
+              "price": "64",
+              "currency": "USD",
+              "period": "P1M",
+              "billed_every": "P3M",
+              "list_price": "80",
+              "source": {"ref": "subscribe"},
+              "note": "Quarterly · 20% off: $64/month. Tooltip: \"Continuous quarterly subscriptions enjoy a 20% discount\"."
+            },
+            {
+              "price": "56",
+              "currency": "USD",
+              "period": "P1M",
+              "billed_every": "P1Y",
+              "list_price": "80",
+              "source": {"ref": "subscribe"},
+              "note": "Yearly · 30% off: $56/month. Tooltip: \"Continuous annual subscription enjoys a 30% discount\"."
+            }
+          ],
+          "models": ["glm-5.3", "glm-5.3-flash"],
+          "endpoints": ["coding", "anthropic", "responses"],
+          "source": {"ref": "devpack-overview"},
+          "quotas": [
+            {"period": "PT5H", "credits": 12000, "note": "Refreshed 5 hours after the credits are used."},
+            {"period": "P1W", "credits": 60000, "note": "A 7-day cycle from the subscription."}
+          ],
+          "credit_rule": {
+            "divisor": 10000,
+            "multipliers": [
+              {"meter": "text_in", "factor": "6.9", "models": ["glm-5.3"]},
+              {"meter": "cache_read", "factor": "1.7", "models": ["glm-5.3"]},
+              {"meter": "text_out", "factor": "24", "models": ["glm-5.3"]},
+              {"meter": "text_in", "factor": "2.3", "models": ["glm-5.3-flash"]},
+              {"meter": "cache_read", "factor": "0.56", "models": ["glm-5.3-flash"]},
+              {
+                "meter": "text_out",
+                "factor": "8",
+                "models": ["glm-5.3-flash"],
+                "note": "Including the visual-understanding MCP."
+              },
+              {
+                "meter": "mcp",
+                "factor": "1.2",
+                "note": "Web Search, Web Reader and Zread MCP tools: calls × the Output multiplier 1.2."
+              }
+            ],
+            "rates": [
+              {
+                "when": [{"attr": "time", "op": "within", "window": "coding_off_peak_intl"}],
+                "factor": "0.5",
+                "note": "Outside peak hours (peak: Monday to Friday 14:00-18:00 UTC+8) model calls use 50% of the standard credits."
+              }
+            ]
+          }
+        },
+        {
+          "key": "max",
+          "prices": [
+            {
+              "price": "168",
+              "currency": "USD",
+              "period": "P1M",
+              "source": {"ref": "subscribe"},
+              "note": "Monthly: $168/month."
+            },
+            {
+              "price": "134.4",
+              "currency": "USD",
+              "period": "P1M",
+              "billed_every": "P3M",
+              "list_price": "168",
+              "source": {"ref": "subscribe"},
+              "note": "Quarterly · 20% off: $134.4/month. Tooltip: \"Continuous quarterly subscriptions enjoy a 20% discount\"."
+            },
+            {
+              "price": "117.6",
+              "currency": "USD",
+              "period": "P1M",
+              "billed_every": "P1Y",
+              "list_price": "168",
+              "source": {"ref": "subscribe"},
+              "note": "Yearly · 30% off: $117.6/month. Tooltip: \"Continuous annual subscription enjoys a 30% discount\"."
+            }
+          ],
+          "models": ["glm-5.3", "glm-5.3-flash"],
+          "endpoints": ["coding", "anthropic", "responses"],
+          "source": {"ref": "devpack-overview"},
+          "quotas": [
+            {"period": "PT5H", "credits": 28000, "note": "Refreshed 5 hours after the credits are used."},
+            {"period": "P1W", "credits": 140000, "note": "A 7-day cycle from the subscription."}
+          ],
+          "credit_rule": {
+            "divisor": 10000,
+            "multipliers": [
+              {"meter": "text_in", "factor": "6.9", "models": ["glm-5.3"]},
+              {"meter": "cache_read", "factor": "1.7", "models": ["glm-5.3"]},
+              {"meter": "text_out", "factor": "24", "models": ["glm-5.3"]},
+              {"meter": "text_in", "factor": "2.3", "models": ["glm-5.3-flash"]},
+              {"meter": "cache_read", "factor": "0.56", "models": ["glm-5.3-flash"]},
+              {
+                "meter": "text_out",
+                "factor": "8",
+                "models": ["glm-5.3-flash"],
+                "note": "Including the visual-understanding MCP."
+              },
+              {
+                "meter": "mcp",
+                "factor": "1.2",
+                "note": "Web Search, Web Reader and Zread MCP tools: calls × the Output multiplier 1.2."
+              }
+            ],
+            "rates": [
+              {
+                "when": [{"attr": "time", "op": "within", "window": "coding_off_peak_intl"}],
+                "factor": "0.5",
+                "note": "Outside peak hours (peak: Monday to Friday 14:00-18:00 UTC+8) model calls use 50% of the standard credits."
+              }
+            ]
+          }
+        },
+        {
+          "key": "team_standard",
+          "prices": [
+            {
+              "price": "88",
+              "currency": "USD",
+              "period": "P1M",
+              "per_seat": true,
+              "source": {"ref": "subscribe"},
+              "note": "$88 per seat/month."
+            },
+            {
+              "price": "79.2",
+              "currency": "USD",
+              "period": "P1M",
+              "billed_every": "P1Y",
+              "per_seat": true,
+              "source": {"ref": "subscribe"},
+              "note": "Save 10% annually · From $79.2/month."
+            }
+          ],
+          "models": ["glm-5.3", "glm-5.3-flash"],
+          "endpoints": ["coding", "anthropic", "responses"],
+          "note": "GLM Coding Team Plan, Standard Seat: at least 2 seats, no upper limit; Standard and Premium Seats cannot currently be mixed.",
+          "source": {"ref": "teamplan"},
+          "quotas": [
+            {"period": "PT5H", "credits": 15000, "note": "Resets 5 hours after consumption."},
+            {"period": "P1W", "credits": 66000, "note": "Activated upon subscription; resets every 7 days."}
+          ],
+          "credit_rule": {
+            "divisor": 10000,
+            "multipliers": [
+              {"meter": "text_in", "factor": "6.9", "models": ["glm-5.3"]},
+              {"meter": "cache_read", "factor": "1.7", "models": ["glm-5.3"]},
+              {"meter": "text_out", "factor": "24", "models": ["glm-5.3"]},
+              {"meter": "text_in", "factor": "2.3", "models": ["glm-5.3-flash"]},
+              {"meter": "cache_read", "factor": "0.56", "models": ["glm-5.3-flash"]},
+              {
+                "meter": "text_out",
+                "factor": "8",
+                "models": ["glm-5.3-flash"],
+                "note": "Including the visual-understanding MCP."
+              },
+              {
+                "meter": "mcp",
+                "factor": "1.2",
+                "note": "Web Search, Web Reader and Zread MCP tools: calls × the Output multiplier 1.2."
+              }
+            ],
+            "rates": [
+              {
+                "when": [{"attr": "time", "op": "within", "window": "coding_off_peak_intl"}],
+                "factor": "0.5",
+                "note": "Outside peak hours (peak: Monday to Friday 14:00-18:00 UTC+8) model calls use 50% of the standard credits."
+              }
+            ]
+          },
+          "overage": {"factor": "0.9", "promotional": true, "note": "限时优惠 / limited-time offer."}
+        },
+        {
+          "key": "team_premium",
+          "prices": [
+            {
+              "price": "188",
+              "currency": "USD",
+              "period": "P1M",
+              "per_seat": true,
+              "source": {"ref": "subscribe"},
+              "note": "$188 per seat/month."
+            },
+            {
+              "price": "169.2",
+              "currency": "USD",
+              "period": "P1M",
+              "billed_every": "P1Y",
+              "per_seat": true,
+              "source": {"ref": "subscribe"},
+              "note": "Save 10% annually · From $169.2/month."
+            }
+          ],
+          "models": ["glm-5.3", "glm-5.3-flash"],
+          "endpoints": ["coding", "anthropic", "responses"],
+          "note": "GLM Coding Team Plan, Premium Seat: at least 2 seats, no upper limit; Standard and Premium Seats cannot currently be mixed.",
+          "source": {"ref": "teamplan"},
+          "quotas": [
+            {"period": "PT5H", "credits": 35000, "note": "Resets 5 hours after consumption."},
+            {"period": "P1W", "credits": 155000, "note": "Activated upon subscription; resets every 7 days."}
+          ],
+          "credit_rule": {
+            "divisor": 10000,
+            "multipliers": [
+              {"meter": "text_in", "factor": "6.9", "models": ["glm-5.3"]},
+              {"meter": "cache_read", "factor": "1.7", "models": ["glm-5.3"]},
+              {"meter": "text_out", "factor": "24", "models": ["glm-5.3"]},
+              {"meter": "text_in", "factor": "2.3", "models": ["glm-5.3-flash"]},
+              {"meter": "cache_read", "factor": "0.56", "models": ["glm-5.3-flash"]},
+              {
+                "meter": "text_out",
+                "factor": "8",
+                "models": ["glm-5.3-flash"],
+                "note": "Including the visual-understanding MCP."
+              },
+              {
+                "meter": "mcp",
+                "factor": "1.2",
+                "note": "Web Search, Web Reader and Zread MCP tools: calls × the Output multiplier 1.2."
+              }
+            ],
+            "rates": [
+              {
+                "when": [{"attr": "time", "op": "within", "window": "coding_off_peak_intl"}],
+                "factor": "0.5",
+                "note": "Outside peak hours (peak: Monday to Friday 14:00-18:00 UTC+8) model calls use 50% of the standard credits."
+              }
+            ]
+          },
+          "overage": {"factor": "0.9", "promotional": true, "note": "限时优惠 / limited-time offer."}
+        }
+      ],
+      "endpoints": [
+        {
+          "key": "standard",
+          "base_url": "https://api.z.ai/api/paas/v4",
+          "dialects": ["openai.chat_completions", "zhipu.images", "zhipu.videos", "zhipu.tokenizer", "openai.audio_transcriptions"],
+          "note": "Z.ai Platform's general API endpoint: Chat Completions, image and video generation, transcription (/audio/transcriptions) and tokenizer (the Z.AI OpenAPI lists no batch or async chat).",
+          "dialect_behavior": [
+            {
+              "dialect": "openai.audio_transcriptions",
+              "stream_done_marker": true,
+              "note": "stream true: transcript.text.delta and transcript.text.done events; 当Event Stream结束时，将返回一个data: [DONE]消息.",
+              "source": {"ref": "audio-transcriptions"}
+            }
+          ]
+        },
+        {
+          "key": "responses",
+          "base_url": "https://api.z.ai/api/v1",
+          "dialects": ["openai.responses"],
+          "note": "\"OpenAI Responses — general endpoint\"; also the endpoint Codex uses with the Coding Plan. docs.z.ai has no Responses reference page."
+        },
+        {
+          "key": "anthropic",
+          "base_url": "https://api.z.ai/api/anthropic",
+          "dialects": ["anthropic.messages"],
+          "note": "\"Anthropic Messages — general endpoint\" (Claude Code, Goose). docs.z.ai has no Anthropic compatibility reference page.",
+          "id_mapping": [
+            {
+              "pattern": "claude-*",
+              "model": "glm-4.7",
+              "when": [{"attr": "key_kind", "op": "in", "strings": ["coding_plan", "team_plan"]}],
+              "note": "服务端模型映射: the Claude Code guide's default mapping of Opus, Sonnet and Haiku is GLM-4.7; the model switch guide configures glm-5.3 and glm-5.3-flash explicitly."
+            }
+          ]
+        },
+        {
+          "key": "coding",
+          "base_url": "https://api.z.ai/api/coding/paas/v4",
+          "dialects": ["openai.chat_completions"],
+          "purpose": {
+            "kind": "plan",
+            "note": "The GLM Coding Plan's base for OpenAI Chat Completions tools.",
+            "source": {"ref": "quick-start"}
+          },
+          "note": "The GLM Coding Plan endpoint for OpenAI-compatible tools. Preserved thinking is on by default here (off on the standard endpoint), and reasoning_effort words are folded differently (the models' level aliases)."
+        }
+      ],
+      "auth": [
+        {
+          "kind": "bearer",
+          "note": "HTTP Bearer with a Standard API Key (https://z.ai/manage-apikey/apikey-list) or a Coding Plan key."
+        }
+      ],
+      "source": {"ref": "api-reference-introduction"},
+      "sources": [
+        {"ref": "devpack-notice-api-key-management"},
+        {"ref": "devpack-latest-model"},
+        {"ref": "quick-start"},
+        {"ref": "llm-glm-5.3"}
+      ]
+    }
+  ],
+  "time_windows": {
+    "coding_off_peak_cn": {
+      "time_zone": "Etc/GMT-8",
+      "windows": [
+        {"weekdays": [1, 2, 3, 4, 5], "hours": ["00:00-14:00", "18:00-24:00"]},
+        {"weekdays": [6, 7], "hours": ["00:00-24:00"]}
+      ],
+      "judged_at": "unstated"
+    },
+    "coding_off_peak_intl": {
+      "time_zone": "Asia/Singapore",
+      "windows": [
+        {"weekdays": [1, 2, 3, 4, 5], "hours": ["00:00-14:00", "18:00-24:00"]},
+        {"weekdays": [6, 7], "hours": ["00:00-24:00"]}
+      ],
+      "judged_at": "unstated"
+    }
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "tables": [
+        {
+          "keys": ["tool_options.web_search.engine"],
+          "columns": [{"meter": "web_search", "per": 1, "label": "价格（元/次）"}],
+          "rows": [
+            {"tool_options.web_search.engine": "search_std", "cells": ["0.01"]},
+            {"tool_options.web_search.engine": "search_pro", "cells": ["0.03"]},
+            {"tool_options.web_search.engine": "search_pro_sogou", "cells": ["0.05"]},
+            {"tool_options.web_search.engine": "search_pro_quark", "cells": ["0.05"]}
+          ]
+        }
+      ],
+      "note": "Search tools are billed per call by engine (搜索工具按照实际调用次数计费), for the web_search tool in chat as for the Web Search API."
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "source": {"ref": "overview-pricing"},
+      "rules": [{"meter": "web_search", "price": "0.01", "per": 1, "note": "Built-in Tools: Web Search $0.01 / use."}]
+    }
+  ],
+  "services": [
+    {
+      "key": "tokenizer",
+      "kind": "token_count",
+      "display_name": "Tokenizer",
+      "dialect": "zhipu.tokenizer",
+      "limits": "Counts the tokens of messages, and of tools up to 128 functions, for one model.",
+      "source": {"ref": "e6-96-87-e6-9c-ac-e5-88-86-e8-af-8d-e5-99-a8"},
+      "sources": [{"ref": "tokenizer"}],
+      "sites": [
+        {
+          "site": "cn",
+          "models": ["glm-5.3", "glm-5.2", "glm-5.1", "glm-5-turbo", "glm-5", "glm-4.7", "glm-4.6", "glm-4.6v", "glm-4.5", "glm-4.5-air"]
+        },
+        {"site": "intl", "models": ["glm-4.6"]}
+      ]
+    },
+    {
+      "key": "glm-tts-clone",
+      "kind": "voice_creation",
+      "display_name": "GLM-TTS-Clone",
+      "sites": [{"site": "cn"}],
+      "limits": "voice/clone (model glm-tts-clone) takes voice_name (unique), file_id of the sample audio uploaded through the Files API (大小限制不超过10M，建议音频时长在3秒到30秒之间), optional text of the sample, and input, the text of a preview audio returned as a file (file_purpose voice-clone-output). voice/list lists voices (voiceName fuzzy search; voiceType OFFICIAL or PRIVATE); voice/delete deletes one.",
+      "audio": {
+        "custom_voices": {
+          "from_recording": true,
+          "note": "只需 3 秒语音样本; the returned voice id is then sent as voice to GLM-TTS.",
+          "source": {"ref": "glm-tts-clone"}
+        }
+      },
+      "prices": [
+        {
+          "site": "cn",
+          "currency": "CNY",
+          "source": {"ref": "start-pricing"},
+          "rules": [
+            {
+              "meter": "voices_created",
+              "price": "6",
+              "per": 1,
+              "note": "GLM-TTS-Clone | 音色克隆 | 文本、音频 | 6 元/次 (per voice/clone call, each creating one voice)."
+            }
+          ]
+        }
+      ],
+      "note": "Z.ai documents no voice cloning (its llms.txt lists no voice API).",
+      "source": {"ref": "e9-9f-b3-e8-89-b2-e5-a4-8d-e5-88-bb"},
+      "sources": [
+        {"ref": "glm-tts-clone"},
+        {"ref": "e9-9f-b3-e8-89-b2-e5-88-97-e8-a1-a8"},
+        {"ref": "e5-88-a0-e9-99-a4-e9-9f-b3-e8-89-b2"},
+        {"ref": "start-pricing"},
+        {"ref": "zai-llms"}
+      ]
+    }
+  ],
+  "note": "Zhipu AI (智谱), the publisher of the GLM models, runs two sites with separate accounts, keys and prices: bigmodel.cn (China mainland, CNY) and z.ai (international, USD). Responses report usage.prompt_tokens_details.cached_tokens."
+}

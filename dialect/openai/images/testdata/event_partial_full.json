@@ -1,0 +1,10 @@
+{
+  "type": "image_generation.partial_image",
+  "b64_json": "iVBORw0KGgo=",
+  "created_at": 1620000000,
+  "size": "1024x1024",
+  "quality": "high",
+  "background": "transparent",
+  "output_format": "png",
+  "partial_image_index": 0
+}

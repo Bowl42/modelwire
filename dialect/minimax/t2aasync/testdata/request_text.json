@@ -1,0 +1,9 @@
+{
+  "model": "speech-2.8-hd",
+  "text": "Omg(sighs), the real danger is not that computers start thinking like people, but that people start thinking like computers. Computers can only help us with simple tasks.",
+  "language_boost": "auto",
+  "voice_setting": {"voice_id": "English_expressive_narrator", "speed": 1, "vol": 1, "pitch": 1},
+  "pronunciation_dict": {"tone": ["Omg/Oh my god"]},
+  "audio_setting": {"audio_sample_rate": 32000, "bitrate": 128000, "format": "mp3", "channel": 2},
+  "voice_modify": {"pitch": 0, "intensity": 0, "timbre": 0, "sound_effects": "spacious_echo"}
+}

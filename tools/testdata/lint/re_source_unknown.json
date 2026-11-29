@@ -1,0 +1,17 @@
+{
+  "description": "A model citing a source its provider's table does not have.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "sources": [{"ref": "pricing"}]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/sources.json: cites unknown source pricing"]
+}

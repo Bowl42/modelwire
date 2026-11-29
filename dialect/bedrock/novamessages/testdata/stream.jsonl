@@ -1,0 +1,6 @@
+{"messageStart":{"role":"assistant"}}
+{"contentBlockDelta":{"delta":{"text":"The tents went up"},"contentBlockIndex":0}}
+{"contentBlockDelta":{"delta":{"text":" just before the rain."},"contentBlockIndex":0}}
+{"contentBlockStop":{"contentBlockIndex":0}}
+{"messageStop":{"stopReason":"end_turn"}}
+{"metadata":{"usage":{"inputTokens":34,"outputTokens":11,"totalTokens":45}},"amazon-bedrock-invocationMetrics":{"inputTokenCount":34,"outputTokenCount":11,"invocationLatency":622,"firstByteLatency":204}}

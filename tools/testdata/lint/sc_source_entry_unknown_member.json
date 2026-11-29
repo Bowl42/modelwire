@@ -1,0 +1,11 @@
+{
+  "description": "A source table entry with a member the schema does not define.",
+  "files": {
+    "acme/sources.json": {
+      "$schema": "../../../schema/sources.schema.json",
+      "sources": {"docs": {"url": "https://example.com/docs", "verified_at": "2026-11-20T00:00:00Z", "title": "Docs"}}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["sources: /sources/docs must NOT have additional properties"]
+}

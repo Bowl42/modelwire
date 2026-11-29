@@ -1,0 +1,119 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gpt-4o-mini-tts-2025-03-20",
+  "family": "gpt-4o-mini-tts",
+  "tasks": ["text_to_speech"],
+  "display_name": "GPT-4o mini TTS",
+  "description": "Text-to-speech model powered by GPT-4o mini",
+  "versioning": "snapshot",
+  "source": {"ref": "gpt-4o-mini-tts", "note": "A snapshot listed on the GPT-4o mini TTS page."},
+  "sources": [
+    {"ref": "changelog"},
+    {"ref": "deprecations"},
+    {"ref": "text-to-speech"},
+    {"ref": "speech-methods-create"},
+    {"ref": "data-residency"}
+  ],
+  "lifecycle": "deprecated",
+  "migration": {
+    "suggested": ["gpt-realtime-2.1-mini"],
+    "uncatalogued": ["gpt-realtime-2.1-mini"],
+    "note": "The replacement is served through the Realtime API: gpt-realtime-2.1-mini isn't a supported model for /v1/audio/speech.",
+    "sources": [{"ref": "text-to-speech"}, {"ref": "deprecations"}]
+  },
+  "dates": {"deprecated_at": "2026-10-01", "retires_at": "2027-01-06"},
+  "released_at": "2025-03-20",
+  "dialects": ["openai.audio_speech"],
+  "modes": [
+    {
+      "name": "batch",
+      "available": false,
+      "note": "The model page lists v1/batch as not supported.",
+      "sources": [{"ref": "gpt-4o-mini-tts"}]
+    }
+  ],
+  "text": {"max_input_tokens": 2000, "sources": [{"ref": "gpt-4o-mini-tts"}]},
+  "modalities": {"input": ["text"], "output": ["audio"]},
+  "audio": {
+    "output_formats": [
+      {"value": "mp3", "format": "mp3"},
+      {"value": "opus", "codec": "opus"},
+      {"value": "aac", "format": "aac"},
+      {"value": "flac", "format": "flac"},
+      {"value": "wav", "format": "wav"},
+      {
+        "value": "pcm",
+        "format": "pcm_s16le",
+        "sample_rate": 24000,
+        "note": "Similar to WAV but contains the raw samples in 24kHz (16-bit signed, low-endian), without the header."
+      }
+    ],
+    "voices": ["alloy", "ash", "ballad", "coral", "echo", "fable", "nova", "onyx", "sage", "shimmer", "verse", "marin", "cedar"],
+    "custom_voices": {
+      "from_prompt": false,
+      "from_recording": true,
+      "max_per_organization": 20,
+      "note": "Voices from recordings can be used with the Text to Speech API: at most 20 per organization, created from a consent recording and a sample of 60 seconds or less (mpeg, wav, ogg, aac, flac, webm or mp4). Voices created from text prompts are supported only in Live.",
+      "source": {"ref": "custom-voices"}
+    },
+    "note": "The default response format is mp3. A custom voice is passed as an object with its id, for example { \"id\": \"voice_1234\" }. Voices are currently optimized for English (the guide prints no languages per voice). The voice field is required; no page states a default voice. For best quality, we recommend using marin or cedar.",
+    "sources": [{"ref": "speech-methods-create"}, {"ref": "text-to-speech"}]
+  },
+  "speech": {
+    "max_input_characters": 4096,
+    "speed": {"min": "0.25", "max": "4.0", "default": "1.0"},
+    "stream_framings": ["raw", "events"],
+    "languages_as_published": "The TTS model generally follows the Whisper model in terms of language support: Afrikaans, Arabic, Armenian, Azerbaijani, Belarusian, Bosnian, Bulgarian, Catalan, Chinese, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, Galician, German, Greek, Hebrew, Hindi, Hungarian, Icelandic, Indonesian, Italian, Japanese, Kannada, Kazakh, Korean, Latvian, Lithuanian, Macedonian, Malay, Marathi, Maori, Nepali, Norwegian, Persian, Polish, Portuguese, Romanian, Russian, Serbian, Slovak, Slovenian, Spanish, Swahili, Swedish, Tagalog, Tamil, Thai, Turkish, Ukrainian, Urdu, Vietnamese, and Welsh. Voices are currently optimized for English.",
+    "instructions": {"max_characters": 4096},
+    "note": "stream_format audio (the default) streams the audio bytes with chunked transfer encoding; sse streams audio events.",
+    "sources": [{"ref": "speech-methods-create"}, {"ref": "text-to-speech"}]
+  },
+  "delivery": {"streaming": true, "sources": [{"ref": "text-to-speech"}]},
+  "constraints": [
+    {
+      "target": "audio.custom_voices.from_recording",
+      "effect": "restricted",
+      "note": "Custom voices created from recordings are limited to eligible customers; contact sales.",
+      "sources": [{"ref": "custom-voices"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {"meter": "text_in", "price": "0.60", "per": 1000000},
+        {"meter": "audio_out", "price": "12.00", "per": 1000000},
+        {"meter": "audio_in", "unpriced": true, "per": 1000000},
+        {"meter": "text_out", "unpriced": true, "per": 1000000},
+        {"meter": "cache_read", "unpriced": true, "per": 1000000},
+        {"meter": "cache_read_audio", "unpriced": true, "per": 1000000}
+      ],
+      "source": {"ref": "pricing"},
+      "sources": [{"ref": "gpt-4o-mini-tts"}],
+      "note": "The pricing page prints gpt-4o-mini-tts Text input $0.60 and Audio output $12.00 per 1M tokens, and '-' for the other cells. The pricing page and the model page price GPT-4o mini TTS, whose snapshots the model page lists; no price is printed per snapshot."
+    }
+  ],
+  "note": "The speech reference's model enum lists gpt-4o-mini-tts and gpt-4o-mini-tts-2025-12-15, not this snapshot; its deprecation note and the deprecations page name it. The data residency page lists tts-1, whisper-1, gpt-4o-tts, gpt-4o-transcribe, gpt-4o-mini-transcribe and gpt-transcribe for the audio endpoints; gpt-4o-tts names no model on the model pages, so no regions are written.",
+  "conflicts": [
+    {
+      "about": "audio.voices",
+      "detail": "How many built-in voices the Speech API has.",
+      "statements": [
+        {
+          "says": "The Audio API provides a speech endpoint based on our GPT-4o mini TTS (text-to-speech) model. It comes with 11 built-in voices",
+          "source": {"ref": "text-to-speech"}
+        },
+        {
+          "says": "The TTS endpoint provides 13 built-in voices to control how speech is rendered from text: alloy, ash, ballad, coral, echo, fable, nova, onyx, sage, shimmer, verse, marin, cedar.",
+          "source": {"ref": "text-to-speech"}
+        },
+        {
+          "says": "voice: Supported built-in voices are alloy, ash, ballad, coral, echo, fable, onyx, nova, sage, shimmer, verse, marin, and cedar.",
+          "source": {"ref": "speech-methods-create"}
+        }
+      ],
+      "written": "Neither: no page says which governs. The 13 voices the list and the reference name are written, marked undecided, as the count of 11 names no voices.",
+      "undecided": true
+    }
+  ]
+}

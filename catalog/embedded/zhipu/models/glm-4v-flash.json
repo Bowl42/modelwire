@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-4v-flash",
+  "family": "glm-4v",
+  "display_name": "GLM-4V-Flash",
+  "description": "免费视觉模型: single-image understanding.",
+  "tasks": ["chat"],
+  "source": {"ref": "start-pricing"},
+  "sources": [{"ref": "start-concept-param"}, {"ref": "api-issues"}, {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}],
+  "dialects": ["openai.chat_completions", "zhipu.chat_async"],
+  "sites": [{"site": "cn"}],
+  "text": {
+    "max_output_tokens": 1024,
+    "default_output_tokens": 1024,
+    "sources": [{"ref": "start-concept-param"}, {"ref": "start-pricing"}],
+    "as_published": {"context_window": "4K"}
+  },
+  "modalities": {"input": ["text", "image"], "output": ["text"]},
+  "tools": {"function": false, "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]},
+  "conversation": {"system": true},
+  "delivery": {"streaming": true, "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]},
+  "request_fields": {"temperature": true, "top_p": true, "do_sample": true, "stop": true, "max_tokens": true},
+  "cache": {"available": false, "sources": [{"ref": "start-pricing"}]},
+  "constraints": [
+    {
+      "target": "request_fields.temperature",
+      "effect": "range",
+      "min": "0",
+      "max": "1",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "range",
+      "min": "0.01",
+      "max": "1",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+    }
+  ],
+  "image": {
+    "max_input_images": 1,
+    "max_input_size": "5 MB",
+    "input_forms": ["url"],
+    "input_formats": ["image/jpeg", "image/png"],
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "api-issues"}]
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "rules": [
+        {"meter": ["text_in", "image_in", "video_in"], "price": "0", "per": 1000000},
+        {"meter": "text_out", "price": "0", "per": 1000000},
+        {"meter": "cache_read", "unpriced": true, "per": 1000000},
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "缓存存储（元/百万 Tokens/小时）: 限时免费. The page does not show the standard price after the free period."
+        }
+      ]
+    }
+  ]
+}

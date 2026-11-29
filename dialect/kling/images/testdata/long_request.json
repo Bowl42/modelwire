@@ -1,0 +1,21 @@
+{
+  "contents": [
+    {
+      "type": "prompt",
+      "text": "Design a complete ecommerce product detail page as a long image for the coffee machine in @product, including the key visual, core selling points, and usage scenarios; use only the provided product facts and do not fabricate specifications"
+    },
+    {
+      "type": "refer_image",
+      "url": "https://p2-kling.klingai.com/kcdn/cdn-kcdn112452/Coffee_machine.png",
+      "id": "product"
+    }
+  ],
+  "settings": {
+    "skill": "ecommerce",
+    "length": "medium",
+    "resolution": "2k"
+  },
+  "options": {
+    "external_task_id": ""
+  }
+}

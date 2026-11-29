@@ -1,0 +1,39 @@
+{
+  "description": "A tool that limits an option it does not list.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "tools": {
+        "server": [
+          {
+            "name": "web_search",
+            "options": [
+              "search_types"
+            ],
+            "option_limits": {
+              "allowed_domains": {
+                "max_items": 20
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: tool web_search limits option allowed_domains, which is not one of its options"
+  ]
+}

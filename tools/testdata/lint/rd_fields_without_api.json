@@ -1,0 +1,27 @@
+{
+  "description": "A model listing dialects though its provider serves no API of its own.",
+  "files": {
+    "beta/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "beta",
+      "display_name": "Beta",
+      "url": "https://example.com/beta/",
+      "families": [{"key": "b", "display_name": "B"}]
+    },
+    "beta/sources.json": {
+      "$schema": "../../../schema/sources.schema.json",
+      "sources": {"docs": {"url": "https://example.com/beta", "verified_at": "2026-11-20T00:00:00Z"}}
+    },
+    "beta/models/b-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "b-1",
+      "family": "b",
+      "display_name": "b-1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["beta/models/b-1.json: dialects though beta serves no API of its own"]
+}

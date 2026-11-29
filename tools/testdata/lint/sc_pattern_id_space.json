@@ -1,0 +1,16 @@
+{
+  "description": "A model id with a space (the id pattern ^\\S{1,200}$).",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat 1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["model: /id must match pattern \"^\\S{1,200}$\""]
+}

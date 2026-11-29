@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "palmyra-x5",
+  "family": "palmyra-x",
+  "tasks": ["chat"],
+  "display_name": "Palmyra X5",
+  "description": "General-purpose model with a 1M token context window and adaptive reasoning",
+  "source": {"ref": "models"},
+  "sources": [{"ref": "long-context-palmyra-x5"}, {"ref": "changelog"}, {"ref": "chat-with-images"}],
+  "released_at": "2025-04-28",
+  "text": {"context_window": 1000000, "max_output_tokens": 8192},
+  "modalities": {"input": ["text", "image"], "output": ["text"], "sources": [{"ref": "chat-with-images"}]},
+  "tools": {"function": true, "sources": [{"ref": "tool-calling"}]},
+  "structured_output": {"formats": ["json_schema"], "sources": [{"ref": "structured-output"}]}
+}

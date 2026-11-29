@@ -1,0 +1,20 @@
+{
+  "start_time": "1781193600000",
+  "end_time": "1781516352968",
+  "cursor": "",
+  "limit": 500,
+  "filters": [
+    {
+      "key": "status",
+      "values": [
+        "succeeded"
+      ]
+    },
+    {
+      "key": "product_type",
+      "values": [
+        "video"
+      ]
+    }
+  ]
+}

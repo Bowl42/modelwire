@@ -1,0 +1,149 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "openai", "id": "gpt-6.1-sol"},
+  "ids": [
+    {"id": "openai.gpt-6.1-sol", "inference_geo": "in_region", "endpoints": ["mantle_openai"], "regions": ["us-east-1"]},
+    {
+      "id": "us.openai.gpt-6.1-sol",
+      "inference_geo": "us",
+      "endpoints": ["runtime_openai", "runtime"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1"]
+    },
+    {
+      "id": "global.openai.gpt-6.1-sol",
+      "inference_geo": "global",
+      "endpoints": ["runtime_openai", "runtime"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "af-south-1", "sa-east-1"]
+    }
+  ],
+  "source": {"ref": "model-card-openai-gpt-6-1-sol.html"},
+  "sources": [{"ref": "prompt-caching.html"}, {"ref": "models-region-compatibility.html"}],
+  "lifecycle": "stable",
+  "released_at": "2026-09-29",
+  "dialects": ["openai.chat_completions", "openai.responses", "bedrock.converse"],
+  "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "af-south-1", "sa-east-1"],
+  "inference_geos": {
+    "values": ["in_region", "us", "global"],
+    "source": {"ref": "model-card-openai-gpt-6-1-sol.html"},
+    "note": "Chosen by the model id: the bare id runs in us-east-1 on bedrock-mantle, us. in the US geography, global. in any supported commercial Region. The card gives the bedrock-runtime availability only as 'US geographic and global inference'; the source Regions of the global. profile are from the Regional availability page."
+  },
+  "modes": [
+    {
+      "name": "ultrafast",
+      "select": [{"fields": {"service_tier": "ultrafast"}}],
+      "note": "A premium speed tier; the card states service_tier ultrafast for the Responses API. Routes: bedrock-mantle in us-east-1 with openai.gpt-6.1-sol, or bedrock-runtime with the us. or global. profile.",
+      "sources": [{"ref": "model-card-openai-gpt-6-1-sol.html"}]
+    }
+  ],
+  "modalities": {"input": ["image", "text"], "output": ["text"]},
+  "text": {"context_window": 1000000, "max_output_tokens": 131072},
+  "tools": {"server": []},
+  "structured_output": {
+    "formats": ["json_schema"],
+    "schema_limits": {"optional_fields": false, "additional_properties": "false_only", "root_object_only": true}
+  },
+  "watermark": {"available": false},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1024,
+    "lifetimes": [{"name": "30m", "min": "PT30M", "default": true}],
+    "sources": [{"ref": "prompt-caching.html"}],
+    "note": "prompt_cache_options.mode implicit (the default: an automatic breakpoint on the latest message, plus any explicit ones) or explicit (only prompt_cache_breakpoint marks); prompt_cache_options.ttl 30m is the only value and a 30-minute minimum. Each request can create up to four cache writes. Explicit breakpoints are taken on Responses, Chat Completions and InvokeModel, not on Converse."
+  },
+  "delivery": {"streaming": true},
+  "token_count_api": false,
+  "constraints": [
+    {
+      "target": "cache.modes.breakpoints",
+      "effect": "unavailable",
+      "when": [{"attr": "dialect", "op": "is", "string": "bedrock.converse"}],
+      "note": "Converse supports implicit caching only; the native cachePoint field is not supported for explicit caching with this model."
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "bedrock.converse",
+      "pdf": {"available": false},
+      "note": "Converse accepts text and image content blocks in user messages; document blocks are rejected (ValidationException), and so are image blocks inside a toolResult.",
+      "tools": {"result_images": false},
+      "constraints": [
+        {
+          "target": "request_fields.additionalModelRequestFields.text.format.strict",
+          "effect": "required",
+          "value": true,
+          "when": [{"attr": "request", "op": "has", "string": "json_schema_output"}],
+          "note": "For JSON Schema output with Converse, in addition to the schema in outputConfig."
+        }
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "model-card-openai-gpt-6-1-sol.html"},
+      "note": "Standard and Ultrafast tiers, as the card's tables state them for the commercial Regions: Regional (bedrock-mantle in US East (N. Virginia)) and US CRIS (bedrock-runtime), and Global CRIS (bedrock-runtime), short and long context (long-context rates apply to the full request when input exceeds 272,000 tokens). Ultrafast costs six times as much as Standard (the card's cells are copied). Priority and Flex are not supported.",
+      "tables": [
+        {
+          "keys": ["inference_geo"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000},
+            {"meter": "cache_write_30m", "per": 1000000},
+            {"meter": "cache_read", "per": 1000000},
+            {"meter": "text_out", "per": 1000000}
+          ],
+          "rows": [
+            {"inference_geo": ["in_region", "us"], "cells": ["2.20", "2.75", "0.11", "11.00"]},
+            {"inference_geo": "global", "cells": ["2.00", "2.50", "0.10", "10.00"]}
+          ]
+        },
+        {
+          "when": [{"attr": "input_tokens", "number": "272000", "op": ">"}],
+          "keys": ["inference_geo"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000},
+            {"meter": "cache_write_30m", "per": 1000000},
+            {"meter": "cache_read", "per": 1000000},
+            {"meter": "text_out", "per": 1000000}
+          ],
+          "rows": [
+            {"inference_geo": ["in_region", "us"], "cells": ["4.40", "5.50", "0.22", "16.50"]},
+            {"inference_geo": "global", "cells": ["4.00", "5.00", "0.20", "15.00"]}
+          ]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "ultrafast"}],
+          "keys": ["inference_geo"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000},
+            {"meter": "cache_write_30m", "per": 1000000},
+            {"meter": "cache_read", "per": 1000000},
+            {"meter": "text_out", "per": 1000000}
+          ],
+          "rows": [
+            {"inference_geo": ["in_region", "us"], "cells": ["13.20", "16.50", "0.66", "66.00"]},
+            {"inference_geo": "global", "cells": ["12.00", "15.00", "0.60", "60.00"]}
+          ]
+        },
+        {
+          "when": [
+            {"attr": "input_tokens", "number": "272000", "op": ">"},
+            {"attr": "mode", "op": "is", "string": "ultrafast"}
+          ],
+          "keys": ["inference_geo"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000},
+            {"meter": "cache_write_30m", "per": 1000000},
+            {"meter": "cache_read", "per": 1000000},
+            {"meter": "text_out", "per": 1000000}
+          ],
+          "rows": [
+            {"inference_geo": ["in_region", "us"], "cells": ["26.40", "33.00", "1.32", "99.00"]},
+            {"inference_geo": "global", "cells": ["24.00", "30.00", "1.20", "90.00"]}
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "Offered and billed through AWS Marketplace; charges appear under the model provider. The card marks InvokeModel (bedrock-runtime /model/{modelId}/invoke) as supported and implies Chat Completions-shaped bodies (the same response_format fields as Chat Completions; prompt_cache_breakpoint on a text content part), but Amazon documents the InvokeModel request and response format for the open-weight gpt-oss models only, so no dialect is written for it. bedrock-mantle serves the model under /openai/v1. Count tokens is not supported on either endpoint. bedrock-runtime has no in-Region inference for this model. Lifecycle: OpenAI first-party lifecycle and end-of-life terms, with at least 6 months of deprecation notice for generally available models unless safety or compliance concerns require a faster timeline; model EOL date not announced; no Bedrock minimum-availability date. The output-token burndown rate is 10: each output token consumes 10 tokens of quota."
+}

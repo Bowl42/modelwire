@@ -1,0 +1,42 @@
+{
+  "contents": [{
+    "role": "user",
+    "parts": [
+      {
+        "text": "How's it going today Jane?",
+        "speech_metadata": {
+          "speaker": "Joe",
+          "style": "cheerful and friendly"
+        }
+      },
+      {
+        "text": "Not too bad, how about you? Ready to test these new voices?",
+        "speech_metadata": {
+          "speaker": "Jane",
+          "style": "calm and relaxed"
+        }
+      }
+    ]
+  }],
+  "generationConfig": {
+    "responseModalities": ["AUDIO"],
+    "speechConfig": {
+      "multiSpeakerVoiceConfig": {
+        "speakerVoiceConfigs": [
+          {
+            "speaker": "Joe",
+            "voiceConfig": {
+              "prebuiltVoiceConfig": { "voiceName": "Puck" }
+            }
+          },
+          {
+            "speaker": "Jane",
+            "voiceConfig": {
+              "prebuiltVoiceConfig": { "voiceName": "Kore" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

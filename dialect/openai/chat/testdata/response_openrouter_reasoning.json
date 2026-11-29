@@ -1,0 +1,27 @@
+{
+  "choices": [
+    {
+      "message": {
+        "role": "assistant",
+        "content": "Based on my analysis, I recommend the following approach...",
+        "reasoning_details": [
+          {
+            "type": "reasoning.summary",
+            "summary": "Analyzed the problem by breaking it into components",
+            "id": "reasoning-summary-1",
+            "format": "anthropic-claude-v1",
+            "index": 0
+          },
+          {
+            "type": "reasoning.text",
+            "text": "Let me work through this systematically:\n1. First consideration...\n2. Second consideration...",
+            "signature": null,
+            "id": "reasoning-text-1",
+            "format": "anthropic-claude-v1",
+            "index": 1
+          }
+        ]
+      }
+    }
+  ]
+}

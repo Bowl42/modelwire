@@ -1,0 +1,16 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "file-api-0a1b2c3d4e5f60718293a4b5c6d7e8f9",
+      "object": "file",
+      "bytes": 102400,
+      "created_at": 1700000000,
+      "filename": "image.jpg",
+      "purpose": "user_data"
+    }
+  ],
+  "first_id": "file-api-0a1b2c3d4e5f60718293a4b5c6d7e8f9",
+  "last_id": "file-api-0a1b2c3d4e5f60718293a4b5c6d7e8f9",
+  "has_more": true
+}

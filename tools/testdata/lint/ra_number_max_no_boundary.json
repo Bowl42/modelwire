@@ -1,0 +1,52 @@
+{
+  "description": "number_max on a condition with no unstated boundary.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {
+              "meter": "text_in",
+              "price": "1",
+              "per": 1000000
+            },
+            {
+              "meter": "text_in",
+              "price": "2",
+              "per": 1000000,
+              "when": [
+                {
+                  "attr": "input_tokens",
+                  "op": ">",
+                  "number": "1000",
+                  "number_max": "2000"
+                }
+              ]
+            }
+          ],
+          "source": {
+            "ref": "docs"
+          }
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: number_max needs an unstated boundary and a value above number"
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "marengo2.7",
+  "family": "marengo",
+  "tasks": ["embedding"],
+  "display_name": "Marengo 2.7",
+  "description": "A multimodal video embedding model powered by a multi-vector embedding architecture: separate vectors capture visual appearance, motion, OCR text and speech.",
+  "source": {"ref": "introducing-marengo-2-7"},
+  "sources": [
+    {"ref": "2024-12-2"},
+    {"ref": "readme.md"},
+    {"ref": "amazon-bedrock-create-embeddings"},
+    {"ref": "2026-3-30"},
+    {"ref": "api-create-embeddings-v2"}
+  ],
+  "sites": [],
+  "modalities": {"input": ["video", "audio", "image", "text"], "sources": [{"ref": "amazon-bedrock-create-embeddings"}]},
+  "conflicts": [
+    {
+      "about": "released_at",
+      "statements": [
+        {
+          "says": "Release note of December 2, 2024: \"Introducing Marengo 2.7 and API v1.3\".",
+          "source": {"ref": "2024-12-2"}
+        },
+        {
+          "says": "The announcement \"Twelve Labs is releasing Marengo 2.7\" is dated Dec 4, 2024.",
+          "source": {"ref": "introducing-marengo-2-7"}
+        }
+      ],
+      "written": "Neither: no page says which date is the release; released_at is left out."
+    }
+  ],
+  "note": "The id is the SDK's model_name \"marengo2.7\". TwelveLabs' own API no longer serves it: \"On March 30th, 2026 (7PM PT), Marengo 2.7 has been sunset\" (no new indexing, search or embedding retrieval); the Embed API v2 takes model_name marengo3.0 and marengo3.5 only. On Amazon Bedrock the model id is twelvelabs.marengo-embed-2-7-v1:0 (TwelveLabs' Amazon Bedrock page). Output: 1024-dimensional embeddings; text up to 77 tokens."
+}

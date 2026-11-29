@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "minimax", "id": "MiniMax-H3"},
+  "operator": "minimax",
+  "ids": [{"id": "MiniMax/MiniMax-H3"}],
+  "dialects": ["dashscope.video_synthesis"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "video": {"output_modes": [{"input_type": "text", "resolution": "2K"}, {"input_type": "text", "resolution": "768P"}]},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": ["video_in_seconds", "video_out_seconds"],
+              "per": "PT1S",
+              "label": "输入和输出视频单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "2K"}]
+            },
+            {
+              "meter": ["video_in_seconds", "video_out_seconds"],
+              "per": "PT1S",
+              "label": "输入和输出视频单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "768P"}]
+            },
+            {"meter": "text_in", "per": 1000000, "label": "输入价格"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.80", "0.50", "5"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "zh-model-studio-model-pricing"}
+}

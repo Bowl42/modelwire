@@ -1,0 +1,58 @@
+{
+  "description": "Two text_in rules with one condition each that can both hold, at different prices, and no rule on both.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {
+              "meter": "text_in",
+              "price": "1",
+              "per": 1000000,
+              "when": [
+                {
+                  "attr": "input_tokens",
+                  "op": ">",
+                  "number": "1000"
+                }
+              ]
+            },
+            {
+              "meter": "text_in",
+              "price": "3",
+              "per": 1000000,
+              "when": [
+                {
+                  "attr": "output_tokens",
+                  "op": ">",
+                  "number": "1000"
+                }
+              ]
+            }
+          ],
+          "source": {
+            "ref": "docs"
+          }
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: text_in has two rules that can both apply"
+  ]
+}

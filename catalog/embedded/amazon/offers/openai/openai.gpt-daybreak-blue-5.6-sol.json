@@ -1,0 +1,211 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "openai", "id": "gpt-5.6-sol"},
+  "ids": [
+    {
+      "id": "openai.gpt-daybreak-blue-5.6-sol",
+      "inference_geo": "in_region",
+      "endpoints": ["mantle_openai"],
+      "regions": ["us-east-2"]
+    },
+    {
+      "id": "us.openai.gpt-daybreak-blue-5.6-sol",
+      "inference_geo": "us",
+      "endpoints": ["runtime_openai", "runtime"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1"],
+      "undecided": true
+    },
+    {
+      "id": "global.openai.gpt-daybreak-blue-5.6-sol",
+      "inference_geo": "global",
+      "endpoints": ["runtime_openai", "runtime"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "af-south-1", "sa-east-1"],
+      "undecided": true
+    }
+  ],
+  "display_name": "Daybreak Blue: GPT-5.6 Sol",
+  "source": {"ref": "model-card-openai-gpt-daybreak-blue-56-sol.html"},
+  "sources": [
+    {"ref": "prompt-caching.html"},
+    {"ref": "models-region-compatibility.html"},
+    {"ref": "cybersecurity"},
+    {"ref": "daybreak"}
+  ],
+  "access": "restricted",
+  "access_conditions": [
+    {
+      "kind": "approval_required",
+      "note": "Access to this model is limited to eligible customers (verified defenders conducting authorized cybersecurity work).",
+      "source": {"ref": "model-card-openai-gpt-daybreak-blue-56-sol.html"}
+    }
+  ],
+  "lifecycle": "stable",
+  "released_at": "2026-08-12",
+  "dates": {"retires_not_before": "2027-08-12"},
+  "sites": [
+    {
+      "site": "bedrock",
+      "endpoints": ["runtime", "runtime_openai"],
+      "structured_output": {
+        "formats": ["json_schema"],
+        "schema_limits": {"optional_fields": false, "additional_properties": "false_only", "root_object_only": true}
+      },
+      "constraints": [
+        {
+          "target": "structured_output.formats.json_schema",
+          "effect": "unavailable",
+          "when": [{"attr": "request", "op": "has", "string": "stream"}],
+          "note": "The card's JSON Schema output on bedrock-runtime applies to non-streaming calls."
+        }
+      ],
+      "note": "The card's JSON Schema output (Chat Completions, Responses, Converse) is for bedrock-runtime; its bedrock-mantle list does not mention structured outputs."
+    }
+  ],
+  "dialects": ["openai.chat_completions", "openai.responses", "bedrock.converse"],
+  "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "af-south-1", "sa-east-1"],
+  "inference_geos": {
+    "values": ["in_region", "us", "global"],
+    "source": {"ref": "model-card-openai-gpt-daybreak-blue-56-sol.html"},
+    "note": "Chosen by the model id: the bare id runs on bedrock-mantle in the Region the request is sent to; on bedrock-runtime the us. profile routes within its geography, global. to any supported commercial Region."
+  },
+  "modalities": {"input": ["image", "text"], "output": ["text"]},
+  "text": {"context_window": 1050000},
+  "watermark": {"available": false},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1024,
+    "lifetimes": [{"name": "30m", "min": "PT30M", "default": true}],
+    "sources": [{"ref": "prompt-caching.html"}],
+    "note": "prompt_cache_options.mode implicit (the default: an automatic breakpoint on the latest message, plus any explicit ones) or explicit (only prompt_cache_breakpoint marks); prompt_cache_options.ttl 30m is the only value and a 30-minute minimum. Each request can create up to four cache writes. Explicit breakpoints are taken on the Responses API only, as the card states it."
+  },
+  "delivery": {"streaming": true},
+  "constraints": [
+    {
+      "target": "cache.modes.breakpoints",
+      "effect": "unavailable",
+      "when": [{"attr": "dialect", "op": "is_not", "string": "openai.responses"}],
+      "note": "Explicit prompt caching is supported on the Responses API only, on both endpoints."
+    },
+    {
+      "target": "cache",
+      "effect": "unavailable",
+      "when": [
+        {"attr": "endpoint", "op": "is", "string": "mantle_openai"},
+        {"attr": "dialect", "op": "is", "string": "openai.chat_completions"}
+      ],
+      "note": "On bedrock-mantle prompt caching (implicit and explicit) is supported on the Responses API only."
+    },
+    {
+      "target": "tools.server",
+      "effect": "unavailable",
+      "when": [{"attr": "endpoint", "op": "in", "strings": ["runtime", "runtime_openai"]}],
+      "note": "The card's bedrock-runtime list: no server-side tool use. Its bedrock-mantle list offers server-side tool calling without naming the tools."
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "bedrock.converse",
+      "pdf": {"available": false},
+      "note": "Converse accepts text and image content blocks in user messages; document blocks are rejected (ValidationException), and so are image blocks inside a toolResult.",
+      "tools": {"result_images": false},
+      "constraints": [
+        {
+          "target": "request_fields.additionalModelRequestFields.text.format.strict",
+          "effect": "required",
+          "value": true,
+          "when": [{"attr": "request", "op": "has", "string": "json_schema_output"}],
+          "note": "For JSON Schema output with Converse, in addition to the schema in outputConfig."
+        }
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "model-card-openai-gpt-daybreak-blue-56-sol.html"},
+      "note": "Standard tier, as the card's tables state them: In-Region in the commercial Regions, short and long context (long context: more than 272K input tokens); commercial In-Region prices include a 10% fee over OpenAI rates. The card prices no US or global cross-Region inference (us. and global. profiles), so those are unpriced. Priority and Flex are not supported.",
+      "rules": [
+        {
+          "meter": "text_in",
+          "price": "4.40",
+          "per": 1000000,
+          "when": [{"attr": "inference_geo", "op": "is", "string": "in_region"}]
+        },
+        {
+          "meter": "cache_write_30m",
+          "price": "5.50",
+          "per": 1000000,
+          "when": [{"attr": "inference_geo", "op": "is", "string": "in_region"}]
+        },
+        {
+          "meter": "cache_read",
+          "price": "0.44",
+          "per": 1000000,
+          "when": [{"attr": "inference_geo", "op": "is", "string": "in_region"}]
+        },
+        {
+          "meter": "text_out",
+          "price": "22.00",
+          "per": 1000000,
+          "when": [{"attr": "inference_geo", "op": "is", "string": "in_region"}]
+        },
+        {
+          "meter": "text_in",
+          "price": "8.80",
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is", "string": "in_region"},
+            {"attr": "input_tokens", "op": ">", "number": "272000"}
+          ]
+        },
+        {
+          "meter": "cache_write_30m",
+          "price": "11.00",
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is", "string": "in_region"},
+            {"attr": "input_tokens", "op": ">", "number": "272000"}
+          ]
+        },
+        {
+          "meter": "cache_read",
+          "price": "0.88",
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is", "string": "in_region"},
+            {"attr": "input_tokens", "op": ">", "number": "272000"}
+          ]
+        },
+        {
+          "meter": "text_out",
+          "price": "33.00",
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is", "string": "in_region"},
+            {"attr": "input_tokens", "op": ">", "number": "272000"}
+          ]
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "ids",
+      "detail": "Whether us.openai.gpt-daybreak-blue-5.6-sol and global.openai.gpt-daybreak-blue-5.6-sol (Geo and Global on bedrock-runtime) are served at all.",
+      "undecided": true,
+      "statements": [
+        {
+          "says": "The Regional availability table(s) list Geo on bedrock-runtime: us-east-1, us-east-2, us-west-1, us-west-2, ca-central-1, ca-west-1; Global on bedrock-runtime: us-east-1, us-east-2, us-west-1, us-west-2, ca-central-1, ca-west-1, eu-central-1, eu-central-2, eu-north-1, eu-south-1, eu-south-2, eu-west-1, eu-west-2, eu-west-3, ap-east-2, ap-northeast-1, ap-northeast-2, ap-northeast-3, ap-south-1, ap-south-2, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-southeast-4, ap-southeast-5, ap-southeast-6, ap-southeast-7, il-central-1, me-central-1, me-south-1, af-south-1, sa-east-1.",
+          "source": {"ref": "model-card-openai-gpt-daybreak-blue-56-sol.html"}
+        },
+        {
+          "says": "Lists Geo (bedrock-runtime): none; Global (bedrock-runtime): none.",
+          "source": {"ref": "models-region-compatibility.html"}
+        }
+      ],
+      "written": "Neither: the card lists Geo and Global source Regions on bedrock-runtime, while the Regional availability page marks Geo and Global not supported in every Region it lists; us.openai.gpt-daybreak-blue-5.6-sol and global.openai.gpt-daybreak-blue-5.6-sol are kept with the card's source Regions and marked undecided."
+    }
+  ],
+  "note": "OpenAI does not name a model Daybreak Blue: on OpenAI's API, Daybreak Blue is a reviewed access program (Trusted Access for Cyber), approved per person or service, organization and project, model and product surface, and selected with access_programs.cyber; the model served here is gpt-5.6-sol. Bedrock packages it as a model of its own, id openai.gpt-daybreak-blue-5.6-sol, \"a specialized OpenAI model for verified defenders conducting advanced, authorized cybersecurity work\" for vulnerability discovery, detection engineering and incident response; OpenAI's Daybreak guide does not list gpt-5.6-sol among the models Daybreak Blue applies to on its own API. Offered and billed through AWS Marketplace; charges appear under the model provider. bedrock-mantle serves the model under /openai/v1 with server-side tool calling. Count tokens is not supported on bedrock-runtime. On bedrock-runtime requests must name a cross-Region inference profile; in-Region inference is on bedrock-mantle only. On bedrock-runtime each output token consumes 10 tokens of the tokens-per-minute quota."
+}

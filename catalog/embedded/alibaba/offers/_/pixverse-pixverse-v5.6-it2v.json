@@ -1,0 +1,102 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "ids": [{"id": "pixverse/pixverse-v5.6-it2v"}],
+  "display_name": "pixverse/pixverse-v5.6-it2v",
+  "dialects": ["dashscope.video_synthesis"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "parameters": [
+    {
+      "name": "audio",
+      "values": ["true", "false"],
+      "in": "body",
+      "priced": true,
+      "note": "Whether the video has audio (audio=true) or is silent (audio=false)."
+    }
+  ],
+  "video": {
+    "output_modes": [
+      {"input_type": "text", "resolution": "1080P"},
+      {"input_type": "text", "resolution": "360P"},
+      {"input_type": "text", "resolution": "540P"},
+      {"input_type": "text", "resolution": "720P"}
+    ]
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "输出单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "360P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "输出单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "540P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "输出单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "输出单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "输出单价",
+              "when": [
+                {"attr": "output_resolution", "op": "is", "string": "360P"},
+                {"attr": "parameters.audio", "op": "is", "string": "false"}
+              ]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "输出单价",
+              "when": [
+                {"attr": "output_resolution", "op": "is", "string": "540P"},
+                {"attr": "parameters.audio", "op": "is", "string": "false"}
+              ]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "输出单价",
+              "when": [
+                {"attr": "output_resolution", "op": "is", "string": "720P"},
+                {"attr": "parameters.audio", "op": "is", "string": "false"}
+              ]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "输出单价",
+              "when": [
+                {"attr": "output_resolution", "op": "is", "string": "1080P"},
+                {"attr": "parameters.audio", "op": "is", "string": "false"}
+              ]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.47", "0.47", "0.53", "0.7", "0.21", "0.21", "0.27", "0.44"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "zh-model-studio-model-pricing"}
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "embedding-2",
+  "family": "glm-embedding",
+  "display_name": "Embedding-2",
+  "description": "智谱第二代文本向量化模型: 1024-dimensional text vectors for semantic similarity and search; Chinese, English and other languages.",
+  "tasks": ["embedding"],
+  "source": {"ref": "embedding-2"},
+  "sources": [{"ref": "e6-96-87-e6-9c-ac-e5-b5-8c-e5-85-a5"}, {"ref": "start-pricing"}, {"ref": "batch"}],
+  "dialects": ["openai.embeddings"],
+  "sites": [{"site": "cn"}],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "batches"}],
+      "requires": ["real_name_verified"],
+      "result_retention": "P30D",
+      "cancel_after": "P7D",
+      "note": "Batch 队列限制 table: 200万次; 向量模型（Embedding-2、Embedding-3）Batch 文件请求数量限制为不超过 10000 次. The batch guide's Embedding 向量化示例 uses url /v4/embeddings; the batch create API reference names only /v4/chat/completions.",
+      "sources": [{"ref": "batch"}, {"ref": "e5-88-9b-e5-bb-ba-e6-89-b9-e5-a4-84-e7-90-86-e4-bb-bb-e5-8a-a1"}]
+    }
+  ],
+  "modalities": {"input": ["text"]},
+  "text": {"as_published": {"context_window": "8K"}, "sources": [{"ref": "embedding-2"}, {"ref": "start-pricing"}]},
+  "embedding": {
+    "dimensions": {"values": [1024], "default": 1024, "note": "Embedding-2 固定 1024."},
+    "vector_types": ["float"],
+    "max_input_tokens": 512,
+    "note": "input: a string or an array of strings; embedding-2 的单条请求最多支持 512 个Tokens，数组总长度不得超过8K. usage reports prompt_tokens, completion_tokens and total_tokens.",
+    "sources": [{"ref": "e6-96-87-e6-9c-ac-e5-b5-8c-e5-85-a5"}, {"ref": "embedding-2"}],
+    "as_published": {"max_total_tokens": "8K"}
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [{"meter": "text_in", "per": 1000000, "label": "单价（元/百万 Tokens） / Batch API 定价（元/百万 Tokens）"}],
+          "rows": [
+            {"mode": {"op": "is_not", "string": "batch"}, "cells": ["0.5"]},
+            {"mode": "batch", "cells": ["0.25"]}
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "stable-image/edit/inpaint",
+  "family": "stable-image",
+  "tasks": ["image_edit"],
+  "display_name": "Inpaint",
+  "description": "Intelligently modify images by filling in or replacing specified areas with new content based on the content of a \"mask\" image.",
+  "source": {"ref": "inpaint"},
+  "sources": [{"ref": "pricing"}],
+  "modalities": {"input": ["image", "text"], "output": ["image"]},
+  "image": {
+    "max_prompt_characters": 10000,
+    "input_formats": ["image/jpeg", "image/png", "image/webp"],
+    "input_pixels": {"max": "9437184"},
+    "max_request_size": "10 MiB",
+    "edit_mask": true,
+    "outputs": [{"resolution": "4MP", "formats": ["jpeg", "png", "webp"]}]
+  }
+}

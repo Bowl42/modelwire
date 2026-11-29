@@ -1,0 +1,17 @@
+{
+  "description": "A video output mode that follows the input's duration and still states seconds (if follows_input contains duration).",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "video": {"output_modes": [{"input_type": "video", "follows_input": ["duration"], "seconds": [5]}]},
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["model: /video/output_modes/* must NOT be valid", "model: /video/output_modes/* must match \"then\" schema"]
+}

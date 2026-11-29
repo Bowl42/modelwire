@@ -1,0 +1,134 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3.5-omni-flash-2026-03-15",
+  "family": "qwen3.5-omni",
+  "display_name": "qwen3.5-omni-flash-2026-03-15",
+  "tasks": ["chat"],
+  "description": "Qwen 3.5-Omni is a Qwen multimodal large model, supporting text, image, audio, and audio-visual understanding and interaction. As a comprehensive evolution of Qwen 3-Omni, it supports over 10 hours of audio understanding and over 400 seconds of 720P (1 FPS) audio-visual understanding and dialogue. It further expands the language range, supporting audio input in 60+ languages and speech output in 30+ languages. It also possesses powerful structured audio-visual understanding capabilities and is widely used in text creation, voice assistants, multimedia analysis, and other scenarios, providing a natural and fluent multimodal understanding and interactive experience.This version is a snapshot from March 15, 2026.",
+  "source": {"ref": "en-model-studio-qwen3-5-omni-flash"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-5-omni-flash"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "qwen-api-via-openai-chat-completions"}
+  ],
+  "versioning": "snapshot",
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["text", "image", "video", "audio"], "output": ["text", "audio"]},
+  "tools": {"function": true, "server": [{"name": "web_search", "types": ["web_search"]}]},
+  "request_fields": {"stream_options.include_usage": true},
+  "structured_output": {"available": false},
+  "cache": {"available": false},
+  "text": {"context_window": 262144, "max_input_tokens": 196608, "max_output_tokens": 65536},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "audio_in", "per": 1000000, "label": "输入：音频"},
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "输出：文本+音频（输出的文本不计费）",
+              "when": [{"attr": "output_modalities", "op": "has", "string": "audio"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出：文本+音频（输出的文本不计费） (text not billed)",
+              "when": [{"attr": "output_modalities", "op": "has", "string": "audio"}]
+            },
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "输入：文本/图片/视频"},
+            {"meter": "text_out", "per": 1000000, "label": "输出：文本"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["18", "72", "0", "2.2", "13.3"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "audio_in", "per": 1000000, "label": "输入：音频"},
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "输出：文本+音频（输出的文本不计费）",
+              "when": [{"attr": "output_modalities", "op": "has", "string": "audio"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出：文本+音频（输出的文本不计费） (text not billed)",
+              "when": [{"attr": "output_modalities", "op": "has", "string": "audio"}]
+            },
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "输入：文本/图片/视频"},
+            {"meter": "text_out", "per": 1000000, "label": "输出：文本"}
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["22.48", "89.18", "0", "3", "16.49"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen3-5-omni-flash"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "audio_in", "per": 1000000, "label": "Input: Audio"},
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "Output: Text&Audio (Output text is not charged)",
+              "when": [{"attr": "output_modalities", "op": "has", "string": "audio"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output: Text&Audio (Output text is not charged) (text not billed)",
+              "when": [{"attr": "output_modalities", "op": "has", "string": "audio"}]
+            },
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "input:Text/Image/Video"},
+            {"meter": "text_out", "per": 1000000, "label": "Output: Text"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["2.48", "9.9", "0", "0.3", "1.83"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "audio_in", "per": 1000000, "label": "Input: Audio"},
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "Output: Text&Audio (Output text is not charged)",
+              "when": [{"attr": "output_modalities", "op": "has", "string": "audio"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output: Text&Audio (Output text is not charged) (text not billed)",
+              "when": [{"attr": "output_modalities", "op": "has", "string": "audio"}]
+            },
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "input:Text/Image/Video"},
+            {"meter": "text_out", "per": 1000000, "label": "Output: Text"}
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["3", "11.9", "0", "0.4", "2.2"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen3-5-omni-flash"}
+    }
+  ]
+}

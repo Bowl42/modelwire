@@ -1,0 +1,19 @@
+{
+  "description": "A transcription keyword extra weight stated twice.",
+  "files": {
+    "acme/models/stt-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "stt-1",
+      "family": "f",
+      "display_name": "stt-1",
+      "tasks": ["speech_to_text"],
+      "dialects": ["test.transcriptions"],
+      "transcription": {
+        "keywords": {"weights": {"min": "1", "max": "10"}, "extra_weights": [{"value": "50"}, {"value": "50"}]}
+      },
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["stt-1.json: keyword extra weight 50 twice"]
+}

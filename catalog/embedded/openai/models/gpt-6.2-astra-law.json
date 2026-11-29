@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gpt-6.2-astra-law",
+  "family": "gpt-6.2",
+  "display_name": "GPT-6.2 Astra for Law",
+  "source": {"ref": "pricing"},
+  "sources": [{"ref": "responses-methods-create"}],
+  "dialects": ["openai.responses"],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {"meter": "text_in", "price": "8.00", "per": 1000000},
+        {"meter": "text_out", "price": "40.00", "per": 1000000},
+        {"meter": "cache_read", "price": "0.40", "per": 1000000},
+        {"meter": "cache_write_30m", "price": "10.00", "per": 1000000},
+        {"meter": "cache_write_12h", "price": "20.00", "per": 1000000},
+        {
+          "meter": "text_in",
+          "price": "16.00",
+          "per": 1000000,
+          "when": [{"attr": "input_tokens", "op": ">", "number": "272000"}]
+        },
+        {
+          "meter": "text_out",
+          "price": "60.00",
+          "per": 1000000,
+          "when": [{"attr": "input_tokens", "op": ">", "number": "272000"}]
+        },
+        {
+          "meter": "cache_read",
+          "price": "0.80",
+          "per": 1000000,
+          "when": [{"attr": "input_tokens", "op": ">", "number": "272000"}]
+        },
+        {
+          "meter": "cache_write_30m",
+          "price": "20.00",
+          "per": 1000000,
+          "when": [{"attr": "input_tokens", "op": ">", "number": "272000"}]
+        },
+        {
+          "meter": "cache_write_12h",
+          "price": "40.00",
+          "per": 1000000,
+          "when": [{"attr": "input_tokens", "op": ">", "number": "272000"}]
+        }
+      ],
+      "source": {"ref": "pricing"},
+      "note": "Listed under Legal model configurations. Promotional pricing, available at least through 2026-12-31. Short context: up to 272K input tokens; long context: above."
+    }
+  ],
+  "note": "The Responses API reference lists the id among its models."
+}

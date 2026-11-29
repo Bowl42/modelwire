@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gpt-oss-safeguard-20b",
+  "family": "gpt-oss-safeguard",
+  "display_name": "gpt-oss-safeguard-20b",
+  "description": "Open-weight reasoning model trained for safety classification, to classify text content against customizable written policies; a fine-tuned version of gpt-oss-20b.",
+  "source": {"ref": "gpt-oss-safeguard-guide"},
+  "sources": [{"ref": "gpt-oss-safeguard"}, {"ref": "gpt-oss-safeguard-20b"}],
+  "open_weights": true,
+  "license": "Apache 2.0",
+  "parameter_count": {"total": "21B", "active": "3.6B"},
+  "sites": [],
+  "thinking": {
+    "levels": [
+      {"name": "low", "anchor": "low"},
+      {"name": "medium", "anchor": "medium", "default": true},
+      {"name": "high", "anchor": "high"}
+    ],
+    "note": "Set by reasoning_effort in the system message (low, medium or high), as the harmony response format places it.",
+    "source": {"ref": "gpt-oss-safeguard-guide"}
+  },
+  "note": "OpenAI's API does not serve it: the open weights run locally or on the developer's own infrastructure (Hugging Face Transformers, Ollama, LM Studio, vLLM), and only with the harmony response format the model was trained on. For lower latency, and local or specialized use cases; fits into GPUs with 16GB of VRAM. The cookbook says it gives reasonable output with policies of about 10,000 tokens, while early testing puts the optimal policy length at 400 to 600 tokens."
+}

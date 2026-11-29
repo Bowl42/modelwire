@@ -1,0 +1,7 @@
+{
+  "inputPrompt": "tell me about the video",
+  "mediaSource": {
+      "base64String": "AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDE="
+  },
+  "temperature": 0
+}

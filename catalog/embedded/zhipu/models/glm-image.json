@@ -1,0 +1,118 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-image",
+  "family": "glm-image",
+  "display_name": "GLM-Image",
+  "description": "旗舰图像生成模型: autoregressive plus diffusion decoder, trained on domestic chips; strong text rendering and knowledge-intensive images.",
+  "tasks": ["image_generation"],
+  "source": {"ref": "image-generation-glm-image"},
+  "sources": [
+    {"ref": "image-glm-image"},
+    {"ref": "e5-9b-be-e5-83-8f-e7-94-9f-e6-88-90"},
+    {"ref": "e5-9b-be-e5-83-8f-e7-94-9f-e6-88-90-e5-bc-82-e6-ad-a5"},
+    {"ref": "generate-image"},
+    {"ref": "start-pricing"},
+    {"ref": "overview-pricing"},
+    {"ref": "new-releases"},
+    {"ref": "new-released"}
+  ],
+  "released_at": "2026-01-14",
+  "dialects": ["zhipu.images"],
+  "sites": [
+    {"site": "cn"},
+    {
+      "site": "intl",
+      "parameters": [
+        {"name": "quality", "values": ["hd"], "default": "hd"},
+        {
+          "name": "size",
+          "input": "text",
+          "default": "1280x1280",
+          "note": "A recommended size or a custom WIDTHxHEIGHT."
+        }
+      ],
+      "unknown": ["watermark", "constraints", "image.output_size_rule.min_edge_px"],
+      "note": "The z.ai image API reference has no watermark field; the minimum edge is disputed (see conflicts).",
+      "sources": [{"ref": "generate-image"}]
+    }
+  ],
+  "modalities": {"input": ["text"], "output": ["image"]},
+  "image": {
+    "outputs": [
+      {"size": "1280x1280", "quality": "hd"},
+      {"size": "1568x1056", "quality": "hd"},
+      {"size": "1056x1568", "quality": "hd"},
+      {"size": "1472x1088", "quality": "hd"},
+      {"size": "1088x1472", "quality": "hd"},
+      {"size": "1728x960", "quality": "hd"},
+      {"size": "960x1728", "quality": "hd"}
+    ],
+    "output_size_rule": {"multiple_of_px": 32, "max_pixels": 4194304, "min_edge_px": 512, "max_edge_px": 2048},
+    "max_prompt_characters": 1000,
+    "note": "The output is an image URL to download. quality hd only (about 20 seconds).",
+    "sources": [
+      {"ref": "image-generation-glm-image"},
+      {"ref": "e5-9b-be-e5-83-8f-e7-94-9f-e6-88-90"},
+      {"ref": "generate-image"}
+    ]
+  },
+  "parameters": [
+    {"name": "quality", "values": ["hd"], "default": "hd"},
+    {"name": "size", "input": "text", "default": "1280x1280", "note": "A recommended size or a custom WIDTHxHEIGHT."},
+    {"name": "watermark_enabled", "values": ["true", "false"], "default": "true"}
+  ],
+  "watermark": {
+    "marks": [
+      {"name": "explicit", "default": true, "opt_out": "account"},
+      {"name": "implicit", "default": true, "opt_out": "account"}
+    ],
+    "note": "watermark_enabled true (default): an explicit AI watermark and an implicit digital watermark. false turns both off, only for customers who signed the disclaimer (个人中心-安全管理-去水印管理).",
+    "sources": [{"ref": "e5-9b-be-e5-83-8f-e7-94-9f-e6-88-90"}]
+  },
+  "constraints": [
+    {
+      "target": "parameters.watermark_enabled",
+      "effect": "not_value",
+      "value": "false",
+      "when": [{"attr": "account", "op": "lacks", "string": "watermark_removal_approved"}],
+      "note": "false is only for customers who signed the disclaimer.",
+      "sources": [{"ref": "e5-9b-be-e5-83-8f-e7-94-9f-e6-88-90"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "rules": [{"meter": "images_out", "price": "0.1", "per": 1}]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "source": {"ref": "overview-pricing"},
+      "rules": [{"meter": "images_out", "price": "0.015", "per": 1}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "image.output_size_rule.min_edge_px",
+      "detail": "The smallest width or height of a custom size.",
+      "statements": [
+        {"says": "自定义参数：长宽需在 512px-2048px 范围内，且长宽均需为32的整数倍.", "source": {"ref": "image-generation-glm-image"}},
+        {
+          "says": "Custom parameters: Both width and height must be within the range of 512px–2048px, and each must be a multiple of 32.",
+          "source": {"ref": "image-glm-image"}
+        },
+        {
+          "says": "Custom parameter: Both width and height must be between 1024px-2048px, and must be divisible by 32, and the maximum pixel count must not exceed 2^22px.",
+          "source": {"ref": "generate-image"}
+        },
+        {
+          "says": "自定义参数:长宽推荐设置在1024px-2048px范围内 (a recommended range).",
+          "source": {"ref": "e5-9b-be-e5-83-8f-e7-94-9f-e6-88-90"}
+        }
+      ],
+      "written": "Neither on z.ai, whose model page (512px-2048px) and API reference (must be between 1024px-2048px) disagree: the minimum is unknown there. On the China site the model page's 512 stands: its API reference gives 1024-2048 only as a recommended range."
+    }
+  ]
+}

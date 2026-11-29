@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "devstral-2512",
+  "family": "devstral",
+  "tasks": ["chat"],
+  "display_name": "Devstral 2",
+  "description": "Our frontier code agents model for solving software engineering tasks; excels at using tools to explore codebases, editing multiple files and power software engineering agents.",
+  "source": {"ref": "devstral-2-25-12.md"},
+  "sources": [
+    {"ref": "devstral-2-123b-instruct-2512"},
+    {"ref": "devstral-2-vibe-cli"},
+    {"ref": "changelogs.md"},
+    {"ref": "models.md"}
+  ],
+  "released_at": "2025-12-09",
+  "open_weights": true,
+  "license": "Modified MIT License",
+  "parameter_count": {"total": "123B"},
+  "text": {"context_window": 256000},
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": true},
+  "structured_output": {
+    "formats": ["json_object", "json_schema"],
+    "sources": [{"ref": "devstral-2-25-12.md"}, {"ref": "structured-output.md"}]
+  },
+  "note": "Open weights: Devstral-2-123B-Instruct-2512 (FP8), a 123B-parameter dense transformer."
+}

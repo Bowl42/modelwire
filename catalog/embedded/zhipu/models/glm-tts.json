@@ -1,0 +1,100 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-tts",
+  "family": "glm-tts",
+  "display_name": "GLM-TTS",
+  "description": "GLM-TTS 语音合成模型: a text2token LLM plus a token2wav diffusion model; predicts emotion and intonation from context; non-streaming and streaming synthesis.",
+  "tasks": ["text_to_speech"],
+  "source": {"ref": "glm-tts"},
+  "sources": [{"ref": "e6-96-87-e6-9c-ac-e8-bd-ac-e8-af-ad-e9-9f-b3"}, {"ref": "start-pricing"}, {"ref": "zai-llms"}],
+  "dialects": ["zhipu.audio_speech"],
+  "sites": [{"site": "cn"}],
+  "modalities": {"input": ["text"], "output": ["audio"]},
+  "audio": {
+    "voices": ["tongtong", "chuichui", "xiaochen", "jam", "kazi", "douji", "luodo"],
+    "default_voice": "tongtong",
+    "custom_voices": {
+      "from_recording": true,
+      "note": "voice 支持系统音色以及复刻音色两种类型: a voice id created by GLM-TTS-Clone (voice/clone) is used as voice.",
+      "source": {"ref": "e6-96-87-e6-9c-ac-e8-bd-ac-e8-af-ad-e9-9f-b3"}
+    },
+    "output_formats": [
+      {"value": "wav", "format": "wav"},
+      {
+        "value": "pcm",
+        "format": "pcm",
+        "note": "The streamed example's chunks carry return_sample_rate 24000; the 200 response says 采样率建议设置为24000."
+      }
+    ],
+    "sources": [{"ref": "e6-96-87-e6-9c-ac-e8-bd-ac-e8-af-ad-e9-9f-b3"}, {"ref": "glm-tts"}]
+  },
+  "speech": {
+    "max_input_characters": 1024,
+    "speed": {"min": "0.5", "max": "2", "default": "1.0"},
+    "stream_framings": ["events"],
+    "note": "stream true: 标准 Event Stream; each data event is a chat-completion-like chunk whose choices[].delta.content holds the audio encoded as encode_format says (base64 by default, or hex), and a last chunk with finish_reason stop. stream false: the audio file as the body (audio/wav).",
+    "sources": [{"ref": "e6-96-87-e6-9c-ac-e8-bd-ac-e8-af-ad-e9-9f-b3"}, {"ref": "glm-tts"}]
+  },
+  "parameters": [
+    {"name": "response_format", "values": ["wav", "pcm"], "default": "pcm", "note": "流式生成音频时，仅支持返回pcm格式的文件."},
+    {"name": "stream", "values": ["true", "false"], "default": "false"},
+    {"name": "encode_format", "values": ["base64", "hex"], "note": "仅流式返回时，决定返回的编码格式。默认返回对应音频文件格式的base64字符串."},
+    {"name": "volume", "min": "0", "max": "10", "default": "1.0", "note": "音量，默认1.0，取值范围(0, 10]: 0 itself is excluded."},
+    {"name": "watermark_enabled", "values": ["true", "false"], "default": "true"}
+  ],
+  "watermark": {
+    "marks": [
+      {"name": "explicit", "default": true, "opt_out": "account"},
+      {"name": "implicit", "default": true, "opt_out": "account"}
+    ],
+    "note": "watermark_enabled true (default): an explicit AI watermark and an implicit digital watermark. false turns both off, only for users who completed watermark removal (个人中心-安全管理-去水印管理).",
+    "sources": [{"ref": "e6-96-87-e6-9c-ac-e8-bd-ac-e8-af-ad-e9-9f-b3"}]
+  },
+  "constraints": [
+    {
+      "target": "parameters.response_format",
+      "effect": "not_value",
+      "value": "wav",
+      "when": [{"attr": "parameters.stream", "op": "is", "string": "true"}],
+      "note": "流式生成音频时，仅支持返回pcm格式的文件.",
+      "sources": [{"ref": "e6-96-87-e6-9c-ac-e8-bd-ac-e8-af-ad-e9-9f-b3"}]
+    },
+    {
+      "target": "parameters.watermark_enabled",
+      "effect": "not_value",
+      "value": "false",
+      "when": [{"attr": "account", "op": "lacks", "string": "watermark_removal_approved"}],
+      "note": "false: 关闭所有水印，仅对已完成去水印动作的用户生效.",
+      "sources": [{"ref": "e6-96-87-e6-9c-ac-e8-bd-ac-e8-af-ad-e9-9f-b3"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "rules": [
+        {
+          "meter": "text_in_characters",
+          "price": "2",
+          "per": 10000,
+          "note": "GLM-TTS: 2 元/万字符. The page does not say how characters are counted."
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "audio.voices",
+      "detail": "Whether the voice female is accepted.",
+      "statements": [
+        {
+          "says": "voice enum: tongtong, chuichui, xiaochen, jam, kazi, douji, luodo (系统音色), plus 复刻音色.",
+          "source": {"ref": "e6-96-87-e6-9c-ac-e8-bd-ac-e8-af-ad-e9-9f-b3"}
+        },
+        {"says": "Every cURL and Python example sends \"voice\": \"female\".", "source": {"ref": "glm-tts"}}
+      ],
+      "written": "Neither page says female is a voice name: voices lists the seven system voices both pages name (the model page's 可选音色 table lists the same seven); whether female is accepted is unknown."
+    }
+  ]
+}

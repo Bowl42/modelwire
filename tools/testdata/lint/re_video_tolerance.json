@@ -1,0 +1,28 @@
+{
+  "description": "A video output mode with a duration tolerance though its duration does not follow the input.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "video": {
+        "output_modes": [
+          {
+            "input_type": "video",
+            "operation": "edit",
+            "resolution": "720p",
+            "follows_input": ["aspect_ratio"],
+            "seconds": [5],
+            "follows_input_tolerance": {"duration": {"below": "0.4"}}
+          }
+        ]
+      }
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: an output mode has a tolerance for duration, which does not follow the input"]
+}

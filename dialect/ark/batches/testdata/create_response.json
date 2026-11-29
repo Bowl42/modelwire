@@ -1,0 +1,11 @@
+{
+  "ResponseMetadata": {
+    "RequestId": "0217938679704577f7defdca68741f744da3a9cb51804c447528e",
+    "Version": "restful",
+    "Service": "ark",
+    "Region": "cn-beijing"
+  },
+  "Result": {
+    "Id": "bi-20261105163931-rcdbx"
+  }
+}

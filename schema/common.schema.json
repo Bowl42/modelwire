@@ -1,0 +1,600 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Bowl42/modelwire/main/schema/common.schema.json",
+  "title": "Shared definitions of the catalog",
+  "description": "Rules for every catalog file: a fact the source does not state is absent (never null, never a placeholder number or date); a number is always a quantity; a special state is a named field, never a magic value. Recommended values a source states beside (or instead of) hard limits are fields of their own named recommended_<limit> (recommended_min_tokens), never a flag on the limit.",
+  "$defs": {
+    "key": {
+      "description": "A stable identifier of a catalog entity, never a display name.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,99}$"
+    },
+    "id": {
+      "description": "An identifier exactly as the publisher's API writes it: any visible characters, no whitespace. File names use its slug, never the id itself.",
+      "type": "string",
+      "pattern": "^\\S{1,200}$"
+    },
+    "text": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "count": {"type": "integer", "minimum": 1},
+    "counts": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/count"}},
+    "decimal": {
+      "description": "An exact decimal number as a string, so no reader parses it through a float.",
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+      "description": "A calendar day (YYYY-MM-DD)."
+    },
+    "monthOrDate": {"type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?$"},
+    "url": {"type": "string", "pattern": "^https://[^\\s]+$"},
+    "words": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1, "maxLength": 64}
+    },
+    "sourced": {"description": "Every public fact cites the page it was read from.", "required": ["source"]},
+    "dialect": {
+      "description": "An API dialect named in the registry (anthropic.messages, openai.responses, bedrock.converse, ...).",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9_]+)+$"
+    },
+    "lifecycle": {
+      "description": "As the publisher labels it: experimental, preview (also research or private preview), beta, stable, deprecated, retired.",
+      "enum": ["experimental", "preview", "beta", "stable", "deprecated", "retired"]
+    },
+    "timeWindows": {
+      "description": "Times of the week. Weekdays are ISO (1 Monday to 7 Sunday); hours are HH:MM-HH:MM in the given IANA time zone, end exclusive, 24:00 allowed as an end; a range may not wrap past midnight (split it in two). except_calendars names provider calendars whose days are outside the windows (public holidays); judged_at says which moment of a request is tested.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["time_zone", "windows"],
+      "properties": {
+        "time_zone": {"$ref": "common.schema.json#/$defs/timeZone"},
+        "windows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["weekdays", "hours"],
+            "properties": {
+              "weekdays": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {"type": "integer", "minimum": 1, "maximum": 7}
+              },
+              "hours": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]-(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$"
+                }
+              }
+            }
+          }
+        },
+        "except_calendars": {
+          "description": "Provider calendars (provider.json calendars, by key) whose days, in this time zone, are outside the windows.",
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "common.schema.json#/$defs/key"},
+          "uniqueItems": true
+        },
+        "judged_at": {
+          "description": "Which moment of a request decides whether it is in a window: request_start (when it is sent), request_completion (when it completes), billing_time (when the provider bills it), unstated (the source does not say). Absent: not stated.",
+          "enum": ["request_start", "request_completion", "billing_time", "unstated"]
+        }
+      }
+    },
+    "lifecycleDates": {
+      "description": "Lifecycle stages the source announces, each at an instant. Absent: not announced.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "announced_at": {
+          "description": "When the publisher gave notice of the coming stages (a deprecation notice).",
+          "$ref": "common.schema.json#/$defs/instant"
+        },
+        "deprecated_at": {
+          "description": "From this instant the publisher calls the model deprecated; it is still served.",
+          "$ref": "common.schema.json#/$defs/instant"
+        },
+        "end_of_sale_at": {
+          "description": "From this instant there are no new customers, endpoints, deployments or purchases (packs, plans, fine-tunes) for it; existing use continues. The provider's lifecycle_policy says what else the stage means there.",
+          "$ref": "common.schema.json#/$defs/instant"
+        },
+        "retires_at": {
+          "description": "From this instant the model is no longer served.",
+          "$ref": "common.schema.json#/$defs/instant"
+        },
+        "retires_not_before": {
+          "description": "The earliest instant the publisher commits to retiring the model; it may be served longer.",
+          "$ref": "common.schema.json#/$defs/instant"
+        },
+        "extended_access_at": {
+          "description": "From this instant the model is in extended access: still served, at prices the provider says may rise (Amazon Bedrock's public extended access, between Legacy and end of life).",
+          "$ref": "common.schema.json#/$defs/instant"
+        }
+      }
+    },
+    "fieldName": {
+      "description": "A request field as the dialect writes it (snake_case or camelCase); a nested field by its dotted path (reasoning.context).",
+      "type": "string",
+      "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)*$"
+    },
+    "access": {
+      "description": "public: any account can use it; restricted: only organizations the publisher admits (e.g. through a verification programme); note says how. Absent: unknown.",
+      "enum": ["public", "restricted"]
+    },
+    "sources": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/source"}},
+    "duration": {
+      "description": "A positive ISO 8601 duration as the source states it (PT5M, PT1H, P1Y); never converted to another unit.",
+      "type": "string",
+      "pattern": "^(?=.*[1-9])P(?=[0-9]|T[0-9])([0-9]+Y)?([0-9]+M)?([0-9]+W)?([0-9]+D)?(T(?=[0-9])([0-9]+H)?([0-9]+M)?([0-9]+(\\.[0-9]+)?S)?)?$"
+    },
+    "amount": {
+      "description": "A quantity of a meter: a count, or a duration for a meter of time.",
+      "oneOf": [{"$ref": "#/$defs/count"}, {"$ref": "#/$defs/duration"}]
+    },
+    "size": {
+      "description": "A size in bytes as the source writes it, with its unit (128 MB, 5 MiB); never converted.",
+      "type": "string",
+      "pattern": "^[1-9][0-9]*(\\.[0-9]+)? (KB|MB|GB|KiB|MiB|GiB)$"
+    },
+    "condition": {
+      "description": "One condition on the request, its usage or the time: input_tokens > 200000, mode is batch, thinking_level is_not none, region in [us, eu], dialect is openai.chat_completions, tool_types has web_search_20260209, request lacks server_tools, time within off-peak hours (inline, or a provider time window by name). The registry in code defines each attribute. A condition on an attribute the request does not have never holds, is_not and not_in included. A numeric op compares the attribute with number, or with another number attribute the request has (attr_value: input_video_seconds <= output_video_seconds); it does not hold when either is missing. A request parameter the model file lists is attr parameters.<name>; it is tested against the effective value: the value the request sends, else the default the parameter states (defaults where their conditions hold, else default), so a request that omits the field has the documented default. A parameter without a stated default has no value when omitted.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attr", "op"],
+      "oneOf": [
+        {
+          "properties": {"op": {"enum": [">", ">=", "<", "<=", "=="]}},
+          "not": {
+            "anyOf": [
+              {"required": ["string"]},
+              {"required": ["time"]},
+              {"required": ["strings"]},
+              {"required": ["window"]}
+            ]
+          },
+          "oneOf": [{"required": ["number"]}, {"required": ["attr_value"]}]
+        },
+        {
+          "properties": {"op": {"enum": ["is", "is_not", "has", "lacks"]}},
+          "required": ["string"],
+          "not": {
+            "anyOf": [
+              {"required": ["number"]},
+              {"required": ["time"]},
+              {"required": ["strings"]},
+              {"required": ["window"]},
+              {"required": ["attr_value"]}
+            ]
+          }
+        },
+        {
+          "properties": {"op": {"const": "within"}, "attr": {"const": "time"}},
+          "not": {
+            "anyOf": [
+              {"required": ["number"]},
+              {"required": ["string"]},
+              {"required": ["strings"]},
+              {"required": ["attr_value"]}
+            ]
+          },
+          "oneOf": [{"required": ["time"]}, {"required": ["window"]}]
+        },
+        {
+          "properties": {"op": {"enum": ["in", "not_in"]}},
+          "required": ["strings"],
+          "not": {
+            "anyOf": [
+              {"required": ["number"]},
+              {"required": ["string"]},
+              {"required": ["time"]},
+              {"required": ["window"]},
+              {"required": ["attr_value"]}
+            ]
+          }
+        }
+      ],
+      "properties": {
+        "attr": {
+          "type": "string",
+          "pattern": "^([a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*|parameters(\\.[A-Za-z][A-Za-z0-9_]*)+)$"
+        },
+        "op": {"enum": [">", ">=", "<", "<=", "==", "is", "is_not", "within", "has", "in", "not_in", "lacks"]},
+        "number": {"$ref": "common.schema.json#/$defs/decimal"},
+        "boundary": {
+          "description": "unstated: the sources do not say whether the condition holds at exactly number (one page says at or above, another above). The op is then > or < (the side every source agrees on), and at exactly number the condition is undecided: an evaluation must report it as undecided rather than pick a side. With number_max, the boundary lies somewhere from number to number_max (a threshold printed only as 512k: 512000 or 524288), and the condition is undecided across that closed range.",
+          "const": "unstated"
+        },
+        "number_max": {
+          "description": "With boundary unstated: the highest value the boundary may have; above number.",
+          "$ref": "common.schema.json#/$defs/decimal"
+        },
+        "attr_value": {
+          "description": "A number attribute (registry attrs, or parameters.<name>) the attr is compared with, in place of number.",
+          "type": "string",
+          "pattern": "^([a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*|parameters(\\.[A-Za-z][A-Za-z0-9_]*)+)$"
+        },
+        "string": {"type": "string", "minLength": 1, "maxLength": 200},
+        "time": {"$ref": "common.schema.json#/$defs/timeWindows"},
+        "strings": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1, "maxLength": 200}
+        },
+        "window": {
+          "$ref": "common.schema.json#/$defs/key",
+          "description": "A provider time window (provider.json time_windows) by name."
+        }
+      }
+    },
+    "conditions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/condition"}},
+    "constraint": {
+      "description": "Where a capability stated elsewhere in the file does not hold. Constraints are checked against the effective request: the fields it sends plus the defaults the model applies to the ones it leaves out (an omitted thinking field is the default mode). Every constraint whose conditions hold applies. A constraint on structured_output.keywords.<keyword> replaces, for that keyword, any constraint on a keyword class (structured_output.keyword_classes.<class>) that has it as a member.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "effect"],
+      "properties": {
+        "target": {
+          "description": "Path of the capability in the model file (token_count_api, tools.forced_choice, conversation.assistant_prefill, request_fields.temperature, request_fields.reasoning.summary for a nested field); modes.<name>, the service mode itself; text_modes.<mode>, a mode's limits (unavailable: a request cannot use that mode while the conditions hold); regions.<name>, one region; model, the model itself; or one value of an array field (structured_output.formats.json_schema). parameters.<name> is one of the model's request parameters. request_content.text is the request's text (prompt) content; request_content.<role> its media inputs in that role (a registry media_roles word: reference, first_frame, ...), request_content.<role>.<modality> those of one modality (request_content.reference.image). structured_output.keywords.<keyword> is one JSON Schema keyword, named as JSON Schema spells it (minLength); structured_output.keyword_classes.<class> every keyword of a registry keyword class (array_validation), where the source states a rule for the class rather than for named keywords. A constraint on a keyword wins over one on its class.",
+          "type": "string",
+          "pattern": "^([a-z_]+(\\.[a-z0-9_]+)*(\\.keywords\\.[$a-zA-Z][a-zA-Z0-9_]*)?|request_fields(\\.[A-Za-z][A-Za-z0-9_]*)+|parameters(\\.[A-Za-z][A-Za-z0-9_]*)+)$"
+        },
+        "effect": {
+          "description": "unavailable: the target cannot be used; default_only: only its default value (default, when the source states it) is accepted; range: only values from min to max, both included; not_with: it cannot be sent together with the field at with. not_value: the target cannot be sent with the value at value. ignored: the API takes the target but it has no effect. clamped: values beyond min or max are used as that bound. needs_header: a request using the target must send the header (a beta flag); without it the request fails. restricted: only organizations the publisher admits (by approval, a sales contact, verification) can use the target; note says how. not_resident: where the conditions hold (a region), the target's data falls outside the region's data-residency guarantee. needs_header with value: only when the target has that value; with headers: any one of them. required: the request must send the target where the conditions hold (with value: send it with that value). max_items: the target, a list, takes at most number items per request (1: a single value). needs_text: a request using the target must contain the text in value in its messages (json_object needs the word JSON). not_enforced: the API takes the target but only tries to follow it (best effort; validate the output); with min/max, enforced within them and best effort beyond. must_be_first: content of the target (a modality: modalities.input.video) must be the first item of the message content that carries it. unchanged: the target must keep the value it had in the request that created the state or task this request continues or names (an explicit cache, a previous response, a draft task: model unchanged when request has draft_task). unstated: where the conditions hold, the sources disagree on whether the target (with value: that value of it) can be used and none says which governs; readers must not assume it can (a conflicts entry gives the statements).",
+          "enum": ["unavailable", "default_only", "range", "not_with", "not_value", "ignored", "clamped", "needs_header", "restricted", "not_resident", "required", "max_items", "needs_text", "not_enforced", "must_be_first", "unchanged", "unstated"]
+        },
+        "min": {"$ref": "#/$defs/signedDecimal"},
+        "max": {"$ref": "#/$defs/signedDecimal"},
+        "when": {"$ref": "#/$defs/conditions"},
+        "note": {"$ref": "#/$defs/text"},
+        "sources": {"$ref": "#/$defs/sources"},
+        "default": {"$ref": "#/$defs/signedDecimal"},
+        "with": {"type": "string", "pattern": "^[a-z_]+(\\.[a-z0-9_]+)*$"},
+        "value": {
+          "description": "The value not_value excludes, the one value ignored has no effect for (an include member), or the value required requires; a number goes in number.",
+          "type": ["boolean", "string"]
+        },
+        "header": {
+          "description": "The header needs_header requires; for a comma-separated list header (anthropic-beta), one member.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "value"],
+          "properties": {
+            "name": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+            "value": {"type": "string", "minLength": 1, "maxLength": 200}
+          }
+        },
+        "number": {
+          "description": "The numeric value not_value excludes, or the most items max_items takes.",
+          "$ref": "#/$defs/signedDecimal"
+        },
+        "headers": {
+          "description": "Alternatives for needs_header: any one of these headers will do.",
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "value"],
+            "properties": {
+              "name": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+              "value": {"type": "string", "minLength": 1, "maxLength": 200}
+            }
+          }
+        },
+        "lifecycle": {
+          "description": "deprecated: the field or behaviour the constraint is about is deprecated and slated to change (an ignored field that will start to return errors); note says when.",
+          "$ref": "#/$defs/lifecycle"
+        },
+        "max_exclusive": {"description": "With range: max itself is outside the range.", "const": true}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"effect": {"enum": ["range", "clamped"]}}},
+          "then": {"anyOf": [{"required": ["min"]}, {"required": ["max"]}]},
+          "else": {
+            "if": {"properties": {"effect": {"const": "not_enforced"}}},
+            "then": {},
+            "else": {"not": {"anyOf": [{"required": ["min"]}, {"required": ["max"]}]}}
+          }
+        },
+        {
+          "if": {"properties": {"effect": {"const": "not_with"}}},
+          "then": {"required": ["with"]},
+          "else": {"not": {"required": ["with"]}}
+        },
+        {
+          "if": {"properties": {"effect": {"const": "default_only"}}},
+          "then": {},
+          "else": {"not": {"required": ["default"]}}
+        },
+        {
+          "if": {"properties": {"effect": {"const": "not_value"}}},
+          "then": {"oneOf": [{"required": ["value"]}, {"required": ["number"]}]},
+          "else": {
+            "if": {
+              "properties": {"effect": {"enum": ["ignored", "needs_header", "needs_text", "required", "unstated"]}}
+            },
+            "then": {"not": {"required": ["number"]}},
+            "else": {
+              "if": {"properties": {"effect": {"const": "max_items"}}},
+              "then": {"required": ["number"], "not": {"required": ["value"]}},
+              "else": {"not": {"anyOf": [{"required": ["value"]}, {"required": ["number"]}]}}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"effect": {"const": "needs_header"}}},
+          "then": {"oneOf": [{"required": ["header"]}, {"required": ["headers"]}]},
+          "else": {"not": {"anyOf": [{"required": ["header"]}, {"required": ["headers"]}]}}
+        },
+        {
+          "if": {"properties": {"effect": {"const": "needs_text"}}},
+          "then": {"required": ["value"], "properties": {"value": {"type": "string"}}}
+        }
+      ]
+    },
+    "constraints": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/constraint"}},
+    "signedDecimal": {"type": "string", "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"},
+    "paths": {
+      "description": "Paths of facts the model file states that this API's documentation does not state, so they are unknown for it. A path may end in the name of a built-in tool (tools.client.computer): whether that one tool is there is unknown, the rest of the list stands.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[a-z_]+(\\.[a-z0-9_]+)*$"}
+    },
+    "choices": {
+      "description": "A closed set of values a request can choose, as the source lists them.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["values", "source"],
+      "properties": {
+        "values": {"$ref": "#/$defs/words"},
+        "default": {"description": "The value a request that sets none gets.", "type": "string", "minLength": 1},
+        "note": {"$ref": "#/$defs/text"},
+        "source": {"$ref": "#/$defs/source"}
+      }
+    },
+    "endpointUrl": {
+      "description": "An API base URL: https or wss. {region} stands for one of the endpoint's regions; any other {name} for a value of the endpoint's variables (the account's workspace id).",
+      "type": "string",
+      "pattern": "^(https|wss)://[^\\s]+$"
+    },
+    "instant": {
+      "description": "A point or a day in time, at the precision the source states it: an RFC 3339 date-time with an offset (2026-09-10T04:00:00Z, 2026-11-24T14:00+08:00; seconds optional), a date (2026-09-10) or a month (2026-12). A date or a month is in the zone of the time_zone of the rule or book that carries it, where it has one; elsewhere its zone is unstated (the reference evaluation reads an unstated zone as UTC). As a start, a date or month begins at its first moment. As an end, a date or month runs through its last day, and a date-time is the first moment no longer included.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01])(T([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9](\\.[0-9]+)?)?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9]))?)?$"
+    },
+    "timeZone": {
+      "description": "An IANA time zone name (Asia/Shanghai, America/Los_Angeles) or UTC.",
+      "type": "string",
+      "pattern": "^(UTC|[A-Z][A-Za-z_]+(/[A-Za-z0-9_+-]+)+)$"
+    },
+    "access_conditions": {
+      "description": "Conditions an account must meet to use this; every entry applies, and an any_of group is met by any one of its conditions. Absent: none stated.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          {"$ref": "common.schema.json#/$defs/accessCondition"},
+          {"$ref": "common.schema.json#/$defs/accessGroup"}
+        ]
+      }
+    },
+    "support_class": {
+      "description": "standard, or lts: a long-term-support version as the publisher defines LTS; the provider's lifecycle_policy says what it promises.",
+      "enum": ["standard", "lts"]
+    },
+    "range": {
+      "description": "Bounds of a quantity as the source states them, exact decimals: min and max included unless min_exclusive or max_exclusive (the page's 'more than 14 px' is min 14 with min_exclusive), default where stated. A bound printed only abbreviated (110K) is in as_published instead of min or max; formula keeps the rule the source prints beside the bounds, as printed.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "min": {"$ref": "common.schema.json#/$defs/decimal"},
+        "max": {"$ref": "common.schema.json#/$defs/decimal"},
+        "default": {"$ref": "common.schema.json#/$defs/decimal"},
+        "min_exclusive": {"description": "min itself is outside the range.", "const": true},
+        "max_exclusive": {"description": "max itself is outside the range.", "const": true},
+        "as_published": {
+          "description": "Bounds the source prints only abbreviated or approximate (110K, 670K), as printed, in place of min, max or default: the exact count is then unknown.",
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "min": {"type": "string", "minLength": 1, "maxLength": 40},
+            "max": {"type": "string", "minLength": 1, "maxLength": 40},
+            "default": {"type": "string", "minLength": 1, "maxLength": 40}
+          }
+        },
+        "formula": {
+          "description": "The formula the source prints for the quantity, as printed (max_frame_tokens * 42 * 42); never evaluated.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "dependentRequired": {"min_exclusive": ["min"], "max_exclusive": ["max"]},
+      "allOf": [
+        {
+          "if": {"required": ["as_published"]},
+          "then": {
+            "not": {
+              "anyOf": [
+                {"required": ["min"], "properties": {"as_published": {"required": ["min"]}}},
+                {"required": ["max"], "properties": {"as_published": {"required": ["max"]}}},
+                {"required": ["default"], "properties": {"as_published": {"required": ["default"]}}}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "aspectRange": {
+      "description": "Bounds of an aspect ratio (width to height) as the source writes them: a decimal (0.4) or a ratio W:H (1:150); both included.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "min": {"type": "string", "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?(:(0|[1-9][0-9]*)(\\.[0-9]+)?)?$"},
+        "max": {"type": "string", "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?(:(0|[1-9][0-9]*)(\\.[0-9]+)?)?$"}
+      }
+    },
+    "inputForm": {
+      "description": "How a request carries an input file: base64 (inline), url (a URL the API fetches), file_id (the API's file store), object_storage (a URI of the provider's object storage, such as tos://), asset_id (an asset of the provider's asset library, by id: asset://), upload (the bytes as a file part of a multipart request).",
+      "enum": ["base64", "url", "file_id", "object_storage", "asset_id", "upload"]
+    },
+    "pcmLayout": {
+      "description": "How PCM samples are written: encoding signed_int, unsigned_int or float; bit_depth 8, 16, 24 or 32; endian little or big (never for 8-bit samples; absent where the source leaves the byte order unstated).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["encoding", "bit_depth"],
+      "properties": {
+        "encoding": {"enum": ["signed_int", "unsigned_int", "float"]},
+        "bit_depth": {"enum": [8, 16, 24, 32]},
+        "endian": {"enum": ["little", "big"]}
+      },
+      "if": {"properties": {"bit_depth": {"const": 8}}},
+      "then": {"not": {"required": ["endian"]}}
+    },
+    "fieldDefaults": {
+      "description": "Defaults a dialect's own definition (registry dialects) or an endpoint (dialect_behavior) states for request fields a request leaves out: field as the dialect writes it, the value it then has, the page that says so.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "value", "source"],
+        "properties": {
+          "field": {"$ref": "#/$defs/fieldName"},
+          "value": {"type": ["string", "number", "boolean"]},
+          "note": {"$ref": "#/$defs/text"},
+          "source": {"$ref": "#/$defs/source"}
+        }
+      }
+    },
+    "accessCondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "source"],
+      "properties": {
+        "kind": {
+          "description": "top_up_at_least: the account has topped up at least amount in currency (once, in total); balance_at_least: its balance is at least amount; registered_before: the account was registered before at; paying_customer_since: it has been a paying customer since at or earlier; real_name_verified: the account has passed real-name verification; allow_listed: the publisher has added the account to an allow list (on application); plan_required: the account holds a subscription plan (note: which); approval_required: the publisher approves each account (a signed agreement, an application). savings_plan_at_least: the account holds a savings plan (provider packs) of at least amount in currency; pack_at_least: it holds a pack of at least amount in currency with quota left (packs: which of the provider's packs and savings plans count; absent: any).",
+          "enum": ["top_up_at_least", "balance_at_least", "registered_before", "paying_customer_since", "real_name_verified", "allow_listed", "plan_required", "approval_required", "savings_plan_at_least", "pack_at_least"]
+        },
+        "amount": {"$ref": "common.schema.json#/$defs/decimal"},
+        "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+        "at": {"$ref": "common.schema.json#/$defs/instant"},
+        "locked": {
+          "description": "true: the amount stays locked in the account (it cannot be spent or withdrawn) while access lasts.",
+          "type": "boolean"
+        },
+        "boundary": {
+          "description": "For the *_at_least kinds: unstated where the sources disagree on whether exactly amount qualifies (reaches it vs exceeds it); an account at exactly amount is then undecided.",
+          "const": "unstated"
+        },
+        "note": {"$ref": "common.schema.json#/$defs/text"},
+        "source": {"$ref": "common.schema.json#/$defs/source"},
+        "packs": {
+          "description": "For savings_plan_at_least: the provider's packs of kind savings_plan that count; for pack_at_least: its packs of kind pack (provider.json packs, by key). Absent: any of that kind.",
+          "$ref": "common.schema.json#/$defs/words"
+        },
+        "when": {
+          "description": "The condition applies only where these hold (an account billed by a payment method: account has pay_by_credits). Absent: always.",
+          "$ref": "common.schema.json#/$defs/conditions"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {"enum": ["top_up_at_least", "balance_at_least", "savings_plan_at_least", "pack_at_least"]}
+            }
+          },
+          "then": {"required": ["amount", "currency"]},
+          "else": {
+            "not": {
+              "anyOf": [
+                {"required": ["amount"]},
+                {"required": ["currency"]},
+                {"required": ["locked"]},
+                {"required": ["boundary"]}
+              ]
+            }
+          }
+        },
+        {
+          "if": {"properties": {"kind": {"enum": ["registered_before", "paying_customer_since"]}}},
+          "then": {"required": ["at"]},
+          "else": {"not": {"required": ["at"]}}
+        },
+        {
+          "if": {"properties": {"kind": {"enum": ["savings_plan_at_least", "pack_at_least"]}}},
+          "then": {},
+          "else": {"not": {"required": ["packs"]}}
+        }
+      ]
+    },
+    "accessGroup": {
+      "description": "Alternatives: the account meets the group when it meets any one of its conditions (a balance, a savings plan or a pack, each of at least an amount).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["any_of"],
+      "properties": {
+        "any_of": {"type": "array", "minItems": 2, "items": {"$ref": "common.schema.json#/$defs/accessCondition"}},
+        "note": {"$ref": "common.schema.json#/$defs/text"},
+        "source": {"$ref": "common.schema.json#/$defs/source"}
+      }
+    },
+    "featureBilling": {
+      "description": "How a feature that has no price of its own is billed, where the source says: free (true: not billed), promotional (the publisher says it is so for a limited time), and the dates it holds, where stated.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["free", "source"],
+      "properties": {
+        "free": {"description": "true: using the feature is not billed.", "const": true},
+        "promotional": {
+          "description": "true: the publisher says this holds for a limited time (free for a limited time). A promotion without a stated end has no effective_until.",
+          "const": true
+        },
+        "effective_from": {"$ref": "#/$defs/instant"},
+        "effective_until": {"$ref": "#/$defs/instant"},
+        "note": {"$ref": "#/$defs/text"},
+        "source": {"$ref": "#/$defs/source"}
+      }
+    },
+    "page": {
+      "description": "A page facts were read from, and when it was last checked against it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "verified_at"],
+      "properties": {
+        "url": {"$ref": "#/$defs/url"},
+        "verified_at": {"type": "string", "format": "date-time"},
+        "note": {"$ref": "#/$defs/text"}
+      }
+    },
+    "sourceKey": {
+      "description": "A key of the provider's source table (catalog/embedded/<provider>/sources.json; the registry's own `sources` for registry entries).",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,119}$"
+    },
+    "source": {
+      "description": "Where a fact was read: ref is a key of the source table; note says more where the citation needs it (the section of the page).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ref"],
+      "properties": {"ref": {"$ref": "#/$defs/sourceKey"}, "note": {"$ref": "#/$defs/text"}}
+    }
+  }
+}

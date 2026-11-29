@@ -1,0 +1,38 @@
+{
+  "_id": "6831add901f7b3d28476a1e5",
+  "status": "ready",
+  "data": [
+    {
+      "embedding": [
+        0.31,
+        -0.14,
+        0.58,
+        0.09
+      ],
+      "embedding_option": "visual",
+      "embedding_scope": "page",
+      "start_page_number": 1,
+      "end_page_number": 1
+    },
+    {
+      "embedding": [
+        0.27,
+        0.09,
+        0.41,
+        -0.02
+      ],
+      "embedding_option": "visual",
+      "embedding_scope": "page",
+      "start_page_number": 2,
+      "end_page_number": 2
+    }
+  ],
+  "created_at": "2026-04-15T10:29:19.968Z",
+  "updated_at": "2026-04-15T10:31:02.113Z",
+  "usage": {
+    "input_tokens": {
+      "document": 46320
+    },
+    "truncated": false
+  }
+}

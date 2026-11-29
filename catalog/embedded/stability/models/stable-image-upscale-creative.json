@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "stable-image/upscale/creative",
+  "family": "stable-image",
+  "tasks": ["image_edit"],
+  "display_name": "Creative Upscaler",
+  "description": "Takes images between 64x64 and 1 megapixel and upscales them all the way to 4K resolution, ~20-40x, while preserving, and often enhancing, quality. Works best on highly degraded images; performs heavy reimagining.",
+  "source": {"ref": "creative-upscale-async"},
+  "sources": [{"ref": "release-notes"}, {"ref": "pricing"}],
+  "released_at": "2024-03-21",
+  "modalities": {"input": ["image", "text"], "output": ["image"]},
+  "image": {
+    "max_prompt_characters": 10000,
+    "input_formats": ["image/jpeg", "image/png", "image/webp"],
+    "input_pixels": {"max": "1048576"},
+    "max_request_size": "10 MiB",
+    "outputs": [{"resolution": "4K", "formats": ["jpeg", "png", "webp"]}]
+  }
+}

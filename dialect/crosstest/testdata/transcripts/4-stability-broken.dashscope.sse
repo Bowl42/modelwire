@@ -1,0 +1,15 @@
+id:1
+event:result
+:HTTP_STATUS/200
+data:{"output":{"sentence":{"sentence_id":1,"sentence_end":true,"begin_time":0,"end_time":800,"text":"Good morning.","channel_id":0},"text":"Good morning."},"usage":{"duration":1},"request_id":"r4"}
+
+id:2
+event:result
+:HTTP_STATUS/200
+data:{"output":{"sentence":{"sentence_id":2,"sentence_end":false,"begin_time":900,"text":" How","channel_id":0},"text":"Good mourning. How"},"request_id":"r4"}
+
+id:3
+event:result
+:HTTP_STATUS/200
+data:{"output":{"sentence":{"sentence_id":2,"sentence_end":true,"begin_time":900,"end_time":1500,"text":" How are you?","channel_id":0},"text":"Good mourning. How are you?"},"usage":{"duration":2},"request_id":"r4"}
+

@@ -1,0 +1,27 @@
+{
+  "id": "0217442062858641b9058848e46dd9b87819ea2d71e52d55930aa",
+  "model": "doubao-seed-2-1-pro-260628",
+  "service_tier": "default",
+  "created": 1744206287,
+  "object": "chat.completion",
+  "choices": [
+    {
+      "index": 0,
+      "finish_reason": "stop",
+      "logprobs": null,
+      "moderation_hit_type": null,
+      "message": {
+        "role": "assistant",
+        "content": "It is sunny in Beijing.",
+        "reasoning_content": "The tool said sunny."
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 40,
+    "completion_tokens": 12,
+    "total_tokens": 52,
+    "prompt_tokens_details": {"cached_tokens": 0},
+    "completion_tokens_details": {"reasoning_tokens": 5}
+  }
+}

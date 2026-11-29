@@ -1,0 +1,32 @@
+{
+  "description": "A tool whose results are billed as a meter the registry lacks.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "tools": {
+        "server": [
+          {
+            "name": "web_search",
+            "results_billed_as": "no_such_meter"
+          }
+        ]
+      }
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: tool web_search results billed as unknown meter no_such_meter"
+  ]
+}

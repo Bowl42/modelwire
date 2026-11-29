@@ -1,0 +1,36 @@
+{
+  "description": "A thinking display with no wire value and no needs_header constraint.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "thinking": {
+        "display": [
+          {
+            "name": "summarized",
+            "shows": "summary",
+            "wire_value": false
+          }
+        ],
+        "source": {
+          "ref": "docs"
+        }
+      }
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: thinking display summarized has no wire value but no needs_header constraint"
+  ]
+}

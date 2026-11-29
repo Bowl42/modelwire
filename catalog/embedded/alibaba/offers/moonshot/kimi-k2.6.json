@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "moonshot", "id": "kimi-k2.6"},
+  "ids": [{"id": "kimi-k2.6"}],
+  "dialects": ["openai.chat_completions", "anthropic.messages"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}, {"site": "intl", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（每百万Token）"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["6.5", "27"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {"meter": "text_out", "per": 1000000, "label": "Output unit price (per million tokens)"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.8939", "3.7131"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "en-model-studio-model-pricing"},
+  "sources": [{"ref": "zh-model-studio-model-pricing"}]
+}

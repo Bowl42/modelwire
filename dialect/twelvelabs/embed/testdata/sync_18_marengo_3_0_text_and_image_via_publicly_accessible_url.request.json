@@ -1,0 +1,10 @@
+{
+  "input_type": "text_image",
+  "model_name": "marengo3.0",
+  "text_image": {
+    "media_source": {
+      "url": "https://user-bucket.com/folder/dog.jpg"
+    },
+    "input_text": "man walking a dog"
+  }
+}

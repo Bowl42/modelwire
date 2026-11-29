@@ -1,0 +1,17 @@
+{
+  "description": "A cache minimum for a mode that is not one of the cache's modes.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "cache": {"modes": ["automatic"], "by_mode": [{"mode": "explicit", "min_tokens": 256}]}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: cache minimum for mode explicit, which is not one of its cache modes"]
+}

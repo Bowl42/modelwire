@@ -1,0 +1,19 @@
+{
+  "model": "doubao-seedance-2-5-260628",
+  "content": [
+    {
+      "type": "text",
+      "text": "女孩抱着狐狸，女孩睁开眼，温柔地看向镜头，狐狸友善地抱着，镜头缓缓拉出，女孩的头发被风吹动，可以听到风声"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://arkdocs.tos-cn-beijing.volces.com/images/video-generation/i2v_foxrgirl.png"
+      }
+    }
+  ],
+  "generate_audio": true,
+  "ratio": "adaptive",
+  "duration": 5,
+  "watermark": true
+}

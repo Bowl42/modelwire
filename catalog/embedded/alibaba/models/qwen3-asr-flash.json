@@ -1,0 +1,155 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3-asr-flash",
+  "family": "qwen-asr",
+  "display_name": "qwen3-asr-flash",
+  "tasks": ["speech_to_text"],
+  "description": "Qwen3-ASR-Flash is a highly accurate, intelligent, and robust multilingual speech recognition model based on a large language model. Leveraging a powerful foundational model, massive amounts of text and multimodal data, and tens of millions of hours of audio data, Qwen3-ASR-Flash achieves high-precision speech recognition. It can automatically determine the language and accurately recognize speech in multiple languages, ensuring precise transcription even in complex audio environments.",
+  "source": {"ref": "en-model-studio-qwen3-asr-flash"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-asr-flash"},
+    {"ref": "en-model-studio-qwen-asr-api-reference"},
+    {"ref": "zh-model-studio-qwen-asr-api-reference"},
+    {"ref": "en-model-studio-asr-model"},
+    {"ref": "en-model-studio-non-realtime-speech-recognition-user-guide"},
+    {"ref": "zh-model-studio-non-realtime-speech-recognition-user-guide"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "dialects": ["dashscope.qwen_asr", "dashscope.asr_compatible"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "cn", "regions": ["us-east-1"], "scopes": ["us"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["us"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1"],
+  "scopes": ["international", "us"],
+  "lifecycle": "stable",
+  "modalities": {"input": ["audio"], "output": ["text"]},
+  "delivery": {"streaming": true, "sources": [{"ref": "en-model-studio-qwen-asr-api-reference"}]},
+  "audio": {
+    "input_forms": ["url", "base64"],
+    "max_input_size": "10 MB",
+    "max_input_duration": "PT5M",
+    "input_formats": [
+      {"value": "aac", "format": "aac"},
+      {"value": "amr", "format": "amr"},
+      {"value": "avi", "format": "avi"},
+      {"value": "aiff", "format": "aiff"},
+      {"value": "flac", "format": "flac"},
+      {"value": "flv", "format": "flv"},
+      {"value": "mkv", "format": "mkv"},
+      {"value": "mp3", "format": "mp3"},
+      {"value": "mpeg", "format": "mpeg"},
+      {"value": "ogg", "format": "ogg"},
+      {"value": "opus", "format": "opus"},
+      {"value": "wav", "format": "wav"},
+      {"value": "webm", "format": "webm"},
+      {"value": "wma", "format": "wma"},
+      {"value": "wmv", "format": "wmv"}
+    ],
+    "tokens_per_second": "25"
+  },
+  "transcription": {
+    "max_languages": 1,
+    "language_detection": true,
+    "languages_as_published": "Chinese (Mandarin, Sichuanese, Hokkien, Wu, Cantonese), English, Japanese, German, Korean, Russian, French, Portuguese, Arabic, Italian, Spanish, Hindi, Indonesian, Thai, Turkish, Ukrainian, Vietnamese, Czech, Danish, Filipino, Finnish, Icelandic, Malay, Norwegian, Polish, Swedish.",
+    "sources": [{"ref": "en-model-studio-qwen-asr-api-reference"}]
+  },
+  "constraints": [
+    {
+      "target": "model",
+      "effect": "unavailable",
+      "when": [
+        {"attr": "region", "op": "is", "string": "us-east-1"},
+        {"attr": "dialect", "op": "is", "string": "dashscope.asr_compatible"}
+      ],
+      "note": "\"The US region does not support the OpenAI-compatible mode.\"",
+      "sources": [{"ref": "en-model-studio-qwen-asr-api-reference"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "audio_in_duration", "per": "PT1S", "label": "Input unit price"}],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.000035"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["0.000035"]}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "audio_in_duration", "per": "PT1S", "label": "Input unit price"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.000032"]}]
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "audio_in_duration",
+          "quantity": "PT36000S",
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "ap-southeast-1"}],
+          "note": "Free quota for new users: 36,000 seconds (10 hours)."
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "audio_in_duration", "per": "PT1S", "label": "输入单价"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.00022"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "audio_in_duration", "per": "PT1S", "label": "输入单价"}],
+          "rows": [
+            {"region": "us-east-1", "scope": "us", "cells": [null]},
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.00026"]}
+          ]
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "audio_in_duration",
+          "quantity": "PT36000S",
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users: 36,000 seconds (10 hours)."
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"},
+      "sources": [{"ref": "zh-model-studio-qwen3-asr-flash"}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "prices",
+      "statements": [
+        {
+          "says": "美国（弗吉尼亚） | qwen3-asr-flash | 美国 | 0.000035元/秒 | 不计费",
+          "source": {"ref": "zh-model-studio-model-pricing"}
+        },
+        {"says": "美国（弗吉尼亚） 部署范围：美国 | 音频时长 | 0.00026 | 每秒 (价格（元）)", "source": {"ref": "zh-model-studio-qwen3-asr-flash"}}
+      ],
+      "written": "Neither: the China site's pricing page and model page print different CNY prices for US (Virginia) and neither says which governs; the cell is left unpriced.",
+      "detail": "cn.us-east-1.audio_in_duration"
+    }
+  ]
+}

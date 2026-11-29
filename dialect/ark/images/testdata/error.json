@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "MissingParameter",
+    "message": "The request failed because it is missing one or multiple required parameters. Request ID: {id}.",
+    "param": "",
+    "type": "BadRequest"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "description": "An unpublished minimum that varies by an attribute the registry lacks.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {
+              "meter": "text_in",
+              "price": "1",
+              "per": 1000000,
+              "minimum_unknown": true,
+              "minimum_varies_by": [
+                "no_such_attr"
+              ],
+              "note": "The minimum is not published."
+            }
+          ],
+          "source": {
+            "ref": "docs"
+          }
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: text_in minimum varies by unknown attr no_such_attr"
+  ]
+}

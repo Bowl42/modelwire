@@ -1,0 +1,557 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "minimax",
+  "display_name": "MiniMax",
+  "url": "https://platform.minimax.io/docs",
+  "families": [
+    {"key": "minimax-m3.1", "display_name": "MiniMax M3.1"},
+    {"key": "minimax-m3", "display_name": "MiniMax M3"},
+    {"key": "minimax-m2.5", "display_name": "MiniMax M2.5"},
+    {"key": "minimax-m2.1", "display_name": "MiniMax M2.1"},
+    {"key": "minimax-m2", "display_name": "MiniMax M2"},
+    {"key": "minimax-h3", "display_name": "MiniMax H3"},
+    {"key": "minimax-hailuo", "display_name": "MiniMax Hailuo"},
+    {"key": "minimax-h3-image", "display_name": "MiniMax H3 Image"},
+    {"key": "image-01", "display_name": "Image-01"},
+    {"key": "minimax-speech", "display_name": "MiniMax Speech"},
+    {"key": "minimax-asr", "display_name": "MiniMax ASR"}
+  ],
+  "sites": [
+    {
+      "key": "intl",
+      "display_name": "MiniMax Open Platform, international (platform.minimax.io)",
+      "docs": "https://platform.minimax.io/docs",
+      "endpoints": [
+        {
+          "key": "anthropic",
+          "base_url": "https://api.minimax.io/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer with a pay-as-you-go API key or an M Plan subscription key."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic-compatible endpoint only; where both are sent, Authorization takes precedence."
+            }
+          ],
+          "note": "Anthropic-compatible, the dialect MiniMax recommends for its text models; also POST /anthropic/v1/messages/count_tokens and the models list under /anthropic/v1/models."
+        },
+        {
+          "key": "openai",
+          "base_url": "https://api.minimax.io/v1",
+          "dialects": ["openai.chat_completions", "openai.images_edits", "openai.images_generations", "openai.responses"],
+          "note": "OpenAI-compatible: Chat Completions, Responses (with POST /v1/responses/input_tokens) and, for MiniMax-H3-Image, images generations and edits; also GET /v1/models."
+        },
+        {
+          "key": "native",
+          "base_url": "https://api.minimax.io",
+          "dialects": ["minimax.chatcompletion_v2", "minimax.image", "minimax.image_context_ir", "minimax.video", "minimax.video_template", "minimax.video_v2", "minimax.files", "minimax.t2a", "minimax.t2a_async", "minimax.speech_to_text"],
+          "note": "MiniMax's own APIs: text (chatcompletion_v2), video, image, synchronous speech (/v1/t2a_v2, JSON or SSE), asynchronous speech (/v1/t2a_async_v2, /v1/query/t2a_async_query_v2), speech to text (/v1/speech_to_text), voices (clone, design, list, delete), music and files (/v1/files/...). Synchronous speech is also served over WebSocket under /ws/v1/t2a_v2 and /ws/v1/t2a_v2_bidi, not catalogued."
+        },
+        {
+          "key": "t2a_us_west",
+          "base_url": "https://api-uw.minimax.io",
+          "dialects": ["minimax.t2a"],
+          "purpose": {
+            "kind": "regional",
+            "note": "A synchronous TTS domain for US West, with reduced time to first audio.",
+            "source": {"ref": "platform.minimax.io-docs-guides-speech-t2a-websocket.md"}
+          },
+          "note": "All three synchronous TTS APIs support this domain: \"For US West, api-uw.minimax.io is recommended, with reduced Time to First Audio (TTFA).\"",
+          "sources": [{"ref": "platform.minimax.io-docs-guides-speech-t2a-websocket.md"}]
+        }
+      ],
+      "auth": [
+        {"kind": "bearer", "note": "Authorization: Bearer with a pay-as-you-go API key or an M Plan subscription key."}
+      ],
+      "key_kinds": [
+        {
+          "key": "payg",
+          "note": "Pay-as-you-go API key (API Keys > Create new secret key), billed from the account balance at the list prices.",
+          "source": {"ref": "platform.minimax.io-docs-api-reference-api-overview.md"}
+        },
+        {
+          "key": "plan",
+          "note": "Subscription key of M Plan (and Token Plan), separate from pay-as-you-go keys; usage draws on the plan's quota and purchased Credits, not on list prices.",
+          "source": {"ref": "platform.minimax.io-docs-api-reference-api-overview.md"}
+        }
+      ],
+      "source": {"ref": "platform.minimax.io-docs-api-reference-api-overview.md"},
+      "sources": [
+        {"ref": "platform.minimax.io-docs-api-reference-text-anthropic-api.md"},
+        {"ref": "platform.minimax.io-docs-api-reference-text-openai-api.md"},
+        {"ref": "platform.minimax.io-docs-guides-speech-t2a-websocket.md"},
+        {"ref": "text-chat-anthropic.md"},
+        {"ref": "platform.minimax.io-docs-m-plan-intro.md"},
+        {"ref": "platform.minimax.io-docs-llms.txt"}
+      ],
+      "plans": [
+        {
+          "key": "m_plan_go",
+          "prices": [{"price": "22", "currency": "USD", "period": "P1M"}],
+          "models": ["MiniMax-M3.1-Flash", "MiniMax-H3-Image"],
+          "note": "M Plan Go, regular monthly price: text M3.1 Flash, image H3 Image; no video. Usage quota 1x (5-hour and weekly limits; image and video only the weekly limit). Speech model: Included (the M Plan page names no speech model).",
+          "source": {"ref": "platform.minimax.io-docs-m-plan-monthly-offer.md"}
+        },
+        {
+          "key": "m_plan_explore",
+          "prices": [{"price": "55", "currency": "USD", "period": "P1M"}],
+          "models": ["MiniMax-M3.1-Flash", "MiniMax-H3", "MiniMax-H3-Image", "MiniMax-H3-Image-Highspeed"],
+          "note": "M Plan Explore, regular monthly price: M3.1 Flash, H3, H3 Image and H3 Image Highspeed. Usage quota 3x Go. Speech model: Included (the M Plan page names no speech model).",
+          "source": {"ref": "platform.minimax.io-docs-m-plan-monthly-offer.md"}
+        },
+        {
+          "key": "m_plan_build",
+          "prices": [{"price": "132", "currency": "USD", "period": "P1M"}],
+          "models": ["MiniMax-M3.1-Flash", "MiniMax-H3", "MiniMax-H3-Image", "MiniMax-H3-Image-Highspeed"],
+          "note": "M Plan Build, regular monthly price: as Explore. Usage quota 7.5x Go. Speech model: Included (the M Plan page names no speech model).",
+          "source": {"ref": "platform.minimax.io-docs-m-plan-monthly-offer.md"}
+        },
+        {
+          "key": "audio_starter",
+          "prices": [
+            {"price": "5", "currency": "USD", "period": "P1M", "note": "Monthly Subscription"},
+            {"price": "13.5", "currency": "USD", "period": "P3M", "note": "3-month Subscription (10% off)"},
+            {"price": "48", "currency": "USD", "period": "P1Y", "note": "Yearly Subscription (20% off)"}
+          ],
+          "quotas": [
+            {
+              "period": "P1M",
+              "credits": 100000,
+              "note": "Audio points per month; the page does not say how use converts to audio points."
+            }
+          ],
+          "note": "Audio Package Starter: Voice slots: 10; RPM: 10; faster speed of generating speech; supports T2A v2 and T2A large v2 API; supports all speech models (coverage: all speech models). A Customer Pricing tier (\"As many audio points as you need\", unlimited RPM/TPM) has no printed price.",
+          "source": {"ref": "platform.minimax.io-docs-pricing-overview.md"}
+        },
+        {
+          "key": "audio_standard",
+          "prices": [
+            {"price": "30", "currency": "USD", "period": "P1M", "note": "Monthly Subscription"},
+            {"price": "81", "currency": "USD", "period": "P3M", "note": "3-month Subscription (10% off)"},
+            {"price": "288", "currency": "USD", "period": "P1Y", "note": "Yearly Subscription (20% off)"}
+          ],
+          "quotas": [
+            {
+              "period": "P1M",
+              "credits": 300000,
+              "note": "Audio points per month; the page does not say how use converts to audio points."
+            }
+          ],
+          "note": "Audio Package Standard: Voice slots: 100; RPM: 50; faster speed of generating speech; supports T2A v2 and T2A large v2 API; supports all speech models (coverage: all speech models). A Customer Pricing tier (\"As many audio points as you need\", unlimited RPM/TPM) has no printed price.",
+          "source": {"ref": "platform.minimax.io-docs-pricing-overview.md"}
+        },
+        {
+          "key": "audio_pro",
+          "prices": [
+            {"price": "99", "currency": "USD", "period": "P1M", "note": "Monthly Subscription"},
+            {"price": "267", "currency": "USD", "period": "P3M", "note": "3-month Subscription (10% off)"},
+            {"price": "950", "currency": "USD", "period": "P1Y", "note": "Yearly Subscription (20% off)"}
+          ],
+          "quotas": [
+            {
+              "period": "P1M",
+              "credits": 1100000,
+              "note": "Audio points per month; the page does not say how use converts to audio points."
+            }
+          ],
+          "note": "Audio Package Pro: Voice slots: 250; RPM: 200; faster speed of generating speech; supports T2A v2 and T2A large v2 API; supports all speech models (coverage: all speech models). A Customer Pricing tier (\"As many audio points as you need\", unlimited RPM/TPM) has no printed price.",
+          "source": {"ref": "platform.minimax.io-docs-pricing-overview.md"}
+        },
+        {
+          "key": "audio_scale",
+          "prices": [
+            {"price": "249", "currency": "USD", "period": "P1M", "note": "Monthly Subscription"},
+            {"price": "672", "currency": "USD", "period": "P3M", "note": "3-month Subscription (10% off)"},
+            {"price": "2390", "currency": "USD", "period": "P1Y", "note": "Yearly Subscription (20% off)"}
+          ],
+          "quotas": [
+            {
+              "period": "P1M",
+              "credits": 3300000,
+              "note": "Audio points per month; the page does not say how use converts to audio points."
+            }
+          ],
+          "note": "Audio Package Scale: Voice slots: 500; RPM: 500; faster speed of generating speech; supports T2A v2 and T2A large v2 API; supports all speech models (coverage: all speech models). A Customer Pricing tier (\"As many audio points as you need\", unlimited RPM/TPM) has no printed price.",
+          "source": {"ref": "platform.minimax.io-docs-pricing-overview.md"}
+        },
+        {
+          "key": "audio_business",
+          "prices": [
+            {"price": "999", "currency": "USD", "period": "P1M", "note": "Monthly Subscription"},
+            {"price": "2697", "currency": "USD", "period": "P3M", "note": "3-month Subscription (10% off)"},
+            {"price": "9590", "currency": "USD", "period": "P1Y", "note": "Yearly Subscription (20% off)"}
+          ],
+          "quotas": [
+            {
+              "period": "P1M",
+              "credits": 20000000,
+              "note": "Audio points per month; the page does not say how use converts to audio points."
+            }
+          ],
+          "note": "Audio Package Business: Voice slots: 800; RPM: 800; faster speed of generating speech; supports T2A v2 and T2A large v2 API; supports all speech models (coverage: all speech models). A Customer Pricing tier (\"As many audio points as you need\", unlimited RPM/TPM) has no printed price.",
+          "source": {"ref": "platform.minimax.io-docs-pricing-overview.md"}
+        }
+      ]
+    },
+    {
+      "key": "cn",
+      "display_name": "MiniMax 开放平台, China mainland (platform.minimax.cn)",
+      "docs": "https://platform.minimax.cn/docs",
+      "endpoints": [
+        {
+          "key": "anthropic",
+          "base_url": "https://api.minimax.cn/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer with a pay-as-you-go API key or an M Plan subscription key."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic-compatible endpoint only; where both are sent, Authorization takes precedence."
+            }
+          ],
+          "note": "Anthropic-compatible, the dialect MiniMax recommends for its text models; also POST /anthropic/v1/messages/count_tokens and the models list under /anthropic/v1/models."
+        },
+        {
+          "key": "openai",
+          "base_url": "https://api.minimax.cn/v1",
+          "dialects": ["openai.chat_completions", "openai.images_edits", "openai.images_generations", "openai.responses"],
+          "note": "OpenAI-compatible: Chat Completions, Responses (with POST /v1/responses/input_tokens) and, for MiniMax-H3-Image, images generations and edits; also GET /v1/models."
+        },
+        {
+          "key": "native",
+          "base_url": "https://api.minimax.cn",
+          "dialects": ["minimax.chatcompletion_v2", "minimax.image", "minimax.image_context_ir", "minimax.video", "minimax.video_template", "minimax.video_v2", "minimax.files", "minimax.t2a", "minimax.t2a_async", "minimax.speech_to_text"],
+          "note": "MiniMax's own APIs: text (chatcompletion_v2), video, image, synchronous speech (/v1/t2a_v2, JSON or SSE), asynchronous speech (/v1/t2a_async_v2, /v1/query/t2a_async_query_v2), speech to text (/v1/speech_to_text), voices (clone, design, list, delete), music and files (/v1/files/...). Synchronous speech is also served over WebSocket under /ws/v1/t2a_v2 and /ws/v1/t2a_v2_bidi, not catalogued."
+        },
+        {
+          "key": "t2a_north_china",
+          "base_url": "https://api-bj.minimaxi.com",
+          "dialects": ["minimax.t2a"],
+          "purpose": {
+            "kind": "regional",
+            "note": "A synchronous TTS domain for North China (华北), with lower first-packet latency.",
+            "source": {"ref": "platform.minimax.cn-docs-guides-speech-t2a-websocket.md"}
+          },
+          "note": "同步语音合成的 3 个接口均支持以下域名，华北地区建议接入 api-bj.minimaxi.com，首包延迟更低。",
+          "sources": [{"ref": "platform.minimax.cn-docs-guides-speech-t2a-websocket.md"}]
+        }
+      ],
+      "auth": [
+        {"kind": "bearer", "note": "Authorization: Bearer with a pay-as-you-go API key or an M Plan subscription key."}
+      ],
+      "key_kinds": [
+        {
+          "key": "payg",
+          "note": "Pay-as-you-go API key (API Keys > Create new secret key), billed from the account balance at the list prices.",
+          "source": {"ref": "platform.minimax.cn-docs-api-reference-api-overview.md"}
+        },
+        {
+          "key": "plan",
+          "note": "Subscription key of M Plan (and Token Plan), separate from pay-as-you-go keys; usage draws on the plan's quota and purchased Credits, not on list prices.",
+          "source": {"ref": "platform.minimax.cn-docs-api-reference-api-overview.md"}
+        }
+      ],
+      "source": {"ref": "platform.minimax.cn-docs-api-reference-api-overview.md"},
+      "sources": [
+        {"ref": "platform.minimax.cn-docs-api-reference-text-anthropic-api.md"},
+        {"ref": "platform.minimax.cn-docs-api-reference-text-openai-api.md"},
+        {"ref": "platform.minimax.cn-docs-guides-speech-t2a-websocket.md"},
+        {"ref": "platform.minimax.cn-docs-m-plan-intro.md"},
+        {"ref": "platform.minimax.cn-docs-llms.txt"}
+      ],
+      "plans": [
+        {
+          "key": "m_plan_go",
+          "prices": [{"price": "49", "currency": "CNY", "period": "P1M"}],
+          "models": ["MiniMax-M3.1-Flash", "MiniMax-H3-Image"],
+          "note": "M Plan Go, regular monthly price: M3.1 Flash, H3 Image; no video.",
+          "source": {"ref": "platform.minimax.cn-docs-m-plan-monthly-offer.md"}
+        },
+        {
+          "key": "m_plan_explore",
+          "prices": [{"price": "119", "currency": "CNY", "period": "P1M"}],
+          "models": ["MiniMax-M3.1-Flash", "MiniMax-H3", "MiniMax-H3-Image", "MiniMax-H3-Image-Highspeed"],
+          "note": "M Plan Explore, regular monthly price; usage 3x Go.",
+          "source": {"ref": "platform.minimax.cn-docs-m-plan-monthly-offer.md"}
+        },
+        {
+          "key": "m_plan_build",
+          "prices": [{"price": "469", "currency": "CNY", "period": "P1M"}],
+          "models": ["MiniMax-M3.1-Flash", "MiniMax-H3", "MiniMax-H3-Image", "MiniMax-H3-Image-Highspeed"],
+          "note": "M Plan Build, regular monthly price; usage 12x Go.",
+          "source": {"ref": "platform.minimax.cn-docs-m-plan-monthly-offer.md"}
+        }
+      ],
+      "note": "Docs moved from platform.minimaxi.com, which now redirects to platform.minimax.cn."
+    }
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "rules": [{"meter": "web_search", "price": "0.01", "per": 1, "note": "Server tool web_search, per request."}],
+      "note": "Pay-as-you-go prices are in USD, deducted from the account balance. API-vlm (vision through the M Plan MCP) is $0.01 per request; the docs name no endpoint for it.",
+      "source": {"ref": "platform.minimax.io-docs-pricing-overview.md"}
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "rules": [{"meter": "web_search", "price": "0.03", "per": 1, "note": "服务端工具 web_search, 元/次."}],
+      "note": "按量计费价格以人民币计价. API-vlm (M Plan MCP 视觉接口) 0.025 元/次; the docs name no endpoint for it.",
+      "source": {"ref": "platform.minimax.cn-docs-pricing-overview.md"}
+    }
+  ],
+  "services": [
+    {
+      "key": "video_agent",
+      "kind": "other",
+      "display_name": "Video Agent (templates)",
+      "dialect": "minimax.video_template",
+      "note": "Template-based video creation: requests name a template (template_id) with media_inputs and text_inputs and no model field; the API and template pages name no model behind the templates. The template lists differ by site (16 templates on the international site, 11 on the China mainland site). The pricing pages publish no price for it.",
+      "source": {"ref": "video-agent.md"},
+      "sources": [
+        {"ref": "video-agent-create.md"},
+        {"ref": "video-agent-templates.md"},
+        {"ref": "platform.minimax.cn-docs-api-reference-video-agent-create.md"},
+        {"ref": "platform.minimax.cn-docs-guides-video-agent.md"},
+        {"ref": "platform.minimax.cn-docs-faq-video-agent-templates.md"},
+        {"ref": "apis.md"}
+      ]
+    },
+    {
+      "key": "voice_clone",
+      "kind": "voice_creation",
+      "display_name": "Rapid voice cloning",
+      "audio": {
+        "custom_voices": {
+          "from_recording": true,
+          "note": "POST /v1/voice_clone with the file_id of an uploaded recording (mp3, m4a or wav, 10 seconds to 5 minutes, at most 20 MB) and an optional clone_prompt sample (under 8 s). The caller names the voice_id: length 8 to 256, starts with an English letter, letters, digits, - and _, not ending with - or _, not a duplicate. If a cloned voice is not used within 7 days, the system will delete it. Usable by the speech models' synchronous and asynchronous APIs.",
+          "source": {"ref": "voice-cloning-clone.md"}
+        }
+      },
+      "limits": "Optional preview text up to 1000 characters, read with the model the request names; preview requests are charged based on character count, consistent with T2A pricing.",
+      "prices": [
+        {
+          "site": "intl",
+          "currency": "USD",
+          "rules": [
+            {
+              "meter": "voices_created",
+              "price": "1.5",
+              "per": 1,
+              "note": "Charged when the cloned voice is first used for synthesis, not at cloning time. Preview characters are billed at the selected preview model's rate.",
+              "billed_at": "first_use",
+              "billed_with": ["minimax.t2a", "minimax.t2a_async"]
+            }
+          ],
+          "source": {"ref": "platform.minimax.io-docs-pricing-overview.md"}
+        },
+        {
+          "site": "cn",
+          "currency": "CNY",
+          "rules": [
+            {
+              "meter": "voices_created",
+              "price": "9.90",
+              "per": 1,
+              "note": "复刻音色时不立即收费，首次使用该音色进行合成时才计入。试听字符按所选试听模型的单价计费。",
+              "billed_at": "first_use",
+              "billed_with": ["minimax.t2a", "minimax.t2a_async"]
+            }
+          ],
+          "source": {"ref": "platform.minimax.cn-docs-pricing-overview.md"}
+        }
+      ],
+      "sites": [
+        {"site": "intl"},
+        {
+          "site": "cn",
+          "access_conditions": [
+            {
+              "kind": "real_name_verified",
+              "note": "调用本接口前，请先完成个人或企业认证。",
+              "source": {"ref": "platform.minimax.cn-docs-api-reference-voice-cloning-clone.md"}
+            }
+          ]
+        }
+      ],
+      "note": "The T2A response reports usage_voice_count, the voices billed in the request (a voice is charged on its first use).",
+      "source": {"ref": "voice-cloning-clone.md"},
+      "sources": [
+        {"ref": "platform.minimax.cn-docs-api-reference-voice-cloning-clone.md"},
+        {"ref": "speech-t2a-http.md"}
+      ]
+    },
+    {
+      "key": "voice_design",
+      "kind": "voice_creation",
+      "display_name": "Voice design",
+      "audio": {
+        "custom_voices": {
+          "from_prompt": true,
+          "note": "POST /v1/voice_design with a voice description (prompt) and preview_text; returns the voice_id (generated, or the one the request names) and a hex preview. Usable in both sync and async T2A endpoints.",
+          "source": {"ref": "voice-design-design.md"}
+        }
+      },
+      "prices": [
+        {
+          "site": "intl",
+          "currency": "USD",
+          "rules": [
+            {
+              "meter": "voices_created",
+              "price": "3",
+              "per": 1,
+              "note": "Charged when the designed voice is first used for synthesis, not at generation time.",
+              "billed_at": "first_use",
+              "billed_with": ["minimax.t2a", "minimax.t2a_async"]
+            },
+            {
+              "meter": "text_in_characters",
+              "per": 1000000,
+              "unpriced": true,
+              "note": "In-API preview synthesis: the pricing page and the API reference print different rates (see conflicts)."
+            }
+          ],
+          "source": {"ref": "platform.minimax.io-docs-pricing-overview.md"}
+        },
+        {
+          "site": "cn",
+          "currency": "CNY",
+          "rules": [
+            {
+              "meter": "voices_created",
+              "price": "9.90",
+              "per": 1,
+              "note": "生成音色时不立即收费，首次使用该音色进行合成时才计入。",
+              "billed_at": "first_use",
+              "billed_with": ["minimax.t2a", "minimax.t2a_async"]
+            },
+            {
+              "meter": "text_in_characters",
+              "price": "2.00",
+              "per": 10000,
+              "note": "接口内的试听语音合成按 2.00 元/万字符计费 (API reference: 试听音频的合成将收取 2 元/万字符的费用)."
+            }
+          ],
+          "source": {"ref": "platform.minimax.cn-docs-pricing-overview.md"},
+          "sources": [{"ref": "platform.minimax.cn-docs-api-reference-voice-design-design.md"}]
+        }
+      ],
+      "conflicts": [
+        {
+          "about": "prices",
+          "detail": "International site: the price of in-API preview synthesis.",
+          "statements": [
+            {
+              "says": "Voice Design: \"In-API preview synthesis is billed at $60 / M characters.\"",
+              "source": {"ref": "platform.minimax.io-docs-pricing-overview.md"}
+            },
+            {
+              "says": "preview_text: \"Note: Generating preview audio incurs a fee of $30 per 1M characters.\"",
+              "source": {"ref": "voice-design-design.md"}
+            }
+          ],
+          "written": "Neither: no page says which governs; the preview characters are left unpriced on the international site."
+        }
+      ],
+      "source": {"ref": "voice-design-design.md"},
+      "sources": [{"ref": "platform.minimax.cn-docs-api-reference-voice-design-design.md"}]
+    }
+  ],
+  "note": "MiniMax publishes the M and H models (text, image), Hailuo video models, speech synthesis (speech-*) and speech recognition (asr-1.0) models. Two sites: the international site (api.minimax.io, USD) and the China mainland site (api.minimax.cn, CNY), with separate accounts and keys and the same model ids. Neither site's documentation index (llms.txt) lists an embeddings API. Rate limits are not catalogued.",
+  "packs": [
+    {
+      "key": "speech_hd_1",
+      "kind": "pack",
+      "site": "cn",
+      "meters": ["text_in_characters"],
+      "quantity": 2000000,
+      "price": "630",
+      "currency": "CNY",
+      "validity": "P1M",
+      "models": ["speech-2.8-hd", "speech-2.6-hd", "speech-02-hd"],
+      "note": "HD 系列 语音套餐一（节省 10%）: 总字符数量 2,000,000 字符; 支持 T2A v2 / T2A async v2 接口, RPM：60, 支持 HD 系列模型, 赠送 10 个快速克隆音色. 余量不继承，到期清零。models: the HD models the pricing page lists. 商务定制 (基于量级的额外折扣) has no printed price.",
+      "source": {"ref": "platform.minimax.cn-docs-pricing-overview.md"},
+      "list_price": "700"
+    },
+    {
+      "key": "speech_hd_2",
+      "kind": "pack",
+      "site": "cn",
+      "meters": ["text_in_characters"],
+      "quantity": 20000000,
+      "price": "5950",
+      "currency": "CNY",
+      "validity": "P3M",
+      "models": ["speech-2.8-hd", "speech-2.6-hd", "speech-02-hd"],
+      "note": "HD 系列 语音套餐二（节省 15%）: 总字符数量 20,000,000 字符; 支持 T2A v2 / T2A async v2 接口, RPM：200, 支持 HD 系列模型, 赠送 30 个快速克隆音色. 余量不继承，到期清零。models: the HD models the pricing page lists. 商务定制 (基于量级的额外折扣) has no printed price.",
+      "source": {"ref": "platform.minimax.cn-docs-pricing-overview.md"},
+      "list_price": "7000"
+    },
+    {
+      "key": "speech_hd_3",
+      "kind": "pack",
+      "site": "cn",
+      "meters": ["text_in_characters"],
+      "quantity": 200000000,
+      "price": "56000",
+      "currency": "CNY",
+      "validity": "P1Y",
+      "models": ["speech-2.8-hd", "speech-2.6-hd", "speech-02-hd"],
+      "note": "HD 系列 语音套餐三（节省 20%）: 总字符数量 200,000,000 字符; 支持 T2A v2 / T2A async v2 接口, RPM：500, 支持 HD 系列模型, 赠送 300 个快速克隆音色. 余量不继承，到期清零。models: the HD models the pricing page lists. 商务定制 (基于量级的额外折扣) has no printed price.",
+      "source": {"ref": "platform.minimax.cn-docs-pricing-overview.md"},
+      "list_price": "70000"
+    },
+    {
+      "key": "speech_turbo_1",
+      "kind": "pack",
+      "site": "cn",
+      "meters": ["text_in_characters"],
+      "quantity": 2000000,
+      "price": "360",
+      "currency": "CNY",
+      "validity": "P1M",
+      "models": ["speech-2.8-turbo", "speech-2.6-turbo", "speech-02-turbo"],
+      "note": "Turbo 系列 语音套餐一（节省 10%）: 总字符数量 2,000,000 字符; 支持 T2A v2 / T2A async v2 接口, RPM：60, 支持 Turbo 系列模型, 赠送 10 个快速克隆音色. 余量不继承，到期清零。models: the Turbo models the pricing page lists. 商务定制 (基于量级的额外折扣) has no printed price.",
+      "source": {"ref": "platform.minimax.cn-docs-pricing-overview.md"},
+      "list_price": "400"
+    },
+    {
+      "key": "speech_turbo_2",
+      "kind": "pack",
+      "site": "cn",
+      "meters": ["text_in_characters"],
+      "quantity": 20000000,
+      "price": "3400",
+      "currency": "CNY",
+      "validity": "P3M",
+      "models": ["speech-2.8-turbo", "speech-2.6-turbo", "speech-02-turbo"],
+      "note": "Turbo 系列 语音套餐二（节省 15%）: 总字符数量 20,000,000 字符; 支持 T2A v2 / T2A async v2 接口, RPM：200, 支持 Turbo 系列模型, 赠送 30 个快速克隆音色. 余量不继承，到期清零。models: the Turbo models the pricing page lists. 商务定制 (基于量级的额外折扣) has no printed price.",
+      "source": {"ref": "platform.minimax.cn-docs-pricing-overview.md"},
+      "list_price": "4000"
+    },
+    {
+      "key": "speech_turbo_3",
+      "kind": "pack",
+      "site": "cn",
+      "meters": ["text_in_characters"],
+      "quantity": 200000000,
+      "price": "32000",
+      "currency": "CNY",
+      "validity": "P1Y",
+      "models": ["speech-2.8-turbo", "speech-2.6-turbo", "speech-02-turbo"],
+      "note": "Turbo 系列 语音套餐三（节省 20%）: 总字符数量 200,000,000 字符; 支持 T2A v2 / T2A async v2 接口, RPM：500, 支持 Turbo 系列模型, 赠送 300 个快速克隆音色. 余量不继承，到期清零。models: the Turbo models the pricing page lists. 商务定制 (基于量级的额外折扣) has no printed price.",
+      "source": {"ref": "platform.minimax.cn-docs-pricing-overview.md"},
+      "list_price": "40000"
+    }
+  ]
+}

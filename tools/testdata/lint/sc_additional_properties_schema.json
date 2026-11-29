@@ -1,0 +1,14 @@
+{
+  "description": "A source table entry that is a URL string, not a page object (additionalProperties with a schema).",
+  "files": {
+    "acme/sources.json": {
+      "$schema": "../../../schema/sources.schema.json",
+      "sources": {
+        "docs": {"url": "https://example.com/docs", "verified_at": "2026-11-20T00:00:00Z"},
+        "home": "https://example.com/"
+      }
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["sources: /sources/home must be object"]
+}

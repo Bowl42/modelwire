@@ -1,0 +1,15 @@
+{
+    "request_id": "1ba94ac8-e058-99bc-9cc1-7fdb37940a46",
+    "output": {
+    "embeddings": [
+        {
+            "index": 0,
+            "embedding": [-0.006929283495992422, -0.005336422007530928]
+        }
+    ]
+    },
+    "usage": {
+        "prompt_tokens": 27,
+        "total_tokens": 27
+    }
+}

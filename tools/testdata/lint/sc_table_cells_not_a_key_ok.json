@@ -1,0 +1,30 @@
+{
+  "description": "A price table row with an unpriced (null) cell: the row key pattern's lookahead (?!cells$) keeps cells out of the key schema, so it is valid.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "chat-1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "prices": [
+        {
+          "currency": "USD",
+          "source": {"ref": "docs"},
+          "tables": [
+            {
+              "keys": ["mode"],
+              "columns": [{"meter": "text_in", "per": 1000000}, {"meter": "text_out", "per": 1000000}],
+              "rows": [{"mode": "batch", "cells": [null, "2"]}]
+            }
+          ]
+        }
+      ],
+      "source": {"ref": "docs"},
+      "modes": [{"name": "batch"}]
+    }
+  },
+  "schema_valid": true,
+  "lint": []
+}

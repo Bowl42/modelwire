@@ -1,0 +1,1 @@
+{"model":"vidu2-reference","prompt":"The two characters walk together in the park.","image_url":["https://example.com/ref1.png","https://example.com/ref2.png","https://example.com/ref3.png"],"duration":4,"aspect_ratio":"16:9","size":"1280x720","movement_amplitude":"auto","with_audio":true}

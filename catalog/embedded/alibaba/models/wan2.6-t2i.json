@@ -1,0 +1,73 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wan2.6-t2i",
+  "family": "wan2.6",
+  "display_name": "wan2.6-t2i",
+  "tasks": ["image_generation"],
+  "description": "Wan2.6 text to image, Upgraded visual quality, aesthetics, and instruction-following deliver precise style control, realistic portraits, long-text understanding, and broad historical/cultural IP coverage, enabling high-quality, highly expressive visual generation.",
+  "source": {"ref": "en-model-studio-wan2-6-t2i"},
+  "sources": [
+    {"ref": "zh-model-studio-wan2-6-t2i"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "cn", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["eu-central-1"], "scopes": ["global"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1"],
+  "scopes": ["global", "international"],
+  "modalities": {"input": ["text"], "output": ["image"]},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "图片生成"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.2"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "图片生成"}],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.220177"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.2"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.2"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wan2-6-t2i"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "Image Generation"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.028671"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "Image Generation"}],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.03"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.028671"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.028671"]}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-wan2-6-t2i"}
+    }
+  ]
+}

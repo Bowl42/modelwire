@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "moonshot", "id": "kimi-k2.5"},
+  "operator": "moonshot",
+  "ids": [{"id": "kimi/kimi-k2.5"}],
+  "dialects": ["openai.chat_completions"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（每百万Token）思维链和回答"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["4", "21"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "zh-model-studio-model-pricing"}
+}

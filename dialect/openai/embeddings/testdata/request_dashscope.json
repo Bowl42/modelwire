@@ -1,0 +1,5 @@
+{
+    "model": "text-embedding-v4",
+    "input": "衣服的质量杠杠的，很漂亮，不枉我等了这么久啊，喜欢，以后还来这里买",
+    "encoding_format": "float"
+}

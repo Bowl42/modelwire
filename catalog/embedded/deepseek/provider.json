@@ -1,0 +1,351 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "deepseek",
+  "display_name": "DeepSeek",
+  "url": "https://www.deepseek.com",
+  "families": [
+    {"key": "deepseek-v4.1", "display_name": "DeepSeek V4.1"},
+    {"key": "deepseek-v4", "display_name": "DeepSeek V4"},
+    {"key": "deepseek-v3", "display_name": "DeepSeek V3"},
+    {"key": "deepseek-r1", "display_name": "DeepSeek R1"}
+  ],
+  "sites": [
+    {
+      "key": "api",
+      "display_name": "DeepSeek API",
+      "docs": "https://api-docs.deepseek.com/",
+      "endpoints": [
+        {
+          "key": "api",
+          "base_url": "https://api.deepseek.com",
+          "dialects": ["openai.chat_completions", "openai.responses", "openai.files", "deepseek.tts", "deepseek.asr", "openai.models"],
+          "note": "OpenAI format: POST /chat/completions (also under /v1), POST /responses (stateless: no previous_response_id, conversation, store, background), and the Files API (/files). Unsupported Responses parameters are silently ignored. While a request waits, a non-streaming response sends empty lines and a stream sends : keep-alive comments; a request whose inference has not started after 10 minutes is closed. GET /models lists the models with their context window, output limit, modalities and effort levels; GET /user/balance gives the balance per currency (CNY, USD). Speech: POST /v1/tools/tts (text to speech) and POST /v1/tools/asr (speech to text), which take no model id; TTS is also served over WebSocket at wss://api.deepseek.com/v1/tools/tts (not catalogued).",
+          "sources": [{"ref": "list-models"}]
+        },
+        {
+          "key": "anthropic",
+          "base_url": "https://api.deepseek.com/anthropic",
+          "dialects": ["anthropic.messages", "anthropic.files"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key> on every endpoint; the Anthropic endpoint also takes x-api-key."
+            },
+            {"kind": "header", "name": "x-api-key", "note": "Anthropic endpoint only."}
+          ],
+          "id_mapping": [
+            {"pattern": "claude-opus*", "model": "deepseek-v4-pro", "note": "Billed at the V4 Pro price."},
+            {
+              "pattern": "claude*",
+              "model": "deepseek-flash",
+              "note": "claude-haiku*, claude-sonnet* and any other claude* name."
+            }
+          ],
+          "required_headers": [
+            {
+              "name": "anthropic-beta",
+              "value": "files-api-2025-04-14",
+              "dialects": ["anthropic.files"],
+              "note": "All requests to the Anthropic-compatible Files API require it.",
+              "source": {"ref": "files_api"}
+            }
+          ],
+          "note": "Anthropic format: POST /anthropic/v1/messages and the Anthropic-shaped Files API (/anthropic/v1/files, header anthropic-beta: files-api-2025-04-14 required). anthropic-version is ignored; anthropic-beta is ignored on /messages except files-api-2025-04-14 for file images. A model name that does not start with claude and is not a DeepSeek model returns 400. The stream sends no data: [DONE]."
+        },
+        {
+          "key": "beta",
+          "base_url": "https://api.deepseek.com/beta",
+          "dialects": ["openai.chat_completions", "openai.completions"],
+          "purpose": {
+            "kind": "beta",
+            "note": "Beta features: chat prefix completion, FIM completion and strict function tools (\"set base_url=\\\"https://api.deepseek.com/beta\\\" to enable the Beta feature\").",
+            "source": {"ref": "chat_prefix_completion"}
+          },
+          "note": "Beta features: Chat Prefix Completion (prefix: true on the last assistant message), FIM completion (POST /beta/completions) and strict function tools need this base URL."
+        }
+      ],
+      "auth": [
+        {
+          "kind": "bearer",
+          "note": "Authorization: Bearer <API key> on every endpoint; the Anthropic endpoint also takes x-api-key."
+        }
+      ],
+      "source": {"ref": "api-docs.deepseek.com"},
+      "sources": [
+        {"ref": "anthropic_api"},
+        {"ref": "responses_api"},
+        {"ref": "chat_prefix_completion"},
+        {"ref": "fim_completion"},
+        {"ref": "tool_calls"},
+        {"ref": "list-models"},
+        {"ref": "get-user-balance"},
+        {"ref": "rate_limit"},
+        {"ref": "tts"},
+        {"ref": "asr"},
+        {"ref": "workbuddy"}
+      ],
+      "note": "One site for every account, documented in English (USD prices) and Chinese (CNY prices); an account's balance is held in CNY or USD (GET /user/balance), and the docs do not say which accounts are billed in which currency. Fees are deducted from the granted balance first, then the topped-up balance."
+    }
+  ],
+  "time_windows": {
+    "peak_utc": {
+      "time_zone": "UTC",
+      "windows": [{"weekdays": [1, 2, 3, 4, 5], "hours": ["01:00-04:00", "06:00-10:00"]}],
+      "except_calendars": ["cn_public_holidays"],
+      "judged_at": "unstated"
+    },
+    "peak_beijing": {
+      "time_zone": "Asia/Shanghai",
+      "windows": [{"weekdays": [1, 2, 3, 4, 5], "hours": ["09:00-12:00", "14:00-18:00"]}],
+      "except_calendars": ["cn_public_holidays"],
+      "judged_at": "unstated"
+    }
+  },
+  "calendars": [
+    {
+      "key": "cn_public_holidays",
+      "name": "Chinese public holidays",
+      "note": "Off-peak in full; the pricing pages name the holidays without listing their days.",
+      "source": {"ref": "api-docs.deepseek.com-quick_start-pricing"}
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {
+          "meter": "web_search",
+          "price": "0",
+          "per": 1,
+          "effective_from": "2026-11-18T12:00+08:00",
+          "note": "Server-side search triggered when calling the model (the web tools deepseek_web_search, the web_search tool of the Anthropic and Responses APIs), text and image search alike: not billed; only model tokens are."
+        },
+        {
+          "meter": "web_fetch",
+          "price": "0",
+          "per": 1,
+          "effective_from": "2026-11-18T12:00+08:00",
+          "note": "Server-side page fetches triggered when calling the model (deepseek_read_url, pages opened in deep thinking search): not billed; only model tokens are."
+        }
+      ],
+      "source": {"ref": "api-docs.deepseek.com-quick_start-pricing"},
+      "sources": [{"ref": "web_tools"}, {"ref": "search"}]
+    },
+    {
+      "currency": "CNY",
+      "rules": [
+        {
+          "meter": "web_search",
+          "price": "0",
+          "per": 1,
+          "effective_from": "2026-11-18T12:00+08:00",
+          "note": "自北京时间 2026 年 11 月 18 日 12:00 起，调用模型时触发的服务端搜索不再计费，仅按模型 Token 用量计费。"
+        },
+        {
+          "meter": "web_fetch",
+          "price": "0",
+          "per": 1,
+          "effective_from": "2026-11-18T12:00+08:00",
+          "note": "调用模型时触发的网页抓取不再计费。"
+        }
+      ],
+      "source": {"ref": "zh-cn-quick_start-pricing"}
+    }
+  ],
+  "services": [
+    {
+      "key": "file_parsing",
+      "kind": "file_parsing",
+      "display_name": "File parsing",
+      "dialect": "openai.files",
+      "limits": "Upload to /files (or /anthropic/v1/files) with purpose text_recognition (text only) or rich_layout_recognition (text plus cropped figures, given to the model as images); purpose must come before file in the form. PDF, Word, PowerPoint and images; documents up to 100 MiB, uploaded within 120 seconds. Parsing runs during the upload; the file_id comes back only after it succeeds. Neither the file nor the parsing result can be downloaded. Plain text, spreadsheets and ebooks (purpose user_data, up to 32 MiB, text up to 8 MiB) are not billed. Storage: 25 GiB and 10,000 files per user; expiry 1 hour to 30 days, or permanent.",
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {
+              "meter": "pages",
+              "price": "0.225",
+              "per": 1000,
+              "note": "Billed once per page at upload, only when parsing succeeds; chat requests that reference the document are billed for their input tokens."
+            },
+            {
+              "meter": "pages",
+              "price": "0",
+              "per": 1000,
+              "when": [{"attr": "outcome", "op": "is", "string": "failed"}],
+              "note": "A failed upload is not stored and not billed. If the client disconnects, parsing still runs and is billed if it succeeds."
+            }
+          ],
+          "source": {"ref": "api-docs.deepseek.com-quick_start-pricing"},
+          "sources": [{"ref": "document_parsing"}]
+        },
+        {
+          "currency": "CNY",
+          "rules": [
+            {"meter": "pages", "price": "1.5", "per": 1000},
+            {"meter": "pages", "price": "0", "per": 1000, "when": [{"attr": "outcome", "op": "is", "string": "failed"}]}
+          ],
+          "source": {"ref": "zh-cn-quick_start-pricing"}
+        }
+      ],
+      "note": "Documents parsed for chat with deepseek-flash, referenced by file_id in a user message (the Messages API needs the anthropic-beta files header). The Files API itself is free.",
+      "source": {"ref": "document_parsing"},
+      "sources": [{"ref": "files_api"}, {"ref": "news260821"}]
+    },
+    {
+      "key": "tts",
+      "kind": "speech_synthesis",
+      "display_name": "Text to Speech",
+      "dialect": "deepseek.tts",
+      "modalities": {"input": ["text"], "output": ["audio"]},
+      "audio": {
+        "voices": ["stella", "tide"],
+        "default_voice": "stella",
+        "output_formats": [
+          {"value": "wav", "format": "wav", "note": "Default; returns audio/wav."},
+          {
+            "value": "pcm",
+            "container": "none",
+            "codec": "pcm",
+            "pcm": {"encoding": "signed_int", "bit_depth": 16},
+            "sample_rate": 24000,
+            "channels": 1,
+            "note": "pcm returns raw 16-bit mono PCM at 24 kHz (the WebSocket example: raw 16-bit signed mono PCM at 24 kHz); the byte order is not stated."
+          }
+        ],
+        "note": "Voices: stella (Stella. Female. Default), tide (Tide. Male)."
+      },
+      "speech": {
+        "max_input_characters": 10000,
+        "max_input_counted_as": "billed",
+        "billed_characters": {
+          "counts": "code_points",
+          "weights": [{"script": "Hani", "weight": 2}],
+          "instructions": "unstated",
+          "ssml": "unstated",
+          "turns": "unstated",
+          "note": "\"A Chinese character counts as 2 characters; any other character, such as a letter, digit or space, counts as 1.\" (汉字算 2 个字符，英文字母、数字、空格等其他字符算 1 个。) Whether Markdown that filter_markdown removes is counted is not stated.",
+          "source": {"ref": "tts"}
+        },
+        "stream_framings": ["raw"],
+        "languages": ["zh", "yue", "en", "ja", "ko", "ms", "ar", "id", "th", "vi"],
+        "note": "There is no language parameter: the language is detected from the text. Speed control and resuming an interrupted request are not supported. The audio is streamed in the response body as it is synthesized; if synthesis fails after the audio has started, the response is cut off."
+      },
+      "parameters": [
+        {
+          "name": "filter_markdown",
+          "values": ["true", "false"],
+          "default": "true",
+          "note": "Whether to remove Markdown formatting before reading."
+        }
+      ],
+      "limits": "text must not be empty, at most 10,000 billed characters. One request returns at most 30 minutes of audio. An account can have at most 50 requests in progress; beyond that a request returns 429.",
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {
+              "meter": "text_in_characters",
+              "price": "0.225",
+              "list_price": "0.45",
+              "per": 10000,
+              "promotional": true,
+              "note": "Per 10,000 characters: list price $0.45, limited-time price (50% off) $0.225; no end date is stated."
+            }
+          ],
+          "source": {"ref": "api-docs.deepseek.com-quick_start-pricing"},
+          "sources": [{"ref": "tts"}]
+        },
+        {
+          "currency": "CNY",
+          "rules": [
+            {
+              "meter": "text_in_characters",
+              "price": "1.5",
+              "list_price": "3",
+              "per": 10000,
+              "promotional": true,
+              "note": "每 10,000 字符: 刊例价 3 元, 限时折扣价（5 折）1.5 元."
+            }
+          ],
+          "source": {"ref": "zh-cn-quick_start-pricing"},
+          "sources": [{"ref": "zh-cn-guides-tts"}]
+        }
+      ],
+      "note": "POST /v1/tools/tts with a JSON body {text, voice_id, format, filter_markdown}; no model id. Errors: 400 (no readable text, or content review), 429, 503, 504.",
+      "source": {"ref": "tts"},
+      "sources": [{"ref": "zh-cn-guides-tts"}],
+      "max_request_size": "64 KiB"
+    },
+    {
+      "key": "asr",
+      "kind": "transcription",
+      "display_name": "Speech to Text",
+      "dialect": "deepseek.asr",
+      "modalities": {"input": ["audio"], "output": ["text"]},
+      "audio": {
+        "input_formats": [
+          {
+            "value": "wav",
+            "container": "wav",
+            "codec": "pcm",
+            "note": "16-bit PCM WAV, detected from the file content; WAV supports sample rates of 8000, 16000, 22050, 24000, 32000, 44100 and 48000 Hz."
+          },
+          {"value": "ogg_opus", "format": "ogg_opus", "note": "Ogg Opus, detected from the file content."}
+        ],
+        "input_sample_rates": [8000, 16000, 22050, 24000, 32000, 44100, 48000],
+        "input_forms": ["upload"],
+        "max_input_size": "8 MiB",
+        "max_input_duration": "PT120S",
+        "note": "The audio is sent in the file field of a multipart/form-data request; the upload must finish within 10 minutes (else 408). The sample rates are the WAV ones."
+      },
+      "transcription": {
+        "languages": ["zh", "yue", "en", "ja", "ko", "de", "fr", "es", "pt", "it", "ru", "ar", "hi", "id", "vi", "th", "tr", "ms", "fil", "pl", "hu"],
+        "language_detection": true,
+        "channels": {"max": 2, "note": "Mono or stereo. For stereo audio, only the left channel is recognized."},
+        "usage_reports": "audio_length",
+        "note": "There is no language parameter: the language is detected from the audio. Streaming recognition is not supported. The response is {request_id, text, duration_ms}; duration_ms is \"The duration of the audio, in milliseconds\"."
+      },
+      "limits": "At most 8 MiB and 120 seconds of audio; 16-bit PCM WAV or Ogg Opus. An account can have at most 50 requests in progress; beyond that a request returns 429.",
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {
+              "meter": "audio_in_duration",
+              "price": "0.058",
+              "list_price": "0.116",
+              "per": "PT1H",
+              "increment": "PT1S",
+              "promotional": true,
+              "note": "Per hour of audio: list price $0.116, limited-time price (50% off) $0.058; no end date is stated. \"Billed by audio duration to the second; a fraction of a second counts as 1 second.\""
+            }
+          ],
+          "source": {"ref": "api-docs.deepseek.com-quick_start-pricing"},
+          "sources": [{"ref": "asr"}]
+        },
+        {
+          "currency": "CNY",
+          "rules": [
+            {
+              "meter": "audio_in_duration",
+              "price": "0.39",
+              "list_price": "0.78",
+              "per": "PT1H",
+              "increment": "PT1S",
+              "promotional": true,
+              "note": "每小时音频: 刊例价 0.78 元, 限时折扣价（5 折）0.39 元. 按音频时长计费，精确到秒，不足 1 秒按 1 秒计。"
+            }
+          ],
+          "source": {"ref": "zh-cn-quick_start-pricing"},
+          "sources": [{"ref": "zh-cn-guides-asr"}]
+        }
+      ],
+      "note": "POST /v1/tools/asr, multipart field file; no model id. The whole file is sent in one request and the complete transcript is returned. Errors: 400 (not 16-bit PCM WAV or Ogg Opus, or no file field), 408, 413, 429, 503, 504.",
+      "source": {"ref": "asr"},
+      "sources": [{"ref": "zh-cn-guides-asr"}]
+    }
+  ],
+  "note": "DeepSeek (Hangzhou DeepSeek Artificial Intelligence), publisher of the DeepSeek models, with one API at api.deepseek.com in OpenAI and Anthropic formats. Document file parsing through the Files API (a billed service) since 2026-11-13; text to speech and speech to text tools (billed services that take no model id). Concurrency limits per account (deepseek-flash 2500, deepseek-v4-pro 500) are not catalogued."
+}

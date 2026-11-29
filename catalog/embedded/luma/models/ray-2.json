@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "ray-2",
+  "family": "ray",
+  "tasks": ["video_generation", "video_edit"],
+  "display_name": "Ray 2",
+  "description": "Ray2 is a large-scale video generative model capable of creating realistic visuals with natural, coherent motion. It has strong understanding of text instructions and can take image and video as input.",
+  "source": {"ref": "video-generation"},
+  "sources": [
+    {"ref": "creategeneration"},
+    {"ref": "modify-video"},
+    {"ref": "reframe-video-image"},
+    {"ref": "upscale"},
+    {"ref": "ray2"}
+  ],
+  "modalities": {"input": ["text", "image", "video"], "output": ["video"]},
+  "image": {"input_forms": ["url"], "sources": [{"ref": "video-generation"}]},
+  "video": {
+    "output_modes": [
+      {"input_type": "text", "operation": "generate", "resolution": "540p", "seconds": [5, 9]},
+      {"input_type": "text", "operation": "generate", "resolution": "720p", "seconds": [5, 9]},
+      {"input_type": "text", "operation": "generate", "resolution": "1080p", "seconds": [5, 9]},
+      {"input_type": "text", "operation": "generate", "resolution": "4k", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "540p", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "720p", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "1080p", "seconds": [5, 9]},
+      {"input_type": "image", "operation": "generate", "resolution": "4k", "seconds": [5, 9]},
+      {"input_type": "video", "operation": "edit"}
+    ],
+    "frame_images": ["first_frame", "last_frame"],
+    "input_forms": ["url"],
+    "max_input_size": "100 MB",
+    "max_input_video_seconds": {"edit": "10", "reframe": "10"}
+  },
+  "conflicts": [
+    {
+      "about": "video.output_modes",
+      "detail": "The 1080p resolution value.",
+      "statements": [
+        {"says": "Resolution can be 540p, 720p, 1080, 4k", "source": {"ref": "video-generation"}},
+        {"says": "VideoModelOutputResolution: 540p, 720p, 1080p, 4k.", "source": {"ref": "creategeneration"}},
+        {"says": "possible values for resolution: 540p, 720p, 1080p, 4k", "source": {"ref": "upscale"}}
+      ],
+      "written": "1080p, as the API reference and the changelog write it."
+    }
+  ]
+}

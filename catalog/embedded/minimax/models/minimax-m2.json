@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "MiniMax-M2",
+  "family": "minimax-m2",
+  "display_name": "MiniMax-M2",
+  "description": "Compact, fast and cost-effective MoE model built for coding and agentic tasks.",
+  "tasks": ["chat"],
+  "source": {"ref": "minimax-minimax-m2"},
+  "sources": [
+    {"ref": "platform.minimax.io-docs-faq-models.md"},
+    {"ref": "platform.minimax.cn-docs-faq-models.md"},
+    {"ref": "release-notes-models.md"},
+    {"ref": "news-minimax-m2"}
+  ],
+  "lifecycle": "retired",
+  "released_at": "2025-10-27",
+  "open_weights": true,
+  "license": "MIT",
+  "sites": [],
+  "thinking": {
+    "carrier": "inline_tags",
+    "inline_tags": {"open": "<think>", "close": "</think>"},
+    "note": "Interleaved thinking model: the thinking in earlier assistant turns must be passed back in its original format; removing the <think>...</think> part degrades performance.",
+    "source": {"ref": "minimax-minimax-m2"}
+  },
+  "recommended_sampling": {"temperature": "1.0", "top_p": "0.95", "top_k": "40"},
+  "parameter_count": {"total": "230B", "active": "10B"},
+  "note": "No longer served by MiniMax's own API (listed as retired on both sites; no retirement date published). Weights: MiniMaxAI/MiniMax-M2 on Hugging Face and MiniMax/MiniMax-M2 on ModelScope."
+}

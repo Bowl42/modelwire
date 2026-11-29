@@ -1,0 +1,20 @@
+{
+  "description": "A service of a provider that serves no API of its own.",
+  "files": {
+    "beta/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "beta",
+      "display_name": "Beta",
+      "url": "https://beta.example.com/",
+      "services": [
+        {"key": "tokenizer", "kind": "token_count", "dialect": "openai.chat_completions", "source": {"ref": "docs"}}
+      ]
+    },
+    "beta/sources.json": {
+      "$schema": "../../../schema/sources.schema.json",
+      "sources": {"docs": {"url": "https://beta.example.com/docs", "verified_at": "2026-11-20T00:00:00Z"}}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["beta/provider.json service tokenizer: a service though beta serves no API of its own"]
+}

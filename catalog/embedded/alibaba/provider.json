@@ -1,0 +1,2482 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "alibaba",
+  "display_name": "Alibaba Cloud Model Studio",
+  "url": "https://www.alibabacloud.com/product/modelstudio",
+  "families": [
+    {"key": "qwen4", "display_name": "Qwen4"},
+    {"key": "qwen3.8-omni", "display_name": "Qwen3.8-Omni"},
+    {"key": "qwen3.8", "display_name": "Qwen3.8"},
+    {"key": "qwen3.7", "display_name": "Qwen3.7"},
+    {"key": "qwen3.6", "display_name": "Qwen3.6"},
+    {"key": "qwen3.5-omni", "display_name": "Qwen3.5-Omni"},
+    {"key": "qwen-ocr", "display_name": "Qwen OCR"},
+    {"key": "qwen3.5", "display_name": "Qwen3.5"},
+    {"key": "qwen3-omni", "display_name": "Qwen3-Omni"},
+    {"key": "qwen3-vl", "display_name": "Qwen3-VL"},
+    {"key": "qwen3-coder", "display_name": "Qwen3-Coder"},
+    {"key": "qwen3", "display_name": "Qwen3"},
+    {"key": "qwen-image", "display_name": "Qwen-Image"},
+    {"key": "qwen-mt-image", "display_name": "Qwen-MT-Image"},
+    {"key": "qwen-mt", "display_name": "Qwen-MT"},
+    {"key": "qwen-character", "display_name": "Qwen-Character"},
+    {"key": "qwen", "display_name": "Qwen (commercial)"},
+    {"key": "qwen-long", "display_name": "Qwen-Long"},
+    {"key": "qwen-doc", "display_name": "Qwen-Doc"},
+    {"key": "qwen-deep-research", "display_name": "Qwen-Deep-Research"},
+    {"key": "qwen-math", "display_name": "Qwen-Math"},
+    {"key": "qwen-audio", "display_name": "Qwen-Audio"},
+    {"key": "qwen2-vl", "display_name": "Qwen2-VL"},
+    {"key": "gui-plus", "display_name": "GUI-Plus"},
+    {"key": "tongyi-xiaomi", "display_name": "Tongyi XiaoMi"},
+    {"key": "tongyi-intent", "display_name": "Tongyi intent detection"},
+    {"key": "wan3", "display_name": "Wan 3"},
+    {"key": "wan2.7", "display_name": "Wan 2.7"},
+    {"key": "wan2.6", "display_name": "Wan 2.6"},
+    {"key": "wan2.5", "display_name": "Wan 2.5"},
+    {"key": "wan2.2", "display_name": "Wan 2.2"},
+    {"key": "wan2.1", "display_name": "Wan 2.1"},
+    {"key": "wan2.0", "display_name": "Wan 2.0"},
+    {"key": "wanx", "display_name": "Wanx"},
+    {"key": "happyhorse", "display_name": "HappyHorse"},
+    {"key": "z-image", "display_name": "Z-Image"},
+    {"key": "vision-tools", "display_name": "Image and video tools"},
+    {"key": "cosyvoice", "display_name": "CosyVoice"},
+    {"key": "qwen-tts", "display_name": "Qwen-TTS"},
+    {"key": "qwen-asr", "display_name": "Qwen-ASR"},
+    {"key": "fun-asr", "display_name": "Fun-ASR"},
+    {"key": "paraformer", "display_name": "Paraformer"},
+    {"key": "text-embedding", "display_name": "Text Embedding (text-embedding-v1 to v4, async)"},
+    {"key": "qwen-embedding", "display_name": "Qwen Embedding"},
+    {"key": "tongyi-embedding", "display_name": "Tongyi Embedding-Vision"},
+    {"key": "multimodal-embedding", "display_name": "Multimodal Embedding"}
+  ],
+  "sites": [
+    {
+      "key": "cn",
+      "display_name": "Alibaba Cloud Model Studio, China site (阿里云百炼)",
+      "docs": "https://help.aliyun.com/zh/model-studio/",
+      "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1", "ap-northeast-1", "cn-hongkong"],
+      "scopes": [
+        {
+          "key": "cn_elastic",
+          "regions": ["cn-beijing"],
+          "select": [{"setting": "account"}],
+          "note": "中国弹性区 (China elastic zone): inference may run in the Chinese mainland and other Model Studio regions, excluding the US, EU member states, Japan and Korea. Chosen per workspace when it is created.",
+          "source": {"ref": "beijing-access-information"},
+          "default_for": {"released_from": "2026-10-13"}
+        },
+        {
+          "key": "chinese_mainland",
+          "regions": ["cn-beijing"],
+          "select": [{"setting": "account"}],
+          "note": "中国内地 (Chinese mainland): inference only inside the Chinese mainland. Chosen per workspace when it is created.",
+          "source": {"ref": "beijing-access-information"},
+          "default_for": {"released_before": "2026-10-13"}
+        },
+        {
+          "key": "international",
+          "regions": ["ap-southeast-1"],
+          "select": [{"setting": "account"}],
+          "note": "International: global nodes excluding the Chinese mainland. A Singapore workspace selects no scope. Chosen per workspace when it is created.",
+          "source": {"ref": "singapore-regional-access-information"}
+        },
+        {
+          "key": "global",
+          "regions": ["us-east-1", "eu-central-1", "ap-northeast-1", "cn-hongkong"],
+          "select": [{"setting": "account"}],
+          "note": "Global: any available node, inside and outside the Chinese mainland. Chosen per workspace when it is created.",
+          "source": {"ref": "zh-model-studio-regions"}
+        },
+        {
+          "key": "us",
+          "regions": ["us-east-1"],
+          "select": [{"setting": "account"}],
+          "note": "United States: inference only in the US. Chosen per workspace when it is created.",
+          "source": {"ref": "usa-virginia-global"}
+        },
+        {
+          "key": "eu",
+          "regions": ["eu-central-1"],
+          "select": [{"setting": "account"}],
+          "note": "European Union: inference only in the EU. Chosen per workspace when it is created.",
+          "source": {"ref": "germany-frankfurt-global"}
+        },
+        {
+          "key": "japan",
+          "regions": ["ap-northeast-1"],
+          "select": [{"setting": "account"}],
+          "note": "Japan: inference only in Japan. Chosen per workspace when it is created.",
+          "source": {"ref": "japan-tokyo-global"}
+        },
+        {
+          "key": "hong_kong",
+          "regions": ["cn-hongkong"],
+          "select": [{"setting": "account"}],
+          "note": "Hong Kong (China): inference only in Hong Kong (China). Chosen per workspace when it is created.",
+          "source": {"ref": "hong-kong-china-global"}
+        }
+      ],
+      "key_kinds": [
+        {
+          "key": "pay_as_you_go",
+          "note": "A general-purpose API key, billed pay-as-you-go; it alone draws on the free quota.",
+          "source": {"ref": "zh-model-studio-base-url"}
+        },
+        {
+          "key": "token_plan",
+          "allowed_use": "interactive_tools",
+          "note": "A Token Plan dedicated API key, used with the Token Plan base URL.",
+          "source": {"ref": "zh-model-studio-base-url"}
+        },
+        {
+          "key": "coding_plan",
+          "allowed_use": "interactive_tools",
+          "note": "A Coding Plan dedicated API key, used with the Coding Plan base URL.",
+          "source": {"ref": "zh-model-studio-base-url"}
+        }
+      ],
+      "endpoints": [
+        {
+          "key": "workspace_openai_cn-beijing",
+          "base_url": "https://{workspace_id}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses", "dashscope.asr_compatible", "openai.embeddings"],
+          "regions": ["cn-beijing"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Workspace-dedicated domain (recommended for production): POST /compatible-mode/v1/chat/completions and /compatible-mode/v1/responses.",
+          "sources": [
+            {"ref": "en-model-studio-qwen-asr-api-reference"},
+            {"ref": "en-model-studio-embedding-interfaces-compatible-with-openai"}
+          ]
+        },
+        {
+          "key": "workspace_anthropic_cn-beijing",
+          "base_url": "https://{workspace_id}.cn-beijing.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["cn-beijing"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Anthropic compatible on the workspace-dedicated domain: POST /apps/anthropic/v1/messages only (no /v1/models)."
+        },
+        {
+          "key": "workspace_dashscope_cn-beijing",
+          "base_url": "https://{workspace_id}.cn-beijing.maas.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video", "dashscope.speech_synthesizer", "dashscope.file_transcription", "dashscope.filetrans", "dashscope.qwen_asr", "dashscope.audio_asr", "dashscope.text_embedding", "dashscope.multimodal_embedding", "dashscope.audio_generation", "dashscope.minimax_speech"],
+          "regions": ["cn-beijing"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "DashScope native API on the workspace-dedicated domain (/api/v1/...), and the compatible rerank API (/compatible-api/v1/reranks).",
+          "sources": [
+            {"ref": "en-model-studio-qwen-audio-tts-http-api"},
+            {"ref": "en-model-studio-cosyvoice-tts-http-api"},
+            {"ref": "en-model-studio-fun-asr-recorded-speech-recognition-http-api"},
+            {"ref": "en-model-studio-paraformer-recorded-speech-recognition-restful-api"},
+            {"ref": "en-model-studio-qwen-asr-api-reference"},
+            {"ref": "en-model-studio-qwen-audio-asr-http-api"},
+            {"ref": "en-model-studio-qwen-audio-asr-filetrans-http-api"},
+            {"ref": "en-model-studio-text-embedding-synchronous-api"},
+            {"ref": "zh-model-studio-text-embedding-batch-api"},
+            {"ref": "zh-model-studio-multimodal-embedding-api-reference"},
+            {"ref": "en-model-studio-audio-generation-api"},
+            {"ref": "zh-model-studio-non-realtime-tts-user-guide"}
+          ]
+        },
+        {
+          "key": "workspace_openai_ap-southeast-1",
+          "base_url": "https://{workspace_id}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses", "dashscope.asr_compatible", "openai.embeddings"],
+          "regions": ["ap-southeast-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Workspace-dedicated domain (recommended for production): POST /compatible-mode/v1/chat/completions and /compatible-mode/v1/responses.",
+          "sources": [
+            {"ref": "en-model-studio-qwen-asr-api-reference"},
+            {"ref": "en-model-studio-embedding-interfaces-compatible-with-openai"}
+          ]
+        },
+        {
+          "key": "workspace_anthropic_ap-southeast-1",
+          "base_url": "https://{workspace_id}.ap-southeast-1.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["ap-southeast-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Anthropic compatible on the workspace-dedicated domain: POST /apps/anthropic/v1/messages only (no /v1/models)."
+        },
+        {
+          "key": "workspace_dashscope_ap-southeast-1",
+          "base_url": "https://{workspace_id}.ap-southeast-1.maas.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video", "dashscope.speech_synthesizer", "dashscope.file_transcription", "dashscope.filetrans", "dashscope.qwen_asr", "dashscope.audio_asr", "dashscope.text_embedding", "dashscope.multimodal_embedding", "dashscope.audio_generation"],
+          "regions": ["ap-southeast-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "DashScope native API on the workspace-dedicated domain (/api/v1/...), and the compatible rerank API (/compatible-api/v1/reranks).",
+          "sources": [
+            {"ref": "en-model-studio-qwen-audio-tts-http-api"},
+            {"ref": "en-model-studio-fun-asr-recorded-speech-recognition-http-api"},
+            {"ref": "en-model-studio-qwen-asr-api-reference"},
+            {"ref": "en-model-studio-qwen-audio-asr-http-api"},
+            {"ref": "en-model-studio-qwen-audio-asr-filetrans-http-api"},
+            {"ref": "en-model-studio-text-embedding-synchronous-api"},
+            {"ref": "en-model-studio-multimodal-embedding-api-reference"},
+            {"ref": "en-model-studio-audio-generation-api"}
+          ]
+        },
+        {
+          "key": "workspace_openai_us-east-1",
+          "base_url": "https://{workspace_id}.us-east-1.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "regions": ["us-east-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Workspace-dedicated domain (recommended for production): POST /compatible-mode/v1/chat/completions and /compatible-mode/v1/responses."
+        },
+        {
+          "key": "workspace_anthropic_us-east-1",
+          "base_url": "https://{workspace_id}.us-east-1.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["us-east-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Anthropic compatible on the workspace-dedicated domain: POST /apps/anthropic/v1/messages only (no /v1/models)."
+        },
+        {
+          "key": "workspace_dashscope_us-east-1",
+          "base_url": "https://{workspace_id}.us-east-1.maas.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video", "dashscope.qwen_asr"],
+          "regions": ["us-east-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "DashScope native API on the workspace-dedicated domain (/api/v1/...), and the compatible rerank API (/compatible-api/v1/reranks).",
+          "sources": [{"ref": "en-model-studio-qwen-asr-api-reference"}]
+        },
+        {
+          "key": "workspace_openai_eu-central-1",
+          "base_url": "https://{workspace_id}.eu-central-1.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "regions": ["eu-central-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Workspace-dedicated domain (recommended for production): POST /compatible-mode/v1/chat/completions and /compatible-mode/v1/responses."
+        },
+        {
+          "key": "workspace_anthropic_eu-central-1",
+          "base_url": "https://{workspace_id}.eu-central-1.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["eu-central-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Anthropic compatible on the workspace-dedicated domain: POST /apps/anthropic/v1/messages only (no /v1/models)."
+        },
+        {
+          "key": "workspace_dashscope_eu-central-1",
+          "base_url": "https://{workspace_id}.eu-central-1.maas.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video"],
+          "regions": ["eu-central-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "DashScope native API on the workspace-dedicated domain (/api/v1/...), and the compatible rerank API (/compatible-api/v1/reranks)."
+        },
+        {
+          "key": "workspace_openai_ap-northeast-1",
+          "base_url": "https://{workspace_id}.ap-northeast-1.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "regions": ["ap-northeast-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Workspace-dedicated domain (recommended for production): POST /compatible-mode/v1/chat/completions and /compatible-mode/v1/responses."
+        },
+        {
+          "key": "workspace_anthropic_ap-northeast-1",
+          "base_url": "https://{workspace_id}.ap-northeast-1.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["ap-northeast-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Anthropic compatible on the workspace-dedicated domain: POST /apps/anthropic/v1/messages only (no /v1/models)."
+        },
+        {
+          "key": "workspace_dashscope_ap-northeast-1",
+          "base_url": "https://{workspace_id}.ap-northeast-1.maas.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video"],
+          "regions": ["ap-northeast-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "DashScope native API on the workspace-dedicated domain (/api/v1/...), and the compatible rerank API (/compatible-api/v1/reranks)."
+        },
+        {
+          "key": "workspace_openai_cn-hongkong",
+          "base_url": "https://{workspace_id}.cn-hongkong.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses", "openai.embeddings"],
+          "regions": ["cn-hongkong"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Workspace-dedicated domain (recommended for production): POST /compatible-mode/v1/chat/completions and /compatible-mode/v1/responses.",
+          "sources": [{"ref": "en-model-studio-embedding-interfaces-compatible-with-openai"}]
+        },
+        {
+          "key": "workspace_anthropic_cn-hongkong",
+          "base_url": "https://{workspace_id}.cn-hongkong.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["cn-hongkong"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Anthropic compatible on the workspace-dedicated domain: POST /apps/anthropic/v1/messages only (no /v1/models)."
+        },
+        {
+          "key": "workspace_dashscope_cn-hongkong",
+          "base_url": "https://{workspace_id}.cn-hongkong.maas.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video", "dashscope.text_embedding"],
+          "regions": ["cn-hongkong"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "DashScope native API on the workspace-dedicated domain (/api/v1/...), and the compatible rerank API (/compatible-api/v1/reranks).",
+          "sources": [{"ref": "en-model-studio-text-embedding-synchronous-api"}]
+        },
+        {
+          "key": "shared_openai_cn-beijing",
+          "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses", "openai.batches", "openai.files", "dashscope.asr_compatible", "openai.embeddings"],
+          "regions": ["cn-beijing"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "OpenAI compatible. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30. The Batch (file input) API, /compatible-mode/v1/files and /compatible-mode/v1/batches, is documented on this domain only, in China (Beijing) and Singapore.",
+          "sources": [
+            {"ref": "en-model-studio-qwen-asr-api-reference"},
+            {"ref": "en-model-studio-embedding-interfaces-compatible-with-openai"}
+          ]
+        },
+        {
+          "key": "shared_anthropic_cn-beijing",
+          "base_url": "https://dashscope.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["cn-beijing"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "Anthropic compatible. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30."
+        },
+        {
+          "key": "shared_dashscope_cn-beijing",
+          "base_url": "https://dashscope.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video", "dashscope.qwen_tts", "dashscope.file_transcription", "dashscope.filetrans", "dashscope.qwen_asr", "dashscope.audio_asr", "dashscope.multimodal_embedding", "dashscope.minimax_speech"],
+          "regions": ["cn-beijing"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "DashScope native API. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30.",
+          "sources": [
+            {"ref": "zh-model-studio-qwen-tts-api"},
+            {"ref": "en-model-studio-fun-asr-recorded-speech-recognition-http-api"},
+            {"ref": "en-model-studio-qwen-asr-api-reference"},
+            {"ref": "en-model-studio-qwen-audio-asr-http-api"},
+            {"ref": "en-model-studio-qwen-audio-asr-filetrans-http-api"},
+            {"ref": "en-model-studio-multimodal-embedding-api-reference"},
+            {"ref": "zh-model-studio-minimax-synchronous-speech-synthesis-api"},
+            {"ref": "zh-model-studio-voice-cloning-user-guide"}
+          ]
+        },
+        {
+          "key": "shared_openai_ap-southeast-1",
+          "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses", "openai.batches", "openai.files", "dashscope.asr_compatible", "openai.embeddings"],
+          "regions": ["ap-southeast-1"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "OpenAI compatible. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30. The Batch (file input) API, /compatible-mode/v1/files and /compatible-mode/v1/batches, is documented on this domain only, in China (Beijing) and Singapore.",
+          "sources": [
+            {"ref": "en-model-studio-qwen-asr-api-reference"},
+            {"ref": "en-model-studio-embedding-interfaces-compatible-with-openai"}
+          ]
+        },
+        {
+          "key": "shared_anthropic_ap-southeast-1",
+          "base_url": "https://dashscope-intl.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["ap-southeast-1"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "Anthropic compatible. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30."
+        },
+        {
+          "key": "shared_dashscope_ap-southeast-1",
+          "base_url": "https://dashscope-intl.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video", "dashscope.qwen_tts", "dashscope.file_transcription", "dashscope.filetrans", "dashscope.qwen_asr", "dashscope.audio_asr"],
+          "regions": ["ap-southeast-1"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "DashScope native API. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30.",
+          "sources": [
+            {"ref": "en-model-studio-qwen-tts-api"},
+            {"ref": "en-model-studio-fun-asr-recorded-speech-recognition-http-api"},
+            {"ref": "en-model-studio-qwen-asr-api-reference"},
+            {"ref": "en-model-studio-qwen-audio-asr-http-api"},
+            {"ref": "en-model-studio-qwen-audio-asr-filetrans-http-api"}
+          ]
+        },
+        {
+          "key": "shared_openai_us-east-1",
+          "base_url": "https://dashscope-us.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "regions": ["us-east-1"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "OpenAI compatible. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30."
+        },
+        {
+          "key": "shared_anthropic_us-east-1",
+          "base_url": "https://dashscope-us.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["us-east-1"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "Anthropic compatible. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30."
+        },
+        {
+          "key": "shared_dashscope_us-east-1",
+          "base_url": "https://dashscope-us.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video"],
+          "regions": ["us-east-1"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "DashScope native API. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30."
+        },
+        {
+          "key": "shared_openai_cn-hongkong",
+          "base_url": "https://cn-hongkong.dashscope.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses", "openai.embeddings"],
+          "regions": ["cn-hongkong"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "OpenAI compatible. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30.",
+          "sources": [{"ref": "en-model-studio-embedding-interfaces-compatible-with-openai"}]
+        },
+        {
+          "key": "shared_anthropic_cn-hongkong",
+          "base_url": "https://cn-hongkong.dashscope.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["cn-hongkong"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "Anthropic compatible. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30."
+        },
+        {
+          "key": "shared_dashscope_cn-hongkong",
+          "base_url": "https://cn-hongkong.dashscope.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video"],
+          "regions": ["cn-hongkong"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "DashScope native API. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30."
+        },
+        {
+          "key": "trial_openai_cn-beijing",
+          "base_url": "https://trial.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "purpose": {
+            "kind": "trial",
+            "note": "Trial domain: for testing and quick validation, with lower rate limits.",
+            "source": {"ref": "zh-model-studio-base-url"}
+          },
+          "regions": ["cn-beijing"],
+          "timeout": "PT600S",
+          "sla": false,
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "production": false,
+          "note": "Trial domain: for trying out and validation, not for production."
+        },
+        {
+          "key": "trial_anthropic_cn-beijing",
+          "base_url": "https://trial.cn-beijing.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "purpose": {
+            "kind": "trial",
+            "note": "Trial domain: for testing and quick validation, with lower rate limits.",
+            "source": {"ref": "zh-model-studio-base-url"}
+          },
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["cn-beijing"],
+          "timeout": "PT600S",
+          "sla": false,
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "production": false,
+          "note": "Trial domain, Anthropic compatible."
+        },
+        {
+          "key": "trial_openai_ap-southeast-1",
+          "base_url": "https://trial.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "purpose": {
+            "kind": "trial",
+            "note": "Trial domain: for testing and quick validation, with lower rate limits.",
+            "source": {"ref": "zh-model-studio-base-url"}
+          },
+          "regions": ["ap-southeast-1"],
+          "timeout": "PT600S",
+          "sla": false,
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "production": false,
+          "note": "Trial domain: for trying out and validation, not for production."
+        },
+        {
+          "key": "trial_anthropic_ap-southeast-1",
+          "base_url": "https://trial.ap-southeast-1.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "purpose": {
+            "kind": "trial",
+            "note": "Trial domain: for testing and quick validation, with lower rate limits.",
+            "source": {"ref": "zh-model-studio-base-url"}
+          },
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["ap-southeast-1"],
+          "timeout": "PT600S",
+          "sla": false,
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "production": false,
+          "note": "Trial domain, Anthropic compatible."
+        },
+        {
+          "key": "trial_openai_cn-hongkong",
+          "base_url": "https://trial.cn-hongkong.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "purpose": {
+            "kind": "trial",
+            "note": "Trial domain: for testing and quick validation, with lower rate limits.",
+            "source": {"ref": "zh-model-studio-base-url"}
+          },
+          "regions": ["cn-hongkong"],
+          "timeout": "PT600S",
+          "sla": false,
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "production": false,
+          "note": "Trial domain: for trying out and validation, not for production."
+        },
+        {
+          "key": "trial_anthropic_cn-hongkong",
+          "base_url": "https://trial.cn-hongkong.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "purpose": {
+            "kind": "trial",
+            "note": "Trial domain: for testing and quick validation, with lower rate limits.",
+            "source": {"ref": "zh-model-studio-base-url"}
+          },
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["cn-hongkong"],
+          "timeout": "PT600S",
+          "sla": false,
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "production": false,
+          "note": "Trial domain, Anthropic compatible."
+        },
+        {
+          "key": "batch_chat",
+          "base_url": "https://batch.dashscope.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions"],
+          "purpose": {
+            "kind": "batch",
+            "note": "Batch chat: real-time chat requests switched to batch inference by this base URL.",
+            "source": {"ref": "openai-compatible-batch-chat"}
+          },
+          "regions": ["cn-beijing"],
+          "timeout": "PT3600S",
+          "note": "Batch Chat: POST /compatible-mode/v1/chat/completions, synchronous; the server holds the connection up to 3600 s (client timeout 60-3600 s). China (Beijing) models only."
+        },
+        {
+          "key": "token_plan",
+          "base_url": "https://token-plan.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions"],
+          "purpose": {
+            "kind": "plan",
+            "note": "Token Plan: for interactive AI coding tools (Claude Code, Codex) only, not backend services, with the Token Plan's dedicated API key.",
+            "source": {"ref": "zh-model-studio-base-url"}
+          },
+          "regions": ["cn-beijing"],
+          "note": "Token Plan base URL, with the Token Plan key kind."
+        },
+        {
+          "key": "token_plan_anthropic",
+          "base_url": "https://token-plan.cn-beijing.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "purpose": {
+            "kind": "plan",
+            "note": "Token Plan: for interactive AI coding tools (Claude Code, Codex) only, not backend services, with the Token Plan's dedicated API key.",
+            "source": {"ref": "zh-model-studio-base-url"}
+          },
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["cn-beijing"],
+          "note": "Token Plan, Anthropic compatible."
+        },
+        {
+          "key": "coding_plan",
+          "base_url": "https://coding.dashscope.aliyuncs.com/v1",
+          "dialects": ["openai.chat_completions"],
+          "purpose": {
+            "kind": "plan",
+            "note": "Coding Plan: for interactive AI coding tools (Claude Code, Codex) only, not backend services, with the Coding Plan's dedicated API key.",
+            "source": {"ref": "zh-model-studio-base-url"}
+          },
+          "regions": ["cn-beijing"],
+          "note": "Coding Plan base URL, with the Coding Plan key kind."
+        },
+        {
+          "key": "coding_plan_anthropic",
+          "base_url": "https://coding.dashscope.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "purpose": {
+            "kind": "plan",
+            "note": "Coding Plan: for interactive AI coding tools (Claude Code, Codex) only, not backend services, with the Coding Plan's dedicated API key.",
+            "source": {"ref": "zh-model-studio-base-url"}
+          },
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["cn-beijing"],
+          "note": "Coding Plan, Anthropic compatible."
+        }
+      ],
+      "auth": [
+        {
+          "kind": "bearer",
+          "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+        }
+      ],
+      "region_features": [
+        {
+          "feature": "realtime_inference",
+          "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "cn-hongkong", "eu-central-1", "ap-northeast-1"],
+          "available": true,
+          "source": {"ref": "zh-model-studio-regions"}
+        },
+        {
+          "feature": "batch_inference",
+          "regions": ["cn-beijing", "ap-southeast-1"],
+          "available": true,
+          "source": {"ref": "zh-model-studio-regions"}
+        },
+        {
+          "feature": "batch_inference",
+          "regions": ["us-east-1", "cn-hongkong", "eu-central-1", "ap-northeast-1"],
+          "available": false,
+          "source": {"ref": "zh-model-studio-regions"}
+        },
+        {
+          "feature": "playground",
+          "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "cn-hongkong", "eu-central-1", "ap-northeast-1"],
+          "available": true,
+          "source": {"ref": "zh-model-studio-regions"}
+        },
+        {
+          "feature": "monitoring",
+          "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "cn-hongkong", "eu-central-1", "ap-northeast-1"],
+          "available": true,
+          "source": {"ref": "zh-model-studio-regions"}
+        },
+        {
+          "feature": "monitoring_advanced",
+          "regions": ["cn-beijing", "ap-southeast-1", "us-east-1"],
+          "available": true,
+          "source": {"ref": "zh-model-studio-regions"}
+        },
+        {
+          "feature": "monitoring_advanced",
+          "regions": ["cn-hongkong", "eu-central-1", "ap-northeast-1"],
+          "available": false,
+          "source": {"ref": "zh-model-studio-regions"}
+        },
+        {
+          "feature": "alerting",
+          "regions": ["cn-beijing", "ap-southeast-1"],
+          "available": true,
+          "source": {"ref": "zh-model-studio-regions"}
+        },
+        {
+          "feature": "alerting",
+          "regions": ["us-east-1", "cn-hongkong", "eu-central-1", "ap-northeast-1"],
+          "available": false,
+          "source": {"ref": "zh-model-studio-regions"}
+        },
+        {
+          "feature": "transmission_security",
+          "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "cn-hongkong", "eu-central-1", "ap-northeast-1"],
+          "available": true,
+          "source": {"ref": "zh-model-studio-regions"}
+        },
+        {
+          "feature": "permissions",
+          "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "cn-hongkong", "eu-central-1", "ap-northeast-1"],
+          "available": true,
+          "source": {"ref": "zh-model-studio-regions"}
+        },
+        {
+          "feature": "application_development",
+          "regions": ["cn-beijing"],
+          "available": true,
+          "source": {"ref": "zh-model-studio-regions"}
+        },
+        {
+          "feature": "application_development",
+          "regions": ["ap-southeast-1", "us-east-1", "cn-hongkong", "eu-central-1", "ap-northeast-1"],
+          "available": false,
+          "source": {"ref": "zh-model-studio-regions"}
+        }
+      ],
+      "conflicts": [
+        {
+          "about": "endpoints.shared_openai_us-east-1",
+          "detail": "The DashScope (shared) domain of US (Virginia).",
+          "statements": [
+            {
+              "says": "US (Virginia) DashScope domain: dashscope-us.aliyuncs.com.",
+              "source": {"ref": "zh-model-studio-regions"}
+            },
+            {"says": "US (Virginia) DashScope domain: Not supported.", "source": {"ref": "en-model-studio-regions"}}
+          ],
+          "written": "The site lists the dashscope-us.aliyuncs.com endpoints, as the China-site page and the Base URL overview (base-url) give them."
+        },
+        {
+          "about": "region_features",
+          "detail": "Model fine-tuning in Singapore.",
+          "statements": [
+            {
+              "says": "Singapore: 模型调优 (model tuning) 不支持 (not supported).",
+              "source": {"ref": "zh-model-studio-regions"}
+            },
+            {"says": "Singapore: Fine-tuning Supported.", "source": {"ref": "en-model-studio-regions"}}
+          ],
+          "written": "Each site follows its own page: region_features of the China site say not available, of the international site available."
+        }
+      ],
+      "source": {"ref": "zh-model-studio-regions"},
+      "sources": [
+        {"ref": "zh-model-studio-base-url"},
+        {"ref": "beijing-access-information"},
+        {"ref": "singapore-regional-access-information"},
+        {"ref": "usa-virginia-global"},
+        {"ref": "germany-frankfurt-global"},
+        {"ref": "japan-tokyo-global"},
+        {"ref": "hong-kong-china-global"},
+        {"ref": "anthropic-api-messages"},
+        {"ref": "batch-interfaces-compatible-with-openai"},
+        {"ref": "openai-compatible-batch-chat"}
+      ],
+      "note": "China site (Alibaba Cloud China, aliyun.com; Chinese docs; billed in CNY). Its free quota for new users is granted in China (Beijing). Each region has its own domains, API keys and model list. Batch inference is available in China (Beijing) and Singapore only; model fine-tuning and application development in China (Beijing) only."
+    },
+    {
+      "key": "intl",
+      "display_name": "Alibaba Cloud Model Studio, international site",
+      "docs": "https://www.alibabacloud.com/help/en/model-studio/",
+      "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1", "ap-northeast-1", "cn-hongkong"],
+      "scopes": [
+        {
+          "key": "cn_elastic",
+          "regions": ["cn-beijing"],
+          "select": [{"setting": "account"}],
+          "note": "中国弹性区 (China elastic zone): inference may run in the Chinese mainland and other Model Studio regions, excluding the US, EU member states, Japan and Korea. Chosen per workspace when it is created.",
+          "source": {"ref": "beijing-access-information"},
+          "default_for": {"released_from": "2026-10-13"}
+        },
+        {
+          "key": "chinese_mainland",
+          "regions": ["cn-beijing"],
+          "select": [{"setting": "account"}],
+          "note": "中国内地 (Chinese mainland): inference only inside the Chinese mainland. Chosen per workspace when it is created.",
+          "source": {"ref": "beijing-access-information"},
+          "default_for": {"released_before": "2026-10-13"}
+        },
+        {
+          "key": "international",
+          "regions": ["ap-southeast-1"],
+          "select": [{"setting": "account"}],
+          "note": "International: global nodes excluding the Chinese mainland. A Singapore workspace selects no scope. Chosen per workspace when it is created.",
+          "source": {"ref": "singapore-regional-access-information"}
+        },
+        {
+          "key": "global",
+          "regions": ["us-east-1", "eu-central-1", "ap-northeast-1", "cn-hongkong"],
+          "select": [{"setting": "account"}],
+          "note": "Global: any available node, inside and outside the Chinese mainland. Chosen per workspace when it is created.",
+          "source": {"ref": "zh-model-studio-regions"}
+        },
+        {
+          "key": "us",
+          "regions": ["us-east-1"],
+          "select": [{"setting": "account"}],
+          "note": "United States: inference only in the US. Chosen per workspace when it is created.",
+          "source": {"ref": "usa-virginia-global"}
+        },
+        {
+          "key": "eu",
+          "regions": ["eu-central-1"],
+          "select": [{"setting": "account"}],
+          "note": "European Union: inference only in the EU. Chosen per workspace when it is created.",
+          "source": {"ref": "germany-frankfurt-global"}
+        },
+        {
+          "key": "japan",
+          "regions": ["ap-northeast-1"],
+          "select": [{"setting": "account"}],
+          "note": "Japan: inference only in Japan. Chosen per workspace when it is created.",
+          "source": {"ref": "japan-tokyo-global"}
+        },
+        {
+          "key": "hong_kong",
+          "regions": ["cn-hongkong"],
+          "select": [{"setting": "account"}],
+          "note": "Hong Kong (China): inference only in Hong Kong (China). Chosen per workspace when it is created.",
+          "source": {"ref": "hong-kong-china-global"}
+        }
+      ],
+      "key_kinds": [
+        {
+          "key": "pay_as_you_go",
+          "note": "A general-purpose API key, billed pay-as-you-go; it alone draws on the free quota.",
+          "source": {"ref": "en-model-studio-base-url"}
+        },
+        {
+          "key": "token_plan",
+          "allowed_use": "interactive_tools",
+          "note": "A Token Plan dedicated API key, used with the Token Plan base URL.",
+          "source": {"ref": "en-model-studio-base-url"}
+        },
+        {
+          "key": "coding_plan",
+          "allowed_use": "interactive_tools",
+          "note": "A Coding Plan dedicated API key, used with the Coding Plan base URL.",
+          "source": {"ref": "en-model-studio-base-url"}
+        }
+      ],
+      "endpoints": [
+        {
+          "key": "workspace_openai_cn-beijing",
+          "base_url": "https://{workspace_id}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses", "dashscope.asr_compatible", "openai.embeddings"],
+          "regions": ["cn-beijing"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Workspace-dedicated domain (recommended for production): POST /compatible-mode/v1/chat/completions and /compatible-mode/v1/responses.",
+          "sources": [
+            {"ref": "en-model-studio-qwen-asr-api-reference"},
+            {"ref": "en-model-studio-embedding-interfaces-compatible-with-openai"}
+          ]
+        },
+        {
+          "key": "workspace_anthropic_cn-beijing",
+          "base_url": "https://{workspace_id}.cn-beijing.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["cn-beijing"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Anthropic compatible on the workspace-dedicated domain: POST /apps/anthropic/v1/messages only (no /v1/models)."
+        },
+        {
+          "key": "workspace_dashscope_cn-beijing",
+          "base_url": "https://{workspace_id}.cn-beijing.maas.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video", "dashscope.speech_synthesizer", "dashscope.file_transcription", "dashscope.filetrans", "dashscope.qwen_asr", "dashscope.audio_asr", "dashscope.text_embedding", "dashscope.multimodal_embedding", "dashscope.audio_generation", "dashscope.minimax_speech"],
+          "regions": ["cn-beijing"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "DashScope native API on the workspace-dedicated domain (/api/v1/...), and the compatible rerank API (/compatible-api/v1/reranks).",
+          "sources": [
+            {"ref": "en-model-studio-qwen-audio-tts-http-api"},
+            {"ref": "en-model-studio-cosyvoice-tts-http-api"},
+            {"ref": "en-model-studio-fun-asr-recorded-speech-recognition-http-api"},
+            {"ref": "en-model-studio-paraformer-recorded-speech-recognition-restful-api"},
+            {"ref": "en-model-studio-qwen-asr-api-reference"},
+            {"ref": "en-model-studio-qwen-audio-asr-http-api"},
+            {"ref": "en-model-studio-qwen-audio-asr-filetrans-http-api"},
+            {"ref": "en-model-studio-text-embedding-synchronous-api"},
+            {"ref": "zh-model-studio-text-embedding-batch-api"},
+            {"ref": "zh-model-studio-multimodal-embedding-api-reference"},
+            {"ref": "en-model-studio-audio-generation-api"},
+            {"ref": "zh-model-studio-non-realtime-tts-user-guide"}
+          ]
+        },
+        {
+          "key": "workspace_openai_ap-southeast-1",
+          "base_url": "https://{workspace_id}.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses", "dashscope.asr_compatible", "openai.embeddings"],
+          "regions": ["ap-southeast-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Workspace-dedicated domain (recommended for production): POST /compatible-mode/v1/chat/completions and /compatible-mode/v1/responses.",
+          "sources": [
+            {"ref": "en-model-studio-qwen-asr-api-reference"},
+            {"ref": "en-model-studio-embedding-interfaces-compatible-with-openai"}
+          ]
+        },
+        {
+          "key": "workspace_anthropic_ap-southeast-1",
+          "base_url": "https://{workspace_id}.ap-southeast-1.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["ap-southeast-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Anthropic compatible on the workspace-dedicated domain: POST /apps/anthropic/v1/messages only (no /v1/models)."
+        },
+        {
+          "key": "workspace_dashscope_ap-southeast-1",
+          "base_url": "https://{workspace_id}.ap-southeast-1.maas.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video", "dashscope.speech_synthesizer", "dashscope.file_transcription", "dashscope.filetrans", "dashscope.qwen_asr", "dashscope.audio_asr", "dashscope.text_embedding", "dashscope.multimodal_embedding", "dashscope.audio_generation"],
+          "regions": ["ap-southeast-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "DashScope native API on the workspace-dedicated domain (/api/v1/...), and the compatible rerank API (/compatible-api/v1/reranks).",
+          "sources": [
+            {"ref": "en-model-studio-qwen-audio-tts-http-api"},
+            {"ref": "en-model-studio-fun-asr-recorded-speech-recognition-http-api"},
+            {"ref": "en-model-studio-qwen-asr-api-reference"},
+            {"ref": "en-model-studio-qwen-audio-asr-http-api"},
+            {"ref": "en-model-studio-qwen-audio-asr-filetrans-http-api"},
+            {"ref": "en-model-studio-text-embedding-synchronous-api"},
+            {"ref": "en-model-studio-multimodal-embedding-api-reference"},
+            {"ref": "en-model-studio-audio-generation-api"}
+          ]
+        },
+        {
+          "key": "workspace_openai_us-east-1",
+          "base_url": "https://{workspace_id}.us-east-1.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "regions": ["us-east-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Workspace-dedicated domain (recommended for production): POST /compatible-mode/v1/chat/completions and /compatible-mode/v1/responses."
+        },
+        {
+          "key": "workspace_anthropic_us-east-1",
+          "base_url": "https://{workspace_id}.us-east-1.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["us-east-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Anthropic compatible on the workspace-dedicated domain: POST /apps/anthropic/v1/messages only (no /v1/models)."
+        },
+        {
+          "key": "workspace_dashscope_us-east-1",
+          "base_url": "https://{workspace_id}.us-east-1.maas.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video", "dashscope.qwen_asr"],
+          "regions": ["us-east-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "DashScope native API on the workspace-dedicated domain (/api/v1/...), and the compatible rerank API (/compatible-api/v1/reranks).",
+          "sources": [{"ref": "en-model-studio-qwen-asr-api-reference"}]
+        },
+        {
+          "key": "workspace_openai_eu-central-1",
+          "base_url": "https://{workspace_id}.eu-central-1.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "regions": ["eu-central-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Workspace-dedicated domain (recommended for production): POST /compatible-mode/v1/chat/completions and /compatible-mode/v1/responses."
+        },
+        {
+          "key": "workspace_anthropic_eu-central-1",
+          "base_url": "https://{workspace_id}.eu-central-1.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["eu-central-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Anthropic compatible on the workspace-dedicated domain: POST /apps/anthropic/v1/messages only (no /v1/models)."
+        },
+        {
+          "key": "workspace_dashscope_eu-central-1",
+          "base_url": "https://{workspace_id}.eu-central-1.maas.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video"],
+          "regions": ["eu-central-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "DashScope native API on the workspace-dedicated domain (/api/v1/...), and the compatible rerank API (/compatible-api/v1/reranks)."
+        },
+        {
+          "key": "workspace_openai_ap-northeast-1",
+          "base_url": "https://{workspace_id}.ap-northeast-1.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "regions": ["ap-northeast-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Workspace-dedicated domain (recommended for production): POST /compatible-mode/v1/chat/completions and /compatible-mode/v1/responses."
+        },
+        {
+          "key": "workspace_anthropic_ap-northeast-1",
+          "base_url": "https://{workspace_id}.ap-northeast-1.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["ap-northeast-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Anthropic compatible on the workspace-dedicated domain: POST /apps/anthropic/v1/messages only (no /v1/models)."
+        },
+        {
+          "key": "workspace_dashscope_ap-northeast-1",
+          "base_url": "https://{workspace_id}.ap-northeast-1.maas.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video"],
+          "regions": ["ap-northeast-1"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "DashScope native API on the workspace-dedicated domain (/api/v1/...), and the compatible rerank API (/compatible-api/v1/reranks)."
+        },
+        {
+          "key": "workspace_openai_cn-hongkong",
+          "base_url": "https://{workspace_id}.cn-hongkong.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses", "openai.embeddings"],
+          "regions": ["cn-hongkong"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Workspace-dedicated domain (recommended for production): POST /compatible-mode/v1/chat/completions and /compatible-mode/v1/responses.",
+          "sources": [{"ref": "en-model-studio-embedding-interfaces-compatible-with-openai"}]
+        },
+        {
+          "key": "workspace_anthropic_cn-hongkong",
+          "base_url": "https://{workspace_id}.cn-hongkong.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["cn-hongkong"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "Anthropic compatible on the workspace-dedicated domain: POST /apps/anthropic/v1/messages only (no /v1/models)."
+        },
+        {
+          "key": "workspace_dashscope_cn-hongkong",
+          "base_url": "https://{workspace_id}.cn-hongkong.maas.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video", "dashscope.text_embedding"],
+          "regions": ["cn-hongkong"],
+          "variables": [
+            {
+              "name": "workspace_id",
+              "note": "The workspace id (llm-xxx), shown as API Host on the Workspace Management page; a workspace-dedicated domain takes only API keys of its own workspace.",
+              "source": {"ref": "zh-model-studio-regions"}
+            }
+          ],
+          "timeout": "PT3600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "workspace",
+          "note": "DashScope native API on the workspace-dedicated domain (/api/v1/...), and the compatible rerank API (/compatible-api/v1/reranks).",
+          "sources": [{"ref": "en-model-studio-text-embedding-synchronous-api"}]
+        },
+        {
+          "key": "shared_openai_cn-beijing",
+          "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses", "openai.batches", "openai.files", "dashscope.asr_compatible", "openai.embeddings"],
+          "regions": ["cn-beijing"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "OpenAI compatible. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30. The Batch (file input) API, /compatible-mode/v1/files and /compatible-mode/v1/batches, is documented on this domain only, in China (Beijing) and Singapore.",
+          "sources": [
+            {"ref": "en-model-studio-qwen-asr-api-reference"},
+            {"ref": "en-model-studio-embedding-interfaces-compatible-with-openai"}
+          ]
+        },
+        {
+          "key": "shared_anthropic_cn-beijing",
+          "base_url": "https://dashscope.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["cn-beijing"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "Anthropic compatible. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30."
+        },
+        {
+          "key": "shared_dashscope_cn-beijing",
+          "base_url": "https://dashscope.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video", "dashscope.qwen_tts", "dashscope.file_transcription", "dashscope.filetrans", "dashscope.qwen_asr", "dashscope.audio_asr", "dashscope.multimodal_embedding", "dashscope.minimax_speech"],
+          "regions": ["cn-beijing"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "DashScope native API. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30.",
+          "sources": [
+            {"ref": "zh-model-studio-qwen-tts-api"},
+            {"ref": "en-model-studio-fun-asr-recorded-speech-recognition-http-api"},
+            {"ref": "en-model-studio-qwen-asr-api-reference"},
+            {"ref": "en-model-studio-qwen-audio-asr-http-api"},
+            {"ref": "en-model-studio-qwen-audio-asr-filetrans-http-api"},
+            {"ref": "en-model-studio-multimodal-embedding-api-reference"},
+            {"ref": "zh-model-studio-minimax-synchronous-speech-synthesis-api"},
+            {"ref": "zh-model-studio-voice-cloning-user-guide"}
+          ]
+        },
+        {
+          "key": "shared_openai_ap-southeast-1",
+          "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses", "openai.batches", "openai.files", "dashscope.asr_compatible", "openai.embeddings"],
+          "regions": ["ap-southeast-1"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "OpenAI compatible. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30. The Batch (file input) API, /compatible-mode/v1/files and /compatible-mode/v1/batches, is documented on this domain only, in China (Beijing) and Singapore.",
+          "sources": [
+            {"ref": "en-model-studio-qwen-asr-api-reference"},
+            {"ref": "en-model-studio-embedding-interfaces-compatible-with-openai"}
+          ]
+        },
+        {
+          "key": "shared_anthropic_ap-southeast-1",
+          "base_url": "https://dashscope-intl.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["ap-southeast-1"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "Anthropic compatible. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30."
+        },
+        {
+          "key": "shared_dashscope_ap-southeast-1",
+          "base_url": "https://dashscope-intl.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video", "dashscope.qwen_tts", "dashscope.file_transcription", "dashscope.filetrans", "dashscope.qwen_asr", "dashscope.audio_asr"],
+          "regions": ["ap-southeast-1"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "DashScope native API. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30.",
+          "sources": [
+            {"ref": "en-model-studio-qwen-tts-api"},
+            {"ref": "en-model-studio-fun-asr-recorded-speech-recognition-http-api"},
+            {"ref": "en-model-studio-qwen-asr-api-reference"},
+            {"ref": "en-model-studio-qwen-audio-asr-http-api"},
+            {"ref": "en-model-studio-qwen-audio-asr-filetrans-http-api"}
+          ]
+        },
+        {
+          "key": "shared_openai_us-east-1",
+          "base_url": "https://dashscope-us.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "regions": ["us-east-1"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "OpenAI compatible. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30."
+        },
+        {
+          "key": "shared_anthropic_us-east-1",
+          "base_url": "https://dashscope-us.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["us-east-1"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "Anthropic compatible. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30."
+        },
+        {
+          "key": "shared_dashscope_us-east-1",
+          "base_url": "https://dashscope-us.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video"],
+          "regions": ["us-east-1"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "DashScope native API. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30."
+        },
+        {
+          "key": "shared_openai_cn-hongkong",
+          "base_url": "https://cn-hongkong.dashscope.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses", "openai.embeddings"],
+          "regions": ["cn-hongkong"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "OpenAI compatible. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30.",
+          "sources": [{"ref": "en-model-studio-embedding-interfaces-compatible-with-openai"}]
+        },
+        {
+          "key": "shared_anthropic_cn-hongkong",
+          "base_url": "https://cn-hongkong.dashscope.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["cn-hongkong"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "Anthropic compatible. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30."
+        },
+        {
+          "key": "shared_dashscope_cn-hongkong",
+          "base_url": "https://cn-hongkong.dashscope.aliyuncs.com",
+          "dialects": ["dashscope.text_generation", "dashscope.multimodal_generation", "dashscope.video_synthesis", "dashscope.image_generation", "dashscope.image_synthesis", "dashscope.image2image", "dashscope.image2video"],
+          "regions": ["cn-hongkong"],
+          "frozen_since": "2026-09-30",
+          "timeout": "PT600S",
+          "sla": "99.9%",
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "note": "DashScope native API. DashScope domain (shared, takes API keys of every workspace): kept for existing integrations, with no new features from 2026-09-30."
+        },
+        {
+          "key": "trial_openai_cn-beijing",
+          "base_url": "https://trial.cn-beijing.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "purpose": {
+            "kind": "trial",
+            "note": "Trial domain: for testing and quick validation, with lower rate limits.",
+            "source": {"ref": "en-model-studio-base-url"}
+          },
+          "regions": ["cn-beijing"],
+          "timeout": "PT600S",
+          "sla": false,
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "production": false,
+          "note": "Trial domain: for trying out and validation, not for production."
+        },
+        {
+          "key": "trial_anthropic_cn-beijing",
+          "base_url": "https://trial.cn-beijing.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "purpose": {
+            "kind": "trial",
+            "note": "Trial domain: for testing and quick validation, with lower rate limits.",
+            "source": {"ref": "en-model-studio-base-url"}
+          },
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["cn-beijing"],
+          "timeout": "PT600S",
+          "sla": false,
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "production": false,
+          "note": "Trial domain, Anthropic compatible."
+        },
+        {
+          "key": "trial_openai_ap-southeast-1",
+          "base_url": "https://trial.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "purpose": {
+            "kind": "trial",
+            "note": "Trial domain: for testing and quick validation, with lower rate limits.",
+            "source": {"ref": "en-model-studio-base-url"}
+          },
+          "regions": ["ap-southeast-1"],
+          "timeout": "PT600S",
+          "sla": false,
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "production": false,
+          "note": "Trial domain: for trying out and validation, not for production."
+        },
+        {
+          "key": "trial_anthropic_ap-southeast-1",
+          "base_url": "https://trial.ap-southeast-1.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "purpose": {
+            "kind": "trial",
+            "note": "Trial domain: for testing and quick validation, with lower rate limits.",
+            "source": {"ref": "en-model-studio-base-url"}
+          },
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["ap-southeast-1"],
+          "timeout": "PT600S",
+          "sla": false,
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "production": false,
+          "note": "Trial domain, Anthropic compatible."
+        },
+        {
+          "key": "trial_openai_cn-hongkong",
+          "base_url": "https://trial.cn-hongkong.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "purpose": {
+            "kind": "trial",
+            "note": "Trial domain: for testing and quick validation, with lower rate limits.",
+            "source": {"ref": "en-model-studio-base-url"}
+          },
+          "regions": ["cn-hongkong"],
+          "timeout": "PT600S",
+          "sla": false,
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "production": false,
+          "note": "Trial domain: for trying out and validation, not for production."
+        },
+        {
+          "key": "trial_anthropic_cn-hongkong",
+          "base_url": "https://trial.cn-hongkong.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "purpose": {
+            "kind": "trial",
+            "note": "Trial domain: for testing and quick validation, with lower rate limits.",
+            "source": {"ref": "en-model-studio-base-url"}
+          },
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["cn-hongkong"],
+          "timeout": "PT600S",
+          "sla": false,
+          "transports": ["http", "sse"],
+          "key_scope": "account",
+          "production": false,
+          "note": "Trial domain, Anthropic compatible."
+        },
+        {
+          "key": "batch_chat",
+          "base_url": "https://batch.dashscope.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions"],
+          "purpose": {
+            "kind": "batch",
+            "note": "Batch chat: real-time chat requests switched to batch inference by this base URL.",
+            "source": {"ref": "openai-compatible-batch-chat"}
+          },
+          "regions": ["cn-beijing"],
+          "timeout": "PT3600S",
+          "note": "Batch Chat: POST /compatible-mode/v1/chat/completions, synchronous; the server holds the connection up to 3600 s (client timeout 60-3600 s). China (Beijing) models only."
+        },
+        {
+          "key": "token_plan",
+          "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+          "dialects": ["openai.chat_completions"],
+          "purpose": {
+            "kind": "plan",
+            "note": "Token Plan: for interactive AI coding tools (Claude Code, Codex) only, not backend services, with the Token Plan's dedicated API key.",
+            "source": {"ref": "en-model-studio-base-url"}
+          },
+          "regions": ["ap-southeast-1"],
+          "note": "Token Plan base URL, with the Token Plan key kind.",
+          "sources": [{"ref": "en-model-studio-base-url"}]
+        },
+        {
+          "key": "token_plan_anthropic",
+          "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "purpose": {
+            "kind": "plan",
+            "note": "Token Plan: for interactive AI coding tools (Claude Code, Codex) only, not backend services, with the Token Plan's dedicated API key.",
+            "source": {"ref": "en-model-studio-base-url"}
+          },
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["ap-southeast-1"],
+          "note": "Token Plan, Anthropic compatible.",
+          "sources": [{"ref": "en-model-studio-base-url"}]
+        },
+        {
+          "key": "coding_plan",
+          "base_url": "https://coding-intl.dashscope.aliyuncs.com/v1",
+          "dialects": ["openai.chat_completions"],
+          "purpose": {
+            "kind": "plan",
+            "note": "Coding Plan: for interactive AI coding tools (Claude Code, Codex) only, not backend services, with the Coding Plan's dedicated API key.",
+            "source": {"ref": "en-model-studio-base-url"}
+          },
+          "regions": ["ap-southeast-1"],
+          "note": "Coding Plan base URL, with the Coding Plan key kind.",
+          "sources": [{"ref": "en-model-studio-base-url"}]
+        },
+        {
+          "key": "coding_plan_anthropic",
+          "base_url": "https://coding-intl.dashscope.aliyuncs.com/apps/anthropic",
+          "dialects": ["anthropic.messages"],
+          "purpose": {
+            "kind": "plan",
+            "note": "Coding Plan: for interactive AI coding tools (Claude Code, Codex) only, not backend services, with the Coding Plan's dedicated API key.",
+            "source": {"ref": "en-model-studio-base-url"}
+          },
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+            },
+            {
+              "kind": "header",
+              "name": "x-api-key",
+              "note": "Anthropic compatible endpoints take the key in x-api-key or Authorization: Bearer."
+            }
+          ],
+          "regions": ["ap-southeast-1"],
+          "note": "Coding Plan, Anthropic compatible.",
+          "sources": [{"ref": "en-model-studio-base-url"}]
+        }
+      ],
+      "auth": [
+        {
+          "kind": "bearer",
+          "note": "Authorization: Bearer <API key>. API keys are per region and cannot be used across regions; a workspace-dedicated domain takes only keys of its workspace."
+        }
+      ],
+      "region_features": [
+        {
+          "feature": "realtime_inference",
+          "regions": ["ap-southeast-1", "us-east-1", "cn-beijing", "cn-hongkong", "eu-central-1", "ap-northeast-1"],
+          "available": true,
+          "source": {"ref": "en-model-studio-regions"}
+        },
+        {
+          "feature": "batch_inference",
+          "regions": ["ap-southeast-1", "cn-beijing"],
+          "available": true,
+          "source": {"ref": "en-model-studio-regions"}
+        },
+        {
+          "feature": "batch_inference",
+          "regions": ["us-east-1", "cn-hongkong", "eu-central-1", "ap-northeast-1"],
+          "available": false,
+          "source": {"ref": "en-model-studio-regions"}
+        },
+        {
+          "feature": "playground",
+          "regions": ["ap-southeast-1", "us-east-1", "cn-beijing", "cn-hongkong", "eu-central-1", "ap-northeast-1"],
+          "available": true,
+          "source": {"ref": "en-model-studio-regions"}
+        },
+        {
+          "feature": "monitoring",
+          "regions": ["ap-southeast-1", "us-east-1", "cn-beijing", "cn-hongkong", "eu-central-1", "ap-northeast-1"],
+          "available": true,
+          "source": {"ref": "en-model-studio-regions"}
+        },
+        {
+          "feature": "monitoring_advanced",
+          "regions": ["ap-southeast-1", "us-east-1", "cn-beijing"],
+          "available": true,
+          "source": {"ref": "en-model-studio-regions"}
+        },
+        {
+          "feature": "monitoring_advanced",
+          "regions": ["cn-hongkong", "eu-central-1", "ap-northeast-1"],
+          "available": false,
+          "source": {"ref": "en-model-studio-regions"}
+        },
+        {
+          "feature": "alerting",
+          "regions": ["ap-southeast-1", "cn-beijing"],
+          "available": true,
+          "source": {"ref": "en-model-studio-regions"}
+        },
+        {
+          "feature": "alerting",
+          "regions": ["us-east-1", "cn-hongkong", "eu-central-1", "ap-northeast-1"],
+          "available": false,
+          "source": {"ref": "en-model-studio-regions"}
+        },
+        {
+          "feature": "transmission_security",
+          "regions": ["ap-southeast-1", "us-east-1", "cn-beijing", "cn-hongkong", "eu-central-1", "ap-northeast-1"],
+          "available": true,
+          "source": {"ref": "en-model-studio-regions"}
+        },
+        {
+          "feature": "permissions",
+          "regions": ["ap-southeast-1", "us-east-1", "cn-beijing", "cn-hongkong", "eu-central-1", "ap-northeast-1"],
+          "available": true,
+          "source": {"ref": "en-model-studio-regions"}
+        }
+      ],
+      "conflicts": [
+        {
+          "about": "endpoints.shared_openai_us-east-1",
+          "detail": "The DashScope (shared) domain of US (Virginia).",
+          "statements": [
+            {
+              "says": "US (Virginia) DashScope domain: dashscope-us.aliyuncs.com.",
+              "source": {"ref": "zh-model-studio-regions"}
+            },
+            {"says": "US (Virginia) DashScope domain: Not supported.", "source": {"ref": "en-model-studio-regions"}}
+          ],
+          "written": "The site lists the dashscope-us.aliyuncs.com endpoints, as the China-site page and the Base URL overview (base-url) give them."
+        },
+        {
+          "about": "region_features",
+          "detail": "Model fine-tuning in Singapore.",
+          "statements": [
+            {
+              "says": "Singapore: 模型调优 (model tuning) 不支持 (not supported).",
+              "source": {"ref": "zh-model-studio-regions"}
+            },
+            {"says": "Singapore: Fine-tuning Supported.", "source": {"ref": "en-model-studio-regions"}}
+          ],
+          "written": "Each site follows its own page: region_features of the China site say not available, of the international site available."
+        }
+      ],
+      "source": {"ref": "en-model-studio-regions"},
+      "sources": [
+        {"ref": "en-model-studio-base-url"},
+        {"ref": "beijing-access-information"},
+        {"ref": "singapore-regional-access-information"},
+        {"ref": "usa-virginia-global"},
+        {"ref": "germany-frankfurt-global"},
+        {"ref": "japan-tokyo-global"},
+        {"ref": "hong-kong-china-global"},
+        {"ref": "anthropic-api-messages"},
+        {"ref": "batch-interfaces-compatible-with-openai"},
+        {"ref": "openai-compatible-batch-chat"}
+      ],
+      "note": "International site (Alibaba Cloud International, alibabacloud.com; English docs; billed in USD). Its free quota for new users is granted only in Singapore with the International scope. Each region has its own domains, API keys and model list. Batch inference is available in China (Beijing) and Singapore only; model fine-tuning and application development in China (Beijing) only."
+    }
+  ],
+  "lifecycle_policy": {
+    "note": "Formal (stable) models: the series name (qwen-max), dated snapshots (qwen-max-2025-01-25) and -latest aliases; preview models carry preview, beta or experimental in the id or are labelled preview. Retirement: the start of retirement is announced (new users are stopped and the model's QPM and TPM may be lowered gradually); End of Marketing (EoM, no new purchases or pay-as-you-go activations) 7 days later for formal models; End of Service (EoS, inference stops, console and docs are removed) 3 months after the start for formal models, 14 days for preview models. Notice is given no later than 3 months (formal) or 14 days (preview) before EoS, by website notice, email, SMS and in-console message. Retirements may be paused, postponed or cancelled. Models covered by Coding Plan / Token Plan retire at the same time.",
+    "source": {"ref": "model-depreciation"}
+  },
+  "time_windows": {
+    "offpeak": {
+      "time_zone": "Asia/Shanghai",
+      "windows": [{"weekdays": [1, 2, 3, 4, 5, 6, 7], "hours": ["00:00-08:00", "22:00-24:00"]}],
+      "judged_at": "billing_time"
+    },
+    "peak": {
+      "time_zone": "Asia/Shanghai",
+      "windows": [{"weekdays": [1, 2, 3, 4, 5, 6, 7], "hours": ["08:00-22:00"]}],
+      "judged_at": "billing_time"
+    },
+    "offpeak_ds": {
+      "time_zone": "Asia/Shanghai",
+      "windows": [{"weekdays": [1, 2, 3, 4, 5, 6, 7], "hours": ["00:00-08:00", "22:00-24:00"]}],
+      "judged_at": "unstated"
+    },
+    "peak_ds": {
+      "time_zone": "Asia/Shanghai",
+      "windows": [{"weekdays": [1, 2, 3, 4, 5, 6, 7], "hours": ["08:00-22:00"]}],
+      "judged_at": "unstated"
+    }
+  },
+  "operators": [
+    {
+      "key": "vanchin",
+      "name": "快手万擎 (Kuaishou Wanqing)",
+      "note": "Runs the vanchin/ ids (快手万擎直供).",
+      "source": {"ref": "deepseek-api-by-vanchin"}
+    },
+    {
+      "key": "siliconflow",
+      "name": "硅基流动 (SiliconFlow)",
+      "note": "Runs the siliconflow/ ids (硅基流动直供).",
+      "source": {"ref": "siliconflow-deepseek-api"}
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "zh-model-studio-web-search"},
+      "sources": [{"ref": "zh-model-studio-web-extractor"}],
+      "tables": [
+        {
+          "keys": ["region", "tool_options.web_search.search_strategy"],
+          "when": [{"attr": "dialect", "op": "not_in", "strings": ["openai.responses", "anthropic.messages"]}],
+          "columns": [{"meter": "web_search", "per": 1000}],
+          "rows": [
+            {"region": "cn-beijing", "tool_options.web_search.search_strategy": "turbo", "cells": ["3"]},
+            {"region": "cn-beijing", "tool_options.web_search.search_strategy": "max", "cells": ["4"]},
+            {"region": ["cn-beijing", "us-east-1", "cn-hongkong", "ap-northeast-1", "eu-central-1"], "tool_options.web_search.search_strategy": "agent", "cells": ["4"]},
+            {"region": "ap-southeast-1", "tool_options.web_search.search_strategy": "agent", "cells": ["73.392381"]}
+          ],
+          "effective_from": "2026-02-27T00:00+08:00",
+          "note": "Search strategy fee per 1000 calls (search_options.search_strategy); turbo and max are billed from 2026-02-27 00:00 and only in China (Beijing). The model also bills the retrieved web content as input tokens at its own price; no free calls."
+        },
+        {
+          "keys": ["region"],
+          "when": [{"attr": "dialect", "op": "in", "strings": ["openai.responses", "anthropic.messages"]}],
+          "columns": [{"meter": "web_search", "per": 1000}],
+          "rows": [
+            {"region": ["cn-beijing", "us-east-1", "cn-hongkong", "ap-northeast-1", "eu-central-1"], "cells": ["4"]},
+            {"region": "ap-southeast-1", "cells": ["73.392381"]}
+          ],
+          "note": "The Responses API and the Anthropic-compatible web_search tool: the web search page bills it as the agent strategy ($0.573411 per 1,000 calls in China (Beijing), US (Virginia), China (Hong Kong), Japan (Tokyo) and Germany (Frankfurt)), the web extractor page, for the same tools, $0.57341; that fee is not written (see conflicts). Both give $10.00 in Singapore."
+        }
+      ],
+      "rules": [
+        {
+          "meter": "web_fetch",
+          "price": "0",
+          "per": 1000,
+          "promotional": true,
+          "note": "Web extractor: free for a limited time."
+        },
+        {
+          "meter": "code_interpreter",
+          "price": "0",
+          "per": 1000,
+          "promotional": true,
+          "note": "Code interpreter: free for a limited time (Responses API)."
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "source": {"ref": "en-model-studio-web-search"},
+      "sources": [{"ref": "en-model-studio-web-extractor"}],
+      "tables": [
+        {
+          "keys": ["region"],
+          "when": [
+            {"attr": "dialect", "op": "not_in", "strings": ["openai.responses", "anthropic.messages"]},
+            {"attr": "tool_options.web_search.search_strategy", "op": "is", "string": "agent"}
+          ],
+          "columns": [{"meter": "web_search", "per": 1000}],
+          "rows": [
+            {"region": ["cn-beijing", "us-east-1", "cn-hongkong", "ap-northeast-1", "eu-central-1"], "cells": ["0.573411"]},
+            {"region": "ap-southeast-1", "cells": ["10.00"]}
+          ],
+          "note": "Agent search strategy fee per 1,000 calls; the web extractor page prints $0.57341 for the same five regions. The model also bills the retrieved web content as input tokens."
+        },
+        {
+          "keys": ["region"],
+          "when": [{"attr": "dialect", "op": "in", "strings": ["openai.responses", "anthropic.messages"]}],
+          "columns": [{"meter": "web_search", "per": 1000}],
+          "rows": [{"region": "ap-southeast-1", "cells": ["10.00"]}],
+          "note": "The Responses API and the Anthropic-compatible web_search tool: the web search page bills it as the agent strategy ($0.573411 per 1,000 calls in China (Beijing), US (Virginia), China (Hong Kong), Japan (Tokyo) and Germany (Frankfurt)), the web extractor page, for the same tools, $0.57341; that fee is not written (see conflicts). Both give $10.00 in Singapore."
+        }
+      ],
+      "rules": [
+        {
+          "meter": "web_fetch",
+          "price": "0",
+          "per": 1000,
+          "promotional": true,
+          "note": "Web extractor: free for a limited time."
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "prices",
+      "detail": "Web search fee per 1,000 calls for the Responses API and Anthropic-compatible web_search tool in China (Beijing), US (Virginia), China (Hong Kong), Japan (Tokyo) and Germany (Frankfurt), international site.",
+      "statements": [
+        {
+          "says": "When you use the Responses API or the Anthropic-compatible method, the web search tool is billed at the same rate as the agent policy: $0.573411 per 1,000 calls in those five regions.",
+          "source": {"ref": "en-model-studio-web-search"}
+        },
+        {
+          "says": "Web extractor (Responses API web_search plus web_extractor; Anthropic web_search plus web_fetch): web search fees per 1,000 calls in those five regions: $0.57341.",
+          "source": {"ref": "en-model-studio-web-extractor"}
+        }
+      ],
+      "written": "Neither: the fee for those five regions on the Responses API and the Anthropic-compatible tool is not written. The agent strategy on other dialects, which only the web search page prices, stays 0.573411; Singapore's $10.00 is on both pages."
+    }
+  ],
+  "note": "Alibaba Cloud Model Studio (阿里云百炼; DashScope), publisher of the Qwen, Wan, Fun and Tongyi models and a platform that also serves third-party models (DeepSeek, Kimi, GLM, MiniMax and others), some run by Alibaba Cloud and some by their vendors (ids with a vendor prefix such as kimi/ or ZHIPU/). Two sites (China, international) bill in CNY and USD and each prices all six regions. A request is served in the region of its endpoint and runs inference within the deployment scope of its workspace.",
+  "services": [
+    {
+      "key": "voice_enrollment",
+      "kind": "voice_creation",
+      "display_name": "voice-enrollment: voice cloning and voice design for Qwen-Audio-TTS, Qwen-Audio-Realtime and CosyVoice",
+      "audio": {
+        "custom_voices": {
+          "from_recording": true,
+          "from_prompt": true,
+          "max_per_organization": 1000,
+          "bound_to_model": true,
+          "note": "POST api/v1/services/audio/tts/customization with model voice-enrollment (actions create_voice, list_voice, query_voice, update_voice, delete_voice); target_model binds the voice to one synthesis model; voice cloning and voice design share the account quota of 1,000 custom voices; created voices remain valid by default.",
+          "source": {"ref": "en-model-studio-voice-clone-design-http-api"}
+        }
+      },
+      "limits": "Voice name prefix: digits and English letters, up to 10 characters; voice design voice_prompt: Chinese and English only, at most 500 characters; preview_text: Chinese and English only, 15–200 characters.",
+      "conflicts": [
+        {
+          "about": "services.voice_enrollment.prices",
+          "detail": "Whether creating a voice costs nothing or $0.01 (0.01 CNY on the China site) per voice or per call.",
+          "statements": [
+            {
+              "says": "Qwen-Audio-TTS / Qwen-Audio-Realtime / CosyVoice: Voice creation is free. Speech synthesis and real-time conversations using cloned voices are billed according to the target model.",
+              "source": {"ref": "en-model-studio-voice-cloning-user-guide"}
+            },
+            {
+              "says": "Voice creation is free. (voice design)",
+              "source": {"ref": "en-model-studio-voice-design-user-guide"}
+            },
+            {
+              "says": "Voice Cloning/Design — Qwen-TTS Voice Cloning: Fees are charged based on the number of newly created voices. qwen-voice-enrollment | International | $0.01 (Unit price per voice) | 1,000 voices/account; China (Beijing): qwen-voice-enrollment | $0.01",
+              "source": {"ref": "en-model-studio-model-pricing"}
+            },
+            {
+              "says": "音色复刻/设计 — Qwen-TTS声音复刻：按新建音色个数计费。创建失败不计费，也不占用免费次数；删除音色不会恢复免费次数。qwen-voice-enrollment | 0.01元（每个音色）| 1000个音色/账号; 新加坡: 0.01元",
+              "source": {"ref": "zh-model-studio-model-pricing"}
+            },
+            {
+              "says": "qwen-voice-enrollment: Voice Enrollment And Design | 0.01 | call(s) (Singapore, Scope: International)",
+              "source": {"ref": "en-model-studio-qwen-voice-enrollment"}
+            },
+            {
+              "says": "voice-enrollment: Pricing — No public pricing information available.",
+              "source": {"ref": "en-model-studio-voice-enrollment"}
+            }
+          ],
+          "written": "Neither: the user guides say voice creation is free, the pricing pages charge 0.01 per newly created voice under Voice Cloning/Design (qwen-voice-enrollment) and the qwen-voice-enrollment page bills 0.01 per call; no page says which governs, so no price is written."
+        }
+      ],
+      "source": {"ref": "en-model-studio-voice-clone-design-http-api"},
+      "sources": [
+        {"ref": "zh-model-studio-voice-clone-design-http-api"},
+        {"ref": "en-model-studio-voice-cloning-user-guide"},
+        {"ref": "zh-model-studio-voice-cloning-user-guide"},
+        {"ref": "en-model-studio-voice-design-user-guide"},
+        {"ref": "zh-model-studio-voice-design-user-guide"},
+        {"ref": "en-model-studio-voice-design-api-references"},
+        {"ref": "en-model-studio-voice-enrollment"},
+        {"ref": "zh-model-studio-voice-enrollment"}
+      ]
+    },
+    {
+      "key": "qwen_voice_enrollment",
+      "kind": "voice_creation",
+      "display_name": "qwen-voice-enrollment: Qwen-TTS voice cloning",
+      "audio": {
+        "custom_voices": {
+          "from_recording": true,
+          "note": "The Qwen Voice-Enrollment model replicates a voice from audio of 5 seconds or more, used with the qwen3-tts-vc-realtime model.",
+          "source": {"ref": "en-model-studio-qwen-voice-enrollment"}
+        }
+      },
+      "conflicts": [
+        {
+          "about": "services.qwen_voice_enrollment.prices",
+          "detail": "Whether creating a voice costs nothing, 0.01 per newly created voice, or 0.01 per call.",
+          "statements": [
+            {
+              "says": "Qwen-Audio-TTS / Qwen-Audio-Realtime / CosyVoice: Voice creation is free. Speech synthesis and real-time conversations using cloned voices are billed according to the target model.",
+              "source": {"ref": "en-model-studio-voice-cloning-user-guide"}
+            },
+            {
+              "says": "Voice creation is free. (voice design)",
+              "source": {"ref": "en-model-studio-voice-design-user-guide"}
+            },
+            {
+              "says": "Voice Cloning/Design — Qwen-TTS Voice Cloning: Fees are charged based on the number of newly created voices. qwen-voice-enrollment | International | $0.01 (Unit price per voice) | 1,000 voices/account; China (Beijing): qwen-voice-enrollment | $0.01",
+              "source": {"ref": "en-model-studio-model-pricing"}
+            },
+            {
+              "says": "音色复刻/设计 — Qwen-TTS声音复刻：按新建音色个数计费。创建失败不计费，也不占用免费次数；删除音色不会恢复免费次数。qwen-voice-enrollment | 0.01元（每个音色）| 1000个音色/账号; 新加坡: 0.01元",
+              "source": {"ref": "zh-model-studio-model-pricing"}
+            },
+            {
+              "says": "qwen-voice-enrollment: Voice Enrollment And Design | 0.01 | call(s) (Singapore, Scope: International)",
+              "source": {"ref": "en-model-studio-qwen-voice-enrollment"}
+            },
+            {
+              "says": "voice-enrollment: Pricing — No public pricing information available.",
+              "source": {"ref": "en-model-studio-voice-enrollment"}
+            },
+            {
+              "says": "qwen-voice-enrollment: 声音复刻及声音设计 | 0.01 | 次 (价格（元）; 华北2（北京）and 新加坡 部署范围：国际)",
+              "source": {"ref": "zh-model-studio-qwen-voice-enrollment"}
+            }
+          ],
+          "written": "Neither: the pages disagree on whether and per what unit voice creation is billed, and none says which governs; no price or free quota is written."
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen-voice-enrollment"},
+      "sources": [
+        {"ref": "zh-model-studio-qwen-voice-enrollment"},
+        {"ref": "en-model-studio-model-pricing"},
+        {"ref": "zh-model-studio-model-pricing"}
+      ]
+    },
+    {
+      "key": "minimax_voice_clone",
+      "kind": "voice_creation",
+      "display_name": "MiniMax voice cloning (MiniMax/speech-2.8-hd, speech-02-hd, speech-2.8-turbo, speech-02-turbo)",
+      "audio": {
+        "custom_voices": {
+          "from_recording": true,
+          "note": "Created with input.action voice_clone (voice_id, audio_url, text) on the multimodal-generation path with a MiniMax/speech model; \"MiniMax 创建的音色不受上述数量配额约束。\"",
+          "source": {"ref": "zh-model-studio-voice-cloning-user-guide"}
+        }
+      },
+      "prices": [
+        {
+          "site": "cn",
+          "currency": "CNY",
+          "rules": [
+            {
+              "meter": "voices_created",
+              "price": "9.9",
+              "per": 1,
+              "billed_at": "first_use",
+              "billed_with": ["dashscope.minimax_speech"],
+              "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+              "note": "复刻一个音色: 9.9元（在首次使用复刻出来的音色进行语音合成的时候收取）; 免费额度: 无. Voice guide: \"音色复刻本身不计费。复刻请求生成的试听音频按同步语音合成单价计费；首次使用复刻音色进行语音合成时，扣除 9.9 元音色解锁费用，且无免费额度。\" Model pages print 声音复刻及声音设计 | 9.9 | 每次. usage.count: \"本次请求产生的复刻音色解锁计费次数。首次使用复刻音色合成语音会返回此字段，值为 1\"."
+            }
+          ],
+          "source": {"ref": "zh-model-studio-minimax-synchronous-speech-synthesis-api"},
+          "sources": [{"ref": "zh-model-studio-voice-cloning-user-guide"}, {"ref": "zh-model-studio-model-pricing"}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-minimax-synchronous-speech-synthesis-api"},
+      "sources": [{"ref": "zh-model-studio-voice-cloning-user-guide"}]
+    }
+  ]
+}

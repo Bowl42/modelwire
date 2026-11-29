@@ -1,0 +1,15 @@
+id:1
+event:result
+:HTTP_STATUS/200
+data:{"output":{"choices":[{"finish_reason":"null","message":{"annotations":[{"language":"zh","type":"audio_info","emotion":"neutral"}],"content":[{"text":"Welcome"}],"role":"assistant"}}]},"usage":{"input_tokens_details":{"text_tokens":0},"output_tokens_details":{"text_tokens":1},"seconds":1},"request_id":"568e2bf0-d6f2-97f8-9f15-a57b11dc6977"}
+
+id:2
+event:result
+:HTTP_STATUS/200
+data:{"output":{"choices":[{"finish_reason":"null","message":{"annotations":[{"language":"zh","type":"audio_info","emotion":"neutral"}],"content":[{"text":" to Alibaba Cloud."}],"role":"assistant"}}]},"usage":{"input_tokens_details":{"text_tokens":0},"output_tokens_details":{"text_tokens":5},"seconds":1},"request_id":"568e2bf0-d6f2-97f8-9f15-a57b11dc6977"}
+
+id:3
+event:result
+:HTTP_STATUS/200
+data:{"output":{"choices":[{"finish_reason":"stop","message":{"annotations":[{"language":"zh","type":"audio_info","emotion":"neutral"}],"content":[],"role":"assistant"}}]},"usage":{"input_tokens_details":{"text_tokens":0},"output_tokens_details":{"text_tokens":6},"seconds":1},"request_id":"568e2bf0-d6f2-97f8-9f15-a57b11dc6977"}
+

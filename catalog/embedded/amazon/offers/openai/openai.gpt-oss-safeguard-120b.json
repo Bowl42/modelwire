@@ -1,0 +1,249 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "openai", "id": "gpt-oss-safeguard-120b"},
+  "ids": [
+    {
+      "id": "openai.gpt-oss-safeguard-120b",
+      "inference_geo": "in_region",
+      "endpoints": ["runtime", "runtime_openai"],
+      "dialects": ["bedrock.converse", "openai.chat_completions"],
+      "regions": ["us-east-1", "us-east-2", "us-west-2", "eu-south-1", "eu-west-1", "eu-west-2", "ap-northeast-1", "ap-south-1", "ap-southeast-2", "sa-east-1"],
+      "undecided_regions": ["ap-northeast-2", "ap-southeast-1", "ap-southeast-3", "ap-southeast-4", "eu-central-1", "eu-north-1"]
+    },
+    {
+      "id": "openai.gpt-oss-safeguard-120b",
+      "inference_geo": "in_region",
+      "endpoints": ["mantle"],
+      "dialects": ["openai.chat_completions", "openai.responses"],
+      "regions": ["us-east-1", "us-east-2", "us-west-2", "eu-south-1", "eu-west-1", "eu-west-2", "ap-northeast-1", "ap-south-1", "ap-southeast-2", "sa-east-1"],
+      "undecided_regions": ["ap-northeast-2", "ap-southeast-1", "ap-southeast-3", "ap-southeast-4", "eu-central-1", "eu-north-1"],
+      "note": "The card's availability table does not tell the endpoints apart; these are its In-Region Regions where the endpoint page lists bedrock-mantle (not ap-southeast-4, ap-northeast-2, ap-southeast-1)."
+    }
+  ],
+  "source": {"ref": "model-card-openai-gpt-oss-safeguard-120b.html"},
+  "sources": [
+    {"ref": "pricing"},
+    {"ref": "service-tiers-inference.html"},
+    {"ref": "batch-inference-supported.html"},
+    {"ref": "models-region-compatibility.html"},
+    {"ref": "structured-output.html"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2025-10-29",
+  "dates": {"retires_not_before": "2026-10-29"},
+  "sites": [
+    {
+      "site": "bedrock",
+      "endpoints": ["mantle"],
+      "tools": {"function": true},
+      "note": "The card lists client-side tool calling on bedrock-mantle; its bedrock-runtime list does not mention it."
+    },
+    {
+      "site": "bedrock",
+      "endpoints": ["runtime", "runtime_openai"],
+      "structured_output": {"formats": ["json_schema"]},
+      "note": "The card lists structured outputs on bedrock-runtime; its bedrock-mantle list does not mention them."
+    }
+  ],
+  "dialects": ["openai.chat_completions", "openai.responses", "bedrock.converse"],
+  "regions": ["us-east-1", "us-east-2", "us-west-2", "eu-central-1", "eu-north-1", "eu-south-1", "eu-west-1", "eu-west-2", "ap-northeast-1", "ap-northeast-2", "ap-south-1", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "sa-east-1"],
+  "inference_geos": {
+    "values": ["in_region"],
+    "source": {"ref": "model-card-openai-gpt-oss-safeguard-120b.html"},
+    "note": "The model is served in-Region only, under its bare id; the card supports no geographic or global inference profile."
+  },
+  "modes": [
+    {
+      "name": "priority",
+      "select": [
+        {"fields": {"service_tier": "priority"}},
+        {"fields": {"serviceTier.type": "priority"}},
+        {"header": {"name": "x-amzn-bedrock-service-tier", "value": "priority"}}
+      ],
+      "note": "Fastest response times for a price premium. service_tier in Chat Completions and Responses bodies; serviceTier.type in Converse; the X-Amzn-Bedrock-Service-Tier header on InvokeModel. The on-demand quota is shared across the priority, default and flex tiers.",
+      "sources": [{"ref": "service-tiers-inference.html"}]
+    },
+    {
+      "name": "flex",
+      "select": [
+        {"fields": {"service_tier": "flex"}},
+        {"fields": {"serviceTier.type": "flex"}},
+        {"header": {"name": "x-amzn-bedrock-service-tier", "value": "flex"}}
+      ],
+      "note": "Lower-cost processing for a pricing discount. service_tier in Chat Completions and Responses bodies; serviceTier.type in Converse; the X-Amzn-Bedrock-Service-Tier header on InvokeModel. The on-demand quota is shared across the priority, default and flex tiers.",
+      "sources": [{"ref": "service-tiers-inference.html"}]
+    },
+    {
+      "name": "batch",
+      "select": [{"endpoint": "model-invocation-job"}],
+      "note": "Batch inference: an asynchronous job (CreateModelInvocationJob, POST /model-invocation-job) with input and output in Amazon S3. Single-Region model support only (no cross-Region profile); no prompt caching.",
+      "sources": [{"ref": "batch-inference-supported.html"}, {"ref": "batch-inference.html"}]
+    }
+  ],
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "text": {"context_window": 128000, "max_output_tokens": 16000, "reasoning": true},
+  "thinking": {
+    "control": "openai_reasoning_effort",
+    "levels": [{"name": "low"}, {"name": "medium"}, {"name": "high"}],
+    "source": {"ref": "model-card-openai-gpt-oss-safeguard-120b.html"},
+    "note": "The card: reasoning on by default, effort configurable (low, medium, high); no default level stated."
+  },
+  "watermark": {"available": false},
+  "delivery": {"streaming": true},
+  "constraints": [
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [
+        {
+          "attr": "region",
+          "op": "not_in",
+          "strings": ["ap-northeast-1", "ap-south-1", "ap-southeast-2", "eu-south-1", "eu-west-1", "eu-west-2", "sa-east-1", "us-east-1", "us-east-2", "us-west-2"]
+        }
+      ],
+      "note": "Batch inference is supported in these Regions only, as the batch inference page lists them.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "bedrock.converse",
+      "structured_output": {
+        "formats": ["json_schema"],
+        "schema_limits": {
+          "pattern_lookaround": false,
+          "recursion": false,
+          "additional_properties": "false_only",
+          "max_optional_parameters_per_schema": 12,
+          "max_union_type_parameters_per_schema": 16
+        },
+        "grammar_cache": "PT24H",
+        "sources": [{"ref": "structured-output.html"}],
+        "keywords": {
+          "type": true,
+          "enum": true,
+          "const": true,
+          "anyOf": true,
+          "allOf": true,
+          "$ref": true,
+          "$defs": true,
+          "definitions": true,
+          "format": true,
+          "pattern": true,
+          "minItems": true
+        }
+      },
+      "constraints": [
+        {
+          "target": "structured_output.keywords.minItems",
+          "effect": "range",
+          "min": "0",
+          "max": "1",
+          "note": "Array minItems: only values 0 and 1.",
+          "sources": [{"ref": "structured-output.html"}]
+        },
+        {
+          "target": "structured_output.keywords.minimum",
+          "effect": "unavailable",
+          "note": "Not supported; a schema with unsupported features returns 400.",
+          "sources": [{"ref": "structured-output.html"}]
+        },
+        {
+          "target": "structured_output.keywords.maximum",
+          "effect": "unavailable",
+          "note": "Not supported; a schema with unsupported features returns 400.",
+          "sources": [{"ref": "structured-output.html"}]
+        },
+        {
+          "target": "structured_output.keywords.multipleOf",
+          "effect": "unavailable",
+          "note": "Not supported; a schema with unsupported features returns 400.",
+          "sources": [{"ref": "structured-output.html"}]
+        },
+        {
+          "target": "structured_output.keywords.minLength",
+          "effect": "unavailable",
+          "note": "Not supported; a schema with unsupported features returns 400.",
+          "sources": [{"ref": "structured-output.html"}]
+        },
+        {
+          "target": "structured_output.keywords.maxLength",
+          "effect": "unavailable",
+          "note": "Not supported; a schema with unsupported features returns 400.",
+          "sources": [{"ref": "structured-output.html"}]
+        },
+        {
+          "target": "structured_output.keywords.default",
+          "effect": "not_enforced",
+          "note": "Accepted but not enforced: constrained decoding does not insert the default value; the model uses it only as a hint. A property with a default stays optional unless listed in required.",
+          "sources": [{"ref": "structured-output.html"}]
+        }
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "Standard tier per 1M input and output tokens, as the pricing page's gpt-oss-safeguard On-Demand tables state them per Region. The page prices no other Region of the card (eu-central-1, eu-north-1, ap-northeast-2, ap-southeast-1, ap-southeast-3, ap-southeast-4), which stay unpriced. Priority, Flex and Batch are the page's footnotes: Priority at a 75% premium to Standard, Flex and Batch at a 50% discount.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "text_in", "per": 1000000}, {"meter": "text_out", "per": 1000000}],
+          "rows": [
+            {"region": ["us-east-1", "us-east-2", "us-west-2"], "cells": ["0.15", "0.60"]},
+            {"region": ["ap-northeast-1", "ap-south-1", "sa-east-1"], "cells": ["0.18", "0.71"]},
+            {"region": ["eu-south-1", "eu-west-1"], "cells": ["0.18", "0.70"]},
+            {"region": "eu-west-2", "cells": ["0.23", "0.93"]},
+            {"region": "ap-southeast-2", "cells": ["0.1545", "0.6180"]}
+          ]
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "1.75",
+          "when": [{"attr": "mode", "op": "is", "string": "priority"}],
+          "note": "Priority tier pricing is at 75% premium to Standard tier pricing."
+        },
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "in", "strings": ["flex", "batch"]}],
+          "note": "Flex tier and Batch pricing is at 50% discount to Standard tier pricing."
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "prices",
+      "detail": "Priority, Flex and Batch prices.",
+      "statements": [
+        {
+          "says": "Standard in US East (N. Virginia), US East (Ohio) and US West (Oregon): $0.15 input and $0.60 output per 1M tokens; in Asia Pacific (Mumbai), South America (Sao Paulo) and Asia Pacific (Tokyo): $0.71 output; Flex and Batch at a 50% discount to Standard.",
+          "source": {"ref": "pricing"}
+        },
+        {
+          "says": "The AWS Price List rows for GPT OSS Safeguard 120B in us-east-1: standard input 0.00015 and output 0.0006 per 1K tokens, flex and batch input 0.00007 and output 0.0003 per 1K tokens; ap-northeast-1 and sa-east-1: standard output 0.00073 per 1K tokens.",
+          "source": {"ref": "us-east-1-index.json"}
+        }
+      ],
+      "written": "The pricing page: its Standard cells and its stated factors for the other tiers. The Price List says of itself: \"This pricing list is for informational purposes only. All prices are subject to the additional terms included in the pricing pages on http://aws.amazon.com.\""
+    },
+    {
+      "about": "ids",
+      "detail": "The source Regions of the model's ids, per endpoint and inference option.",
+      "statements": [
+        {
+          "says": "The Regional availability table(s) list In-Region: us-east-1, us-east-2, us-west-2, eu-central-1, eu-north-1, eu-south-1, eu-west-1, eu-west-2, ap-northeast-1, ap-northeast-2, ap-south-1, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-southeast-4, sa-east-1 (one table, not split by endpoint; the Programmatic Access table names the model on bedrock-runtime and bedrock-mantle).",
+          "source": {"ref": "model-card-openai-gpt-oss-safeguard-120b.html"}
+        },
+        {
+          "says": "Lists In-Region (bedrock-mantle): us-east-1, us-east-2, us-west-2, eu-south-1, eu-west-1, eu-west-2, ap-northeast-1, ap-south-1, ap-southeast-2, sa-east-1; In-Region (bedrock-runtime): us-east-1, us-east-2, us-west-2, eu-south-1, eu-west-1, eu-west-2, ap-northeast-1, ap-south-1, ap-southeast-2, sa-east-1.",
+          "source": {"ref": "models-region-compatibility.html"}
+        }
+      ],
+      "written": "Neither: each id's regions are the source Regions both pages list for its endpoint and inference option; the Regions only one page lists are its undecided_regions."
+    }
+  ],
+  "note": "On bedrock-runtime the model takes Chat Completions, Converse and InvokeModel, not the Responses API; Responses is on bedrock-mantle under /v1. The card marks InvokeModel (bedrock-runtime /model/{modelId}/invoke) as supported, but Amazon documents the InvokeModel body format for the open-weight gpt-oss-20b and gpt-oss-120b only, so no dialect is written for it here. Count tokens is not supported on bedrock-runtime; the card's bedrock-mantle feature list does not mention it. bedrock-mantle offers server-side tool calling. The card states 128K tokens of context and 16K of output, written as 128000 and 16000."
+}

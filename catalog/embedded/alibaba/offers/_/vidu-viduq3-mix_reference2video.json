@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "ids": [{"id": "vidu/viduq3-mix_reference2video"}],
+  "display_name": "vidu/viduq3-mix_reference2video",
+  "dialects": ["dashscope.video_synthesis"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}, {"site": "intl", "regions": ["ap-southeast-1"]}],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "video": {
+    "output_modes": [{"input_type": "text", "resolution": "1080P"}, {"input_type": "text", "resolution": "720P"}]
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "输出单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "输出单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.78125", "0.9375"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Output unit price",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Output unit price",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "cells": ["0.12", "0.145"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "en-model-studio-model-pricing"},
+  "sources": [{"ref": "zh-model-studio-model-pricing"}]
+}

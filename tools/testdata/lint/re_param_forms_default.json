@@ -1,0 +1,17 @@
+{
+  "description": "A default that none of the parameter's forms takes.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "parameters": [{"name": "size", "forms": [{"values": ["1K", "2K"]}, {"values": ["auto"]}], "default": "4K"}]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: parameter size defaults to 4K, which none of its forms takes"]
+}

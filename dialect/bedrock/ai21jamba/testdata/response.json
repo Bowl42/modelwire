@@ -1,0 +1,18 @@
+{
+  "id": "chatcmpl-8f3c2a1e-5b7d-4c9e-a6f0-2d1b3e4c5a6f",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Earthquakes are mainly caused by the sudden release of energy as tectonic plates move along faults."
+      },
+      "finish_reason": "stop"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 42,
+    "completion_tokens": 19,
+    "total_tokens": 61
+  }
+}

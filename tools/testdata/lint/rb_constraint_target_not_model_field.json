@@ -1,0 +1,17 @@
+{
+  "description": "A constraint whose target is not a model field.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "chat-1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "constraints": [{"target": "warp_drive", "effect": "unavailable"}],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["chat-1.json: constraint target warp_drive is not a model field"]
+}

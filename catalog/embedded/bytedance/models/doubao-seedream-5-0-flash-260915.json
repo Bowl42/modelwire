@@ -1,0 +1,236 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "doubao-seedream-5-0-flash-260915",
+  "family": "seedream",
+  "display_name": "Doubao Seedream 5.0 flash",
+  "tasks": ["image_generation", "image_edit", "layer_decomposition"],
+  "versioning": "snapshot",
+  "source": {"ref": "2582774"},
+  "sources": [
+    {"ref": "1330310"},
+    {"ref": "1541523"},
+    {"ref": "2742760"},
+    {"ref": "2582775"},
+    {"ref": "1159178"},
+    {"ref": "1350667"},
+    {"ref": "2763175"}
+  ],
+  "support_class": "standard",
+  "released_at": "2026-09",
+  "dialects": ["ark.images"],
+  "sites": [{"site": "ark"}],
+  "watermark": {
+    "marks": [
+      {
+        "kind": "visible_label",
+        "text": "AI 生成",
+        "position": "bottom_right",
+        "default": true,
+        "opt_out": "request_field",
+        "field": "watermark"
+      },
+      {
+        "kind": "metadata",
+        "standard": "GB 45438-2025",
+        "fields": ["Label", "ContentProducer", "ContentPropagator"],
+        "lifecycle": "beta",
+        "default": false,
+        "opt_out": "endpoint",
+        "note": "Switched on per custom inference endpoint in the console; adds about 4 ms latency; the national verification platform cannot yet verify it on images.",
+        "billing": {
+          "free": true,
+          "promotional": true,
+          "source": {"ref": "add-invisible-watermark-to-ai-generated-content.md"}
+        }
+      }
+    ],
+    "sources": [{"ref": "1541523"}, {"ref": "2742760"}, {"ref": "add-invisible-watermark-to-ai-generated-content.md"}]
+  },
+  "modalities": {"input": ["text", "image"], "output": ["image"]},
+  "image": {
+    "max_input_images": 10,
+    "max_input_size": "30 MB",
+    "max_input_size_of": "file",
+    "input_edge_px": {"min": "14", "min_exclusive": true},
+    "input_pixels": {"min": "196", "max": "36000000"},
+    "input_aspect_ratio": {"min": "1:16", "max": "16:1"},
+    "input_forms": ["url", "base64"],
+    "input_formats": ["image/jpeg", "image/png", "image/webp", "image/bmp", "image/tiff", "image/gif", "image/heic", "image/heif"],
+    "reference_parameter": "image",
+    "outputs": [
+      {"size": "1K", "formats": ["png", "jpeg"]},
+      {"size": "1.5K", "formats": ["png", "jpeg"]},
+      {"size": "2K", "formats": ["png", "jpeg"]},
+      {"size": "1024x1024", "aspect_ratio": "1:1", "resolution": "1K"},
+      {"size": "1152x864", "aspect_ratio": "4:3", "resolution": "1K"},
+      {"size": "864x1152", "aspect_ratio": "3:4", "resolution": "1K"},
+      {"size": "1424x800", "aspect_ratio": "16:9", "resolution": "1K"},
+      {"size": "800x1424", "aspect_ratio": "9:16", "resolution": "1K"},
+      {"size": "1248x832", "aspect_ratio": "3:2", "resolution": "1K"},
+      {"size": "832x1248", "aspect_ratio": "2:3", "resolution": "1K"},
+      {"size": "1568x672", "aspect_ratio": "21:9", "resolution": "1K"},
+      {"size": "1536x1536", "aspect_ratio": "1:1", "resolution": "1.5K"},
+      {"size": "1792x1344", "aspect_ratio": "4:3", "resolution": "1.5K"},
+      {"size": "1344x1792", "aspect_ratio": "3:4", "resolution": "1.5K"},
+      {"size": "2048x1152", "aspect_ratio": "16:9", "resolution": "1.5K"},
+      {"size": "1152x2048", "aspect_ratio": "9:16", "resolution": "1.5K"},
+      {"size": "1872x1248", "aspect_ratio": "3:2", "resolution": "1.5K"},
+      {"size": "1248x1872", "aspect_ratio": "2:3", "resolution": "1.5K"},
+      {"size": "2352x1008", "aspect_ratio": "21:9", "resolution": "1.5K"},
+      {"size": "2048x2048", "aspect_ratio": "1:1", "resolution": "2K"},
+      {"size": "2368x1776", "aspect_ratio": "4:3", "resolution": "2K"},
+      {"size": "1776x2368", "aspect_ratio": "3:4", "resolution": "2K"},
+      {"size": "2816x1584", "aspect_ratio": "16:9", "resolution": "2K"},
+      {"size": "1584x2816", "aspect_ratio": "9:16", "resolution": "2K"},
+      {"size": "2496x1664", "aspect_ratio": "3:2", "resolution": "2K"},
+      {"size": "1664x2496", "aspect_ratio": "2:3", "resolution": "2K"},
+      {"size": "3136x1344", "aspect_ratio": "21:9", "resolution": "2K"}
+    ],
+    "output_tokens_rule": {"pixels_per_token": 256, "rounding": "unstated", "usage_field": "usage.output_tokens"},
+    "layers": {
+      "max": 16,
+      "formats": ["png"],
+      "base_image": true,
+      "base_format_field": "output_format",
+      "partial_success": false,
+      "fields": ["z_index", "name", "description", "bounding_box"],
+      "ocr": false
+    },
+    "transparency": [
+      {
+        "tasks": ["image_edit"],
+        "when": [{"attr": "parameters.background", "op": "is", "string": "transparent"}],
+        "output": "rgba",
+        "input": {"count": {"min": "1", "max": "1"}, "alpha_required": true, "formats": ["image/png"]}
+      },
+      {
+        "tasks": ["image_generation", "image_edit"],
+        "when": [{"attr": "parameters.background", "op": "is", "string": "opaque"}],
+        "output": "rgb"
+      },
+      {"tasks": ["layer_decomposition"], "output": "rgba"}
+    ],
+    "when": [
+      {
+        "when": [{"attr": "parameters.layer_decomposition", "op": "is", "string": "true"}],
+        "input_formats": ["image/png", "image/jpeg"],
+        "input_pixels": {"min": "262144", "max": "36000000"},
+        "input_aspect_ratio": {"min": "1:16", "max": "16:1"},
+        "max_input_images": 1,
+        "max_input_size": "30 MB",
+        "outputs": [
+          {"size": "1K", "formats": ["png", "jpeg"]},
+          {"size": "1.5K", "formats": ["png", "jpeg"]},
+          {"size": "2K", "formats": ["png", "jpeg"]},
+          {"size": "auto", "formats": ["png", "jpeg"]}
+        ],
+        "auto_size": {"pixels": {"min": "921600", "max": "4624220"}, "below": "1K", "above": "2K"}
+      }
+    ],
+    "languages": ["Chinese", "English", "Russian", "Arabic", "Filipino", "Thai", "Turkish", "Korean", "Malay", "Spanish", "Portuguese", "Indonesian", "French", "German", "Vietnamese", "Japanese"],
+    "sources": [{"ref": "1541523"}, {"ref": "2742760"}, {"ref": "2582774"}]
+  },
+  "parameters": [
+    {
+      "name": "size",
+      "forms": [
+        {
+          "values": ["1K", "1.5K", "2K"],
+          "when": [{"attr": "parameters.layer_decomposition", "op": "is", "string": "false"}]
+        },
+        {
+          "values": ["1K", "1.5K", "2K", "auto"],
+          "when": [{"attr": "parameters.layer_decomposition", "op": "is", "string": "true"}]
+        },
+        {
+          "dimensions": {"min_pixels": 921600, "max_pixels": 4624220, "aspect_min": "1:16", "aspect_max": "16:1"},
+          "when": [{"attr": "parameters.layer_decomposition", "op": "is", "string": "false"}]
+        }
+      ],
+      "default": "2K",
+      "defaults": [
+        {"when": [{"attr": "parameters.layer_decomposition", "op": "is", "string": "true"}], "value": "auto"}
+      ],
+      "source": {"ref": "1541523"}
+    },
+    {"name": "output_format", "values": ["png", "jpeg"], "default": "jpeg"},
+    {"name": "background", "values": ["transparent", "opaque"], "default": "opaque"},
+    {"name": "optimize_prompt_options.mode", "values": ["standard"], "default": "standard"},
+    {"name": "response_format", "values": ["url", "b64_json"], "default": "url"},
+    {"name": "layer_decomposition", "values": ["true", "false"], "default": "false"},
+    {"name": "watermark", "values": ["true", "false"], "default": "true"},
+    {
+      "name": "safety_identifier",
+      "input": "text",
+      "max_characters": 64,
+      "note": "A stable, unique id of the end user (a hash is recommended).",
+      "echoed": true
+    }
+  ],
+  "tools": {"server": [], "sources": [{"ref": "1541523"}, {"ref": "2742760"}]},
+  "delivery": {"streaming": false, "result_url_ttl": "PT24H", "sources": [{"ref": "1541523"}, {"ref": "1824137"}]},
+  "request_fields": {"stream": false, "sequential_image_generation": false},
+  "constraints": [
+    {
+      "target": "request_fields.image",
+      "effect": "required",
+      "when": [{"attr": "parameters.layer_decomposition", "op": "is", "string": "true"}],
+      "sources": [{"ref": "1541523"}, {"ref": "2742760"}]
+    },
+    {
+      "target": "request_fields.image",
+      "effect": "max_items",
+      "number": "1",
+      "when": [{"attr": "parameters.layer_decomposition", "op": "is", "string": "true"}],
+      "sources": [{"ref": "1541523"}, {"ref": "2742760"}]
+    },
+    {
+      "target": "request_fields.prompt",
+      "effect": "required",
+      "when": [{"attr": "parameters.layer_decomposition", "op": "is_not", "string": "true"}],
+      "note": "Optional in layer decomposition: without it the model splits out every main element.",
+      "sources": [{"ref": "1541523"}, {"ref": "2742760"}]
+    },
+    {
+      "target": "parameters.background",
+      "effect": "unavailable",
+      "when": [{"attr": "parameters.layer_decomposition", "op": "is", "string": "true"}],
+      "sources": [{"ref": "1541523"}, {"ref": "2742760"}]
+    },
+    {
+      "target": "parameters.background",
+      "effect": "not_value",
+      "value": "transparent",
+      "when": [{"attr": "parameters.output_format", "op": "is", "string": "jpeg"}],
+      "sources": [{"ref": "1541523"}, {"ref": "2742760"}]
+    },
+    {
+      "target": "parameters.background",
+      "effect": "not_value",
+      "value": "transparent",
+      "when": [{"attr": "request", "op": "lacks", "string": "image_input"}],
+      "sources": [{"ref": "1541523"}, {"ref": "2742760"}]
+    },
+    {
+      "target": "request_fields.image",
+      "effect": "max_items",
+      "number": "1",
+      "when": [{"attr": "parameters.background", "op": "is", "string": "transparent"}],
+      "sources": [{"ref": "1541523"}, {"ref": "2742760"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "ark",
+      "currency": "CNY",
+      "rules": [{"meter": "images_in", "price": "0", "per": 1}, {"meter": "images_out", "price": "0.12", "per": 1}],
+      "unbilled": [
+        {
+          "when": [{"attr": "outcome", "op": "is_not", "string": "succeeded"}],
+          "note": "Images not output (for example after moderation) are not billed."
+        }
+      ],
+      "source": {"ref": "1544106"}
+    }
+  ]
+}

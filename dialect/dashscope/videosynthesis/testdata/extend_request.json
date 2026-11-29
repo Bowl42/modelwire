@@ -1,0 +1,1 @@
+{"model": "wan2.7-i2v-2026-04-25", "input": {"prompt": "镜头继续向前推进", "negative_prompt": "模糊", "media": [{"type": "first_clip", "url": "https://example.com/clip.mp4"}, {"type": "last_frame", "url": "https://example.com/last.png"}]}, "parameters": {"resolution": "1080P", "duration": 10, "prompt_extend": true}}

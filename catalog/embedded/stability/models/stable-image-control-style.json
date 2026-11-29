@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "stable-image/control/style",
+  "family": "stable-image",
+  "tasks": ["image_generation"],
+  "display_name": "Style Guide",
+  "description": "Extracts stylistic elements from an input image (control image) and uses it to guide the creation of an output image based on the prompt. The result is a new image in the same style as the control image.",
+  "source": {"ref": "style-guide"},
+  "sources": [{"ref": "release-notes"}, {"ref": "pricing"}],
+  "released_at": "2024-07-25",
+  "modalities": {"input": ["image", "text"], "output": ["image"]},
+  "image": {
+    "max_prompt_characters": 10000,
+    "input_formats": ["image/jpeg", "image/png", "image/webp"],
+    "input_pixels": {"max": "9437184"},
+    "max_request_size": "10 MiB",
+    "outputs": [
+      {"aspect_ratio": "21:9", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "16:9", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "3:2", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "5:4", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "1:1", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "4:5", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "2:3", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "9:16", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "9:21", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]}
+    ]
+  }
+}

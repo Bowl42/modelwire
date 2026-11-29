@@ -1,0 +1,101 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wan2.1-vace-plus",
+  "family": "wan2.1",
+  "display_name": "wan2.1-vace-plus",
+  "tasks": ["video_edit"],
+  "description": "Wan2.1-VACE-Plus All-in-One Video Creation and Editing model.It supports local editing, video repainting, background outpainting, duration extension, image reference, and other video editing and generation tasks, and supports multimodal conditional control through text, images, and videos.",
+  "source": {"ref": "en-model-studio-wan2-1-vace-plus"},
+  "sources": [
+    {"ref": "zh-model-studio-wan2-1-vace-plus"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "en-model-studio-legacy-wanx-vace-api-reference"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.video_synthesis"],
+  "sites": [
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["text", "image", "video"], "output": ["video"]},
+  "request_fields": {
+    "input.prompt": true,
+    "input.function": true,
+    "input.ref_images_url": true,
+    "input.video_url": true,
+    "input.mask_image_url": true,
+    "input.mask_video_url": true,
+    "input.first_frame_url": true,
+    "input.last_frame_url": true,
+    "input.first_clip_url": true,
+    "input.last_clip_url": true
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（std）",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-std"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.733924"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wan2-1-vace-plus"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(std)",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-std"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.1"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-wan2-1-vace-plus"},
+      "allowances": [
+        {
+          "quantity": 50,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users.",
+          "meter": "video_out_seconds"
+        }
+      ]
+    }
+  ],
+  "parameters": [
+    {
+      "name": "mode",
+      "values": ["wan-std", "wan-pro"],
+      "in": "body",
+      "priced": true,
+      "note": "parameters.mode: wan-std (standard mode) or wan-pro (professional mode)."
+    }
+  ]
+}

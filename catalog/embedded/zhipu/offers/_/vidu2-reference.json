@@ -1,0 +1,47 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "ids": [{"id": "vidu2-reference"}],
+  "display_name": "Vidu 2 参考生视频",
+  "source": {"ref": "video-generation-vidu2"},
+  "sources": [
+    {"ref": "video-vidu2"},
+    {"ref": "e8-a7-86-e9-a2-91-e7-94-9f-e6-88-90-e5-bc-82-e6-ad-a5"},
+    {"ref": "start-pricing"}
+  ],
+  "dialects": ["zhipu.videos"],
+  "sites": [{"site": "cn"}, {"site": "intl"}],
+  "modalities": {"input": ["text", "image"], "output": ["video"]},
+  "video": {
+    "output_modes": [
+      {"input_type": "reference", "size": "1280x720", "seconds": [4], "aspect_ratio": "16:9"},
+      {"input_type": "reference", "size": "1280x720", "seconds": [4], "aspect_ratio": "9:16"},
+      {"input_type": "reference", "size": "1280x720", "seconds": [4], "aspect_ratio": "1:1"}
+    ],
+    "max_input_references": {"image": 3},
+    "generates_audio": true,
+    "max_prompt_characters": 512,
+    "input_image": {
+      "formats": ["image/png", "image/jpeg", "image/webp"],
+      "max_size": "50 MB",
+      "aspect_ratio": {"min": "1:4", "max": "4:1"},
+      "note": "png, jpeg, jpg, webp; base64 decoded size under 50 MB.",
+      "edge_px": {"min": "128"}
+    }
+  },
+  "parameters": [{"name": "movement_amplitude", "values": ["auto", "small", "medium", "large"], "default": "auto"}],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "rules": [{"meter": "videos_out", "price": "2.5", "per": 1}]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "source": {"ref": "video-vidu2"},
+      "rules": [{"meter": "videos_out", "price": "0.4", "per": 1}]
+    }
+  ],
+  "delivery": {"result_url_ttl": "P1D", "sources": [{"ref": "video-generation-vidu2"}]}
+}

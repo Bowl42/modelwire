@@ -1,0 +1,100 @@
+{
+  "description": "billed_with an unknown dialect, billed_at and precision on a meter that takes neither, a concurrency price per a number, a pack whose max purchase is below its min, an equivalent that ends before it starts.",
+  "files": {
+    "acme/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "acme",
+      "display_name": "Acme",
+      "url": "https://example.com/",
+      "families": [{"key": "f", "display_name": "F"}],
+      "sites": [
+        {
+          "key": "main",
+          "regions": ["us", "eu", "ap"],
+          "endpoints": [
+            {
+              "key": "api",
+              "base_url": "https://api.example.com/v1",
+              "dialects": ["openai.chat_completions", "openai.responses", "test.speech", "test.transcriptions", "test.embeddings"]
+            }
+          ],
+          "auth": [{"kind": "bearer"}],
+          "source": {"ref": "docs"}
+        }
+      ],
+      "packs": [
+        {
+          "key": "slots_1",
+          "kind": "pack",
+          "meters": ["voices_created"],
+          "quantity": 1,
+          "price": "138",
+          "list_price": "150",
+          "currency": "CNY",
+          "min_purchase": 51,
+          "max_purchase": 50,
+          "source": {"ref": "docs"}
+        }
+      ],
+      "services": [
+        {
+          "key": "voice_clone",
+          "kind": "voice_creation",
+          "prices": [
+            {
+              "currency": "CNY",
+              "rules": [
+                {
+                  "meter": "voices_created",
+                  "price": "9.9",
+                  "per": 1,
+                  "billed_at": "first_use",
+                  "billed_with": ["test.nothing"]
+                },
+                {"meter": "requests", "price": "1", "per": 1, "billed_at": "creation", "precision": "PT1S"},
+                {"meter": "concurrency", "price": "100", "per": 1}
+              ],
+              "equivalents": [
+                {
+                  "label": "per_10s",
+                  "price": "0.00225",
+                  "per": 10,
+                  "meter": "audio_out_duration",
+                  "kind": "conversion",
+                  "effective_until": "2026-12-31",
+                  "effective_from": "2027-02-01"
+                },
+                {
+                  "label": "per_10s",
+                  "price": "0.0045",
+                  "per": 10,
+                  "meter": "audio_out_duration",
+                  "kind": "conversion",
+                  "effective_from": "2027-01-01"
+                }
+              ],
+              "source": {"ref": "docs"}
+            }
+          ],
+          "source": {"ref": "docs"}
+        },
+        {
+          "key": "asr",
+          "kind": "transcription",
+          "dialect": "test.transcriptions",
+          "max_request_size": "64 KiB",
+          "prices": [
+            {
+              "currency": "CNY",
+              "rules": [{"meter": "audio_in_duration", "price": "2.3", "per": "PT1H", "precision": "PT1S"}],
+              "source": {"ref": "docs"}
+            }
+          ],
+          "source": {"ref": "docs"}
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["voices_created billed with unknown dialect test.nothing", "requests has a precision", "requests says when it is billed", "concurrency per 1: a concurrency meter is priced per an ISO 8601 duration", "pack slots_1 max_purchase 50 below its min_purchase", "equivalent per_10s ends before it starts"]
+}

@@ -1,0 +1,15 @@
+{
+  "description": "A model without dialects though its provider serves an API.",
+  "files": {
+    "acme/models/chat-2.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-2",
+      "family": "f",
+      "display_name": "chat-2",
+      "tasks": ["chat"],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-2.json: no dialects though acme serves an API"]
+}

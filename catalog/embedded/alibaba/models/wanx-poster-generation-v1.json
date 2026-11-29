@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wanx-poster-generation-v1",
+  "family": "wanx",
+  "display_name": "wanx-poster-generation-v1",
+  "tasks": ["image_generation"],
+  "source": {"ref": "wanx-poster-generation-v1"},
+  "sources": [{"ref": "en-model-studio-model-pricing"}, {"ref": "zh-model-studio-model-pricing"}],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image_synthesis"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "modalities": {"input": ["text"], "output": ["image"]}
+}

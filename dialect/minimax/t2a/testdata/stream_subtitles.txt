@@ -1,0 +1,6 @@
+data: {"data":{"audio":"fffb9064","subtitle":{"text":"Hello there.","text_begin":0,"text_end":12,"time_begin":0,"time_end":350,"timestamped_words":[{"word":"Hello","word_begin":0,"word_end":5,"time_begin":0,"time_end":350}]},"status":1},"trace_id":"01b8bf9bb7433cc75c18eee6cfa8fe21","base_resp":{"status_code":0,"status_msg":""}}
+
+data: {"data":{"audio":"0102","subtitle":{"text":"Hello there.","text_begin":0,"text_end":12,"time_begin":0,"time_end":810,"timestamped_words":[{"word":"Hello","word_begin":0,"word_end":5,"time_begin":0,"time_end":350},{"word":"there.","word_begin":6,"word_end":12,"time_begin":350,"time_end":810}]},"status":1},"trace_id":"01b8bf9bb7433cc75c18eee6cfa8fe21","base_resp":{"status_code":0,"status_msg":""}}
+
+data: {"data":{"audio":"fffb90640102","subtitles":[{"text":"Hello there.","text_begin":0,"text_end":12,"time_begin":0,"time_end":810,"timestamped_words":[{"word":"Hello","word_begin":0,"word_end":5,"time_begin":0,"time_end":350},{"word":"there.","word_begin":6,"word_end":12,"time_begin":350,"time_end":810}]}],"status":2},"extra_info":{"audio_length":810,"audio_sample_rate":32000,"audio_size":6,"bitrate":128000,"word_count":12,"invisible_character_ratio":0,"usage_characters":12,"audio_format":"mp3","audio_channel":1},"trace_id":"04ece790375f3ca2edbb44e8c4c200bf","base_resp":{"status_code":0,"status_msg":"success"}}
+

@@ -1,0 +1,180 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "google",
+  "display_name": "Google",
+  "url": "https://ai.google.dev",
+  "families": [
+    {"key": "gemini-4", "display_name": "Gemini 4"},
+    {"key": "gemini-3.8", "display_name": "Gemini 3.8"},
+    {"key": "gemini-3.7", "display_name": "Gemini 3.7"},
+    {"key": "gemini-3.6", "display_name": "Gemini 3.6"},
+    {"key": "gemini-3.5", "display_name": "Gemini 3.5"},
+    {"key": "gemini-3.1", "display_name": "Gemini 3.1"},
+    {"key": "gemini-3", "display_name": "Gemini 3"},
+    {"key": "gemini-2.5", "display_name": "Gemini 2.5"},
+    {"key": "nano-banana", "display_name": "Nano Banana"},
+    {"key": "gemini-omni", "display_name": "Gemini Omni"},
+    {"key": "gemini-robotics-er", "display_name": "Gemini Robotics ER"},
+    {"key": "gemma-4", "display_name": "Gemma 4"},
+    {"key": "gemma-3", "display_name": "Gemma 3"},
+    {"key": "veo-3.1", "display_name": "Veo 3.1"},
+    {"key": "gemini-embedding", "display_name": "Gemini Embedding"},
+    {"key": "text-embedding", "display_name": "Text Embedding"},
+    {"key": "multimodal-embedding", "display_name": "Multimodal Embedding"}
+  ],
+  "sites": [
+    {
+      "key": "api",
+      "docs": "https://aistudio.google.com/docs",
+      "endpoints": [
+        {
+          "key": "api",
+          "base_url": "https://generativelanguage.googleapis.com",
+          "dialects": ["google.generate_content", "google.interactions", "google.models", "google.speech", "google.transcribe", "google.embed_content", "google.async_batch_embed_content"],
+          "note": "The API version (v1, v1beta) is the first segment of the request path.",
+          "sources": [{"ref": "batch-api"}, {"ref": "async-batch-embed-content"}],
+          "dialect_behavior": [
+            {
+              "dialect": "google.models",
+              "verifies_credentials": true,
+              "note": "\"To use the Gemini API, you must authenticate your requests\" with an API key (API key page). The statement covers the whole Gemini API; no page says it of models.list alone.",
+              "source": {"ref": "api-key"}
+            }
+          ]
+        },
+        {
+          "key": "openai_compat",
+          "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+          "dialects": ["openai.chat_completions", "openai.images_generations", "openai.models"],
+          "auth": [
+            {
+              "kind": "bearer",
+              "note": "An API key, as Authorization: Bearer, as the OpenAI compatibility page sends it."
+            }
+          ],
+          "sources": [{"ref": "openai.md"}],
+          "dialect_behavior": [
+            {
+              "dialect": "openai.models",
+              "verifies_credentials": true,
+              "note": "\"To use the Gemini API, you must authenticate your requests\" with an API key (API key page). The statement covers the whole Gemini API, its OpenAI-compatible models list included, whose example sends the key as a bearer token; no page says it of the list alone.",
+              "source": {"ref": "api-key"}
+            }
+          ]
+        }
+      ],
+      "auth": [
+        {"kind": "header", "name": "x-goog-api-key"},
+        {
+          "kind": "query",
+          "name": "key",
+          "note": "The API key as ?key=, as the references of models.list, models.get, generateContent and streamGenerateContent send it; the other methods' references show only x-goog-api-key.",
+          "dialects": ["google.generate_content", "google.speech", "google.models"]
+        },
+        {"kind": "bearer", "note": "An OAuth access token, sent with x-goog-user-project."}
+      ],
+      "note": "The version is the first segment of the request path (/v1/..., /v1beta/...). The Google Gen AI SDKs call v1 by default from their November 2026 major releases, v1beta before. The Live API (WebSocket, not catalogued) also takes an ephemeral token (POST v1beta/auth_tokens) in the access_token query parameter.",
+      "source": {"ref": "api-reference"},
+      "sources": [
+        {"ref": "api-key"},
+        {"ref": "ephemeral-tokens"},
+        {"ref": "oauth.md"},
+        {"ref": "openai.md"},
+        {"ref": "list-models"},
+        {"ref": "get-model"},
+        {"ref": "generate-content"},
+        {"ref": "stream-generate-content"}
+      ]
+    },
+    {
+      "key": "agent_platform",
+      "display_name": "Gemini Enterprise Agent Platform",
+      "docs": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/",
+      "regions": ["us-central1"],
+      "endpoints": [
+        {
+          "key": "api",
+          "base_url": "https://{region}-aiplatform.googleapis.com/v1/projects/{project}/locations/{region}",
+          "dialects": ["google.predict_long_running", "google.predict_embeddings"],
+          "regions": ["us-central1"],
+          "variables": [
+            {
+              "name": "project",
+              "note": "The Google Cloud project ID the request is made in and billed to.",
+              "source": {"ref": "ap-text-to-video"}
+            }
+          ],
+          "note": "Regional service endpoint: publishers/google/models/{model}:predictLongRunning and :fetchPredictOperation (Veo), and publishers/google/models/{model}:predict (text and multimodal embeddings), after the base. The pages also document a global endpoint (https://aiplatform.googleapis.com/v1/projects/{project}/locations/global) and multi-region endpoints (aiplatform.us.rep.googleapis.com, aiplatform.eu.rep.googleapis.com); their model tables mark availability with icons the text does not carry, so neither is listed for these dialects.",
+          "sources": [
+            {"ref": "ap-locations"},
+            {"ref": "ap-text-to-video"},
+            {"ref": "ap-text-embeddings-api"},
+            {"ref": "ap-multimodal-embeddings-api"}
+          ]
+        }
+      ],
+      "auth": [
+        {
+          "kind": "bearer",
+          "note": "An OAuth 2.0 access token (gcloud auth print-access-token, Application Default Credentials), as every REST sample of these APIs sends it."
+        }
+      ],
+      "note": "Google Cloud's platform for Google's models (formerly Vertex AI). Model ids are those of publishers/google/models/{model}; the request and its project and location are in the path.",
+      "source": {"ref": "ap-locations"}
+    }
+  ],
+  "api_versions": [
+    {
+      "name": "v1",
+      "lifecycle": "stable",
+      "note": "Stable; the Interactions API and its core features are generally available here. Explicit context caching, the Live API and managed agents are not.",
+      "source": {"ref": "api-versions"}
+    },
+    {
+      "name": "v1beta",
+      "lifecycle": "beta",
+      "note": "Early features that may change.",
+      "source": {"ref": "api-versions"}
+    }
+  ],
+  "billing_tiers": [
+    {
+      "name": "free",
+      "note": "Limited access to certain models, free input and output tokens, Google AI Studio access; content is used to improve Google's products.",
+      "source": {"ref": "pricing"}
+    },
+    {"name": "tier_1", "note": "Tier 1: an active billing account set up and linked.", "source": {"ref": "billing"}},
+    {
+      "name": "tier_2",
+      "note": "Tier 2: paid $100 and 3 days since the first successful payment.",
+      "source": {"ref": "billing"}
+    },
+    {
+      "name": "tier_3",
+      "note": "Tier 3: paid $1,000 and 30 days since the first successful payment.",
+      "source": {"ref": "billing"}
+    }
+  ],
+  "note": "Gemini Developer API. Two dialects: the Interactions API (google.interactions), the default in the docs, and generateContent (google.generate_content). Accounts without the free tier are paid; content of paid accounts is not used to improve Google's products. Code execution is billed at the model's token rates, with no charge for runtime: generated code and results as output tokens when created and as input tokens when the model reads them. URL context is charged as input tokens and computer use as regular tokens; File Search indexing at the embedding model's price, with retrieved tokens as tokens. An OpenAI-compatible endpoint (beta) is at /v1beta/openai/.",
+  "services": [
+    {
+      "key": "voices",
+      "kind": "voice_creation",
+      "display_name": "Voices API",
+      "models": ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"],
+      "audio": {
+        "custom_voices": {
+          "from_prompt": true,
+          "from_recording": true,
+          "id_patterns": ["^voice_", "^voicekey_"],
+          "ttl": "P1Y",
+          "note": "POST v1beta/voices creates a voice for TTS: type prompted from a natural-language description (Voice design) or from a prebuilt or designed base_voice and instructions (Voice remixing), type replicated from a 10 to 30 second reference clip and a consent recording of the same adult speaker (Voice replication). Stateful voices (store=True, voice_...): 200 voices per project, shared across prompted and replicated voices, kept 1 year from last use (a sliding expire_time that resets on use). Stateless voice keys (store=False, voicekey_..., replicated only): client-managed, 7 days from creation (a fixed expire_time).",
+          "source": {"ref": "speech-generation"}
+        }
+      },
+      "note": "Voice design, Voice replication and Voice remixing are supported by gemini-3.8-flash-tts and gemini-3.8-flash-lite-tts; voices are also listed, fetched and deleted through the Voices API. Voice replication requires a Paid Tier (Tier 1 or higher) project. The pricing page prints no price for creating voices.",
+      "source": {"ref": "speech-generation"},
+      "sources": [{"ref": "voice-design"}, {"ref": "voice-replication"}, {"ref": "voice-remixing"}, {"ref": "pricing"}]
+    }
+  ]
+}

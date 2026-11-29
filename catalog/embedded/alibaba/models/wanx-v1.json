@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wanx-v1",
+  "family": "wanx",
+  "display_name": "wanx-v1",
+  "tasks": ["image_generation"],
+  "source": {"ref": "wanx-v1"},
+  "sources": [{"ref": "en-model-studio-model-pricing"}, {"ref": "zh-model-studio-model-pricing"}],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image_synthesis"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "modalities": {"input": ["text"], "output": ["image"]},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "图片生成"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.16"]}]
+        }
+      ],
+      "source": {"ref": "wanx-v1"}
+    }
+  ]
+}

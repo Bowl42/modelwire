@@ -1,0 +1,15 @@
+{"requests": [{
+      "model": "models/gemini-embedding-001",
+      "content": {
+      "parts":[{
+        "text": "What is the meaning of life?"}]} },
+      {
+      "model": "models/gemini-embedding-001",
+      "content": {
+      "parts":[{
+        "text": "How much wood would a woodchuck chuck?"}]} },
+      {
+      "model": "models/gemini-embedding-001",
+      "content": {
+      "parts":[{
+        "text": "How does the brain work?"}]} } ]}

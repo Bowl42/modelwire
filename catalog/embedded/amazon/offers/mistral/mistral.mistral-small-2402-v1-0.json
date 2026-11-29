@@ -1,0 +1,127 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "mistral", "id": "mistral-small-2402"},
+  "ids": [
+    {
+      "id": "mistral.mistral-small-2402-v1:0",
+      "inference_geo": "in_region",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.converse", "bedrock.mistral_text_completion"],
+      "regions": ["us-east-1"]
+    }
+  ],
+  "source": {"ref": "model-card-mistral-ai-mistral-small.html"},
+  "sources": [
+    {"ref": "service-tiers-inference.html"},
+    {"ref": "model-parameters-mistral-text-completion.html"},
+    {"ref": "batch-inference-supported.html"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2025-12-16",
+  "dates": {"retires_not_before": "2026-12-16"},
+  "dialects": ["bedrock.converse", "bedrock.mistral_text_completion"],
+  "regions": ["us-east-1"],
+  "inference_geos": {
+    "values": ["in_region"],
+    "source": {"ref": "model-card-mistral-ai-mistral-small.html"},
+    "note": "The card names in-Region ids only (no cross-Region inference profile)."
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "text": {"context_window": 32000, "max_output_tokens": 4000},
+  "modes": [
+    {
+      "name": "priority",
+      "select": [
+        {"fields": {"serviceTier.type": "priority"}},
+        {"header": {"name": "x-amzn-bedrock-service-tier", "value": "priority"}}
+      ],
+      "note": "Fastest response times for a price premium. The card lists the tier for this model. Selected by Converse serviceTier.type; InvokeModel the X-Amzn-Bedrock-Service-Tier header. The on-demand quota is shared across the priority, default and flex tiers.",
+      "sources": [{"ref": "model-card-mistral-ai-mistral-small.html"}, {"ref": "service-tiers-inference.html"}]
+    },
+    {
+      "name": "flex",
+      "select": [
+        {"fields": {"serviceTier.type": "flex"}},
+        {"header": {"name": "x-amzn-bedrock-service-tier", "value": "flex"}}
+      ],
+      "note": "Lower-cost access for flexible, non-time-sensitive workloads. The card lists the tier for this model. Selected by Converse serviceTier.type; InvokeModel the X-Amzn-Bedrock-Service-Tier header. The on-demand quota is shared across the priority, default and flex tiers.",
+      "sources": [{"ref": "model-card-mistral-ai-mistral-small.html"}, {"ref": "service-tiers-inference.html"}]
+    },
+    {
+      "name": "batch",
+      "select": [{"endpoint": "model-invocation-job"}],
+      "note": "A batch inference job (CreateModelInvocationJob, POST /model-invocation-job) with input and output in Amazon S3. The batch page lists the model for batch in-Region in us-east-1.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    }
+  ],
+  "delivery": {"streaming": true},
+  "token_count_api": false,
+  "tools": {"function": true},
+  "constraints": [
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "us-east-1"}],
+      "note": "In-Region batch inference is listed for this model only in these Regions.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The Mistral AI tables on the pricing page give one price per source Region. Regions the page gives no value for are not priced. The batch columns print N/A where the model has no batch price; those cells are unpriced. The page states Priority tier prices as a 75% premium to Standard and Flex tier prices as a 50% discount to Standard; they are written as adjustments.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"},
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+              "label": "Price per 1M input tokens (batch)"
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+              "label": "Price per 1M output tokens (batch)"
+            }
+          ],
+          "rows": [{"region": "us-east-1", "cells": ["1.00", "3.00", "0.50", "1.50"]}]
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "1.75",
+          "when": [{"attr": "mode", "op": "is", "string": "priority"}],
+          "note": "Priority tier pricing is at 75% premium to Standard tier pricing."
+        },
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "flex"}],
+          "note": "Flex tier pricing is at 50% discount to Standard tier pricing."
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "dialects",
+      "detail": "The request body InvokeModel takes for this model.",
+      "statements": [
+        {
+          "says": "The Invoke API sample code sends a messages body (messages with role and content, max_tokens).",
+          "source": {"ref": "model-card-mistral-ai-mistral-small.html"}
+        },
+        {
+          "says": "The request body has a prompt field with max_tokens, stop, temperature, top_p, top_k.",
+          "source": {"ref": "model-parameters-mistral-text-completion.html"}
+        }
+      ],
+      "written": "Not a disagreement that rules either body out: the inference parameters page defines the prompt body, which the file's dialect writes; the card's sample code also sends a messages body. Neither page says the other body is rejected, and no dialect for the messages body is written."
+    }
+  ]
+}

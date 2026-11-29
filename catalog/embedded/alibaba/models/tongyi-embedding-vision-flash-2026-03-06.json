@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "tongyi-embedding-vision-flash-2026-03-06",
+  "family": "tongyi-embedding",
+  "display_name": "tongyi-embedding-vision-flash-2026-03-06",
+  "tasks": ["embedding"],
+  "source": {"ref": "zh-model-studio-multimodal-embedding-api-reference"},
+  "sources": [{"ref": "zh-model-studio-model-pricing"}],
+  "dialects": ["dashscope.multimodal_embedding"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "lifecycle": "stable",
+  "modalities": {"input": ["text", "image", "video"]},
+  "embedding": {
+    "dimensions": {"values": [768, 512, 256, 128, 64], "default": 768},
+    "max_input_tokens": 1024,
+    "max_inputs": 20,
+    "sources": [{"ref": "zh-model-studio-multimodal-embedding-api-reference"}]
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": ["text_in", "image_in", "video_in"], "per": 1000, "label": "单价（每千输入Token）"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.00015"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-multimodal-embedding-api-reference"}
+    }
+  ]
+}

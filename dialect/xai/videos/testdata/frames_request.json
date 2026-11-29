@@ -1,0 +1,9 @@
+{
+    "model": "grok-imagine-video-1.5",
+    "prompt": "The camera dollies from the sunlit doorway to the window, settling on the closing frame.",
+    "image": {"url": "<FIRST_FRAME_URL>"},
+    "last_frame": {"url": "<LAST_FRAME_URL>"},
+    "duration": 8,
+    "aspect_ratio": "16:9",
+    "resolution": "720p"
+}

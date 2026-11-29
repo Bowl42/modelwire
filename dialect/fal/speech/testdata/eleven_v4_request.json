@@ -1,0 +1,9 @@
+{
+  "text": "[excited] Hello! Welcome to Eleven v4.",
+  "voice": "Aria",
+  "stability": 0.5,
+  "similarity_boost": 0.75,
+  "output_format": "mp3_44100_128",
+  "enable_safety_checker": true,
+  "apply_text_normalization": "auto"
+}

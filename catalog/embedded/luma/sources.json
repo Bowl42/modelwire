@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../schema/sources.schema.json",
+  "sources": {
+    "creategeneration": {
+      "url": "https://docs.lumalabs.ai/reference/creategeneration",
+      "verified_at": "2026-11-18T14:46:30Z"
+    },
+    "modify-video": {"url": "https://docs.lumalabs.ai/docs/modify-video", "verified_at": "2026-11-18T14:46:31Z"},
+    "ray2": {"url": "https://lumalabs.ai/ray2", "verified_at": "2026-11-18T14:47:20Z"},
+    "reframe-video-image": {
+      "url": "https://docs.lumalabs.ai/docs/reframe-video-image",
+      "verified_at": "2026-11-18T14:46:31Z"
+    },
+    "upscale": {"url": "https://docs.lumalabs.ai/changelog/upscale", "verified_at": "2026-11-18T14:46:53Z"},
+    "video-generation": {"url": "https://docs.lumalabs.ai/docs/video-generation", "verified_at": "2026-11-18T14:46:28Z"}
+  }
+}

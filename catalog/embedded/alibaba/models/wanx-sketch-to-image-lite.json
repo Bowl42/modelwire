@@ -1,0 +1,46 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wanx-sketch-to-image-lite",
+  "family": "wanx",
+  "display_name": "wanx-sketch-to-image-lite",
+  "tasks": ["image_edit"],
+  "source": {"ref": "wanx-sketch-to-image-lite"},
+  "sources": [
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "wanx-sketch-to-image-api-reference"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image2image"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "modalities": {"input": ["image"], "output": ["image"]},
+  "request_fields": {"input.prompt": true, "input.sketch_image_url": true},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "图片生成"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.06"]}]
+        }
+      ],
+      "source": {"ref": "wanx-sketch-to-image-lite"},
+      "allowances": [
+        {
+          "quantity": 500,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users.",
+          "meter": "images_out"
+        }
+      ]
+    }
+  ]
+}

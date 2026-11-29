@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "Llama-4-Scout-17B-16E-Instruct",
+  "family": "llama-4",
+  "tasks": ["chat"],
+  "display_name": "Llama 4 Scout 17B-16E Instruct",
+  "description": "The Llama 4 collection of models are natively multimodal AI models that enable text and multimodal experiences. Llama 4 Scout, a 17 billion parameter model with 16 experts.",
+  "source": {"ref": "llama4-model_card.md"},
+  "released_at": "2025-04-05",
+  "knowledge_cutoff": "2024-08",
+  "open_weights": true,
+  "license": "Llama 4 Community License Agreement",
+  "parameter_count": {"total": "109B", "active": "17B"},
+  "text": {"context_window": 10000000},
+  "modalities": {"input": ["text", "image"], "output": ["text"]},
+  "tools": {"function": true, "parallel": true, "sources": [{"ref": "llama4-prompt_format.md"}]}
+}

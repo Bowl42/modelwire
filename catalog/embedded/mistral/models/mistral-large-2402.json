@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "mistral-large-2402",
+  "family": "mistral-large",
+  "tasks": ["chat"],
+  "display_name": "Mistral Large 1.0",
+  "description": "Our first and larger SOTA model for enterprise use cases with powerfull chat capabilities.",
+  "source": {"ref": "mistral-large-1-0-24-02.md"},
+  "sources": [{"ref": "mistral-large"}, {"ref": "changelogs.md"}, {"ref": "models.md"}],
+  "released_at": "2024-02-26",
+  "text": {"context_window": 32000},
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": true, "sources": [{"ref": "mistral-large"}]},
+  "structured_output": {"formats": ["json_object"], "sources": [{"ref": "mistral-large"}]}
+}

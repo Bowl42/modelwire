@@ -1,0 +1,93 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "display_name": "Pixtral Large",
+  "ids": [
+    {
+      "id": "us.mistral.pixtral-large-2502-v1:0",
+      "inference_geo": "us",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.converse", "bedrock.mistral_chat_completion"],
+      "regions": ["us-east-1", "us-east-2", "us-west-2"]
+    },
+    {
+      "id": "eu.mistral.pixtral-large-2502-v1:0",
+      "inference_geo": "eu",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.converse", "bedrock.mistral_chat_completion"],
+      "regions": ["eu-central-1", "eu-north-1", "eu-west-1", "eu-west-3"]
+    }
+  ],
+  "source": {"ref": "model-card-mistral-ai-pixtral-large.html"},
+  "sources": [
+    {"ref": "service-tiers-inference.html"},
+    {"ref": "model-parameters-mistral-pixtral-large.html"},
+    {"ref": "models-region-compatibility.html"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2024-11-19",
+  "dates": {"retires_not_before": "2025-11-19"},
+  "dialects": ["bedrock.converse", "bedrock.mistral_chat_completion"],
+  "regions": ["us-east-1", "us-east-2", "us-west-2", "eu-central-1", "eu-north-1", "eu-west-1", "eu-west-3"],
+  "inference_geos": {
+    "values": ["us", "eu"],
+    "source": {"ref": "model-card-mistral-ai-pixtral-large.html"},
+    "note": "Chosen by the model id: us., eu. profiles route within their geographies."
+  },
+  "modalities": {"input": ["text", "image"], "output": ["text"]},
+  "text": {"context_window": 128000, "max_output_tokens": 16000},
+  "modes": [
+    {
+      "name": "priority",
+      "select": [
+        {"fields": {"serviceTier.type": "priority"}},
+        {"header": {"name": "x-amzn-bedrock-service-tier", "value": "priority"}}
+      ],
+      "note": "Fastest response times for a price premium. The card lists the tier for this model. Selected by Converse serviceTier.type; InvokeModel the X-Amzn-Bedrock-Service-Tier header. The on-demand quota is shared across the priority, default and flex tiers.",
+      "sources": [{"ref": "model-card-mistral-ai-pixtral-large.html"}, {"ref": "service-tiers-inference.html"}]
+    },
+    {
+      "name": "flex",
+      "select": [
+        {"fields": {"serviceTier.type": "flex"}},
+        {"header": {"name": "x-amzn-bedrock-service-tier", "value": "flex"}}
+      ],
+      "note": "Lower-cost access for flexible, non-time-sensitive workloads. The card lists the tier for this model. Selected by Converse serviceTier.type; InvokeModel the X-Amzn-Bedrock-Service-Tier header. The on-demand quota is shared across the priority, default and flex tiers.",
+      "sources": [{"ref": "model-card-mistral-ai-pixtral-large.html"}, {"ref": "service-tiers-inference.html"}]
+    }
+  ],
+  "delivery": {"streaming": true},
+  "token_count_api": false,
+  "tools": {"function": true},
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The Mistral AI tables on the pricing page give one price per source Region. Regions the page gives no value for are not priced. The batch columns print N/A where the model has no batch price; those cells are unpriced. The page states Priority tier prices as a 75% premium to Standard and Flex tier prices as a 50% discount to Standard; they are written as adjustments.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [
+            {"region": ["us-east-1", "us-east-2", "us-west-2", "eu-central-1", "eu-north-1", "eu-west-1", "eu-west-3"], "cells": ["2.00", "6.00"]}
+          ]
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "1.75",
+          "when": [{"attr": "mode", "op": "is", "string": "priority"}],
+          "note": "Priority tier pricing is at 75% premium to Standard tier pricing."
+        },
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "flex"}],
+          "note": "Flex tier pricing is at 50% discount to Standard tier pricing."
+        }
+      ]
+    }
+  ],
+  "note": "Bedrock names this model Pixtral Large (25.02); Mistral AI's pages list only pixtral-large-2411 (Pixtral Large, 124B), and no page of either says the two are one model, so the offer names no catalog model."
+}

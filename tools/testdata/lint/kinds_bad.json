@@ -1,0 +1,29 @@
+{
+  "description": "A speech task on an embeddings dialect only; speech, transcription and embedding blocks no dialect of the model serves.",
+  "files": {
+    "acme/models/tts-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "tts-1",
+      "family": "f",
+      "display_name": "tts-1",
+      "tasks": ["text_to_speech"],
+      "dialects": ["test.embeddings"],
+      "source": {"ref": "docs"}
+    },
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "chat-1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "modalities": {"input": ["text"], "output": ["text"]},
+      "speech": {"max_input_characters": 4096},
+      "transcription": {"logprobs": true},
+      "embedding": {"max_inputs": 16},
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["tts-1.json: dialect test.embeddings (embeddings) serves none of its tasks text_to_speech", "chat-1.json: a speech block, but no dialect that serves it", "chat-1.json: a transcription block, but no dialect that serves it", "chat-1.json: an embedding block, but no dialect that serves it"]
+}

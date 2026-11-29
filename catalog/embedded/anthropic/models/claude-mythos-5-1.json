@@ -1,0 +1,583 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "claude-mythos-5-1",
+  "family": "claude-mythos",
+  "display_name": "Claude Mythos 5.1",
+  "description": "Claude Fable 5.1 for verified organizations",
+  "source": {"ref": "mythos-5-1-overview"},
+  "lifecycle": "stable",
+  "access": "restricted",
+  "released_at": "2026-09-01",
+  "dates": {"retires_not_before": "2027-09-01"},
+  "knowledge_cutoff": "2026-06",
+  "training_data_cutoff": "2026-06",
+  "open_weights": false,
+  "dialects": ["anthropic.messages", "openai.chat_completions"],
+  "inference_geos": {"values": ["global", "us"], "default": "global", "source": {"ref": "data-residency"}},
+  "modes": [
+    {"name": "batch", "select": [{"endpoint": "v1/messages/batches"}], "sources": [{"ref": "batch-processing"}]}
+  ],
+  "max_request_size": "128 MB",
+  "modalities": {"input": ["image", "text"], "output": ["text"]},
+  "pdf": {"max_pages": 600, "input_forms": ["base64", "url", "file_id"], "sources": [{"ref": "pdf-support"}]},
+  "text": {
+    "context_window": 1000000,
+    "max_output_tokens": 128000,
+    "reasoning": true,
+    "reasoning_counts_toward_output": true,
+    "reasoning_preserved": true,
+    "sources": [{"ref": "thinking"}]
+  },
+  "thinking": {
+    "control": "anthropic_thinking",
+    "modes": [{"name": "adaptive", "thinks": "dynamic", "default": true}],
+    "levels": [
+      {"name": "low"},
+      {"name": "medium"},
+      {"name": "high", "default": true},
+      {"name": "xhigh"},
+      {"name": "max"}
+    ],
+    "display": [
+      {"name": "summarized", "shows": "summary"},
+      {"name": "omitted", "shows": "nothing", "default": true},
+      {"name": "updates", "shows": "progress", "lifecycle": "beta"}
+    ],
+    "reads_blocks_from": [
+      {
+        "models": ["claude-opus-4-8", "claude-opus-4-7", "claude-opus-4-6", "claude-opus-4-5-20251101", "claude-sonnet-5", "claude-sonnet-4-6", "claude-sonnet-4-5-20250929", "claude-haiku-4-5-20251001"],
+        "note": "Every Claude model reads these and earlier Claude Opus, Sonnet and Haiku models."
+      },
+      {"models": ["claude-fable-5-1", "claude-fable-5", "claude-mythos-5", "claude-opus-5"]},
+      {"models": ["claude-opus-5-5"]}
+    ],
+    "blocks_bound_to_account": false,
+    "prefix_check": "error",
+    "source": {
+      "ref": "thinking",
+      "note": "Modes from the thinking-value table; levels from the effort page; which blocks a model reads from build-with-claude/preserved-thinking. Prefix check outcome from build-with-claude/preserved-thinking/prefix-checks."
+    },
+    "can_turn_off": false,
+    "unsupported": [
+      {
+        "word": "disabled",
+        "of": "mode",
+        "response": "error",
+        "note": "thinking: {type: \"disabled\"} is rejected; thinking can't be turned off on this model.",
+        "sources": [{"ref": "thinking"}]
+      }
+    ]
+  },
+  "tools": {
+    "function": true,
+    "choice": true,
+    "forced_choice": false,
+    "parallel": true,
+    "programmatic_calling": true,
+    "server": [
+      {"name": "web_search", "types": ["web_search_20250305", "web_search_20260209", "web_search_20260318"]},
+      {
+        "name": "web_fetch",
+        "types": ["web_fetch_20250910", "web_fetch_20260209", "web_fetch_20260309", "web_fetch_20260318"]
+      },
+      {"name": "shell", "types": ["code_execution_20250825", "code_execution_20260120", "code_execution_20260521"]},
+      {"name": "tool_search", "types": ["tool_search_tool_regex_20251119", "tool_search_tool_bm25_20251119"]},
+      {
+        "name": "advisor",
+        "types": ["advisor_20260301"],
+        "models": ["claude-mythos-5-2", "claude-fable-5-2", "claude-mythos-5-1", "claude-fable-5-1"]
+      },
+      {"name": "mcp", "types": ["mcp_toolset"]}
+    ],
+    "client": [
+      {"name": "shell", "types": ["bash_20250124"]},
+      {"name": "text_editor", "types": ["text_editor_20250728"]},
+      {"name": "memory", "types": ["memory_20250818"]},
+      {"name": "computer", "types": ["computer_20251124", "computer_toolset_20260801"]},
+      {"name": "browser", "types": ["browser_toolset_20260801"]}
+    ],
+    "sources": [
+      {"ref": "web-search-tool"},
+      {"ref": "web-fetch-tool"},
+      {"ref": "code-execution-tool"},
+      {"ref": "programmatic-tool-calling"},
+      {"ref": "tool-search-tool"},
+      {"ref": "bash-tool"},
+      {"ref": "text-editor-tool"},
+      {"ref": "memory-tool"},
+      {"ref": "computer-use-tool"},
+      {"ref": "advisor-tool"},
+      {"ref": "browser-use-tool"}
+    ]
+  },
+  "conversation": {
+    "system": true,
+    "mid_system": true,
+    "assistant_prefill": false,
+    "compaction": true,
+    "inline_tools": true,
+    "mid_tool_changes": true,
+    "mid_output_config": true,
+    "assistant_documents": true,
+    "user_citations": true,
+    "sources": [
+      {"ref": "mid-conversation-system-messages"},
+      {"ref": "thinking"},
+      {"ref": "compaction"},
+      {"ref": "compaction-on-demand"},
+      {"ref": "compaction-threshold"},
+      {"ref": "effort-per-message"},
+      {"ref": "migration-2026-10-21"}
+    ]
+  },
+  "request_fields": {
+    "temperature": true,
+    "top_p": true,
+    "top_k": true,
+    "compaction": true,
+    "output_config.task_budget": true,
+    "thinking.block_binding": true,
+    "context_management.edits": true
+  },
+  "structured_output": {
+    "formats": ["json_schema"],
+    "keywords": {
+      "type": true,
+      "properties": true,
+      "required": true,
+      "additionalProperties": true,
+      "enum": true,
+      "const": true,
+      "anyOf": true,
+      "allOf": true,
+      "$ref": true,
+      "$def": true,
+      "definitions": true,
+      "default": true,
+      "description": true,
+      "format": true,
+      "pattern": true,
+      "minItems": true
+    },
+    "enum_case_preserved": false,
+    "grammar_cache": "PT24H",
+    "schema_limits": {
+      "pattern_lookaround": false,
+      "max_strict_tools": 20,
+      "max_optional_parameters_per_request": 24,
+      "max_union_type_parameters_per_request": 16,
+      "compile_timeout": "PT180S",
+      "recursion": false,
+      "optional_fields": true,
+      "additional_properties": "false_only",
+      "backreferences": false,
+      "word_boundaries": false,
+      "large_repetition_ranges": false,
+      "external_refs": false,
+      "enum_complex_values": false,
+      "all_of_with_ref": false
+    },
+    "key_order": "required_first",
+    "string_formats": ["date-time", "time", "date", "duration", "email", "hostname", "uri", "ipv4", "ipv6", "uuid"],
+    "sources": [{"ref": "structured-outputs"}]
+  },
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "lifetimes": [
+      {"name": "5m", "ttl": "PT5M", "default": true, "note": "Refreshed at no cost each time the entry is read."},
+      {"name": "1h", "ttl": "PT1H"}
+    ],
+    "min_tokens": 512,
+    "sources": [{"ref": "prompt-caching"}]
+  },
+  "token_counting": {
+    "added": [
+      {"tokens": 325, "per": "tool_type", "tool_type": "bash_20250124", "dialect": "anthropic.messages"},
+      {"tokens": 974, "per": "tool_type", "tool_type": "text_editor_20250728", "dialect": "anthropic.messages"}
+    ]
+  },
+  "constraints": [
+    {"target": "request_fields.temperature", "effect": "default_only", "sources": [{"ref": "thinking"}]},
+    {"target": "request_fields.top_p", "effect": "default_only", "default": "0.99", "sources": [{"ref": "thinking"}]},
+    {"target": "request_fields.top_k", "effect": "default_only", "sources": [{"ref": "thinking"}]},
+    {
+      "target": "request_fields.temperature",
+      "effect": "not_with",
+      "with": "request_fields.top_p",
+      "note": "Even at their defaults.",
+      "sources": [{"ref": "thinking"}]
+    },
+    {
+      "target": "request_fields.temperature",
+      "effect": "unavailable",
+      "when": [{"attr": "api_version", "op": "is", "string": "2026-10-21"}],
+      "note": "Removed in API version 2026-10-21: a request that sends it returns 400 on every model.",
+      "sources": [{"ref": "versioning"}]
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "unavailable",
+      "when": [{"attr": "api_version", "op": "is", "string": "2026-10-21"}],
+      "note": "Removed in API version 2026-10-21: a request that sends it returns 400 on every model.",
+      "sources": [{"ref": "versioning"}]
+    },
+    {
+      "target": "request_fields.top_k",
+      "effect": "unavailable",
+      "when": [{"attr": "api_version", "op": "is", "string": "2026-10-21"}],
+      "note": "Removed in API version 2026-10-21: a request that sends it returns 400 on every model.",
+      "sources": [{"ref": "versioning"}]
+    },
+    {
+      "target": "model",
+      "effect": "unavailable",
+      "when": [{"attr": "account", "op": "has", "string": "zero_data_retention"}],
+      "note": "A Covered Model: it requires 30-day data retention. Under ZDR it is available only if Anthropic expressly authorizes it, or from a workspace (not the Default Workspace) with 30-day retention turned on.",
+      "sources": [{"ref": "api-and-data-retention"}]
+    },
+    {
+      "target": "structured_output",
+      "effect": "unavailable",
+      "when": [{"attr": "account", "op": "has", "string": "customer_managed_keys"}],
+      "note": "Turned off in organizations with customer-managed encryption keys: JSON outputs and strict tool use.",
+      "sources": [{"ref": "cmek-coverage-claude-platform"}]
+    },
+    {
+      "target": "thinking.display.updates",
+      "effect": "needs_header",
+      "header": {"name": "anthropic-beta", "value": "thinking-display-updates-2026-08-18"},
+      "sources": [{"ref": "thinking"}]
+    },
+    {
+      "target": "tools.client.computer",
+      "effect": "needs_header",
+      "header": {"name": "anthropic-beta", "value": "computer-use-2025-11-24"},
+      "when": [{"attr": "tool_types", "op": "has", "string": "computer_20251124"}],
+      "sources": [{"ref": "computer-use-tool"}]
+    },
+    {
+      "target": "request_fields.compaction",
+      "effect": "needs_header",
+      "header": {"name": "anthropic-beta", "value": "compact-2026-09-04"},
+      "sources": [{"ref": "compaction-on-demand"}]
+    },
+    {
+      "target": "request_fields.output_config.task_budget",
+      "effect": "needs_header",
+      "header": {"name": "anthropic-beta", "value": "task-budgets-2026-03-13"},
+      "sources": [{"ref": "task-budgets"}]
+    },
+    {
+      "target": "request_fields.output_config.task_budget.total",
+      "effect": "range",
+      "min": "20000",
+      "sources": [{"ref": "task-budgets"}]
+    },
+    {
+      "target": "request_fields.thinking.block_binding",
+      "effect": "needs_header",
+      "header": {"name": "anthropic-beta", "value": "thinking-binding-controls-2026-08-01"},
+      "sources": [{"ref": "prefix-checks"}, {"ref": "errors"}]
+    },
+    {
+      "target": "request_fields.context_management.edits",
+      "effect": "needs_header",
+      "value": "clear_tool_uses_20250919",
+      "header": {"name": "anthropic-beta", "value": "context-management-2025-06-27"},
+      "sources": [{"ref": "context-editing"}]
+    },
+    {
+      "target": "request_fields.context_management.edits",
+      "effect": "needs_header",
+      "value": "clear_thinking_20251015",
+      "header": {"name": "anthropic-beta", "value": "context-management-2025-06-27"},
+      "sources": [{"ref": "context-editing"}]
+    },
+    {
+      "target": "request_fields.context_management.edits",
+      "effect": "needs_header",
+      "value": "compact_20260112",
+      "header": {"name": "anthropic-beta", "value": "compact-2026-01-12"},
+      "sources": [{"ref": "compaction-threshold"}]
+    },
+    {
+      "target": "tools.server.advisor",
+      "effect": "needs_header",
+      "header": {"name": "anthropic-beta", "value": "advisor-tool-2026-03-01"},
+      "sources": [{"ref": "advisor-tool"}]
+    },
+    {
+      "target": "conversation.inline_tools",
+      "effect": "needs_header",
+      "header": {"name": "anthropic-beta", "value": "inline-tools-2026-09-15"},
+      "sources": [{"ref": "mid-conversation-system-messages"}]
+    },
+    {
+      "target": "conversation.mid_tool_changes",
+      "effect": "needs_header",
+      "headers": [
+        {"name": "anthropic-beta", "value": "inline-tools-2026-09-15"},
+        {"name": "anthropic-beta", "value": "mid-conversation-tool-changes-2026-07-01"}
+      ],
+      "sources": [{"ref": "mid-conversation-system-messages"}]
+    },
+    {
+      "target": "conversation.mid_output_config",
+      "effect": "needs_header",
+      "header": {"name": "anthropic-beta", "value": "mid-conversation-output-config-2026-07-01"},
+      "sources": [{"ref": "effort-per-message"}]
+    },
+    {
+      "target": "conversation.assistant_documents",
+      "effect": "unavailable",
+      "when": [{"attr": "api_version", "op": "is", "string": "2026-10-21"}],
+      "note": "A document block placed directly in an assistant message returns 400; one nested in another block (a web fetch result) is still accepted.",
+      "sources": [{"ref": "versioning"}, {"ref": "migration-2026-10-21"}]
+    },
+    {
+      "target": "conversation.user_citations",
+      "effect": "unavailable",
+      "when": [{"attr": "api_version", "op": "is", "string": "2026-10-21"}],
+      "note": "A text block with a non-empty citations array in a user message, directly or inside a search_result block, returns 400.",
+      "sources": [{"ref": "versioning"}, {"ref": "migration-2026-10-21"}]
+    },
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [{"attr": "account", "op": "has", "string": "hipaa_ready"}],
+      "sources": [{"ref": "api-and-data-retention"}]
+    },
+    {
+      "target": "tools.server.shell",
+      "effect": "unavailable",
+      "when": [{"attr": "account", "op": "has", "string": "hipaa_ready"}],
+      "sources": [{"ref": "api-and-data-retention"}]
+    },
+    {
+      "target": "tools.server.web_fetch",
+      "effect": "unavailable",
+      "when": [{"attr": "account", "op": "has", "string": "hipaa_ready"}],
+      "sources": [{"ref": "api-and-data-retention"}]
+    },
+    {
+      "target": "tools.server.tool_search",
+      "effect": "unavailable",
+      "when": [{"attr": "account", "op": "has", "string": "hipaa_ready"}],
+      "sources": [{"ref": "api-and-data-retention"}]
+    },
+    {
+      "target": "request_fields.context_management",
+      "effect": "unavailable",
+      "when": [{"attr": "account", "op": "has", "string": "hipaa_ready"}],
+      "sources": [{"ref": "api-and-data-retention"}]
+    },
+    {
+      "target": "tools.programmatic_calling",
+      "effect": "unavailable",
+      "when": [{"attr": "account", "op": "has", "string": "hipaa_ready"}],
+      "sources": [{"ref": "api-and-data-retention"}]
+    },
+    {
+      "target": "tools.server.advisor",
+      "effect": "unavailable",
+      "when": [{"attr": "account", "op": "has", "string": "hipaa_ready"}],
+      "sources": [{"ref": "api-and-data-retention"}]
+    },
+    {
+      "target": "pdf.input_forms.file_id",
+      "effect": "unavailable",
+      "when": [{"attr": "account", "op": "has", "string": "hipaa_ready"}],
+      "note": "The Files API is not HIPAA eligible; inline content is.",
+      "sources": [{"ref": "api-and-data-retention"}]
+    },
+    {
+      "target": "image.input_forms.file_id",
+      "effect": "unavailable",
+      "when": [{"attr": "account", "op": "has", "string": "hipaa_ready"}],
+      "note": "The Files API is not HIPAA eligible; inline content is.",
+      "sources": [{"ref": "api-and-data-retention"}]
+    },
+    {
+      "target": "tools.server.mcp",
+      "effect": "needs_header",
+      "headers": [
+        {"name": "anthropic-beta", "value": "mcp-client-2026-09-15"},
+        {"name": "anthropic-beta", "value": "mcp-client-2025-11-20"}
+      ],
+      "sources": [{"ref": "mcp-connector"}]
+    },
+    {
+      "target": "tools.server.mcp",
+      "effect": "unavailable",
+      "when": [{"attr": "account", "op": "has", "string": "hipaa_ready"}],
+      "sources": [{"ref": "api-and-data-retention"}]
+    },
+    {
+      "target": "structured_output.keywords.minimum",
+      "effect": "unavailable",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.maximum",
+      "effect": "unavailable",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.multipleOf",
+      "effect": "unavailable",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.minLength",
+      "effect": "unavailable",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.maxLength",
+      "effect": "unavailable",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.minItems",
+      "effect": "range",
+      "min": "0",
+      "max": "1",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keyword_classes.array_validation",
+      "effect": "unavailable",
+      "note": "The page: array constraints beyond minItems of 0 or 1 are not supported; an unsupported feature returns a 400 error.",
+      "sources": [{"ref": "structured-outputs"}]
+    }
+  ],
+  "image": {
+    "input_forms": ["base64", "url", "file_id"],
+    "input_formats": ["image/jpeg", "image/png", "image/gif", "image/webp"],
+    "max_input_images": 600,
+    "max_input_size": "10 MB",
+    "max_input_size_of": "base64",
+    "input_edge_px": {"max": "8000"},
+    "downscale_above": {"long_edge_px": 2576, "visual_tokens": 4784},
+    "note": "With more than 20 images in one request, a stricter per-image dimension limit applies to every image; images within 3,000 px on each side stay under it on all platforms. Only the first frame of an animation is used. Screenshots returned to the computer use and browser use toolsets are rejected, not downscaled, when larger than the model's limits.",
+    "sources": [{"ref": "vision"}]
+  },
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {"meter": "text_in", "price": "10", "per": 1000000},
+        {"meter": "cache_write_5m", "price": "12.50", "per": 1000000},
+        {"meter": "cache_write_1h", "price": "20", "per": 1000000},
+        {"meter": "cache_read", "price": "0.25", "per": 1000000},
+        {"meter": "text_out", "price": "50", "per": 1000000},
+        {"meter": "text_in", "price": "5", "per": 1000000, "when": [{"attr": "mode", "op": "is", "string": "batch"}]},
+        {"meter": "text_out", "price": "25", "per": 1000000, "when": [{"attr": "mode", "op": "is", "string": "batch"}]},
+        {
+          "meter": "cache_write_5m",
+          "factor": "1.25",
+          "of": "text_in",
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {
+          "meter": "cache_write_1h",
+          "factor": "2",
+          "of": "text_in",
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {
+          "meter": "cache_read",
+          "factor": "0.025",
+          "of": "text_in",
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "1.1",
+          "meters": ["text_in", "cache_write_5m", "cache_write_1h", "cache_read", "text_out"],
+          "when": [{"attr": "inference_geo", "op": "is", "string": "us"}],
+          "note": "US-only inference (inference_geo us): every token price, cache included."
+        }
+      ],
+      "source": {"ref": "pricing"}
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "thinking": {
+        "modes": [
+          {
+            "name": "enabled",
+            "thinks": "dynamic",
+            "note": "Converted to adaptive thinking by the compatibility layer, as the model rejects enabled on the Claude API; budget_tokens is required but has no effect.",
+            "default": true
+          }
+        ],
+        "display": [
+          {
+            "name": "omitted",
+            "shows": "nothing",
+            "default": true,
+            "note": "The response doesn't include Claude's thinking."
+          }
+        ],
+        "source": {
+          "ref": "openai-sdk",
+          "note": "Thinking support; the thinking field is sent as an extra body field. thinking type adaptive returns a 400 error."
+        }
+      },
+      "conversation": {"mid_system": false},
+      "cache": {"available": false},
+      "request_fields": {"stream_options": true},
+      "pdf": {"available": false},
+      "structured_output": {"formats": ["json_schema"]},
+      "tools": {"server": [], "client": []},
+      "constraints": [
+        {
+          "target": "request_fields.temperature",
+          "effect": "clamped",
+          "max": "1",
+          "note": "Between 0 and 1 (inclusive); values greater than 1 are capped at 1."
+        },
+        {
+          "target": "request_fields.n",
+          "effect": "range",
+          "min": "1",
+          "max": "1",
+          "note": "Must be exactly 1; any other value returns a 400 error."
+        },
+        {
+          "target": "request_fields.response_format.json_schema.strict",
+          "effect": "required",
+          "value": true,
+          "note": "Only json_schema with strict: true is accepted; any other value, including json_object and text, returns a 400 error."
+        },
+        {"target": "request_fields.logprobs", "effect": "ignored"},
+        {"target": "request_fields.top_logprobs", "effect": "ignored"},
+        {"target": "request_fields.metadata", "effect": "ignored"},
+        {"target": "request_fields.prediction", "effect": "ignored"},
+        {"target": "request_fields.presence_penalty", "effect": "ignored"},
+        {"target": "request_fields.frequency_penalty", "effect": "ignored"},
+        {"target": "request_fields.seed", "effect": "ignored"},
+        {"target": "request_fields.service_tier", "effect": "ignored"},
+        {"target": "request_fields.audio", "effect": "ignored"},
+        {"target": "request_fields.logit_bias", "effect": "ignored"},
+        {"target": "request_fields.store", "effect": "ignored"},
+        {"target": "request_fields.user", "effect": "ignored"},
+        {"target": "request_fields.modalities", "effect": "ignored"},
+        {"target": "request_fields.reasoning_effort", "effect": "ignored"},
+        {"target": "request_fields.tools.function.strict", "effect": "ignored"},
+        {"target": "request_fields.functions.strict", "effect": "ignored"}
+      ],
+      "unknown": ["thinking.levels", "modes", "text_modes", "tools.programmatic_calling", "conversation.compaction", "conversation.assistant_prefill", "conversation.assistant_documents", "conversation.user_citations", "conversation.inline_tools", "conversation.mid_tool_changes", "conversation.mid_output_config", "request_fields.top_k", "request_fields.compaction", "request_fields.output_config.task_budget", "request_fields.thinking.block_binding", "request_fields.context_management.edits"],
+      "note": "OpenAI SDK compatibility layer, which Anthropic says is primarily intended to test and compare model capabilities. System and developer messages are hoisted and concatenated into the top-level system field. Audio and file content parts return a 400 error. Prompt caching is not supported.",
+      "sources": [
+        {"ref": "openai-sdk"},
+        {"ref": "thinking-troubleshooting", "note": "Which models reject thinking type enabled."}
+      ]
+    }
+  ]
+}

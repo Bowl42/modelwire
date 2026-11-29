@@ -1,0 +1,58 @@
+{
+  "description": "An audio when entry on an unknown parameter value, a custom voice method limited twice, an extra keyword weight inside the weights range, an embedding limit both as a count and as published.",
+  "files": {
+    "acme/models/asr-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "asr-1",
+      "family": "f",
+      "display_name": "asr-1",
+      "tasks": ["speech_to_text"],
+      "dialects": ["test.transcriptions"],
+      "parameters": [{"name": "diarize", "values": ["true", "false"]}],
+      "audio": {
+        "max_input_duration": "PT1H",
+        "input_formats": [
+          {"value": "amr", "format": "amr"},
+          {"value": "wma", "format": "wma"},
+          {"value": "wmv", "format": "wmv"}
+        ],
+        "when": [{"when": [{"attr": "parameters.diarize", "op": "is", "string": "yes"}], "max_input_duration": "PT30M"}],
+        "output_bitrate_range": {"as_published": {"min": "6 kbps", "max": "510 kbps"}},
+        "custom_voices": {
+          "from_recording": true,
+          "from_prompt": true,
+          "limits_by_method": [
+            {"method": "from_recording", "max_per_organization": 20},
+            {"method": "from_recording", "max_per_organization": 100}
+          ]
+        }
+      },
+      "transcription": {
+        "keywords": {
+          "max_items": 2000,
+          "weights": {"min": "1", "max": "5"},
+          "extra_weights": [{"value": "3"}],
+          "over_limit": "sampled"
+        }
+      },
+      "source": {"ref": "docs"}
+    },
+    "acme/models/embed-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "embed-1",
+      "family": "f",
+      "display_name": "embed-1",
+      "tasks": ["embedding"],
+      "dialects": ["test.embeddings"],
+      "embedding": {
+        "max_input_tokens": 512,
+        "as_published": {"max_total_tokens": "8K", "max_input_bytes": "~20 MB", "max_input_tokens": "512"},
+        "languages": ["en", "zh"],
+        "multi_vector": {"compressions": ["blosc2", "zstd"], "source": {"ref": "docs"}}
+      },
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["asr-1.json: condition on unknown value yes of parameter diarize", "asr-1.json: custom voice limit for method from_recording twice", "asr-1.json: keyword extra weight 3 is inside the weights range", "embed-1.json: embedding.max_input_tokens both as a count and as published"]
+}

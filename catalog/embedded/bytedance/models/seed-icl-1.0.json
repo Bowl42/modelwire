@@ -1,0 +1,209 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "seed-icl-1.0",
+  "family": "doubao-voice-clone",
+  "display_name": "Doubao Voice Cloning 1.0 (seed-icl-1.0)",
+  "description": "豆包声音复刻大模型 1.0: speech synthesis with cloned voices (声音复刻1.0 版本效果).",
+  "tasks": ["text_to_speech"],
+  "source": {"ref": "speech-1598757"},
+  "sources": [{"ref": "speech-1257544"}, {"ref": "speech-1257543"}, {"ref": "speech-1359370"}],
+  "dialects": ["volcspeech.tts"],
+  "sites": [
+    {
+      "site": "volcspeech",
+      "ids": [
+        {"id": "seed-icl-1.0", "note": "计费商品为“声音复刻1.0 字符版”.", "billing": "per_use"},
+        {
+          "id": "seed-icl-1.0-concurr",
+          "note": "计费商品为“声音复刻1.0 并发版” (1598757). No page prints its concurrency price: the 历史模型价格 rows (大模型语音合成-并发版 / 大模型声音复刻-并发版, 2000元/并发/月) are tied to no resource id.",
+          "billing": "concurrency"
+        }
+      ]
+    }
+  ],
+  "modalities": {"input": ["text"], "output": ["audio"]},
+  "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "speech-1598757"}]},
+  "watermark": {
+    "marks": [
+      {
+        "kind": "visible_label",
+        "name": "aigc_watermark",
+        "default": false,
+        "opt_out": "request_field",
+        "field": "req_params.additions.aigc_watermark",
+        "note": "启用AIGC生成标识，默认值：`false`。开启后，将在音频合成结尾添加节奏标识 (an audible rhythm mark at the end)."
+      },
+      {
+        "kind": "metadata",
+        "name": "aigc_metadata",
+        "default": false,
+        "opt_out": "request_field",
+        "field": "req_params.additions.aigc_metadata.enable",
+        "fields": ["content_producer", "produce_id", "content_propagator", "propagate_id"],
+        "note": "在合成音频 header加入元数据隐式表示，支持 mp3/wav/ogg_opus; enable 默认 false."
+      }
+    ],
+    "sources": [{"ref": "speech-1598757"}]
+  },
+  "audio": {
+    "output_formats": [
+      {"value": "mp3", "format": "mp3"},
+      {"value": "pcm", "format": "pcm"},
+      {"value": "ogg_opus", "format": "ogg_opus"}
+    ],
+    "output_sample_rates": [8000, 16000, 22050, 24000, 32000, 44100, 48000],
+    "note": "No voice list is printed for it: 1598757 says only \"`seed-icl-1.0` / `seed-icl-1.0-concurr`：对应声音复刻1.0 版本效果\"; it does not state that it takes cloned voices only. sample_rate 可选值 [8000,16000,22050,24000,32000,44100,48000], 默认 24000. bit_rate: \"可传16000、32000等。bit_rate默认设置范围为64k～160k，传了disable_default_bit_rate为true后可以设置到64k以下\"; \"bit_rate只针对MP3格式\" (the 64k～160k range is in audio.when; the range below 64k has no printed lower bound).",
+    "sources": [{"ref": "speech-1598757"}],
+    "custom_voices": {
+      "from_recording": true,
+      "note": "Cloned voices (声音复刻1.0 版本效果); DIT voices (model_type 2 标准版, 3 还原版) take their own explicit_language values.",
+      "source": {"ref": "speech-1598757"}
+    },
+    "when": [
+      {
+        "when": [{"attr": "parameters.req_params.audio_params.format", "op": "is", "string": "mp3"}],
+        "output_bitrate_range": {"as_published": {"min": "64k", "max": "160k"}}
+      }
+    ]
+  },
+  "speech": {
+    "billed_characters": {
+      "counts": "code_points",
+      "ssml": "markup_counted",
+      "instructions": "not_counted",
+      "turns": "unstated",
+      "note": "\"文档中“字”都是指字符，字符是指计算机中使用的文字和符号，1个汉字算1个字符，英文字母、希腊字母、标点符号、特殊符号、空格、回车等算1个字符; 计费使用字符数，与字节数无关; 语音合成标记语言（SSML）中的标签按照正常字符进行计费\". Voice instructions (context_texts): \"该字段文本不参与计费\" (1598757, 2528925). The response's usage.text_words (sent when the request header X-Control-Require-Usage-Tokens-Return is set) is \"本次请求计费的文本字数（含标点）\".",
+      "source": {"ref": "speech-1359370"}
+    },
+    "markup": ["ssml", "latex"],
+    "speed": {"min": "0.5", "max": "2.0"},
+    "timestamps": {
+      "granularities": ["word"],
+      "note": "audio_params.enable_timestamp (仅TTS1.0支持): 返回句级别字的时间戳 in TTSSentenceEnd, 字/词是tn; 支持中、英，其他语种、方言暂时不支持."
+    },
+    "stream_framings": ["events"],
+    "note": "explicit_language (声音复刻ICL1.0场景): 不给定参数，正常中英混; crosslingual 启用多语种前端（包含zh/en/ja/es-mx/id/pt-br）; zh-cn; en; ja; es-mx; id; pt-br. DIT 声音复刻 (model_type=2): zh,en,ja,es-mx,id,pt-br,de,fr; model_type=3: zh-cn, en (必须指定).",
+    "sources": [{"ref": "speech-1598757"}, {"ref": "speech-1359370"}]
+  },
+  "parameters": [
+    {
+      "name": "req_params.audio_params.speech_rate",
+      "min": "-50",
+      "max": "100",
+      "integer": true,
+      "default": "0",
+      "note": "语速，取值范围[-50,100]，100代表2.0倍速，-50代表0.5倍速."
+    },
+    {
+      "name": "req_params.audio_params.loudness_rate",
+      "min": "-50",
+      "max": "100",
+      "integer": true,
+      "default": "0",
+      "note": "音量，取值范围[-50,100]，100代表2.0倍音量，-50代表0.5倍音量（mix音色暂不支持）."
+    },
+    {
+      "name": "req_params.additions.silence_duration",
+      "min": "0",
+      "max": "30000",
+      "default": "0",
+      "note": "句尾静音时长 in ms; 仅追加在传入文本最后的句尾. additions is a JSON-serialized string."
+    },
+    {
+      "name": "req_params.additions.disable_markdown_filter",
+      "values": ["true", "false"],
+      "default": "false",
+      "note": "true: 解析并过滤markdown语法."
+    },
+    {"name": "req_params.additions.disable_emoji_filter", "values": ["true", "false"], "default": "false"},
+    {
+      "name": "req_params.additions.post_process.pitch",
+      "min": "-12",
+      "max": "12",
+      "integer": true,
+      "default": "0",
+      "note": "音调取值范围是[-12,12]."
+    },
+    {
+      "name": "req_params.additions.latex_parser",
+      "values": ["v2"],
+      "note": "Reads LaTeX formulas; needs disable_markdown_filter true."
+    },
+    {
+      "name": "req_params.additions.explicit_language",
+      "input": "text",
+      "note": "仅读指定语种的文本; the values differ by voice family (see the API page)."
+    },
+    {
+      "name": "req_params.additions.explicit_dialect",
+      "input": "text",
+      "note": "明确方言; only voices that support dialects."
+    },
+    {"name": "req_params.additions.aigc_watermark", "values": ["true", "false"], "default": "false"},
+    {"name": "req_params.additions.aigc_metadata", "input": "json"},
+    {
+      "name": "X-Control-Require-Usage-Tokens-Return",
+      "in": "header",
+      "input": "text",
+      "note": "若设置为`*`，会返回计费的字符数 (usage.text_words in the final object)."
+    },
+    {
+      "name": "X-Api-Request-Id",
+      "in": "header",
+      "input": "text",
+      "note": "标识客户端请求ID，uuid随机字符串. Required on 2528925 (必选); optional on 1598757 (可选)."
+    },
+    {
+      "name": "req_params.additions.max_length_to_filter_parenthesis",
+      "min": "0",
+      "max": "100",
+      "integer": true,
+      "default": "100",
+      "note": "是否过滤括号内的部分，0为不过滤，100为过滤."
+    },
+    {
+      "name": "req_params.audio_params.format",
+      "values": ["mp3", "ogg_opus", "pcm"],
+      "note": "wav and the default are disputed (see conflicts)."
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "volcspeech.tts",
+      "note": "POST https://openspeech.bytedance.com/api/v3/tts/unidirectional (HTTP Chunked: one JSON object per line, audio in data as base64, final object code 20000000 with usage) and POST .../api/v3/tts/unidirectional/sse (SSE: event 352 TTSResponse, 351 TTSSentenceEnd, 152 SessionFinish, 153 SessionFailed, 151 SessionCancel; SSE reconnect and resume are not supported). The model is chosen by the X-Api-Resource-Id header."
+    }
+  ],
+  "prices": [
+    {
+      "site": "volcspeech",
+      "currency": "CNY",
+      "rules": [
+        {
+          "meter": "text_in_characters",
+          "per": 10000,
+          "unpriced": true,
+          "note": "No price row names seed-icl-1.0 or its billing item “声音复刻1.0 字符版”; the 历史模型价格 rows (大模型声音复刻 8元/万字符) are not tied to a resource id by any page."
+        }
+      ],
+      "source": {"ref": "speech-1359370"}
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "audio.output_formats",
+      "statements": [
+        {
+          "says": "audio_params.format: 音频编码格式，mp3/ogg_opus/pcm。接口传入wav并不会报错，在流式场景下传入wav会多次返回wav header，这种场景建议使用pcm。默认值 mp3",
+          "source": {"ref": "speech-1598757"}
+        },
+        {
+          "says": "语音输出音频格式: 输出单向流式/非流式接口：pcm / ogg_opus / mp3，默认为 pcm。注意：wav 不支持流式",
+          "source": {"ref": "speech-1257543"}
+        }
+      ],
+      "written": "Neither page governs: wav is listed as supported by one page and as not supported (or only tolerated, with repeated wav headers) by the others, so it is left out of output_formats; and the default format (mp3 vs pcm) is not written.",
+      "detail": "Whether wav is an output format of this HTTP API, and the default format."
+    }
+  ],
+  "note": "Documented only on the API page filed under 历史文档 (HTTP Chunked/SSE单向流式-V3); the current HTTP page (2528925) lists only seed-tts-2.0 and seed-icl-2.0."
+}

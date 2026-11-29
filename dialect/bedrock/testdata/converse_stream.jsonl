@@ -1,0 +1,14 @@
+{"event":"messageStart","payload":{"p":"abcdefghijk","role":"assistant"}}
+{"event":"contentBlockDelta","payload":{"contentBlockIndex":0,"delta":{"reasoningContent":{"text":"The user asks for "}},"p":"abcd"}}
+{"event":"contentBlockDelta","payload":{"contentBlockIndex":0,"delta":{"reasoningContent":{"text":"the top song."}},"p":"abcd"}}
+{"event":"contentBlockDelta","payload":{"contentBlockIndex":0,"delta":{"reasoningContent":{"signature":"EqoBCkgIARABGAIiQL"}},"p":"abcd"}}
+{"event":"contentBlockStop","payload":{"contentBlockIndex":0,"p":"abcdefghij"}}
+{"event":"contentBlockDelta","payload":{"contentBlockIndex":1,"delta":{"text":"Let me "},"p":"abcdefghijklmnopq"}}
+{"event":"contentBlockDelta","payload":{"contentBlockIndex":1,"delta":{"text":"check."},"p":"abcdefghijklmn"}}
+{"event":"contentBlockStop","payload":{"contentBlockIndex":1,"p":"abcdefghijklm"}}
+{"event":"contentBlockStart","payload":{"contentBlockIndex":2,"start":{"toolUse":{"toolUseId":"tooluse_kZJMlvQmRJ6eAyJE5GIl7Q","name":"top_song"}},"p":"abcd"}}
+{"event":"contentBlockDelta","payload":{"contentBlockIndex":2,"delta":{"toolUse":{"input":"{\"sign\": "}},"p":"abcd"}}
+{"event":"contentBlockDelta","payload":{"contentBlockIndex":2,"delta":{"toolUse":{"input":"\"WZPZ\"}"}},"p":"abcd"}}
+{"event":"contentBlockStop","payload":{"contentBlockIndex":2,"p":"abcdefgh"}}
+{"event":"messageStop","payload":{"stopReason":"tool_use","p":"abcdefghijklmnopqrstuvw"}}
+{"event":"metadata","payload":{"usage":{"inputTokens":12,"outputTokens":70,"totalTokens":3582,"cacheReadInputTokens":2000,"cacheWriteInputTokens":1500},"metrics":{"latencyMs":1275},"p":"abcdefghijklmnopqrstuvwxyzABCDEF"}}

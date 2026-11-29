@@ -1,0 +1,9 @@
+{
+  "input_type": "video",
+  "model_name": "marengo3.0",
+  "video": {
+    "media_source": {
+      "url": "https://user-bucket.com/video/simple.mp4"
+    }
+  }
+}

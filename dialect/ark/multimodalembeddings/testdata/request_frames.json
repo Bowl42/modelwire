@@ -1,0 +1,27 @@
+{
+    "model": "doubao-embedding-vision-251215",
+    "encoding_format": "float",
+    "input": [
+        {
+            "type": "video_url",
+            "video_url": {
+                "url": "https://ark-project.tos-cn-beijing.volces.com/doc_video/ark_vlm_video_input.mp4",
+                "fps": 1,
+                "max_video_tokens": 120000,
+                "min_frame_tokens": 32,
+                "max_frame_tokens": 640,
+                "min_frames": 10
+            }
+        },
+        {
+            "type": "image_url",
+            "image_url": {
+                "url": "https://ark-project.tos-cn-beijing.volces.com/doc_image/tower.png"
+            }
+        },
+        {
+            "type": "text",
+            "text": "视频和图片里有什么"
+        }
+    ]
+}

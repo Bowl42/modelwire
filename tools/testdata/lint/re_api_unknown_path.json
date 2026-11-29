@@ -1,0 +1,17 @@
+{
+  "description": "An apis block's unknown path that is not a model field.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "apis": [{"dialect": "openai.chat_completions", "unknown": ["text.no_such_field"]}]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json api openai.chat_completions: unknown path text.no_such_field is not a model field"]
+}

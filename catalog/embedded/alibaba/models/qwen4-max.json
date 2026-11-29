@@ -1,0 +1,313 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen4-max",
+  "family": "qwen4",
+  "display_name": "qwen4-max",
+  "tasks": ["chat"],
+  "description": "Qwen4-Max is a new-generation flagship multimodal model of Tongyi Qianwen that integrates text generation, image and video understanding, and deep thinking capabilities, and is suitable for programming development, office work, front-end design, and complex agent tasks. The model supports web search, tool calls, and structured output, and is compatible with OpenAI and Anthropic APIs, helping developers build intelligent applications with multimodal understanding and task execution capabilities",
+  "source": {"ref": "en-model-studio-qwen4-max"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen4-max"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "qwen-api-via-openai-chat-completions"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages", "dashscope.multimodal_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "cn", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["cn-hongkong"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-hongkong"], "scopes": ["global"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1", "ap-northeast-1", "cn-hongkong"],
+  "scopes": ["global", "international"],
+  "modalities": {"input": ["text", "image", "video"], "output": ["text"]},
+  "tools": {"function": true, "server": [{"name": "web_search", "types": ["web_search"]}]},
+  "structured_output": {"available": true},
+  "conversation": {"assistant_prefill": true},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1024,
+    "max_breakpoints": 4,
+    "lifetimes": [
+      {"name": "5m", "ttl": "PT5M", "default": true, "expiry": "sliding"},
+      {"name": "1h", "ttl": "PT1H", "expiry": "sliding"}
+    ],
+    "note": "Automatic caching with prompt_cache_options.mode implicit (Anthropic: top-level cache_control); TTL chosen with prompt_cache_options.ttl. Without cache parameters the implicit cache applies.",
+    "sources": [{"ref": "explicit-cache-qwen4"}, {"ref": "context-cache"}],
+    "lookback_blocks": 20,
+    "breakpoint_fields": ["prompt_cache_breakpoint", "cache_control"]
+  },
+  "thinking": {
+    "control": "dashscope_thinking",
+    "source": {"ref": "deep-thinking"},
+    "modes": [{"name": "thinking", "thinks": "yes", "default": true}, {"name": "non_thinking", "thinks": "no"}],
+    "can_turn_off": true,
+    "levels": [
+      {
+        "name": "none",
+        "thinks": "no",
+        "note": "The API reference's reasoning_effort table maps none to thinking disabled."
+      },
+      {"name": "low", "anchor": "low", "aliases": [{"word": "minimal"}]},
+      {"name": "high", "anchor": "high", "default": true, "aliases": [{"word": "medium"}]},
+      {"name": "xhigh", "anchor": "xhigh", "aliases": [{"word": "max"}]}
+    ],
+    "budget_to_level": true
+  },
+  "text": {"reasoning": true},
+  "modes": [
+    {
+      "name": "batch_file",
+      "select": [{"endpoint": "/compatible-mode/v1/batches"}],
+      "window": {"field": "completion_window", "min": "PT24H", "max": "PT336H"},
+      "limits": {"max_requests": 50000, "max_file_size": "500 MB", "max_line_size": "6 MB", "single_model": true},
+      "note": "OpenAI-compatible Batch (file input): JSONL files; the batch and context-cache discounts never apply together.",
+      "sources": [{"ref": "batch-interfaces-compatible-with-openai"}]
+    },
+    {
+      "name": "batch_chat",
+      "select": [{"endpoint": "batch_chat"}],
+      "note": "Batch Chat (China (Beijing)): synchronous; the server holds the connection up to 3600 s.",
+      "sources": [{"ref": "openai-compatible-batch-chat"}]
+    }
+  ],
+  "constraints": [
+    {
+      "target": "modes.batch_file",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "cn-beijing"}]
+    },
+    {
+      "target": "modes.batch_chat",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "cn-beijing"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（每百万Token） 思维链+回答"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["10", "30"]}],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "1000000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（每百万Token） 思维链+回答"}
+          ],
+          "rows": [
+            {"region": "us-east-1", "scope": "global", "cells": ["10", "30"]},
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["10.938", "32.813"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["10", "30"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["10", "30"]},
+            {"region": "cn-hongkong", "scope": "global", "cells": ["10", "30"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "1000000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "cache_write_5m", "per": 1000000, "label": "Cache creation (5m)"},
+            {"meter": "cache_write_1h", "per": 1000000, "label": "Cache creation (1h)"},
+            {"meter": "cache_read", "per": 1000000, "label": "Explicit/implicit cache hit"}
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["12.5", "20", "0.5"]},
+            {"region": "us-east-1", "cells": ["12.5", "20", "0.5"]},
+            {"region": "ap-southeast-1", "cells": ["13.672", "21.875", "0.547"]},
+            {"region": "eu-central-1", "cells": ["12.5", "20", "0.5"]},
+            {"region": "ap-northeast-1", "cells": ["12.5", "20", "0.5"]},
+            {"region": "cn-hongkong", "cells": ["12.5", "20", "0.5"]}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}],
+              "label": "Batch File input"
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}],
+              "label": "Batch File output"
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}],
+              "label": "Batch Chat input (original price)"
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}],
+              "label": "Batch Chat output (original price)"
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["5", "15", "10", "30"]}],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "1000000"}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out"]
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}],
+          "note": "Batch Chat: limited-time 50% off the real-time price on the official website."
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output unit price (per million tokens) Chain-of-thought + response"
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["1.5", "4.5"]},
+            {"region": "cn-hongkong", "scope": "global", "cells": ["1.413", "4.24"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["1.413", "4.24"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["1.413", "4.24"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["1.413", "4.24"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "1000000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output unit price (per million tokens) Chain-of-thought + response"
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["1.413", "4.24"]}],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "1000000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "cache_write_5m", "per": 1000000, "label": "Cache creation (5m)"},
+            {"meter": "cache_write_1h", "per": 1000000, "label": "Cache creation (1h)"},
+            {"meter": "cache_read", "per": 1000000, "label": "Explicit/implicit cache hit"}
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "cells": ["1.875", "3", "0.075"]},
+            {"region": "cn-beijing", "cells": ["1.767", "2.827", "0.071"]},
+            {"region": "cn-hongkong", "cells": ["1.767", "2.827", "0.071"]},
+            {"region": "eu-central-1", "cells": ["1.767", "2.827", "0.071"]},
+            {"region": "us-east-1", "cells": ["1.767", "2.827", "0.071"]},
+            {"region": "ap-northeast-1", "cells": ["1.767", "2.827", "0.071"]}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}],
+              "label": "Batch File input"
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}],
+              "label": "Batch File output"
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}],
+              "label": "Batch Chat input (original price)"
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}],
+              "label": "Batch Chat output (original price)"
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.707", "2.12", "1.413", "4.24"]}],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "1000000"}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out"]
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}],
+          "note": "Batch Chat: limited-time 50% off the real-time price on the official website."
+        }
+      ]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "qwen-api-via-openai-chat-completions"}]
+    }
+  ]
+}

@@ -1,0 +1,419 @@
+{
+  "$schema": "../../../schema/sources.schema.json",
+  "sources": {
+    "async-tool-calling": {
+      "url": "https://developers.openai.com/api/docs/guides/async-tool-calling",
+      "verified_at": "2026-11-18T10:04:52Z"
+    },
+    "audio-chat-completions": {
+      "url": "https://developers.openai.com/api/docs/guides/audio-chat-completions",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "background": {
+      "url": "https://developers.openai.com/api/docs/guides/background",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "batch": {"url": "https://developers.openai.com/api/docs/guides/batch", "verified_at": "2026-11-20T03:04:30Z"},
+    "changelog": {"url": "https://developers.openai.com/api/docs/changelog", "verified_at": "2026-11-20T03:05:59Z"},
+    "chat-latest": {
+      "url": "https://developers.openai.com/api/docs/models/chat-latest",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "chatgpt-image-latest": {
+      "url": "https://developers.openai.com/api/docs/models/chatgpt-image-latest",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "client_secrets-methods-create": {
+      "url": "https://developers.openai.com/api/reference/resources/realtime/subresources/client_secrets/methods/create",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "compaction": {
+      "url": "https://developers.openai.com/api/docs/guides/compaction",
+      "verified_at": "2026-11-18T11:28:39Z"
+    },
+    "completions-methods-create": {
+      "url": "https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create",
+      "verified_at": "2026-11-20T09:30:00Z"
+    },
+    "custom-voices": {
+      "url": "https://developers.openai.com/api/docs/guides/custom-voices",
+      "verified_at": "2026-11-20T03:04:30Z"
+    },
+    "data-residency": {
+      "url": "https://developers.openai.com/api/docs/guides/data-residency",
+      "verified_at": "2026-11-20T03:04:30Z"
+    },
+    "deprecations": {
+      "url": "https://developers.openai.com/api/docs/deprecations",
+      "verified_at": "2026-11-20T03:04:30Z"
+    },
+    "edit": {
+      "url": "https://developers.openai.com/api/reference/resources/images/methods/edit",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "embeddings": {
+      "url": "https://developers.openai.com/api/docs/guides/embeddings",
+      "verified_at": "2026-11-20T03:04:30Z"
+    },
+    "embeddings-methods-create": {
+      "url": "https://developers.openai.com/api/reference/resources/embeddings/methods/create",
+      "verified_at": "2026-11-20T03:04:30Z"
+    },
+    "fast-mode": {
+      "url": "https://developers.openai.com/api/docs/guides/fast-mode",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "file-inputs": {
+      "url": "https://developers.openai.com/api/docs/guides/file-inputs",
+      "verified_at": "2026-11-18T11:28:49Z"
+    },
+    "flex-processing": {
+      "url": "https://developers.openai.com/api/docs/guides/flex-processing",
+      "verified_at": "2026-11-18T11:28:49Z"
+    },
+    "function-calling": {
+      "url": "https://developers.openai.com/api/docs/guides/function-calling",
+      "verified_at": "2026-11-18T14:48:21Z"
+    },
+    "generate": {
+      "url": "https://developers.openai.com/api/reference/resources/images/methods/generate",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "gpt-4.1": {"url": "https://developers.openai.com/api/docs/models/gpt-4.1", "verified_at": "2026-11-18T11:22:59Z"},
+    "gpt-4.1-mini": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-4.1-mini",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "gpt-4o": {"url": "https://developers.openai.com/api/docs/models/gpt-4o", "verified_at": "2026-11-18T11:22:59Z"},
+    "gpt-4o-mini": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-4o-mini",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "gpt-4o-mini-transcribe": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-4o-mini-transcribe",
+      "verified_at": "2026-11-20T03:03:13Z"
+    },
+    "gpt-4o-mini-tts": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-4o-mini-tts",
+      "verified_at": "2026-11-20T03:03:13Z"
+    },
+    "gpt-4o-transcribe": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-4o-transcribe",
+      "verified_at": "2026-11-20T03:03:13Z"
+    },
+    "gpt-4o-transcribe-diarize": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-4o-transcribe-diarize",
+      "verified_at": "2026-11-20T03:03:13Z"
+    },
+    "gpt-5-mini": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5-mini",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "gpt-5-nano": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5-nano",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "gpt-5-pro": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5-pro",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "gpt-5.2-pro": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.2-pro",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "gpt-5.4-mini": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "gpt-5.4-nano": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.4-nano",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "gpt-5.4-pro": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.4-pro",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "gpt-5.5": {"url": "https://developers.openai.com/api/docs/models/gpt-5.5", "verified_at": "2026-11-18T11:04:30Z"},
+    "gpt-5.5-pro": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.5-pro",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "gpt-5.6": {
+      "url": "https://developers.openai.com/api/docs/guides/latest-model/gpt-5.6",
+      "verified_at": "2026-11-17T16:45:10Z"
+    },
+    "gpt-5.6-cyber": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.6-cyber",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "gpt-5.6-luna": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "gpt-5.6-sol": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "gpt-5.6-terra": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.6-terra",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "gpt-6-cyber": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6-cyber",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "gpt-6-luna": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "gpt-6-sol": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "gpt-6.1-sol": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "gpt-6.1-terra": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "gpt-6.2-astra": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "gpt-6.2-sol": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "gpt-audio": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-audio",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "gpt-audio-1.5": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-audio-1.5",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "gpt-audio-mini": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-audio-mini",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "gpt-daybreak-blue-latest": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-daybreak-blue-latest",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "gpt-daybreak-red-latest": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-daybreak-red-latest",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "gpt-image-1-mini": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-image-1-mini",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "gpt-image-1.5": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-image-1.5",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "gpt-image-2": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-image-2",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "gpt-image-2.5-flare": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-image-2.5-flare",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "gpt-image-2.5-sunburst": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-image-2.5-sunburst",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "gpt-image-2.6-flare": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-image-2.6-flare",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "gpt-image-2.6-sunburst": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-image-2.6-sunburst",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "gpt-oss-120b": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-oss-120b",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "gpt-oss-20b": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-oss-20b",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "gpt-oss-safeguard": {"url": "https://github.com/openai/gpt-oss-safeguard", "verified_at": "2026-11-18T13:20:00Z"},
+    "gpt-oss-safeguard-120b": {
+      "url": "https://huggingface.co/openai/gpt-oss-safeguard-120b",
+      "verified_at": "2026-11-18T13:20:00Z"
+    },
+    "gpt-oss-safeguard-20b": {
+      "url": "https://huggingface.co/openai/gpt-oss-safeguard-20b",
+      "verified_at": "2026-11-18T13:20:00Z"
+    },
+    "gpt-oss-safeguard-guide": {
+      "url": "https://developers.openai.com/cookbook/articles/gpt-oss-safeguard-guide",
+      "verified_at": "2026-11-18T13:20:00Z"
+    },
+    "gpt-transcribe": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-transcribe",
+      "verified_at": "2026-11-20T04:09:30Z"
+    },
+    "image-generation": {
+      "url": "https://developers.openai.com/api/docs/guides/image-generation",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "image-prompting": {
+      "url": "https://developers.openai.com/api/docs/guides/image-prompting",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "images-vision": {
+      "url": "https://developers.openai.com/api/docs/guides/images-vision",
+      "verified_at": "2026-11-18T11:28:49Z"
+    },
+    "latest-model": {
+      "url": "https://developers.openai.com/api/docs/guides/latest-model",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "latest-model-gpt-5": {
+      "url": "https://developers.openai.com/api/docs/guides/latest-model/gpt-5",
+      "verified_at": "2026-11-18T11:28:39Z"
+    },
+    "latest-model-gpt-5.1": {
+      "url": "https://developers.openai.com/api/docs/guides/latest-model/gpt-5.1",
+      "verified_at": "2026-11-18T11:28:39Z"
+    },
+    "latest-model-gpt-5.2": {
+      "url": "https://developers.openai.com/api/docs/guides/latest-model/gpt-5.2",
+      "verified_at": "2026-11-17T16:45:11Z"
+    },
+    "latest-model-gpt-5.3-codex": {
+      "url": "https://developers.openai.com/api/docs/guides/latest-model/gpt-5.3-codex",
+      "verified_at": "2026-11-18T11:28:39Z"
+    },
+    "latest-model-gpt-5.4": {
+      "url": "https://developers.openai.com/api/docs/guides/latest-model/gpt-5.4",
+      "verified_at": "2026-11-18T11:28:39Z"
+    },
+    "latest-model-gpt-6-astra": {
+      "url": "https://developers.openai.com/api/docs/guides/latest-model/gpt-6-astra",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "models": {"url": "https://developers.openai.com/api/docs/models", "verified_at": "2026-11-18T11:22:59Z"},
+    "models-gpt-5": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "models-gpt-5.1": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.1",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "models-gpt-5.2": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.2",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "models-gpt-5.3-codex": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.3-codex",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "models-gpt-5.4": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.4",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "models-gpt-6-astra": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+      "verified_at": "2026-11-18T11:04:30Z"
+    },
+    "o3": {"url": "https://developers.openai.com/api/docs/models/o3", "verified_at": "2026-11-18T11:22:59Z"},
+    "o3-pro": {"url": "https://developers.openai.com/api/docs/models/o3-pro", "verified_at": "2026-11-18T11:22:59Z"},
+    "overview": {"url": "https://developers.openai.com/api/reference/overview", "verified_at": "2026-11-18T14:00:00Z"},
+    "predicted-outputs": {
+      "url": "https://developers.openai.com/api/docs/guides/predicted-outputs",
+      "verified_at": "2026-11-18T11:28:49Z"
+    },
+    "pricing": {"url": "https://developers.openai.com/api/docs/pricing", "verified_at": "2026-11-20T04:09:30Z"},
+    "programmatic-tool-calling": {
+      "url": "https://developers.openai.com/api/docs/guides/programmatic-tool-calling",
+      "verified_at": "2026-11-18T10:04:52Z"
+    },
+    "prompt-caching": {
+      "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+      "verified_at": "2026-11-18T11:28:49Z"
+    },
+    "realtime-websocket": {
+      "url": "https://developers.openai.com/api/docs/guides/realtime-websocket",
+      "verified_at": "2026-11-20T03:11:59Z"
+    },
+    "reasoning": {
+      "url": "https://developers.openai.com/api/docs/guides/reasoning",
+      "verified_at": "2026-11-18T16:00:00Z"
+    },
+    "responses-methods-create": {
+      "url": "https://developers.openai.com/api/reference/resources/responses/methods/create",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "speech-methods-create": {
+      "url": "https://developers.openai.com/api/reference/resources/audio/subresources/speech/methods/create",
+      "verified_at": "2026-11-20T04:24:57Z"
+    },
+    "speech-to-text": {
+      "url": "https://developers.openai.com/api/docs/guides/speech-to-text",
+      "verified_at": "2026-11-20T03:04:30Z"
+    },
+    "structured-outputs": {
+      "url": "https://developers.openai.com/api/docs/guides/structured-outputs",
+      "verified_at": "2026-11-18T14:46:24Z"
+    },
+    "text-embedding-3-large": {
+      "url": "https://developers.openai.com/api/docs/models/text-embedding-3-large",
+      "verified_at": "2026-11-20T03:03:13Z"
+    },
+    "text-embedding-3-small": {
+      "url": "https://developers.openai.com/api/docs/models/text-embedding-3-small",
+      "verified_at": "2026-11-20T03:03:13Z"
+    },
+    "text-embedding-ada-002": {
+      "url": "https://developers.openai.com/api/docs/models/text-embedding-ada-002",
+      "verified_at": "2026-11-20T03:03:13Z"
+    },
+    "text-to-speech": {
+      "url": "https://developers.openai.com/api/docs/guides/text-to-speech",
+      "verified_at": "2026-11-20T04:24:57Z"
+    },
+    "tools": {"url": "https://developers.openai.com/api/docs/guides/tools", "verified_at": "2026-11-18T11:28:39Z"},
+    "tools-image-generation": {
+      "url": "https://developers.openai.com/api/docs/guides/tools-image-generation",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "tools-web-search": {
+      "url": "https://developers.openai.com/api/docs/guides/tools-web-search",
+      "verified_at": "2026-11-18T11:22:59Z"
+    },
+    "transcriptions-methods-create": {
+      "url": "https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create",
+      "verified_at": "2026-11-20T03:04:30Z"
+    },
+    "translations-methods-create": {
+      "url": "https://developers.openai.com/api/reference/resources/audio/subresources/translations/methods/create",
+      "verified_at": "2026-11-20T03:04:30Z"
+    },
+    "tts-1": {"url": "https://developers.openai.com/api/docs/models/tts-1", "verified_at": "2026-11-20T03:03:13Z"},
+    "tts-1-hd": {"url": "https://developers.openai.com/api/docs/models/tts-1-hd", "verified_at": "2026-11-20T03:03:13Z"},
+    "ultrafast-mode": {
+      "url": "https://developers.openai.com/api/docs/guides/ultrafast-mode",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "voices-methods-create": {
+      "url": "https://developers.openai.com/api/reference/resources/audio/subresources/voices/methods/create",
+      "verified_at": "2026-11-20T03:04:30Z"
+    },
+    "websocket-mode": {
+      "url": "https://developers.openai.com/api/docs/guides/websocket-mode",
+      "verified_at": "2026-11-18T11:28:39Z"
+    },
+    "whisper-1": {
+      "url": "https://developers.openai.com/api/docs/models/whisper-1",
+      "verified_at": "2026-11-20T04:09:30Z"
+    }
+  }
+}

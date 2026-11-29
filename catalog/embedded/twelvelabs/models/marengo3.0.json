@@ -1,0 +1,140 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "marengo3.0",
+  "family": "marengo",
+  "tasks": ["embedding"],
+  "display_name": "Marengo 3.0",
+  "description": "Marengo 3.0 is an embedding model for comprehensive video understanding. It analyzes visual, audio, and text information to provide a holistic understanding similar to human comprehension.",
+  "source": {"ref": "marengo-3-0"},
+  "sources": [
+    {"ref": "api-create-embeddings-v2"},
+    {"ref": "api-create-async-embedding-task"},
+    {"ref": "upload-methods"},
+    {"ref": "amazon-bedrock-create-embeddings"},
+    {"ref": "2025-9-12"},
+    {"ref": "2025-10-29"},
+    {"ref": "2025-11-17"}
+  ],
+  "modalities": {"input": ["video", "audio", "image", "text"]},
+  "note": "The id is the model_name \"marengo3.0\" of the Embed API v2 (also the default model_name). Release stages as the release notes state them: limited private preview (September 12, 2025), available on Amazon Bedrock (October 29, 2025), generally available through the first-party API (November 17, 2025). On Amazon Bedrock the model id is twelvelabs.marengo-embed-3-0-v1:0. \"Marengo 3.0 is available for search, indexing, and creating embeddings\"; only the Embed API is catalogued.",
+  "dialects": ["twelvelabs.embed"],
+  "audio": {
+    "input_formats": [
+      {"value": "WAV", "format": "wav", "note": "WAV (uncompressed)"},
+      {"value": "MP3", "format": "mp3"},
+      {"value": "FLAC", "format": "flac"}
+    ],
+    "max_input_duration": "PT10M",
+    "max_input_size": "4 GB",
+    "when": [{"when": [{"attr": "operation", "op": "is", "string": "async_invoke"}], "max_input_duration": "PT4H"}],
+    "note": "Synchronous: audio and video up to 10 minutes; a base64 audio or video source up to 36 MB decoded. Asynchronous: up to 4 hours; base64 up to 36 MB decoded, a larger file by URL or asset id. Model input requirements: audio up to 4 hours, file size ≤ 4 GB; video 4 sec to 4 hours, ≤ 4 GB, 360x360 to 5184x2160.",
+    "sources": [
+      {"ref": "upload-methods"},
+      {"ref": "api-create-embeddings-v2"},
+      {"ref": "api-create-async-embedding-task"},
+      {"ref": "marengo-3-0"}
+    ]
+  },
+  "embedding": {
+    "dimensions": {
+      "values": [512],
+      "note": "\"Fixed at 512\"; embedding_dimension with model_name marengo3.0 returns a 400 error."
+    },
+    "vector_types": ["float"],
+    "max_input_tokens": 500,
+    "max_parts": {"image": 10},
+    "fuses_parts": true,
+    "languages": ["Arabic", "Bengali", "Chinese (Simplified)", "Croatian", "Cusco", "Czech", "Danish", "Dutch", "English", "Farsi", "Filipino", "Finnish", "French", "German", "Greek", "Hebrew", "Hindi", "Hungarian", "Indonesian", "Italian", "Japanese", "Korean", "Maori", "Norwegian", "Polish", "Portuguese", "Romanian", "Russian", "Spanish", "Swahili", "Swedish", "Telugu", "Thai", "Turkish", "Ukrainian", "Vietnamese"],
+    "note": "Synchronous input_type text, image, text_image, audio, video or multi_input (text and up to 10 media sources, combined into a single embedding; Marengo 3.0 accepts images as media sources); asynchronous input_type audio or video. Text (input_text) up to 500 tokens. Images JPEG or PNG, at least 128x128 pixels, a base64 image up to 32 MB decoded. Video and audio give embeddings per clip and/or for the asset (embedding_scope, default [\"clip\", \"asset\"]), with embedding_option visual, audio, transcription and embedding_type separate_embedding or fused_embedding; synchronous text and image inputs return a single embedding. Embeddings are lists of doubles. Languages: the queries' languages (\"Query videos in 36 languages\").",
+    "sources": [{"ref": "api-create-embeddings-v2"}, {"ref": "api-create-async-embedding-task"}, {"ref": "marengo-3-0"}]
+  },
+  "parameters": [
+    {
+      "name": "input_type",
+      "values": ["text", "image", "text_image", "audio", "video", "multi_input"],
+      "in": "body",
+      "priced": true,
+      "note": "The List pricing page prices Marengo 3.0 image, text-image and text requests apart; it prints no price for multi_input.",
+      "source": {"ref": "api-create-embeddings-v2"}
+    }
+  ],
+  "delivery": {
+    "async_task": {
+      "retention": [
+        {
+          "of": "task",
+          "duration": "P7D",
+          "note": "\"Embeddings created with the asynchronous method are stored for seven days. After this, you must recreate them to obtain the results again.\" The page does not say from when the seven days run."
+        }
+      ]
+    }
+  },
+  "constraints": [
+    {
+      "target": "modalities.input.text",
+      "effect": "unavailable",
+      "when": [{"attr": "operation", "op": "is", "string": "async_invoke"}],
+      "note": "The asynchronous method: \"Both models embed audio and video. Marengo 3.5 also embeds images and documents\"; input_type document and image \"Requires Marengo 3.5\".",
+      "sources": [{"ref": "api-create-async-embedding-task"}]
+    },
+    {
+      "target": "modalities.input.image",
+      "effect": "unavailable",
+      "when": [{"attr": "operation", "op": "is", "string": "async_invoke"}],
+      "note": "The asynchronous method: \"Both models embed audio and video. Marengo 3.5 also embeds images and documents\"; input_type document and image \"Requires Marengo 3.5\".",
+      "sources": [{"ref": "api-create-async-embedding-task"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "effective_from": "2026-10-15",
+      "source": {"ref": "list-price"},
+      "sources": [
+        {
+          "ref": "plans-allowances-and-overage",
+          "note": "Marengo 3.0 embeddings of video and audio are measured by duration, rounded up to the second for each event; of images and text by requests, with no rounding."
+        }
+      ],
+      "note": "The Workloads table of the List pricing page (\"Pay-as-you-go rates for usage beyond your plan's included allowances. Overage is available only on the Pro plan.\"). The platform values Workload usage at these rates against the plan's monthly Workload allowance (Plans, allowances, and overage page); the plans and their prices are the site's plans. This is the new billing, which starts on October 15, 2026; legacy billing applies to a plan until it moves, and its rates are not printed on the pricing pages. The page prints no Marengo 3.0 price for multi_input requests.",
+      "rules": [
+        {
+          "meter": "video_in_seconds",
+          "price": "2.50",
+          "per": 3600,
+          "increment": 1,
+          "note": "Embed Video, Marengo 3.0: \"$2.50/hour\"."
+        },
+        {
+          "meter": "audio_in_duration",
+          "price": "0.50",
+          "per": "PT1H",
+          "increment": "PT1S",
+          "note": "Embed Audio, Marengo 3.0: \"$0.50/hour\"."
+        },
+        {
+          "meter": "requests",
+          "price": "0.10",
+          "per": 1000,
+          "when": [{"attr": "parameters.input_type", "op": "is", "string": "image"}],
+          "note": "Embed Image, Marengo 3.0: \"$0.10/1,000 requests\"."
+        },
+        {
+          "meter": "requests",
+          "price": "0.17",
+          "per": 1000,
+          "when": [{"attr": "parameters.input_type", "op": "is", "string": "text_image"}],
+          "note": "Embed Text-Image, Marengo 3.0: \"$0.17/1,000 requests\"."
+        },
+        {
+          "meter": "requests",
+          "price": "0.07",
+          "per": 1000,
+          "when": [{"attr": "parameters.input_type", "op": "is", "string": "text"}],
+          "note": "Embed Text, Marengo 3.0: \"$0.07/1,000 requests\"."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"error":{"code":400,"message":"Provider returned error","metadata":{"error_type":"unsupported_image_format","provider_name":"Google","provider_code":"INVALID_ARGUMENT"}}}

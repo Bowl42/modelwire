@@ -1,0 +1,20 @@
+{
+  "models": [
+    {
+      "name": "models/gemini-1.5-flash-001",
+      "baseModelId": "gemini-1.5-flash",
+      "version": "1.5",
+      "displayName": "Gemini 1.5 Flash",
+      "description": "Short description of the model.",
+      "inputTokenLimit": 1048576,
+      "outputTokenLimit": 8192,
+      "supportedGenerationMethods": ["generateContent", "countTokens"],
+      "temperature": 1,
+      "maxTemperature": 2,
+      "topP": 0.95,
+      "topK": 64,
+      "thinking": false
+    }
+  ],
+  "nextPageToken": "next-page-token"
+}

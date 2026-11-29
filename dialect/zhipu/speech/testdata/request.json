@@ -1,0 +1,6 @@
+{
+  "model": "glm-tts",
+  "input": "你好，今天天气怎么样.",
+  "voice": "tongtong",
+  "response_format": "wav"
+}

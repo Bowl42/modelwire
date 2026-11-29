@@ -1,0 +1,70 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "autoglm-phone",
+  "family": "autoglm",
+  "display_name": "AutoGLM-Phone",
+  "description": "AI 手机智能助理框架: understands the screen and operates Android phones through ADB from natural-language tasks (Chinese).",
+  "tasks": ["chat"],
+  "source": {"ref": "autoglm-phone"},
+  "sources": [{"ref": "model-overview"}, {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "new-releases"}],
+  "released_at": "2025-12-11",
+  "dialects": ["openai.chat_completions"],
+  "sites": [{"site": "cn"}],
+  "text": {"sources": [{"ref": "autoglm-phone"}, {"ref": "model-overview"}], "as_published": {"context_window": "20K"}},
+  "modalities": {"input": ["text", "image"], "output": ["text"]},
+  "tools": {
+    "function": true,
+    "choice": false,
+    "forced_choice": false,
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "api-issues"}]
+  },
+  "conversation": {"system": true},
+  "delivery": {"streaming": true, "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]},
+  "request_fields": {"temperature": true, "top_p": true, "do_sample": true, "stop": true, "max_tokens": true},
+  "recommended_sampling": {"temperature": "0", "top_p": "0.85"},
+  "constraints": [
+    {
+      "target": "request_fields.temperature",
+      "effect": "range",
+      "min": "0",
+      "max": "1",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "range",
+      "min": "0.01",
+      "max": "1",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+    },
+    {
+      "target": "request_fields.tool_choice",
+      "effect": "max_items",
+      "number": "1",
+      "note": "Default and only value auto.",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "function-calling"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "autoglm-phone"},
+      "rules": [
+        {"meter": ["text_in", "image_in", "video_in"], "price": "0", "per": 1000000, "promotional": true},
+        {"meter": "text_out", "price": "0", "per": 1000000, "promotional": true}
+      ],
+      "note": "新模型上线，限时免费！ (the price page has no row for it)."
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "text.max_output_tokens",
+      "statements": [
+        {"says": "最大输出 2048.", "source": {"ref": "autoglm-phone"}},
+        {"says": "AutoGLM-Phone 最大支持 4K 输出长度.", "source": {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}}
+      ],
+      "written": "Neither: the model page (2048) and the API reference (4K) disagree, so the maximum output is not written."
+    }
+  ]
+}

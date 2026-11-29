@@ -1,0 +1,23 @@
+{
+  "description": "A price rule whose meter is an object, not a name or a list of names (Go: Meters decodes itself).",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [{"meter": {"name": "text_in"}, "price": "1", "per": 1000000}],
+          "source": {"ref": "docs"}
+        }
+      ],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["model: /prices/*/rules/*/meter must match exactly one schema in oneOf"]
+}

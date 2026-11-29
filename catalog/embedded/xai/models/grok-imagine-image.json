@@ -1,0 +1,91 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "grok-imagine-image",
+  "family": "grok-imagine-image",
+  "display_name": "Grok Imagine Image",
+  "tasks": ["image_generation", "image_edit"],
+  "aliases": ["grok-imagine-image-2026-03-02"],
+  "source": {"ref": "grok-imagine-image"},
+  "sources": [
+    {"ref": "pricing"},
+    {"ref": "images-generation"},
+    {"ref": "images-editing"},
+    {"ref": "multi-image-editing"},
+    {"ref": "inputs"},
+    {"ref": "images"},
+    {"ref": "imagine-image-quality-nov-2"}
+  ],
+  "dialects": ["xai.images"],
+  "regions": ["global"],
+  "clusters": {
+    "names": ["us-east-1", "us-west-2", "us-saltlake-2"],
+    "note": "As the model data embedded in the model page lists them; the page's Details section shows Region us-east-1.",
+    "source": {"ref": "grok-imagine-image"}
+  },
+  "modes": [
+    {
+      "name": "batch",
+      "note": "Image and video generation are supported in the Batch API but billed at standard rates (the batch discount applies to text and language models only); the model page shows batch pricing N/A.",
+      "select": [{"endpoint": "v1/batches"}],
+      "sources": [{"ref": "batch-api"}, {"ref": "pricing"}]
+    },
+    {
+      "name": "priority",
+      "available": false,
+      "note": "Priority Processing is available for Chat Completions and Responses only; not for image generation, video generation or Batch API requests.",
+      "sources": [{"ref": "pricing"}]
+    },
+    {
+      "name": "deferred",
+      "note": "deferred: true on /v1/images/generations or /v1/images/edits returns a request_id at once; poll GET /v1/images/{request_id} (202 pending, 200 done or failed) or register a webhook. Only response_format url; results are retained for 24 hours.",
+      "select": [{"fields": {"deferred": true}}],
+      "sources": [{"ref": "images-generation"}, {"ref": "images"}]
+    }
+  ],
+  "modalities": {"input": ["text", "image"], "output": ["image"]},
+  "image": {
+    "input_forms": ["base64", "url", "file_id"],
+    "input_formats": ["image/jpeg", "image/png", "image/webp"],
+    "outputs": [{"resolution": "1k", "max_count": 10}, {"resolution": "2k", "max_count": 10}],
+    "note": "n is 1 to 10 (default 1). Output is a temporary URL (default) or b64_json. Edits need a JSON body: the OpenAI SDK's multipart images.edit() is not supported. The pages do not say how many source images this model's edits take.",
+    "sources": [
+      {"ref": "images-generation"},
+      {"ref": "images-editing"},
+      {"ref": "multi-image-editing"},
+      {"ref": "inputs"},
+      {"ref": "images"}
+    ]
+  },
+  "parameters": [
+    {"name": "resolution", "values": ["1k", "2k"], "default": "1k", "priced": true},
+    {
+      "name": "aspect_ratio",
+      "values": ["1:1", "3:4", "4:3", "9:16", "16:9", "2:3", "3:2", "9:19.5", "19.5:9", "9:20", "20:9", "1:2", "2:1", "21:9", "5:2", "auto"],
+      "default": "auto",
+      "note": "auto lets the model pick the ratio for the prompt. On a multi-image edit the output follows the first input image unless aspect_ratio is set."
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {
+          "meter": "images_out",
+          "price": "0.02",
+          "per": 1,
+          "when": [{"attr": "parameters.resolution", "op": "is", "string": "1k"}]
+        },
+        {
+          "meter": "images_out",
+          "price": "0.02",
+          "per": 1,
+          "when": [{"attr": "parameters.resolution", "op": "is", "string": "2k"}]
+        },
+        {"meter": "images_in", "price": "0.002", "per": 1}
+      ],
+      "source": {"ref": "pricing"},
+      "note": "Per image generated, by resolution (1K 1024x1024, 2K 2048x2048 on the model page); per input image on edits. Prompt text is not billed. Batch requests are billed at these standard rates."
+    }
+  ],
+  "note": "Not affected by the retirement of grok-imagine-image-quality. The API returns the cost of each request in usage.cost_in_usd_ticks."
+}

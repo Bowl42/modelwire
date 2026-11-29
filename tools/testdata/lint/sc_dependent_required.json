@@ -1,0 +1,23 @@
+{
+  "description": "A price rule with minimum_varies_by but no minimum_unknown (dependentRequired).",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [{"meter": "text_in", "price": "1", "per": 1000000, "minimum_varies_by": ["region"]}],
+          "source": {"ref": "docs"}
+        }
+      ],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["model: /prices/*/rules/* must have property minimum_unknown when property minimum_varies_by is present"]
+}

@@ -1,0 +1,34 @@
+{
+  "description": "An endpoint purpose of a kind the registry does not define.",
+  "files": {
+    "acme/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "acme",
+      "display_name": "Acme",
+      "url": "https://example.com/",
+      "families": [{"key": "f", "display_name": "F"}],
+      "sites": [
+        {
+          "key": "main",
+          "endpoints": [
+            {
+              "key": "api",
+              "base_url": "https://api.example.com/v1",
+              "dialects": ["openai.chat_completions", "test.speech", "test.transcriptions", "test.embeddings"]
+            },
+            {
+              "key": "plan",
+              "base_url": "https://api.example.com/plan/v1",
+              "dialects": ["openai.chat_completions"],
+              "purpose": {"kind": "promo", "note": "The coding plan's base.", "source": {"ref": "docs"}}
+            }
+          ],
+          "auth": [{"kind": "bearer"}],
+          "source": {"ref": "docs"}
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["has unknown purpose kind promo"]
+}

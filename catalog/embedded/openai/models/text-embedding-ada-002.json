@@ -1,0 +1,69 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "text-embedding-ada-002",
+  "family": "text-embedding-ada",
+  "tasks": ["embedding"],
+  "display_name": "text-embedding-ada-002",
+  "description": "Older embedding model",
+  "source": {"ref": "text-embedding-ada-002"},
+  "sources": [{"ref": "embeddings"}, {"ref": "embeddings-methods-create"}, {"ref": "batch"}, {"ref": "data-residency"}],
+  "dialects": ["openai.embeddings"],
+  "regions": ["global", "us", "eu", "au", "ca", "jp", "in", "sg", "kr", "gb", "ae"],
+  "processing_regions": ["us", "eu"],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "v1/batches", "fields": {"completion_window": "24h"}}],
+      "limits": {
+        "max_requests": 50000,
+        "max_file_size": "200 MB",
+        "note": "/v1/embeddings batches are also restricted to a maximum of 50,000 embedding inputs across all requests in the batch."
+      },
+      "sources": [{"ref": "text-embedding-ada-002"}, {"ref": "batch"}]
+    }
+  ],
+  "modalities": {"input": ["text"]},
+  "embedding": {
+    "dimensions": {"values": [1536], "note": "A full-length text-embedding-ada-002 embedding has a size of 1536."},
+    "vector_types": ["float"],
+    "packings": ["json", "base64"],
+    "max_inputs": 2048,
+    "max_input_tokens": 8192,
+    "max_total_tokens": 300000,
+    "token_inputs": true,
+    "normalized": "always",
+    "note": "Input is a string, an array of strings, an array of token integers or an array of token arrays; it cannot be an empty string. OpenAI embeddings are normalized to length 1.",
+    "sources": [{"ref": "embeddings-methods-create"}, {"ref": "embeddings"}]
+  },
+  "constraints": [
+    {
+      "target": "request_fields.dimensions",
+      "effect": "unavailable",
+      "note": "dimensions: Only supported in text-embedding-3 and later models.",
+      "sources": [{"ref": "embeddings-methods-create"}]
+    },
+    {
+      "target": "regions.ae",
+      "effect": "restricted",
+      "note": "Contact sales to access this region.",
+      "sources": [{"ref": "data-residency"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [{"meter": "text_in", "price": "0.10", "per": 1000000}],
+      "adjustments": [
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "note": "Batch API: 50% cost discount compared to synchronous APIs."
+        }
+      ],
+      "source": {"ref": "pricing"},
+      "sources": [{"ref": "text-embedding-ada-002"}, {"ref": "batch"}],
+      "note": "The pricing page prints only a Standard price for embeddings (no Batch, Flex or Fast price); the batch guide states the 50% discount for all Batch API requests. The pricing page charges regional processing (data residency) endpoints a 10% uplift for models released on or after 2026-03-05; no page read states this model's release date, so no uplift is written."
+    }
+  ],
+  "note": "Regions are the data-residency domain prefixes (us.api.openai.com, ...); global is api.openai.com."
+}

@@ -1,0 +1,10 @@
+{
+  "model": "gpt-3.5-turbo-instruct",
+  "prompt": "This is a test.",
+  "max_tokens": 16,
+  "n": 1,
+  "suffix": "test.",
+  "temperature": 1,
+  "top_p": 1,
+  "user": "user-1234"
+}

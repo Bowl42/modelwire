@@ -1,0 +1,1 @@
+{ "model": "wan2.6-image", "input": { "messages": [ { "role": "user", "content": [ { "text": "给我一个3张图辣椒炒肉教程" } ] } ] }, "parameters": { "max_images": 3, "size": "1280*1280", "enable_interleave":true } }

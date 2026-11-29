@@ -1,0 +1,47 @@
+{
+  "model": "qwen4-max",
+  "input": {
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "text": "杭州天气怎么样"
+          }
+        ]
+      }
+    ]
+  },
+  "parameters": {
+    "result_format": "message",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_current_time",
+          "description": "当你想知道现在的时间时非常有用。",
+          "parameters": {}
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_current_weather",
+          "description": "当你想查询指定城市的天气时非常有用。",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string",
+                "description": "城市或县区，比如北京市、杭州市、余杭区等。"
+              }
+            }
+          },
+          "required": [
+            "location"
+          ]
+        }
+      }
+    ]
+  }
+}

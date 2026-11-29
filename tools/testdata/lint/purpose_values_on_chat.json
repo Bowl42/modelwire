@@ -1,0 +1,13 @@
+{
+  "description": "Only an embeddings dialect has purpose values.",
+  "registry": {
+    "dialects": {
+      "openai.chat_completions": {
+        "embedding_purpose_values": [{"word": "query", "value": "q", "source": {"ref": "reasoning"}}]
+      }
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["registry: /dialects/openai.chat_completions must NOT be valid"],
+  "lint": []
+}

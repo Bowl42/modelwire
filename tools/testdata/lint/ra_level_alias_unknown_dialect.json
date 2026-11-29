@@ -1,0 +1,42 @@
+{
+  "description": "A level alias on a dialect the registry lacks.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "thinking": {
+        "levels": [
+          {
+            "name": "low",
+            "aliases": [
+              {
+                "word": "minimal",
+                "dialects": [
+                  "test.nothing"
+                ]
+              }
+            ]
+          }
+        ],
+        "source": {
+          "ref": "docs"
+        }
+      }
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: level low alias minimal on unknown dialect test.nothing"
+  ]
+}

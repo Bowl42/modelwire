@@ -1,0 +1,24 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "ids": [{"id": "pixverse/pixverse-lipsync"}],
+  "display_name": "pixverse/pixverse-lipsync",
+  "dialects": ["dashscope.video_synthesis"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "video_out_seconds", "per": "PT1S", "label": "输出单价"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.12"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "zh-model-studio-model-pricing"}
+}

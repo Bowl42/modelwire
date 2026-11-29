@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "text-multilingual-embedding-002",
+  "family": "text-embedding",
+  "tasks": ["embedding"],
+  "display_name": "text-multilingual-embedding-002",
+  "description": "Specialized in multilingual tasks.",
+  "source": {"ref": "ap-text-embeddings-api"},
+  "sources": [{"ref": "ap-get-text-embeddings"}, {"ref": "ap-model-versions"}, {"ref": "ap-pricing"}],
+  "lifecycle": "stable",
+  "released_at": "2024-05-14",
+  "dates": {"retires_not_before": "2027-04-01"},
+  "dialects": ["google.predict_embeddings"],
+  "modalities": {"input": ["text"]},
+  "embedding": {
+    "dimensions_range": {"max": "768", "default": "768"},
+    "max_input_tokens": 2048,
+    "max_total_tokens": 20000,
+    "purposes": [
+      {"word": "similarity", "value": "SEMANTIC_SIMILARITY"},
+      {"word": "classification", "value": "CLASSIFICATION"},
+      {"word": "clustering", "value": "CLUSTERING"},
+      {"word": "document", "value": "RETRIEVAL_DOCUMENT"},
+      {"word": "query", "value": "RETRIEVAL_QUERY"},
+      {"word": "code_query", "value": "CODE_RETRIEVAL_QUERY"},
+      {"word": "question_answering", "value": "QUESTION_ANSWERING"},
+      {"word": "fact_verification", "value": "FACT_VERIFICATION"}
+    ],
+    "over_length": "truncated",
+    "note": "Up to 768 output dimensions (768 by default), 2048 tokens per input text; excess is silently truncated unless autoTruncate is false, and a request over 20,000 input tokens returns 400.",
+    "sources": [{"ref": "ap-text-embeddings-api"}, {"ref": "ap-get-text-embeddings"}]
+  },
+  "request_field_defaults": [
+    {"field": "task_type", "value": "RETRIEVAL_QUERY", "note": "If left blank, the default used is RETRIEVAL_QUERY."}
+  ],
+  "conflicts": [
+    {
+      "about": "embedding.max_inputs",
+      "statements": [
+        {
+          "says": "Limit: five texts of up to 2,048 tokens per text for all models except textembedding-gecko@001.",
+          "source": {"ref": "ap-text-embeddings-api"}
+        },
+        {"says": "For each request, you're limited to 250 input texts.", "source": {"ref": "ap-get-text-embeddings"}}
+      ],
+      "written": "Neither: max_inputs is not written."
+    }
+  ],
+  "note": "On the Agent Platform the Text embeddings API (publishers/google/models/{model}:predict) takes instances {content, task_type, title} and parameters {autoTruncate, outputDimensionality}; each prediction carries embeddings.values and statistics (token_count, truncated). The model versions page lists it as generally available with April 1, 2027 as a retirement date that may be extended but not moved earlier.  The pricing page prices Embeddings for Text (Excluding Gemini Embedding) input at $0.000025 (online) and $0.00002 (batch) per 1,000 count, Global, output no charge; that row names no model, so no price is written for this one."
+}

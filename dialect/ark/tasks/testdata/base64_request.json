@@ -1,0 +1,18 @@
+{
+  "model": "doubao-seedance-1-0-lite-i2v-250428",
+  "content": [
+    {
+      "type": "text",
+      "text": "女孩抱着狐狸，女孩睁开眼，温柔地看向镜头，狐狸友善地抱着，镜头缓缓拉出，女孩的头发被风吹动"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "data:image/png;base64,aHR0******cG5n"
+      }
+    }
+  ],
+  "ratio": "adaptive",
+  "duration": 5,
+  "watermark": true
+}

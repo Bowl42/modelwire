@@ -1,0 +1,214 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-5.3-flashx-legal",
+  "family": "glm-5.3-flash",
+  "display_name": "GLM-5.3-FlashX-Legal",
+  "description": "面向法律专业场景优化的模型 (GLM-Legal): legal research, contract review, legal document drafting; legal-domain mid-training and post-training.",
+  "tasks": ["chat"],
+  "source": {"ref": "models-vlm-glm-5.3-flash"},
+  "sources": [
+    {"ref": "guides-vlm-glm-5.3-flash"},
+    {"ref": "new-releases"},
+    {"ref": "new-released"},
+    {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"},
+    {"ref": "chat-completion"}
+  ],
+  "dialects": ["openai.chat_completions", "zhipu.chat_async"],
+  "sites": [
+    {"site": "cn"},
+    {
+      "site": "intl",
+      "thinking": {
+        "source": {
+          "ref": "chat-completion",
+          "note": "The vision request body, whose model enum includes glm-5.3-flashx-legal: reasoning_effort enum max, high, low; default max."
+        }
+      },
+      "unknown": ["image.max_input_images"],
+      "note": "The z.ai API reference's image field in the vision request body says only \"GLM-5V are limited to 150 sheets\"; no z.ai page gives this model's image count limit.",
+      "sources": [{"ref": "chat-completion"}]
+    }
+  ],
+  "text": {
+    "max_output_tokens": 131072,
+    "sources": [
+      {"ref": "models-vlm-glm-5.3-flash"},
+      {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"},
+      {"ref": "guides-vlm-glm-5.3-flash"},
+      {"ref": "chat-completion"}
+    ],
+    "reasoning": true,
+    "as_published": {"context_window": "1M"}
+  },
+  "thinking": {
+    "control": "zhipu_thinking",
+    "can_turn_off": false,
+    "modes": [{"name": "enabled", "thinks": "yes", "default": true}],
+    "levels": [
+      {"name": "low", "note": "轻量推理"},
+      {"name": "high", "note": "增强推理"},
+      {"name": "max", "default": true, "note": "深度推理"}
+    ],
+    "unsupported": [
+      {
+        "word": "disabled",
+        "of": "mode",
+        "response": "unstated",
+        "note": "thinking.type only supports enabled; thinking cannot be disabled (仅支持 enabled，不支持关闭思考; the China API reference: GLM-5.3-FLASH 系列限制只能开启). No page says what a request with disabled gets for this model.",
+        "sources": [
+          {"ref": "models-vlm-glm-5.3-flash"},
+          {"ref": "guides-vlm-glm-5.3-flash"},
+          {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"},
+          {"ref": "chat-completion"}
+        ]
+      }
+    ],
+    "carrier": "field",
+    "replay": {
+      "field": "reasoning_content",
+      "rules": [
+        {
+          "send": "used",
+          "note": "Preserved thinking: with thinking.clear_thinking false, earlier turns' reasoning_content is kept; it must be sent back complete, unmodified and in its original order, or results degrade and cache hits drop."
+        },
+        {
+          "send": "required",
+          "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+          "note": "Interleaved thinking with tools: reasoning content must be kept explicitly and returned together with the tool results (必须显式保留 Reasoning content，并在返回工具结果时一并返回)."
+        }
+      ],
+      "server_retention": "none",
+      "selected_by": {
+        "field": "thinking.clear_thinking",
+        "default": true,
+        "note": "true (default): the system ignores or removes reasoning_content of previous turns; false: keeps it (Preserved Thinking). On by default (false) on the Coding Plan endpoint, off by default on the standard API endpoint."
+      },
+      "source": {"ref": "guide-capabilities-thinking-mode"}
+    },
+    "source": {
+      "ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8",
+      "note": "The vision request body, whose model enum includes glm-5.3-flashx-legal: reasoning_effort GLM-5.3-FLASH 系列模型支持 low / high / max, default max. Neither site's thinking page names this model."
+    }
+  },
+  "modalities": {"input": ["text", "image", "video"], "output": ["text"]},
+  "tools": {
+    "function": true,
+    "choice": false,
+    "forced_choice": false,
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "chat-completion"}, {"ref": "api-issues"}]
+  },
+  "conversation": {"system": true},
+  "delivery": {
+    "streaming": true,
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "chat-completion"}]
+  },
+  "request_fields": {
+    "temperature": true,
+    "top_p": true,
+    "do_sample": true,
+    "stop": true,
+    "max_tokens": true,
+    "tool_stream": true
+  },
+  "recommended_sampling": {"temperature": "1", "top_p": "0.95"},
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "note": "Implicit caching of repeated prefixes; retention is not published.",
+    "sources": [{"ref": "guide-capabilities-cache"}, {"ref": "guides-capabilities-cache"}, {"ref": "faq"}],
+    "recommended_min_tokens": 500
+  },
+  "constraints": [
+    {
+      "target": "request_fields.temperature",
+      "effect": "range",
+      "min": "0",
+      "max": "1",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "chat-completion"}]
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "range",
+      "min": "0.01",
+      "max": "1",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "chat-completion"}]
+    },
+    {
+      "target": "request_fields.tool_choice",
+      "effect": "max_items",
+      "number": "1",
+      "note": "Default and only value auto.",
+      "sources": [
+        {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"},
+        {"ref": "function-calling"},
+        {"ref": "chat-completion"}
+      ]
+    }
+  ],
+  "image": {
+    "max_input_images": 50,
+    "max_input_size": "5 MB",
+    "input_forms": ["url", "base64"],
+    "input_formats": ["image/jpeg", "image/png"],
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "chat-completion"}],
+    "input_edge_px": {"max": "6000"}
+  },
+  "pdf": {
+    "available": true,
+    "input_forms": ["file_id", "url", "base64"],
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "chat-completion"}]
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "rules": [
+        {"meter": ["text_in", "image_in", "video_in"], "price": "2", "per": 1000000},
+        {"meter": "text_out", "price": "7", "per": 1000000},
+        {"meter": "cache_read", "price": "0.57", "per": 1000000},
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "缓存存储（元/百万 Tokens/小时）: 限时免费. The page does not show the standard price after the free period."
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "rules": [
+        {"meter": ["text_in", "image_in", "video_in"], "price": "0.37", "per": 1000000},
+        {"meter": "cache_read", "price": "0.075", "per": 1000000},
+        {"meter": "text_out", "price": "1.25", "per": 1000000},
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "Cached Input Storage: Limited-time Free (no unit or later price printed)."
+        }
+      ],
+      "source": {"ref": "overview-pricing"}
+    }
+  ],
+  "variant_of": {
+    "id": "glm-5.3-flash",
+    "differs_in": ["training"],
+    "note": "GLM-5.3-FlashX-Legal: legal-domain mid-training and post-training."
+  },
+  "video": {
+    "max_input_size": "200 MB",
+    "input_formats": ["video/mp4", "video/x-matroska", "video/quicktime"],
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "chat-completion"}]
+  },
+  "document": {
+    "max_files": 50,
+    "max_size": "50 MB",
+    "formats": ["pdf", "txt", "word", "jsonl", "xlsx", "pptx"],
+    "note": "By file_id, file_url or file_data (data:<MIME>;base64,...); not together with image_url or video_url on z.ai.",
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "chat-completion"}]
+  }
+}

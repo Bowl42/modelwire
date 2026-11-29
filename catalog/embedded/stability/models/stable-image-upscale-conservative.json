@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "stable-image/upscale/conservative",
+  "family": "stable-image",
+  "tasks": ["image_edit"],
+  "display_name": "Conservative Upscaler",
+  "description": "Takes images between 64x64 and 1 megapixel and upscales them all the way to 4K resolution, ~20-40x, while preserving all aspects. It minimizes alterations to the image and should not be used to reimagine an image.",
+  "source": {"ref": "conservative"},
+  "sources": [{"ref": "release-notes"}, {"ref": "pricing"}],
+  "released_at": "2024-05-20",
+  "modalities": {"input": ["image", "text"], "output": ["image"]},
+  "image": {
+    "max_prompt_characters": 10000,
+    "input_formats": ["image/jpeg", "image/png", "image/webp"],
+    "max_request_size": "10 MiB",
+    "outputs": [{"formats": ["jpeg", "png", "webp"]}]
+  },
+  "conflicts": [
+    {
+      "about": "image.input_pixels",
+      "statements": [
+        {"says": "Takes images between 64x64 and 1 megapixel.", "source": {"ref": "conservative"}},
+        {
+          "says": "Validation rules of the image field: total pixel count between 4,096 and 9,437,184 pixels.",
+          "source": {"ref": "conservative"}
+        }
+      ],
+      "written": "Neither: the page says it takes images between 64x64 and 1 megapixel, and its validation rules allow a total pixel count between 4,096 and 9,437,184; the input pixel limit is not written."
+    },
+    {
+      "about": "image.outputs",
+      "detail": "The output size.",
+      "statements": [
+        {"says": "Upscales them all the way to 4K resolution.", "source": {"ref": "conservative"}},
+        {"says": "The resolution of the generated image will be 4 megapixels.", "source": {"ref": "conservative"}},
+        {
+          "says": "The Conservative Upscaler can upscale images as small as 64x64 pixels directly to a 4 megapixel output.",
+          "source": {"ref": "release-notes"}
+        }
+      ],
+      "written": "Neither: the page says it upscales all the way to 4K resolution and that the output will be 4 megapixels; the output resolution is not written."
+    }
+  ]
+}

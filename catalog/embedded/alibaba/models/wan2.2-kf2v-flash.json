@@ -1,0 +1,159 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wan2.2-kf2v-flash",
+  "family": "wan2.2",
+  "display_name": "wan2.2-kf2v-flash",
+  "tasks": ["video_generation"],
+  "description": "The all-new Wan2.2 First and Last Frame to video model is here. We’ve optimized motion stability and success rates, enhanced prompt adherence, and enabled seamless transitions between two images.",
+  "source": {"ref": "en-model-studio-wan2-2-kf2v-flash"},
+  "sources": [
+    {"ref": "zh-model-studio-wan2-2-kf2v-flash"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-legacy-image-to-video-by-first-and-last-frame-api-reference"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image2video"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["image", "text"], "output": ["video"]},
+  "request_fields": {
+    "input.prompt": true,
+    "input.first_frame_url": true,
+    "input.last_frame_url": true,
+    "parameters.resolution": true,
+    "parameters.duration": true,
+    "parameters.prompt_extend": true,
+    "parameters.watermark": true,
+    "parameters.seed": true
+  },
+  "conflicts": [
+    {
+      "about": "regions",
+      "detail": "Regions listed for site cn.",
+      "statements": [
+        {
+          "says": "The model page lists ap-southeast-1, cn-beijing.",
+          "source": {"ref": "zh-model-studio-wan2-2-kf2v-flash"}
+        },
+        {"says": "The pricing page prices it in cn-beijing.", "source": {"ref": "zh-model-studio-model-pricing"}}
+      ],
+      "written": "Both hold: each page names regions where the model is served, and neither says it is unavailable in a region the other names. The regions are those either page names."
+    },
+    {
+      "about": "regions",
+      "detail": "Regions listed for site intl.",
+      "statements": [
+        {"says": "The model page lists ap-southeast-1.", "source": {"ref": "en-model-studio-wan2-2-kf2v-flash"}},
+        {
+          "says": "The pricing page prices it in ap-southeast-1, cn-beijing.",
+          "source": {"ref": "en-model-studio-model-pricing"}
+        }
+      ],
+      "written": "Both hold: each page names regions where the model is served, and neither says it is unavailable in a region the other names. The regions are those either page names."
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（480P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.1", "0.2", "0.48"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（480P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.110089", "0.264213", "0.513747"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wan2-2-kf2v-flash"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(480P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(720P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(1080P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.015", "0.036", "0.07"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-wan2-2-kf2v-flash"}
+    }
+  ],
+  "video": {
+    "output_modes": [
+      {"input_type": "image", "resolution": "1080P"},
+      {"input_type": "image", "resolution": "480P"},
+      {"input_type": "image", "resolution": "720P"}
+    ]
+  }
+}

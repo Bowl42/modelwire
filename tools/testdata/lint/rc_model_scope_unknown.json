@@ -1,0 +1,17 @@
+{
+  "description": "A model scope that is not a scope of its sites.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "scopes": ["geo"]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: scope geo is not a scope of its sites"]
+}

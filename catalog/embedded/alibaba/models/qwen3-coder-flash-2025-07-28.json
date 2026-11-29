@@ -1,0 +1,314 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3-coder-flash-2025-07-28",
+  "family": "qwen3-coder",
+  "display_name": "qwen3-coder-flash-2025-07-28",
+  "tasks": ["chat"],
+  "description": "Based on Qwen3, this code generation model inherits the coding agent capabilities of Qwen3-Coder-Plus and supports multi-turn tool interaction. It features focused optimizations on repository-level understanding and enhanced tool-calling stability. This version is a snapshot dated July 28, 2025.",
+  "source": {"ref": "en-model-studio-qwen3-coder-flash"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-coder-flash"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "versioning": "snapshot",
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions", "dashscope.text_generation"],
+  "sites": [
+    {
+      "site": "cn",
+      "regions": ["cn-beijing"],
+      "constraints": [{"target": "conversation.assistant_prefill", "effect": "unavailable"}]
+    },
+    {
+      "site": "cn",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "constraints": [{"target": "tools.function", "effect": "unavailable"}]
+    },
+    {
+      "site": "cn",
+      "regions": ["us-east-1"],
+      "scopes": ["global"],
+      "constraints": [{"target": "tools.function", "effect": "unavailable"}]
+    },
+    {
+      "site": "cn",
+      "regions": ["eu-central-1"],
+      "scopes": ["global"],
+      "constraints": [{"target": "tools.function", "effect": "unavailable"}]
+    },
+    {
+      "site": "intl",
+      "regions": ["cn-beijing"],
+      "constraints": [{"target": "conversation.assistant_prefill", "effect": "unavailable"}]
+    },
+    {
+      "site": "intl",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "constraints": [{"target": "tools.function", "effect": "unavailable"}]
+    },
+    {
+      "site": "intl",
+      "regions": ["us-east-1"],
+      "scopes": ["global"],
+      "constraints": [{"target": "tools.function", "effect": "unavailable"}]
+    },
+    {
+      "site": "intl",
+      "regions": ["eu-central-1"],
+      "scopes": ["global"],
+      "constraints": [{"target": "tools.function", "effect": "unavailable"}]
+    }
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1"],
+  "scopes": ["global", "international"],
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": true},
+  "structured_output": {"available": false},
+  "conversation": {"assistant_prefill": true},
+  "cache": {"available": false},
+  "text": {"context_window": 1000000, "max_input_tokens": 997952, "max_output_tokens": 65536, "reasoning": true},
+  "thinking": {
+    "control": "dashscope_thinking",
+    "source": {"ref": "deep-thinking"},
+    "modes": [{"name": "thinking", "thinks": "yes"}, {"name": "non_thinking", "thinks": "no"}],
+    "can_turn_off": true
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["1", "4"]}],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "32000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["1.5", "6"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "32000"},
+            {"attr": "input_tokens", "op": "<=", "number": "128000"}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["2.5", "10"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["5", "25"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["2.202", "11.009"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["1", "4"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["1", "4"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "32000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["3.67", "18.348"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["1.5", "6"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["1.5", "6"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "32000"},
+            {"attr": "input_tokens", "op": "<=", "number": "128000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["5.871", "29.357"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["2.5", "10"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["2.5", "10"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["11.743", "70.457"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["5", "25"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["5", "25"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen3-coder-flash"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.144", "0.574"]}],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "32000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.216", "0.861"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "32000"},
+            {"attr": "input_tokens", "op": "<=", "number": "128000"}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.359", "1.434"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.717", "3.584"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.3", "1.5"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.144", "0.574"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.144", "0.574"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "32000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.5", "2.5"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.216", "0.861"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.216", "0.861"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "32000"},
+            {"attr": "input_tokens", "op": "<=", "number": "128000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.8", "4"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.359", "1.434"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.359", "1.434"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["1.6", "9.6"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.717", "3.584"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.717", "3.584"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen3-coder-flash"}
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "qwen-api-via-openai-chat-completions"}]
+    }
+  ]
+}

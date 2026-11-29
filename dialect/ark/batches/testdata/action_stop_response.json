@@ -1,0 +1,10 @@
+{
+  "ResponseMetadata": {
+    "RequestId": "202411012125322342121442116F88A9",
+    "Action": "StopBatchInferenceJob",
+    "Version": "2024-01-01",
+    "Service": "ark",
+    "Region": "cn-beijing"
+  },
+  "Result": {}
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "DeepSeek-R1",
+  "family": "deepseek-r1",
+  "display_name": "DeepSeek-R1",
+  "description": "DeepSeek's first reasoning model, served on DeepSeek's API as deepseek-reasoner from 2025-01-20.",
+  "source": {"ref": "updates"},
+  "sources": [{"ref": "updates"}, {"ref": "news250528"}, {"ref": "news260424"}],
+  "released_at": "2025-01-20",
+  "open_weights": true,
+  "sites": [],
+  "note": "Open weights. deepseek-reasoner was upgraded to DeepSeek-R1-0528 on 2025-05-28 (open weights huggingface.co/deepseek-ai/DeepSeek-R1-0528; JSON output and function calling) and to DeepSeek-V3.1 on 2025-08-21; the name was fully retired after 2026-07-24 15:59 UTC.",
+  "thinking": {"modes": [{"name": "thinking", "thinks": "yes"}], "source": {"ref": "updates"}}
+}

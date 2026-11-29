@@ -1,0 +1,20 @@
+id:1
+event:result
+:HTTP_STATUS/200
+data:{"output":{"sentence":{"sentence_id":1,"sentence_end":false,"begin_time":760,"words":[{"begin_time":760,"end_time":1040,"fixed":false,"punctuation":"","text":"Hello"}],"text":"Hello","channel_id":0},"text":"Hello"},"request_id":"r1"}
+
+id:2
+event:result
+:HTTP_STATUS/200
+data:{"output":{"sentence":{"sentence_id":1,"sentence_end":true,"begin_time":760,"end_time":1240,"words":[{"begin_time":760,"end_time":1040,"fixed":true,"punctuation":"","text":"Hello"},{"begin_time":1040,"end_time":1240,"fixed":true,"punctuation":".","text":" world"}],"text":"Hello world.","channel_id":0},"text":"Hello world."},"usage":{"duration":2},"request_id":"r1"}
+
+id:3
+event:result
+:HTTP_STATUS/200
+data:{"output":{"sentence":{"sentence_id":2,"sentence_end":false,"begin_time":1360,"words":[{"begin_time":1360,"end_time":1600,"fixed":false,"punctuation":"","text":" How are"}],"text":" How are","channel_id":0},"text":"Hello world. How are"},"request_id":"r1"}
+
+id:4
+event:result
+:HTTP_STATUS/200
+data:{"output":{"sentence":{"sentence_id":2,"sentence_end":true,"begin_time":1360,"end_time":2100,"words":[{"begin_time":1360,"end_time":1600,"fixed":true,"punctuation":"","text":" How are"},{"begin_time":1600,"end_time":2100,"fixed":true,"punctuation":"?","text":" you"}],"text":" How are you?","channel_id":0},"text":"Hello world. How are you?"},"usage":{"duration":4},"request_id":"r1"}
+

@@ -1,0 +1,152 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "fun-asr",
+  "family": "fun-asr",
+  "display_name": "fun-asr",
+  "tasks": ["speech_to_text"],
+  "description": "The Fun ASR version, updated in April 2026, fully supports the seven major dialect systems of traditional Chinese (Mandarin/Wu/Xiang/Gan/Hakka/Min/Yue) and is compatible with over 20 regional Mandarin accents. It features specific optimizations for the rhythm, meter, and literary expression characteristics of classical Chinese poetry, improving the accuracy of poetry recognition and making it suitable for cultural heritage, educational explanations, and audiobooks. Improved punctuation prediction and text normalization capabilities make the output text more consistent with written expression habits; numbers, dates, and amounts are automatically converted to standard formats, enhancing readability and professionalism. The language support has been expanded to include English, Japanese, Korean, Vietnamese, Thai, Indonesian, Malay, Filipino, Hindi, Arabic, French, German, Spanish, Portuguese, Russian, Italian, Dutch, Swedish, Danish, Finnish, Norwegian, Greek, Polish, Czech, Hungarian, Romanian, Bulgarian, Croatian, and Slovak, totaling 30 languages. This version is equivalent to the snapshot released on November 7, 2025.",
+  "source": {"ref": "en-model-studio-fun-asr"},
+  "sources": [
+    {"ref": "zh-model-studio-fun-asr"},
+    {"ref": "en-model-studio-fun-asr-recorded-speech-recognition-http-api"},
+    {"ref": "zh-model-studio-fun-asr-recorded-speech-recognition-http-api"},
+    {"ref": "en-model-studio-non-realtime-speech-recognition-user-guide"},
+    {"ref": "zh-model-studio-non-realtime-speech-recognition-user-guide"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "en-model-studio-asr-model"}
+  ],
+  "dialects": ["dashscope.file_transcription"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "lifecycle": "stable",
+  "modalities": {"input": ["audio"], "output": ["text"]},
+  "delivery": {
+    "async_task": {
+      "retention": [
+        {
+          "of": "task",
+          "duration": "PT24H",
+          "note": "transcription_url: valid for 24 hours; after it expires the task cannot be queried."
+        }
+      ]
+    },
+    "sources": [{"ref": "en-model-studio-fun-asr-recorded-speech-recognition-http-api"}]
+  },
+  "audio": {
+    "input_forms": ["url"],
+    "input_formats": [
+      {"value": "aac", "format": "aac"},
+      {"value": "amr", "format": "amr"},
+      {"value": "avi", "format": "avi"},
+      {"value": "flac", "format": "flac"},
+      {"value": "flv", "format": "flv"},
+      {"value": "m4a", "format": "m4a"},
+      {"value": "mkv", "format": "mkv"},
+      {"value": "mov", "format": "mov"},
+      {"value": "mp3", "format": "mp3"},
+      {"value": "mp4", "format": "mp4"},
+      {"value": "mpeg", "format": "mpeg"},
+      {"value": "ogg", "format": "ogg"},
+      {"value": "opus", "format": "opus"},
+      {"value": "wav", "format": "wav"},
+      {"value": "webm", "format": "webm"},
+      {"value": "wma", "format": "wma"},
+      {"value": "wmv", "format": "wmv"}
+    ],
+    "max_input_size": "2 GB",
+    "max_input_duration": "PT12H"
+  },
+  "transcription": {
+    "timestamps": ["word", "segment"],
+    "channels": {
+      "billed": "each",
+      "note": "channel_id: \"Each specified track is billed independently. For example, requesting [0, 1] for a single file incurs two separate charges.\""
+    },
+    "language_detection": true,
+    "languages_as_published": "Chinese (Mandarin, Cantonese, Wu, Hokkien, Hakka, Gan, Xiang, Jin; plus regional accents including Central Plains, Southwestern, Ji-Lu, Jianghuai, Lan-Yin, Jiao-Liao, Northeastern, Beijing, and Hong Kong/Taiwan—covering Henan, Shaanxi, Hubei, Sichuan, Chongqing, Yunnan, Guizhou, Guangdong, Guangxi, Hebei, Tianjin, Shandong, Anhui, Nanjing, Jiangsu, Hangzhou, Gansu, and Ningxia accents), English, Japanese, Korean, Vietnamese, Thai, Indonesian, Malay, Filipino, Hindi, Arabic, French, German, Spanish, Portuguese, Russian, Italian, Dutch, Swedish, Danish, Finnish, Norwegian, Greek, Polish, Czech, Hungarian, Romanian, Bulgarian, Croatian, Slovak",
+    "result_file": {"ttl": "PT24H"},
+    "sources": [{"ref": "en-model-studio-fun-asr-recorded-speech-recognition-http-api"}],
+    "max_languages": 1,
+    "diarization": {
+      "max_speakers": 100,
+      "note": "speaker_count is a reference value from 2 to 100 (inclusive); speaker diarization applies only to mono audio."
+    }
+  },
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "audio_in_duration", "per": "PT1S", "label": "Input unit price"}],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": [{"price": "0.000035", "applies_per": "channel", "note": "The speech recognition model service transcribes only the content in a track that is identified as speech, and meters and bills based on that duration. Non-speech content is not metered or billed."}]}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "audio_in_duration", "per": "PT1S", "label": "Input unit price"}],
+          "rows": [
+            {"region": "cn-beijing", "cells": [{"price": "0.000032", "applies_per": "channel", "note": "The speech recognition model service transcribes only the content in a track that is identified as speech, and meters and bills based on that duration. Non-speech content is not metered or billed."}]}
+          ]
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "audio_in_duration",
+          "quantity": "PT36000S",
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "ap-southeast-1"}],
+          "note": "Free quota for new users: 36,000 seconds (10 hours)."
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"},
+      "sources": [{"ref": "en-model-studio-fun-asr-recorded-speech-recognition-http-api"}]
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "audio_in_duration", "per": "PT1S", "label": "输入单价"}],
+          "rows": [
+            {"region": "cn-beijing", "cells": [{"price": "0.00022", "applies_per": "channel", "note": "The speech recognition model service transcribes only the content in a track that is identified as speech, and meters and bills based on that duration. Non-speech content is not metered or billed."}]}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "audio_in_duration", "per": "PT1S", "label": "输入单价"}],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": [{"price": "0.00026", "applies_per": "channel", "note": "The speech recognition model service transcribes only the content in a track that is identified as speech, and meters and bills based on that duration. Non-speech content is not metered or billed."}]}
+          ]
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "audio_in_duration",
+          "quantity": "PT36000S",
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users: 36,000 seconds (10 hours)."
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"},
+      "sources": [{"ref": "en-model-studio-fun-asr-recorded-speech-recognition-http-api"}]
+    }
+  ]
+}

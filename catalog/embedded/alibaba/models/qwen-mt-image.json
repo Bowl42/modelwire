@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen-mt-image",
+  "family": "qwen-mt-image",
+  "display_name": "qwen-mt-image",
+  "tasks": ["image_generation"],
+  "description": "Qwen-MT-Image specializes in image translation, converting images across 11 languages (Chinese, English, Japanese, etc.) to target languages. It accurately preserves layout and content, supporting custom features like terminology definitions, sensitive word filtering, and product detection for flexible, accurate image localization.",
+  "source": {"ref": "en-model-studio-qwen-mt-image"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen-mt-image"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "qwen-mt-image-api"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image2image"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}, {"site": "intl", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "modalities": {"input": ["image"], "output": ["image"]},
+  "request_fields": {"input.image_url": true, "input.source_lang": true, "input.target_lang": true},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "图片生成"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.003"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen-mt-image"},
+      "allowances": [
+        {
+          "quantity": 100,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users.",
+          "meter": "images_out"
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "Output unit price"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.000431"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../schema/sources.schema.json",
+  "sources": {
+    "inference-api": {
+      "url": "https://fal.ai/docs/api-reference/inference-api/index.md",
+      "verified_at": "2026-11-20T04:25:10Z"
+    },
+    "queue-submit": {
+      "url": "https://fal.ai/docs/api-reference/inference-api/queue/submit.md",
+      "verified_at": "2026-11-18T20:35:46Z"
+    },
+    "queue-status": {
+      "url": "https://fal.ai/docs/api-reference/inference-api/queue/status.md",
+      "verified_at": "2026-11-18T20:35:46Z"
+    },
+    "queue-result": {
+      "url": "https://fal.ai/docs/api-reference/inference-api/queue/result.md",
+      "verified_at": "2026-11-18T20:35:46Z"
+    },
+    "queue-cancel": {
+      "url": "https://fal.ai/docs/api-reference/inference-api/queue/cancel.md",
+      "verified_at": "2026-11-18T20:35:46Z"
+    },
+    "key-based": {
+      "url": "https://fal.ai/docs/documentation/model-apis/authentication/key-based.md",
+      "verified_at": "2026-11-18T20:35:46Z"
+    },
+    "models": {"url": "https://api.fal.ai/v1/models", "verified_at": "2026-11-20T04:25:10Z"},
+    "models-doc": {"url": "https://fal.ai/docs/platform-apis/v1/models.md", "verified_at": "2026-11-20T04:25:10Z"},
+    "pricing": {"url": "https://api.fal.ai/v1/models/pricing", "verified_at": "2026-11-18T20:35:46Z"},
+    "pricing-doc": {
+      "url": "https://fal.ai/docs/platform-apis/v1/models/pricing.md",
+      "verified_at": "2026-11-18T20:35:46Z"
+    }
+  }
+}

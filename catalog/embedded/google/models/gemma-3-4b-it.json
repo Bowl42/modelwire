@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemma-3-4b-it",
+  "family": "gemma-3",
+  "tasks": ["chat"],
+  "display_name": "Gemma 3 4B IT",
+  "description": "Gemma 3 models are multimodal, handling text and image input and generating text output, with open weights for both pre-trained variants and instruction-tuned variants.",
+  "source": {"ref": "gemma-3.md.txt"},
+  "sources": [{"ref": "gemma-3"}, {"ref": "releases"}, {"ref": "terms"}, {"ref": "gemini-api"}, {"ref": "pricing"}],
+  "knowledge_cutoff": "2024-08",
+  "open_weights": true,
+  "license": "Gemma Terms of Use",
+  "parameter_count": {"total": "4B"},
+  "text": {"context_window": 128000, "max_output_tokens": 128000, "shared_context_budget": true},
+  "modalities": {"input": ["text", "image"], "output": ["text"]},
+  "tools": {"function": true, "sources": [{"ref": "gemma-3"}]},
+  "conflicts": [
+    {
+      "about": "released_at",
+      "statements": [
+        {
+          "says": "Release notes, March 10, 2025: Release of Gemma 3 in 1B, 4B, 12B and 27B sizes.",
+          "source": {"ref": "releases"}
+        },
+        {"says": "The Gemma 3 launch post is dated Mar 12, 2025.", "source": {"ref": "gemma-3"}}
+      ],
+      "written": "Neither: released_at is not written."
+    }
+  ],
+  "sites": []
+}

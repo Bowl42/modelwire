@@ -1,0 +1,61 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "mistral", "id": "mistral-large-2407"},
+  "ids": [
+    {
+      "id": "mistral.mistral-large-2407-v1:0",
+      "inference_geo": "in_region",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.converse", "bedrock.mistral_chat_completion"],
+      "regions": ["us-west-2"]
+    }
+  ],
+  "source": {"ref": "model-parameters-mistral-large-2407.html"},
+  "sources": [{"ref": "batch-inference-supported.html"}, {"ref": "pricing"}],
+  "dialects": ["bedrock.converse", "bedrock.mistral_chat_completion"],
+  "regions": ["us-west-2"],
+  "inference_geos": {
+    "values": ["in_region"],
+    "source": {"ref": "batch-inference-supported.html"},
+    "note": "The batch page lists single-Region support in us-west-2 only; no page names a cross-Region inference profile."
+  },
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "model-invocation-job"}],
+      "note": "A batch inference job (CreateModelInvocationJob, POST /model-invocation-job) with input and output in Amazon S3. The batch page lists the model for batch in-Region in us-west-2.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    }
+  ],
+  "tools": {"function": true},
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The Mistral AI tables on the pricing page give one price per source Region. Regions the page gives no value for are not priced. The batch columns print N/A where the model has no batch price; those cells are unpriced.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"},
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+              "label": "Price per 1M input tokens (batch)"
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+              "label": "Price per 1M output tokens (batch)"
+            }
+          ],
+          "rows": [{"region": "us-west-2", "cells": ["2.00", "6.00", "1.50", "4.50"]}]
+        }
+      ]
+    }
+  ],
+  "note": "The model has no model card and is not on the models-at-a-glance page; the inference parameters page (Mistral AI Large (24.07): the Mistral AI chat completion API on InvokeModel and InvokeModelWithResponseStream, the Converse API, function calling with tools), the batch page and the pricing page state it. The Regions are those of the batch page and the pricing page (us-west-2); no page lists its Regional availability."
+}

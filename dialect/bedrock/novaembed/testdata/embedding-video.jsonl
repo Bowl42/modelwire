@@ -1,0 +1,3 @@
+{"embedding": [0.5, -0.25], "segmentMetadata": {"segmentIndex": 0, "segmentStartSeconds": 0, "segmentEndSeconds": 15}, "status": "SUCCESS"}
+{"embedding": [0.125, 0.75], "segmentMetadata": {"segmentIndex": 1, "segmentStartSeconds": 15, "segmentEndSeconds": 29.5}, "status": "SUCCESS"}
+{"segmentMetadata": {"segmentIndex": 2, "segmentStartSeconds": 30, "segmentEndSeconds": 45}, "status": "FAILURE", "failureReason": "RAI_VIOLATION_INPUT_IMAGE_DEFLECTION", "message": "input image violates RAI policy"}

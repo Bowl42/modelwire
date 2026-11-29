@@ -1,0 +1,33 @@
+{
+  "id": "chatcmpl-CbN4c2ZqXr8bH1",
+  "object": "chat.completion",
+  "created": 1763452800,
+  "model": "gpt-6-sol-2026-10-01",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "Paris is 18C and cloudy today, per the forecast. Let me also check the time.",
+        "refusal": null,
+        "annotations": [
+          {"type": "url_citation", "url_citation": {"end_index": 47, "start_index": 0, "title": "Paris forecast", "url": "https://example.com/paris"}}
+        ],
+        "tool_calls": [
+          {"id": "call_Zx81", "type": "function", "function": {"name": "get_time", "arguments": "{\"city\":\"Paris\"}"}}
+        ]
+      },
+      "logprobs": null,
+      "finish_reason": "tool_calls"
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 12000,
+    "completion_tokens": 640,
+    "total_tokens": 12640,
+    "prompt_tokens_details": {"cached_tokens": 4000, "cache_write_tokens": 7000, "audio_tokens": 0, "image_tokens": 765, "text_tokens": 11235},
+    "completion_tokens_details": {"reasoning_tokens": 512, "audio_tokens": 0, "accepted_prediction_tokens": 0, "rejected_prediction_tokens": 0}
+  },
+  "service_tier": "priority",
+  "system_fingerprint": "fp_44709d6fcb"
+}

@@ -1,0 +1,25 @@
+{
+  "modelId": "amazon.nova-2-multimodal-embeddings-v1:0",
+  "modelInput": {
+    "taskType": "SEGMENTED_EMBEDDING",
+    "segmentedEmbeddingParams": {
+      "embeddingPurpose": "GENERIC_INDEX",
+      "embeddingDimension": 3072,
+      "video": {
+        "format": "mp4",
+        "embeddingMode": "AUDIO_VIDEO_COMBINED",
+        "source": {
+          "s3Location": {"uri": "s3://amzn-s3-demo-bucket/path/to/video.mp4"}
+        },
+        "segmentationConfig": {
+          "durationSeconds": 15
+        }
+      }
+    }
+  },
+  "outputDataConfig": {
+    "s3OutputDataConfig": {
+      "s3Uri": "s3://amzn-s3-demo-bucket"
+    }
+  }
+}

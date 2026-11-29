@@ -1,0 +1,15 @@
+{
+  "contents": [
+    {
+      "type": "prompt",
+      "text": "Design a long visual image for a specialty coffee brand website, including the hero section, product showcase, roasting philosophy, store information, and footer; output one complete design image"
+    }
+  ],
+  "settings": {
+    "skill": "webpage",
+    "resolution": "2k"
+  },
+  "options": {
+    "external_task_id": ""
+  }
+}

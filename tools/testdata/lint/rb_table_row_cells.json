@@ -1,0 +1,29 @@
+{
+  "description": "A price table row with fewer cells than columns.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "chat-1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "prices": [
+        {
+          "currency": "USD",
+          "source": {"ref": "docs"},
+          "tables": [
+            {
+              "keys": ["mode"],
+              "columns": [{"meter": "text_in", "per": 1000000}, {"meter": "text_out", "per": 1000000}],
+              "rows": [{"mode": "standard", "cells": ["1"]}]
+            }
+          ]
+        }
+      ],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["chat-1.json: a price table row has 1 cells for 2 columns"]
+}

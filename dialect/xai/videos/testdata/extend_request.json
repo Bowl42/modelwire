@@ -1,0 +1,8 @@
+{
+  "prompt": "The camera slowly zooms out to reveal the city skyline",
+  "video": {
+    "url": "https://example.com/video.mp4"
+  },
+  "model": "grok-imagine-video",
+  "duration": 6
+}

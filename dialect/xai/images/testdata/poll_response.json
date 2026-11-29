@@ -1,0 +1,13 @@
+{
+  "request_id": "e5b1b4d4-7b6a-4a0e-9c0d-7f3c7d8a1b2c",
+  "status": "done",
+  "data": [
+    {
+      "url": "..."
+    }
+  ],
+  "usage": {
+    "total_tokens": 0,
+    "image_cost": 2000000
+  }
+}

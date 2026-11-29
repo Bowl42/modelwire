@@ -1,0 +1,69 @@
+{
+  "description": "A condition in one dialect's block on a value only another dialect's parameter takes.",
+  "files": {
+    "acme/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "acme",
+      "display_name": "Acme",
+      "url": "https://example.com/",
+      "families": [{"key": "f", "display_name": "F"}],
+      "sites": [
+        {
+          "key": "main",
+          "regions": ["us", "eu", "ap"],
+          "endpoints": [
+            {
+              "key": "api",
+              "base_url": "https://api.example.com/v1",
+              "dialects": ["openai.chat_completions", "openai.responses", "test.speech", "test.transcriptions", "test.embeddings"]
+            }
+          ],
+          "auth": [{"kind": "bearer"}],
+          "source": {"ref": "docs"}
+        }
+      ]
+    },
+    "acme/models/chat-2.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-2",
+      "family": "f",
+      "display_name": "chat-2",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions", "openai.responses"],
+      "apis": [
+        {
+          "dialect": "openai.chat_completions",
+          "parameters": [{"name": "mode", "values": ["VERBATIM", "SMART"]}],
+          "constraints": [
+            {
+              "target": "request_fields.temperature",
+              "effect": "unavailable",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "smart"}]
+            }
+          ]
+        },
+        {
+          "dialect": "openai.responses",
+          "parameters": [{"name": "mode", "values": ["verbatim", "smart"]}],
+          "constraints": [
+            {
+              "target": "request_fields.temperature",
+              "effect": "unavailable",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "smart"}]
+            }
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "target": "request_fields.top_p",
+          "effect": "unavailable",
+          "when": [{"attr": "parameters.mode", "op": "is", "string": "VERBATIM"}]
+        }
+      ],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["chat-2.json api openai.chat_completions: condition on unknown value smart of parameter mode"]
+}

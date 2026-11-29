@@ -1,0 +1,1 @@
+{"model":"MiniMax-H3-Max","content":[{"type":"text","text":"A small paper boat drifts across a calm pond."}],"resolution":"768P","duration":6,"ratio":"4:3","generate_audio":false,"extra":{"prompt_expansion_mode":"quality"},"callback_url":"https://example.com/callback","response_format":"flat"}

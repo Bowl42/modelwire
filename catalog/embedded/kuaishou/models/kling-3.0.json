@@ -1,0 +1,131 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "kling-3.0",
+  "family": "kling-3.0",
+  "display_name": "Kling 3.0",
+  "description": "Enhanced native audio, improved element consistency, and support for multi-shot storytelling.",
+  "tasks": ["video_generation"],
+  "source": {"ref": "capability-video"},
+  "sources": [
+    {"ref": "video-3-0-t2v"},
+    {"ref": "video-3-0-i2v"},
+    {"ref": "video-3-0-motion"},
+    {"ref": "updates"},
+    {"ref": "capability-video-cn"},
+    {"ref": "pricing-video"},
+    {"ref": "pricing-video-cn"}
+  ],
+  "versioning": "moving",
+  "released_at": "2026-02-25",
+  "dialects": ["kling.videos"],
+  "modalities": {"input": ["text", "image"], "output": ["video"]},
+  "video": {
+    "output_modes": [
+      {"input_type": "text", "resolution": "720p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
+      {"input_type": "text", "resolution": "1080p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
+      {"input_type": "text", "resolution": "4k", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
+      {"input_type": "image", "resolution": "720p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
+      {"input_type": "image", "resolution": "1080p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
+      {"input_type": "image", "resolution": "4k", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
+      {"input_type": "reference", "resolution": "720p", "follows_input": ["duration"]},
+      {"input_type": "reference", "resolution": "1080p", "follows_input": ["duration"]}
+    ],
+    "frame_images": ["first_frame", "last_frame"],
+    "generates_audio": true,
+    "input_image": {"max_size": "50 MB", "edge_px": {"min": "300"}, "aspect_ratio": {"min": "1:2.5", "max": "2.5:1"}},
+    "note": "Image-to-video takes a first frame, or a first and a last frame (not a last frame alone), and up to 3 elements. Motion control (motion-control/kling-3.0) takes an appearance image and a motion video (3 s and up: up to 30 s with character_orientation video, 10 s with image; up to 100 MB, 340 to 3850 px) and at most 1 element; the output may be shorter than the motion video. Multi-shot prompts take 1 to 6 shots of at least 1 s each.",
+    "sources": [{"ref": "video-3-0-i2v"}, {"ref": "video-3-0-motion"}]
+  },
+  "parameters": [
+    {
+      "name": "settings.resolution",
+      "key": "resolution",
+      "values": ["720p", "1080p", "4k"],
+      "default": "720p",
+      "priced": true,
+      "note": "motion-control: 720p or 1080p."
+    },
+    {
+      "name": "settings.aspect_ratio",
+      "key": "aspect_ratio",
+      "values": ["16:9", "9:16", "1:1"],
+      "default": "16:9",
+      "note": "text-to-video only."
+    },
+    {
+      "name": "settings.duration",
+      "key": "duration",
+      "values": ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"],
+      "default": "5",
+      "note": "Not taken by motion-control."
+    },
+    {
+      "name": "settings.audio",
+      "key": "audio",
+      "values": ["native", "off", "original"],
+      "default": "off",
+      "priced": true,
+      "note": "text-to-video and image-to-video: native or off (default off); motion-control: original or off (default original)."
+    },
+    {
+      "name": "settings.multi_shot",
+      "key": "multi_shot",
+      "values": ["true", "false"],
+      "default": "true",
+      "note": "text-to-video and image-to-video."
+    },
+    {
+      "name": "settings.character_orientation",
+      "key": "character_orientation",
+      "values": ["image", "video"],
+      "note": "motion-control only, required."
+    }
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["operation", "parameters.audio", "parameters.resolution"],
+          "columns": [{"meter": "video_out_seconds", "per": 1}],
+          "rows": [
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "off", "parameters.resolution": "720p", "cells": [{"price": "0.084", "note": "0.6 Units"}]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "off", "parameters.resolution": "1080p", "cells": [{"price": "0.112", "note": "0.8 Units"}]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "off", "parameters.resolution": "4k", "cells": [{"price": "0.42", "note": "3.0 Units"}]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "native", "parameters.resolution": "720p", "cells": [{"price": "0.126", "note": "0.9 Units"}]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "native", "parameters.resolution": "1080p", "cells": [{"price": "0.168", "note": "1.2 Units"}]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "native", "parameters.resolution": "4k", "cells": [{"price": "0.42", "note": "3.0 Units"}]},
+            {"operation": "motion-control", "parameters.audio": null, "parameters.resolution": "720p", "cells": [{"price": "0.126", "note": "0.9 Units"}]},
+            {"operation": "motion-control", "parameters.audio": null, "parameters.resolution": "1080p", "cells": [{"price": "0.168", "note": "1.2 Units"}]}
+          ]
+        }
+      ],
+      "source": {"ref": "pricing-video"},
+      "note": "No native audio, with native audio, and motion control. Cells are the balance price per second as printed; each cell note is the resource-pack units the same second draws, as printed beside it (\"1.0 Unit ($0.157) /s\")."
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["operation", "parameters.audio", "parameters.resolution"],
+          "columns": [{"meter": "video_out_seconds", "per": 1}],
+          "rows": [
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "off", "parameters.resolution": "720p", "cells": [{"price": "0.6", "note": "0.6积分"}]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "off", "parameters.resolution": "1080p", "cells": [{"price": "0.8", "note": "0.8积分"}]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "off", "parameters.resolution": "4k", "cells": [{"price": "3.0", "note": "3.0积分"}]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "native", "parameters.resolution": "720p", "cells": [{"price": "0.9", "note": "0.9积分"}]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "native", "parameters.resolution": "1080p", "cells": [{"price": "1.2", "note": "1.2积分"}]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "native", "parameters.resolution": "4k", "cells": [{"price": "3.0", "note": "3.0积分"}]},
+            {"operation": "motion-control", "parameters.audio": null, "parameters.resolution": "720p", "cells": [{"price": "0.9", "note": "0.9积分"}]},
+            {"operation": "motion-control", "parameters.audio": null, "parameters.resolution": "1080p", "cells": [{"price": "1.2", "note": "1.2积分"}]}
+          ]
+        }
+      ],
+      "source": {"ref": "pricing-video-cn"},
+      "note": "无声、有声与动作控制. Cells are the balance price per second as printed; each cell note is the resource-pack units (积分) the same second draws, as printed beside it (\"1.0积分（¥1.0）/秒\")."
+    }
+  ],
+  "note": "Asynchronous: POST {operation}/{model} under the base URL starts a task; GET /tasks?task_ids={id} polls it and POST /tasks lists tasks. Generated videos are kept for 30 days. options.callback_url, options.external_task_id and options.watermark_info (a second, watermarked output) are taken by every operation; custom watermarks are not supported."
+}

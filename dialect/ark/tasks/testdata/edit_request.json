@@ -1,0 +1,22 @@
+{
+  "model": "doubao-seedance-2-5-260628",
+  "content": [
+    {
+      "type": "text",
+      "text": "视频编辑：删除 @视频1中的所有人，除了主角。"
+    },
+    {
+      "type": "video_url",
+      "video_url": {
+        "url": "https://arkdocs.tos-cn-beijing.volces.com/videos/video-generation/seedance2.5_edit_input.mov"
+      },
+      "role": "reference_video"
+    }
+  ],
+  "generate_audio": true,
+  "ratio": "adaptive",
+  "duration": -1,
+  "omni_reference_task_type": "edit",
+  "output_format": "mov",
+  "watermark": true
+}

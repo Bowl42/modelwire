@@ -1,0 +1,348 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "anthropic", "id": "claude-fable-5"},
+  "ids": [
+    {
+      "id": "anthropic.claude-fable-5",
+      "inference_geo": "in_region",
+      "endpoints": ["mantle_anthropic"],
+      "regions": ["us-east-1"]
+    },
+    {
+      "id": "us.anthropic.claude-fable-5",
+      "inference_geo": "us",
+      "endpoints": ["runtime", "runtime_anthropic"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1"]
+    },
+    {
+      "id": "global.anthropic.claude-fable-5",
+      "inference_geo": "global",
+      "endpoints": ["runtime", "runtime_anthropic"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "af-south-1", "sa-east-1"]
+    }
+  ],
+  "source": {"ref": "model-card-anthropic-claude-fable-5.html"},
+  "sources": [
+    {"ref": "pricing"},
+    {"ref": "prompt-caching.html"},
+    {"ref": "claude-messages-adaptive-thinking.html"},
+    {"ref": "model-parameters-anthropic-claude-messages-request-response.html"},
+    {"ref": "claude-messages-compaction.html"},
+    {"ref": "structured-output.html"},
+    {"ref": "claude-messages-fallback-credit.html"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2026-06-09",
+  "dates": {"retires_not_before": "2027-06-09"},
+  "sites": [
+    {
+      "site": "bedrock",
+      "endpoints": ["runtime", "runtime_anthropic"],
+      "conversation": {"compaction": true, "sources": [{"ref": "claude-messages-compaction.html"}]},
+      "request_fields": {"compaction": true, "context_management.edits": true},
+      "apis": [
+        {
+          "dialect": "bedrock.converse",
+          "conversation": {"compaction": false, "sources": [{"ref": "claude-messages-compaction.html"}]},
+          "note": "Neither compaction mechanism is supported by the Converse API."
+        }
+      ],
+      "constraints": [
+        {
+          "target": "request_fields.compaction",
+          "effect": "needs_header",
+          "header": {"name": "anthropic-beta", "value": "compact-2026-09-04"},
+          "note": "The compaction parameter; the beta value goes on the compaction request and on every later request that carries the returned block.",
+          "sources": [{"ref": "claude-messages-compaction.html"}]
+        },
+        {
+          "target": "request_fields.context_management.edits",
+          "effect": "needs_header",
+          "value": "compact_20260112",
+          "header": {"name": "anthropic-beta", "value": "compact-2026-01-12"},
+          "note": "Threshold-triggered compaction.",
+          "sources": [{"ref": "claude-messages-compaction.html"}]
+        }
+      ],
+      "note": "The card states these for the bedrock-runtime endpoint only."
+    },
+    {
+      "site": "bedrock",
+      "endpoints": ["mantle_anthropic"],
+      "note": "The card's Programmatic Access table lists the model on bedrock-mantle (Model ID anthropic.claude-fable-5, https://bedrock-mantle.{region}.api.aws/anthropic/v1/messages) in the Regions of its id.",
+      "sources": [{"ref": "model-card-anthropic-claude-fable-5.html"}]
+    }
+  ],
+  "dialects": ["anthropic.messages", "bedrock.anthropic_messages", "bedrock.converse"],
+  "regions": ["af-south-1", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "ca-central-1", "ca-west-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "il-central-1", "me-central-1", "me-south-1", "mx-central-1", "sa-east-1", "us-east-1", "us-east-2", "us-west-1", "us-west-2"],
+  "inference_geos": {
+    "values": ["in_region", "us", "global"],
+    "source": {"ref": "model-card-anthropic-claude-fable-5.html"},
+    "note": "Chosen by the model id: the bare id runs in the Region the request is sent to, a geography-prefixed inference profile in that geography's Regions, global. in any supported commercial Region."
+  },
+  "modalities": {"input": ["image", "text"], "output": ["text"]},
+  "text": {"context_window": 1000000, "max_output_tokens": 128000, "reasoning": true},
+  "thinking": {
+    "control": "anthropic_thinking",
+    "modes": [{"name": "adaptive", "thinks": "dynamic", "default": true}],
+    "levels": [
+      {"name": "low"},
+      {"name": "medium"},
+      {
+        "name": "high",
+        "default": true,
+        "note": "The effort table marks high as the default on most models and medium as the default on Claude Opus 5.5 and Claude Haiku 5.5 only."
+      },
+      {"name": "xhigh"},
+      {"name": "max"}
+    ],
+    "display": [{"name": "summarized", "shows": "summary"}, {"name": "omitted", "shows": "nothing", "default": true}],
+    "can_turn_off": false,
+    "unsupported": [
+      {
+        "word": "enabled",
+        "of": "mode",
+        "response": "error",
+        "note": "The thinking configuration table: a 400 error (ValidationException)."
+      },
+      {
+        "word": "between_tools",
+        "of": "mode",
+        "response": "error",
+        "note": "The thinking configuration table: a 400 error (ValidationException)."
+      },
+      {
+        "word": "disabled",
+        "of": "mode",
+        "response": "error",
+        "note": "The thinking configuration table: a 400 error (ValidationException)."
+      }
+    ],
+    "source": {
+      "ref": "claude-messages-adaptive-thinking.html",
+      "note": "Modes and the 400 errors from the thinking configuration table; levels and defaults from the card's Reasoning line and the effort table; prefix and account binding and which blocks are read from the preserved thinking page."
+    },
+    "note": "The card says only that effort is configurable; the levels are the effort table's, which names this model for xhigh and max.",
+    "interleaved": true
+  },
+  "tools": {
+    "client": [
+      {"name": "computer", "types": ["computer_20251124", "computer_toolset_20260801"]},
+      {"name": "browser", "types": ["browser_toolset_20260801"]},
+      {"name": "shell", "types": ["bash_20250124"]},
+      {"name": "text_editor", "types": ["text_editor_20250728"]},
+      {"name": "memory", "types": ["memory_20250818"]}
+    ]
+  },
+  "request_fields": {"temperature": true, "top_p": true, "top_k": false},
+  "structured_output": {
+    "formats": ["json_schema"],
+    "schema_limits": {
+      "pattern_lookaround": false,
+      "recursion": false,
+      "additional_properties": "false_only",
+      "max_optional_parameters_per_schema": 12,
+      "max_union_type_parameters_per_schema": 16
+    },
+    "grammar_cache": "PT24H",
+    "sources": [{"ref": "structured-output.html"}],
+    "keywords": {
+      "type": true,
+      "enum": true,
+      "const": true,
+      "anyOf": true,
+      "allOf": true,
+      "$ref": true,
+      "$defs": true,
+      "definitions": true,
+      "format": true,
+      "pattern": true,
+      "minItems": true
+    }
+  },
+  "watermark": {
+    "marks": [
+      {"note": "The card lists Watermarking among the supported Bedrock features; it does not say what the mark is."}
+    ]
+  },
+  "fallback_credit": {
+    "issues": true,
+    "token_field": "fallback_credit_token",
+    "redeemable_on": ["anthropic.claude-opus-5", "anthropic.claude-opus-4-8"],
+    "valid_for": "PT5M",
+    "same_endpoint": true,
+    "note": "Not every refusal carries a token; the redeeming request must keep the refused request's body and beta flags, and is billed for the cached prefix at cache-read rates.",
+    "sources": [{"ref": "claude-messages-fallback-credit.html"}]
+  },
+  "cache": {
+    "available": true,
+    "modes": ["breakpoints"],
+    "min_tokens": 512,
+    "max_breakpoints": 4,
+    "breakpoint_fields": ["system", "messages", "tools"],
+    "lifetimes": [{"name": "5m", "ttl": "PT5M", "default": true}, {"name": "1h", "ttl": "PT1H"}]
+  },
+  "delivery": {"streaming": true},
+  "rejected_headers": [
+    {
+      "name": "anthropic-beta",
+      "value": "server-side-fallback-2026-07-01",
+      "note": "The page calls it a beta flag that is not supported on Amazon Bedrock and returns a 400 error; on InvokeModel and Converse beta flags go in the body's anthropic_beta list.",
+      "sources": [{"ref": "claude-messages-fallback-credit.html"}]
+    }
+  ],
+  "token_count_api": true,
+  "apis": [
+    {
+      "dialect": "bedrock.anthropic_messages",
+      "tools": {"function": true, "choice": true, "forced_choice": true, "token_efficient": true},
+      "image": {
+        "input_forms": ["base64"],
+        "input_formats": ["image/jpeg", "image/png", "image/webp", "image/gif"],
+        "max_input_size": "3.75 MB",
+        "input_edge_px": {"max": "8000"},
+        "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+      },
+      "constraints": [
+        {
+          "target": "thinking.display.full",
+          "effect": "needs_header",
+          "header": {"name": "anthropic-beta", "value": "dev-full-thinking-2025-05-14"},
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "thinking.display.full",
+          "effect": "restricted",
+          "note": "Contact your AWS account team to access this beta.",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "tools.token_efficient",
+          "effect": "needs_header",
+          "header": {"name": "anthropic-beta", "value": "token-efficient-tools-2025-02-19"},
+          "note": "Compatible with Claude 3.7 Sonnet and Claude 4+.",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        }
+      ],
+      "thinking": {
+        "display": [
+          {"name": "summarized", "shows": "summary"},
+          {"name": "omitted", "shows": "nothing", "default": true},
+          {
+            "name": "full",
+            "shows": "full",
+            "lifecycle": "beta",
+            "note": "Developer mode for raw thinking: turned on by the anthropic_beta value dev-full-thinking-2025-05-14, not by a display value."
+          }
+        ]
+      }
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "Global cross-Region inference, and geo and in-Region inference, as the pricing page's two tables for Anthropic models state them per source Region; Regions the page has no value for are unpriced. The pricing page lists no batch prices for this model (N/A).",
+      "tables": [
+        {
+          "keys": ["inference_geo", "region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000},
+            {"meter": "text_out", "per": 1000000},
+            {"meter": "cache_write_5m", "per": 1000000},
+            {"meter": "cache_write_1h", "per": 1000000},
+            {"meter": "cache_read", "per": 1000000}
+          ],
+          "rows": [
+            {"inference_geo": "global", "region": ["af-south-1", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "ca-central-1", "ca-west-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "il-central-1", "me-central-1", "me-south-1", "mx-central-1", "sa-east-1", "us-east-1", "us-east-2", "us-west-1", "us-west-2"], "cells": ["10.00", "50.00", "12.50", "20.00", "1.00"]},
+            {"inference_geo": {"op": "is_not", "string": "global"}, "region": ["ap-southeast-2", "ap-southeast-4", "ca-central-1", "ca-west-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "us-east-1", "us-east-2", "us-west-1", "us-west-2"], "cells": ["11.00", "55.00", "13.75", "22.00", "1.10"]}
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "Offered and billed through AWS Marketplace; charges appear under the model provider. The account's data retention mode must be set to aws_review (Data Retention API) to use the model. On InvokeModel the body is an Anthropic Messages body with anthropic_version bedrock-2023-05-31.",
+  "constraints": [
+    {
+      "target": "token_count_api",
+      "effect": "unavailable",
+      "when": [{"attr": "endpoint", "op": "in", "strings": ["runtime", "runtime_anthropic"]}],
+      "note": "Count tokens is supported on bedrock-mantle only."
+    },
+    {
+      "target": "request_fields.temperature",
+      "effect": "default_only",
+      "default": "1",
+      "note": "temperature must be 1.0 or unset."
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "range",
+      "min": "0.99",
+      "note": "top_p must be at least 0.99 and below 1.0, or unset.",
+      "max": "1",
+      "max_exclusive": true
+    },
+    {
+      "target": "tools.client.computer",
+      "effect": "needs_header",
+      "header": {"name": "anthropic-beta", "value": "computer-use-2025-11-24"},
+      "when": [{"attr": "tool_types", "op": "has", "string": "computer_20251124"}],
+      "note": "The card's computer use table names the beta header computer-use-2025-11-24 for tool type computer_20251124."
+    },
+    {
+      "target": "fallback_credit",
+      "effect": "needs_header",
+      "headers": [
+        {"name": "anthropic-beta", "value": "fallback-credit-2026-07-01"},
+        {"name": "anthropic-beta", "value": "fallback-credit-2026-06-01"}
+      ],
+      "note": "Both requests carry the same flag; under the earlier fallback-credit-2026-06-01 a redeemed retry does not report usage.fallback_credit.",
+      "sources": [{"ref": "claude-messages-fallback-credit.html"}]
+    },
+    {
+      "target": "structured_output.keywords.minItems",
+      "effect": "range",
+      "min": "0",
+      "max": "1",
+      "note": "Array minItems: only values 0 and 1.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.minimum",
+      "effect": "unavailable",
+      "note": "Not supported; a schema with unsupported features returns 400.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.maximum",
+      "effect": "unavailable",
+      "note": "Not supported; a schema with unsupported features returns 400.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.multipleOf",
+      "effect": "unavailable",
+      "note": "Not supported; a schema with unsupported features returns 400.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.minLength",
+      "effect": "unavailable",
+      "note": "Not supported; a schema with unsupported features returns 400.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.maxLength",
+      "effect": "unavailable",
+      "note": "Not supported; a schema with unsupported features returns 400.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.default",
+      "effect": "not_enforced",
+      "note": "Accepted but not enforced: constrained decoding does not insert the default value; the model uses it only as a hint. A property with a default stays optional unless listed in required.",
+      "sources": [{"ref": "structured-output.html"}]
+    }
+  ]
+}

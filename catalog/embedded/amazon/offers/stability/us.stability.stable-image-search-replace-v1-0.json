@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "stability", "id": "stable-image/edit/search-and-replace"},
+  "ids": [
+    {
+      "id": "us.stability.stable-image-search-replace-v1:0",
+      "inference_geo": "us",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.stability_images"],
+      "regions": ["us-east-1", "us-east-2", "us-west-2"]
+    }
+  ],
+  "source": {"ref": "model-card-stability-ai-stable-image-search-and-replace.html"},
+  "sources": [{"ref": "model-parameters-stability-diffusion.html"}],
+  "lifecycle": "stable",
+  "released_at": "2024-10",
+  "dates": {"retires_not_before": "2025-10"},
+  "dialects": ["bedrock.stability_images"],
+  "regions": ["us-east-1", "us-east-2", "us-west-2"],
+  "inference_geos": {
+    "values": ["us"],
+    "source": {"ref": "model-card-stability-ai-stable-image-search-and-replace.html"},
+    "note": "Chosen by the model id: us. profiles route within that geography."
+  },
+  "modalities": {"input": ["text", "image"], "output": ["image"]},
+  "delivery": {"streaming": false},
+  "token_count_api": false,
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The Stability AI Image Services table on the pricing page (\"Region: Oregon, N. Virginia, Ohio\"), per generation. Other Regions are not priced.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "Price per generation for each model"}],
+          "rows": [{"region": ["us-east-1", "us-east-2", "us-west-2"], "cells": ["0.07"]}]
+        }
+      ]
+    }
+  ]
+}

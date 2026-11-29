@@ -1,0 +1,28 @@
+{
+  "input_type": "video",
+  "model_name": "marengo3.5",
+  "embedding_uncertainty": true,
+  "video": {
+    "media_source": {
+      "asset_id": "68f4ddaf8aaa60d33df0e801"
+    },
+    "embedding_option": [
+      "visual",
+      "audio"
+    ],
+    "embedding_scope": [
+      "clip"
+    ],
+    "embedding_type": [
+      "separate_embedding",
+      "fused_embedding"
+    ],
+    "time_based_metadata": [
+      {
+        "start": 42.3,
+        "end": 42.3,
+        "text": "Shot made. LeBron James dunk. Assist: D'Angelo Russell. +2 LAL. 88-84."
+      }
+    ]
+  }
+}

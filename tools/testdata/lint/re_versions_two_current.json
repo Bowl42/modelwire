@@ -1,0 +1,18 @@
+{
+  "description": "Two current versions.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "versioning": "moving",
+      "versions": [{"label": "V1", "current": true}, {"label": "V2", "current": true}]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: more than one current version"]
+}

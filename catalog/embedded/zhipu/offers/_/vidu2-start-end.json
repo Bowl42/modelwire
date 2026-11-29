@@ -1,0 +1,60 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "ids": [{"id": "vidu2-start-end"}],
+  "display_name": "Vidu 2 首尾帧",
+  "source": {"ref": "video-generation-vidu2"},
+  "sources": [
+    {"ref": "video-vidu2"},
+    {"ref": "e8-a7-86-e9-a2-91-e7-94-9f-e6-88-90-e5-bc-82-e6-ad-a5"},
+    {"ref": "start-pricing"}
+  ],
+  "dialects": ["zhipu.videos"],
+  "sites": [{"site": "cn"}, {"site": "intl"}],
+  "modalities": {"input": ["text", "image"], "output": ["video"]},
+  "video": {
+    "output_modes": [
+      {"input_type": "image", "size": "1280x720", "seconds": [4]},
+      {"input_type": "image", "size": "480x360", "seconds": [4]}
+    ],
+    "frame_images": ["first_frame", "last_frame"],
+    "generates_audio": true,
+    "max_prompt_characters": 512,
+    "input_image": {
+      "formats": ["image/png", "image/jpeg", "image/webp"],
+      "max_size": "50 MB",
+      "aspect_ratio": {"min": "1:4", "max": "4:1"},
+      "note": "png, jpeg, jpg, webp; base64 decoded size under 50 MB.",
+      "frame_ratio": {"min": "0.8", "max": "1.25"}
+    }
+  },
+  "parameters": [{"name": "movement_amplitude", "values": ["auto", "small", "medium", "large"], "default": "auto"}],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "rules": [{"meter": "videos_out", "price": "1.25", "per": 1}]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "source": {"ref": "video-vidu2"},
+      "rules": [{"meter": "videos_out", "price": "0.2", "per": 1}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "video.output_modes",
+      "detail": "Duration",
+      "statements": [
+        {
+          "says": "vidu2-start-end: 时长 4s; the API's duration for vidu2-start-end takes only 4.",
+          "source": {"ref": "video-generation-vidu2"}
+        },
+        {"says": "vidu2-start-end: Duration 5S.", "source": {"ref": "video-vidu2"}}
+      ],
+      "written": "4 seconds, the API reference."
+    }
+  ],
+  "delivery": {"result_url_ttl": "P1D", "sources": [{"ref": "video-generation-vidu2"}]}
+}

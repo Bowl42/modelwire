@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "twelvelabs",
+  "display_name": "TwelveLabs",
+  "url": "https://www.twelvelabs.io",
+  "families": [{"key": "pegasus", "display_name": "Pegasus"}, {"key": "marengo", "display_name": "Marengo"}],
+  "sites": [
+    {
+      "key": "api",
+      "display_name": "TwelveLabs API",
+      "docs": "https://docs.twelvelabs.io/v1.3/api-reference/introduction",
+      "endpoints": [
+        {
+          "key": "api",
+          "base_url": "https://api.twelvelabs.io/v1.3",
+          "dialects": ["twelvelabs.embed"],
+          "note": "The base URL https://api.twelvelabs.io with the version v1.3 (\"{Method} {BaseURL}/{version}/{resource}\"). Embed API v2: POST /v1.3/embed-v2 (synchronous) and POST /v1.3/embed-v2/tasks (asynchronous task, polled with GET /v1.3/embed-v2/tasks/{task_id}). Each response carries X-Api-Version.",
+          "sources": [
+            {"ref": "api-introduction"},
+            {"ref": "api-create-embeddings-v2"},
+            {"ref": "api-create-async-embedding-task"}
+          ]
+        }
+      ],
+      "auth": [
+        {
+          "kind": "header",
+          "name": "x-api-key",
+          "note": "An API key from the API Keys page of the Playground; the default expiration period is 12 months."
+        }
+      ],
+      "plans": [
+        {
+          "key": "free",
+          "prices": [{"price": "0", "currency": "USD", "period": "P1M"}],
+          "note": "Managed Intelligence 3 GB cumulative storage; Workload \"Basic\", renews monthly; rate limit Basic; usage capped at plan limits (no overage).",
+          "source": {"ref": "pricing"}
+        },
+        {
+          "key": "plus",
+          "prices": [{"price": "29", "currency": "USD", "period": "P1M"}],
+          "note": "Managed Intelligence 50 GB cumulative storage; Workload \"Medium\", renews monthly; rate limit High; usage capped at plan limits (no overage).",
+          "source": {"ref": "pricing"}
+        },
+        {
+          "key": "pro",
+          "prices": [{"price": "99", "currency": "USD", "period": "P1M"}],
+          "note": "Managed Intelligence 200 GB cumulative storage; Workload \"High\", renews monthly; rate limit High; optional overage (off by default, billed at the end of the billing cycle at the List pricing rates).",
+          "source": {"ref": "pricing"}
+        },
+        {
+          "key": "enterprise",
+          "note": "Price \"Custom\"; Managed Intelligence and Workload custom; overage per contract (on by default); SSO/SAML included.",
+          "source": {"ref": "pricing"}
+        }
+      ],
+      "note": "The pricing page offers Monthly and Annual billing, the Annual toggle marked \"(-17%)\"; it prints no annual price. The Workload allowances are printed only as Basic, Medium and High. Customers begin moving to the new pricing automatically on January 4, 2027; until a plan moves, legacy billing (Free, Developer and Enterprise plans) applies.",
+      "source": {"ref": "api-introduction"},
+      "sources": [
+        {"ref": "api-authentication"},
+        {"ref": "pricing"},
+        {"ref": "plans-allowances-and-overage"},
+        {"ref": "migrate-to-new-billing"}
+      ]
+    }
+  ]
+}

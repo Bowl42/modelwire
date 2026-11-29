@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "mistral",
+  "display_name": "Mistral AI",
+  "url": "https://mistral.ai/",
+  "families": [
+    {"key": "mistral-7b", "display_name": "Mistral 7B"},
+    {"key": "mixtral", "display_name": "Mixtral"},
+    {"key": "mistral-small", "display_name": "Mistral Small"},
+    {"key": "mistral-large", "display_name": "Mistral Large"},
+    {"key": "pixtral", "display_name": "Pixtral"},
+    {"key": "ministral-3", "display_name": "Ministral 3"},
+    {"key": "magistral", "display_name": "Magistral"},
+    {"key": "devstral", "display_name": "Devstral"},
+    {"key": "voxtral", "display_name": "Voxtral"}
+  ]
+}

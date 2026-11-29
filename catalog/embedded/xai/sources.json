@@ -1,0 +1,241 @@
+{
+  "$schema": "../../../schema/sources.schema.json",
+  "sources": {
+    "advanced-api-usage-regions": {
+      "url": "https://docs.x.ai/developers/advanced-api-usage/regions",
+      "verified_at": "2026-11-18T14:00:00Z"
+    },
+    "auth": {
+      "url": "https://docs.x.ai/developers/rest-api-reference/management/auth",
+      "verified_at": "2026-11-18T14:11:39Z"
+    },
+    "batch-api": {
+      "url": "https://docs.x.ai/developers/advanced-api-usage/batch-api",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "batches": {
+      "url": "https://docs.x.ai/developers/rest-api-reference/inference/batches",
+      "verified_at": "2026-11-18T11:01:17Z"
+    },
+    "code-execution": {
+      "url": "https://docs.x.ai/developers/tools/code-execution",
+      "verified_at": "2026-11-18T10:13:49Z"
+    },
+    "collections-search": {
+      "url": "https://docs.x.ai/developers/tools/collections-search",
+      "verified_at": "2026-11-18T10:13:49Z"
+    },
+    "comparison": {
+      "url": "https://docs.x.ai/developers/model-capabilities/text/comparison",
+      "verified_at": "2026-11-18T14:11:39Z"
+    },
+    "context-compaction": {
+      "url": "https://docs.x.ai/developers/advanced-api-usage/context-compaction",
+      "verified_at": "2026-11-18T10:13:49Z"
+    },
+    "custom-moderation-controls": {
+      "url": "https://docs.x.ai/developers/advanced-api-usage/custom-moderation-controls",
+      "verified_at": "2026-11-18T11:01:17Z"
+    },
+    "deferred-chat-completions": {
+      "url": "https://docs.x.ai/developers/advanced-api-usage/deferred-chat-completions",
+      "verified_at": "2026-11-18T10:13:49Z"
+    },
+    "developers-regions": {"url": "https://docs.x.ai/developers/regions", "verified_at": "2026-11-18T14:11:39Z"},
+    "ephemeral-tokens": {
+      "url": "https://docs.x.ai/developers/model-capabilities/audio/ephemeral-tokens",
+      "verified_at": "2026-11-18T14:11:39Z"
+    },
+    "extension": {
+      "url": "https://docs.x.ai/developers/model-capabilities/video/extension",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "files": {"url": "https://docs.x.ai/developers/files", "verified_at": "2026-11-18T10:13:49Z"},
+    "function-calling": {
+      "url": "https://docs.x.ai/developers/tools/function-calling",
+      "verified_at": "2026-11-18T10:13:49Z"
+    },
+    "generate-text": {
+      "url": "https://docs.x.ai/developers/model-capabilities/text/generate-text",
+      "verified_at": "2026-11-18T11:01:17Z"
+    },
+    "grok-4-7": {"url": "https://docs.x.ai/developers/grok-4-7", "verified_at": "2026-11-18T10:13:49Z"},
+    "grok-4.20-0309-non-reasoning": {
+      "url": "https://docs.x.ai/developers/models/grok-4.20-0309-non-reasoning",
+      "verified_at": "2026-11-18T11:01:17Z"
+    },
+    "grok-4.20-0309-non-reasoning.md": {
+      "url": "https://docs.x.ai/developers/models/grok-4.20-0309-non-reasoning.md",
+      "verified_at": "2026-11-18T10:13:49Z"
+    },
+    "grok-4.20-0309-reasoning": {
+      "url": "https://docs.x.ai/developers/models/grok-4.20-0309-reasoning",
+      "verified_at": "2026-11-18T11:01:17Z"
+    },
+    "grok-4.20-multi-agent-0309": {
+      "url": "https://docs.x.ai/developers/models/grok-4.20-multi-agent-0309",
+      "verified_at": "2026-11-18T11:01:17Z"
+    },
+    "grok-4.3": {"url": "https://docs.x.ai/developers/models/grok-4.3", "verified_at": "2026-11-18T11:01:17Z"},
+    "grok-4.5": {"url": "https://docs.x.ai/developers/models/grok-4.5", "verified_at": "2026-11-18T11:01:17Z"},
+    "grok-4.6": {"url": "https://docs.x.ai/developers/models/grok-4.6", "verified_at": "2026-11-18T11:01:17Z"},
+    "grok-4.7": {"url": "https://docs.x.ai/developers/models/grok-4.7", "verified_at": "2026-11-18T11:01:17Z"},
+    "grok-build-0.1": {
+      "url": "https://docs.x.ai/developers/models/grok-build-0.1",
+      "verified_at": "2026-11-18T11:01:17Z"
+    },
+    "grok-imagine-image": {
+      "url": "https://docs.x.ai/developers/models/grok-imagine-image",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "grok-imagine-image-2.0": {
+      "url": "https://docs.x.ai/developers/models/grok-imagine-image-2.0",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "grok-imagine-video": {
+      "url": "https://docs.x.ai/developers/models/grok-imagine-video",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "grok-imagine-video-1.5": {
+      "url": "https://docs.x.ai/developers/models/grok-imagine-video-1.5",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "grok-imagine-video-1.5-lite": {
+      "url": "https://docs.x.ai/developers/models/grok-imagine-video-1.5-lite",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "image-generation": {
+      "url": "https://docs.x.ai/developers/tools/image-generation",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "image-to-video": {
+      "url": "https://docs.x.ai/developers/model-capabilities/video/image-to-video",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "images": {
+      "url": "https://docs.x.ai/developers/rest-api-reference/inference/images",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "images-editing": {
+      "url": "https://docs.x.ai/developers/model-capabilities/images/editing",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "images-generation": {
+      "url": "https://docs.x.ai/developers/model-capabilities/images/generation",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "imagine": {"url": "https://docs.x.ai/developers/model-capabilities/imagine", "verified_at": "2026-11-18T11:23:07Z"},
+    "imagine-image-quality-nov-2": {
+      "url": "https://docs.x.ai/developers/migration/imagine-image-quality-nov-2",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "inference": {
+      "url": "https://docs.x.ai/developers/rest-api-reference/inference",
+      "verified_at": "2026-11-18T14:11:39Z"
+    },
+    "inference-chat-completions": {
+      "url": "https://docs.x.ai/developers/rest-api-reference/inference/chat-completions",
+      "verified_at": "2026-11-18T11:01:17Z"
+    },
+    "inputs": {
+      "url": "https://docs.x.ai/developers/model-capabilities/imagine/files/inputs",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "legacy": {
+      "url": "https://docs.x.ai/developers/rest-api-reference/inference/legacy",
+      "verified_at": "2026-11-18T14:11:39Z"
+    },
+    "legacy-chat-completions": {
+      "url": "https://docs.x.ai/developers/model-capabilities/legacy/chat-completions",
+      "verified_at": "2026-11-18T14:11:39Z"
+    },
+    "maximizing-cache-hits": {
+      "url": "https://docs.x.ai/developers/advanced-api-usage/prompt-caching/maximizing-cache-hits",
+      "verified_at": "2026-11-18T10:13:49Z"
+    },
+    "may-15-retirement": {
+      "url": "https://docs.x.ai/developers/migration/may-15-retirement",
+      "verified_at": "2026-11-18T10:13:49Z"
+    },
+    "models": {"url": "https://docs.x.ai/developers/models", "verified_at": "2026-11-18T10:13:49Z"},
+    "multi-agent": {
+      "url": "https://docs.x.ai/developers/model-capabilities/text/multi-agent",
+      "verified_at": "2026-11-18T11:01:17Z"
+    },
+    "multi-image-editing": {
+      "url": "https://docs.x.ai/developers/model-capabilities/images/multi-image-editing",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "openapi.json": {"url": "https://docs.x.ai/openapi.json", "verified_at": "2026-11-18T11:23:07Z"},
+    "pricing": {"url": "https://docs.x.ai/developers/pricing", "verified_at": "2026-11-18T11:23:07Z"},
+    "priority-processing": {
+      "url": "https://docs.x.ai/developers/advanced-api-usage/priority-processing",
+      "verified_at": "2026-11-18T11:01:17Z"
+    },
+    "prompt-caching": {
+      "url": "https://docs.x.ai/developers/advanced-api-usage/prompt-caching",
+      "verified_at": "2026-11-18T10:13:49Z"
+    },
+    "prompt-caching-best-practices": {
+      "url": "https://docs.x.ai/developers/advanced-api-usage/prompt-caching/best-practices",
+      "verified_at": "2026-11-18T10:13:49Z"
+    },
+    "reasoning": {
+      "url": "https://docs.x.ai/developers/model-capabilities/text/reasoning",
+      "verified_at": "2026-11-18T11:01:17Z"
+    },
+    "reference-to-video": {
+      "url": "https://docs.x.ai/developers/model-capabilities/video/reference-to-video",
+      "verified_at": "2026-11-18T16:27:45Z"
+    },
+    "release-notes": {"url": "https://docs.x.ai/developers/release-notes", "verified_at": "2026-11-18T11:23:07Z"},
+    "remote-mcp": {"url": "https://docs.x.ai/developers/tools/remote-mcp", "verified_at": "2026-11-18T10:13:49Z"},
+    "responses": {
+      "url": "https://docs.x.ai/developers/rest-api-reference/inference/responses",
+      "verified_at": "2026-11-18T11:01:17Z"
+    },
+    "streaming": {
+      "url": "https://docs.x.ai/developers/model-capabilities/text/streaming",
+      "verified_at": "2026-11-18T10:13:49Z"
+    },
+    "structured-outputs": {
+      "url": "https://docs.x.ai/developers/model-capabilities/text/structured-outputs",
+      "verified_at": "2026-11-18T14:49:37Z"
+    },
+    "text-best-practices": {
+      "url": "https://docs.x.ai/developers/model-capabilities/text/best-practices",
+      "verified_at": "2026-11-18T10:13:49Z"
+    },
+    "tools-overview": {"url": "https://docs.x.ai/developers/tools/overview", "verified_at": "2026-11-18T10:13:49Z"},
+    "understanding": {
+      "url": "https://docs.x.ai/developers/model-capabilities/images/understanding",
+      "verified_at": "2026-11-18T10:13:49Z"
+    },
+    "usage-and-pricing": {
+      "url": "https://docs.x.ai/developers/advanced-api-usage/prompt-caching/usage-and-pricing",
+      "verified_at": "2026-11-18T10:13:49Z"
+    },
+    "video-editing": {
+      "url": "https://docs.x.ai/developers/model-capabilities/video/editing",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "video-generation": {
+      "url": "https://docs.x.ai/developers/model-capabilities/video/generation",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "video-overview": {
+      "url": "https://docs.x.ai/developers/model-capabilities/video/overview",
+      "verified_at": "2026-11-18T16:27:45Z"
+    },
+    "videos": {
+      "url": "https://docs.x.ai/developers/rest-api-reference/inference/videos",
+      "verified_at": "2026-11-18T11:23:07Z"
+    },
+    "web-search": {"url": "https://docs.x.ai/developers/tools/web-search", "verified_at": "2026-11-18T10:13:49Z"},
+    "websocket-mode": {
+      "url": "https://docs.x.ai/developers/advanced-api-usage/websocket-mode",
+      "verified_at": "2026-11-18T10:13:49Z"
+    },
+    "x-search": {"url": "https://docs.x.ai/developers/tools/x-search", "verified_at": "2026-11-18T10:13:49Z"}
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "description": "A tool type listed on the side the registry does not run it on.",
+  "files": {
+    "acme/models/chat-2.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-2",
+      "family": "f",
+      "display_name": "chat-2",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "tools": {"client": [{"name": "web_search", "types": ["web_search"]}]}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-2.json: tool type web_search runs on the server in registry tool_types for openai.chat_completions, not the client"]
+}

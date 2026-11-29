@@ -1,0 +1,17 @@
+{
+  "description": "A price rule with neither price nor of nor unpriced (oneOf).",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "prices": [{"currency": "USD", "rules": [{"meter": "text_in", "per": 1000000}], "source": {"ref": "docs"}}],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["model: /prices/*/rules/* must match exactly one schema in oneOf"]
+}

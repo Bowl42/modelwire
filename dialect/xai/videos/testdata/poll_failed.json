@@ -1,0 +1,7 @@
+{
+  "status": "failed",
+  "error": {
+    "code": "invalid_argument",
+    "message": "Prompt cannot be empty. Please provide a prompt."
+  }
+}

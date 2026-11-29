@@ -1,0 +1,697 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3.7-plus",
+  "family": "qwen3.7",
+  "display_name": "qwen3.7-plus",
+  "tasks": ["chat"],
+  "description": "Among the Qwen3.7 series, the cost-effective Plus model builds on its robust text capabilities while delivering a comprehensive upgrade to its vision‑language abilities, all while preserving its full‑stack agent‑level intelligence for coding, tool use, and productivity workflows. Its key distinguishing feature is multi‑modal interactive hybrid agent capabilities, enabling it to perceive real‑world scenes, read screens and interact with GUIs, generate code based on visual references, and perform end‑to‑end navigation within mobile apps.This model version is functionally equivalent to the snapshot model qwen3.7-plus-2026-05-26.",
+  "source": {"ref": "en-model-studio-qwen3-7-plus"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-7-plus"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages", "dashscope.multimodal_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "cn", "regions": ["us-east-1"], "scopes": ["global"]},
+    {
+      "site": "cn",
+      "regions": ["us-east-1"],
+      "scopes": ["us"],
+      "constraints": [
+        {"target": "structured_output", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    },
+    {"site": "cn", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["ap-northeast-1"], "scopes": ["japan"]},
+    {"site": "cn", "regions": ["cn-hongkong"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["global"]},
+    {
+      "site": "intl",
+      "regions": ["us-east-1"],
+      "scopes": ["us"],
+      "constraints": [
+        {"target": "structured_output", "effect": "unavailable"},
+        {"target": "tools.server", "effect": "unavailable"}
+      ]
+    },
+    {"site": "intl", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["ap-northeast-1"], "scopes": ["japan"]},
+    {"site": "intl", "regions": ["cn-hongkong"], "scopes": ["global"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1", "ap-northeast-1", "cn-hongkong"],
+  "scopes": ["global", "international", "japan", "us"],
+  "modalities": {"input": ["image", "text", "video"], "output": ["text"]},
+  "tools": {"function": true, "server": [{"name": "web_search", "types": ["web_search"]}]},
+  "structured_output": {"available": true},
+  "conversation": {"assistant_prefill": true},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1024,
+    "max_breakpoints": 4,
+    "lookback_blocks": 20,
+    "breakpoint_fields": ["cache_control"],
+    "sources": [{"ref": "context-cache"}],
+    "lifetimes": [{"name": "ephemeral", "ttl": "PT5M", "default": true, "expiry": "sliding"}]
+  },
+  "text": {
+    "context_window": 1000000,
+    "max_input_tokens": 991808,
+    "max_output_tokens": 131072,
+    "max_reasoning_tokens": 262144,
+    "reasoning": true,
+    "when": [
+      {
+        "when": [{"attr": "mode", "op": "in", "strings": ["batch_file", "batch_chat"]}],
+        "as_published": {"context_window": "256K"},
+        "note": "In batch, at most 256K context tokens per request."
+      }
+    ]
+  },
+  "text_modes": [
+    {
+      "mode": "thinking",
+      "limits": {"max_input_tokens": 983616, "max_output_tokens": 131072},
+      "note": "Limits in thinking mode."
+    }
+  ],
+  "thinking": {
+    "control": "dashscope_thinking",
+    "source": {"ref": "deep-thinking"},
+    "modes": [{"name": "thinking", "thinks": "yes", "default": true}, {"name": "non_thinking", "thinks": "no"}],
+    "can_turn_off": true
+  },
+  "modes": [
+    {
+      "name": "batch_file",
+      "select": [{"endpoint": "/compatible-mode/v1/batches"}],
+      "window": {"field": "completion_window", "min": "PT24H", "max": "PT336H"},
+      "limits": {"max_requests": 50000, "max_file_size": "500 MB", "max_line_size": "6 MB", "single_model": true},
+      "note": "OpenAI-compatible Batch (file input): JSONL files; the batch and context-cache discounts never apply together.",
+      "sources": [{"ref": "batch-interfaces-compatible-with-openai"}]
+    },
+    {
+      "name": "batch_chat",
+      "select": [{"endpoint": "batch_chat"}],
+      "note": "Batch Chat (China (Beijing)): synchronous; the server holds the connection up to 3600 s.",
+      "sources": [{"ref": "openai-compatible-batch-chat"}]
+    }
+  ],
+  "constraints": [
+    {
+      "target": "modes.batch_file",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "not_in", "strings": ["ap-southeast-1", "cn-beijing"]}]
+    },
+    {
+      "target": "modes.batch_chat",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "cn-beijing"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["2", "8", "0.4", "1", "4", "2.5", "0.2", "2", "8"]}],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "256000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["6", "24", "1.2", "3", "12", "7.5", "0.6", "6", "24"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["2.998", "11.991", "0.6", "3.747", "0.3"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["2", "8", "0.4", "2.5", "0.2"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["2", "8", "0.4", "2.5", "0.2"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["2.998", "11.991", "0.6", "3.747", "0.3"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["2", "8", "0.4", "2.5", "0.2"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "256000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["8.993", "35.972", "1.799", "11.241", "0.899"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["6", "24", "1.2", "7.5", "0.6"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["6", "24", "1.2", "7.5", "0.6"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["8.993", "35.972", "1.799", "11.241", "0.899"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["6", "24", "1.2", "7.5", "0.6"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen3-7-plus"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out", "cache_read", "cache_write_5m"]
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}],
+          "note": "Batch Chat: limited-time 50% off the real-time price on the official website."
+        },
+        {
+          "factor": "0.8",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.8",
+          "when": [
+            {"attr": "region", "op": "is", "string": "us-east-1"},
+            {"attr": "scope", "op": "is", "string": "global"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.8",
+          "when": [{"attr": "region", "op": "is", "string": "us-east-1"}, {"attr": "scope", "op": "is", "string": "us"}],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.8",
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.8",
+          "when": [
+            {"attr": "region", "op": "is", "string": "eu-central-1"},
+            {"attr": "scope", "op": "is", "string": "global"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.8",
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-northeast-1"},
+            {"attr": "scope", "op": "is", "string": "japan"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.8",
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-northeast-1"},
+            {"attr": "scope", "op": "is", "string": "global"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.8",
+          "when": [
+            {"attr": "region", "op": "is", "string": "cn-hongkong"},
+            {"attr": "scope", "op": "is", "string": "global"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch File)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch File)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["0.276", "1.101", "0.056", "0.143", "0.574", "0.344", "0.028", "0.287", "1.147"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "256000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch File)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch File)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["0.826", "3.301", "0.166", "0.43", "1.72", "1.032", "0.083", "0.86", "3.44"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.4", "1.6", "0.08", "0.5", "0.04"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.276", "1.101", "0.056", "0.344", "0.028"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.276", "1.101", "0.056", "0.344", "0.028"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["0.4", "1.6", "0.08", "0.5", "0.04"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["0.276", "1.101", "0.056", "0.344", "0.028"]},
+            {"region": "cn-hongkong", "scope": "global", "cells": ["0.276", "1.101", "0.056", "0.344", "0.028"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "256000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["1.2", "4.8", "0.24", "1.5", "0.12"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.826", "3.301", "0.166", "1.032", "0.083"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.826", "3.301", "0.166", "1.032", "0.083"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["1.2", "4.8", "0.24", "1.5", "0.12"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["0.826", "3.301", "0.166", "1.032", "0.083"]},
+            {"region": "cn-hongkong", "scope": "global", "cells": ["0.826", "3.301", "0.166", "1.032", "0.083"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "256000"},
+            {"attr": "input_tokens", "op": "<=", "number": "1000000"}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen3-7-plus"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out", "cache_read", "cache_write_5m"]
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}],
+          "note": "Batch Chat: limited-time 50% off the real-time price on the official website."
+        },
+        {
+          "factor": "0.8",
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.8",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.4",
+          "when": [
+            {"attr": "region", "op": "is", "string": "cn-hongkong"},
+            {"attr": "scope", "op": "is", "string": "global"},
+            {"attr": "time", "op": "within", "window": "offpeak"}
+          ],
+          "note": "Limited-time off-peak discount (22:00-08:00 UTC+8, by billing time)."
+        },
+        {
+          "factor": "0.8",
+          "when": [
+            {"attr": "region", "op": "is", "string": "cn-hongkong"},
+            {"attr": "scope", "op": "is", "string": "global"},
+            {"attr": "time", "op": "within", "window": "peak"}
+          ],
+          "note": "Limited-time peak-hour discount."
+        },
+        {
+          "factor": "0.4",
+          "when": [
+            {"attr": "region", "op": "is", "string": "eu-central-1"},
+            {"attr": "scope", "op": "is", "string": "global"},
+            {"attr": "time", "op": "within", "window": "offpeak"}
+          ],
+          "note": "Limited-time off-peak discount (22:00-08:00 UTC+8, by billing time)."
+        },
+        {
+          "factor": "0.8",
+          "when": [
+            {"attr": "region", "op": "is", "string": "eu-central-1"},
+            {"attr": "scope", "op": "is", "string": "global"},
+            {"attr": "time", "op": "within", "window": "peak"}
+          ],
+          "note": "Limited-time peak-hour discount."
+        },
+        {
+          "factor": "0.4",
+          "when": [
+            {"attr": "region", "op": "is", "string": "us-east-1"},
+            {"attr": "scope", "op": "is", "string": "global"},
+            {"attr": "time", "op": "within", "window": "offpeak"}
+          ],
+          "note": "Limited-time off-peak discount (22:00-08:00 UTC+8, by billing time)."
+        },
+        {
+          "factor": "0.8",
+          "when": [
+            {"attr": "region", "op": "is", "string": "us-east-1"},
+            {"attr": "scope", "op": "is", "string": "global"},
+            {"attr": "time", "op": "within", "window": "peak"}
+          ],
+          "note": "Limited-time peak-hour discount."
+        },
+        {
+          "factor": "0.8",
+          "when": [{"attr": "region", "op": "is", "string": "us-east-1"}, {"attr": "scope", "op": "is", "string": "us"}],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.8",
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-northeast-1"},
+            {"attr": "scope", "op": "is", "string": "japan"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.4",
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-northeast-1"},
+            {"attr": "scope", "op": "is", "string": "global"},
+            {"attr": "time", "op": "within", "window": "offpeak"}
+          ],
+          "note": "Limited-time off-peak discount (22:00-08:00 UTC+8, by billing time)."
+        },
+        {
+          "factor": "0.8",
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-northeast-1"},
+            {"attr": "scope", "op": "is", "string": "global"},
+            {"attr": "time", "op": "within", "window": "peak"}
+          ],
+          "note": "Limited-time peak-hour discount."
+        }
+      ]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "qwen-api-via-openai-chat-completions"}]
+    }
+  ]
+}

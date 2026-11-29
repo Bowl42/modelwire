@@ -1,0 +1,99 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "google", "id": "gemma-4-E2B-it"},
+  "ids": [
+    {
+      "id": "google.gemma-4-e2b",
+      "inference_geo": "in_region",
+      "endpoints": ["mantle_openai"],
+      "dialects": ["openai.chat_completions", "openai.responses"],
+      "regions": ["us-east-1", "us-east-2", "us-west-2", "eu-central-1"],
+      "undecided_regions": ["us-gov-west-1"]
+    }
+  ],
+  "source": {"ref": "model-card-google-gemma-4-e2b.html"},
+  "sources": [
+    {"ref": "service-tiers-inference.html"},
+    {"ref": "models-region-compatibility.html"},
+    {"ref": "prompt-caching.html"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2026-03-31",
+  "dates": {"retires_not_before": "2027-03-31"},
+  "dialects": ["openai.chat_completions", "openai.responses"],
+  "regions": ["us-east-1", "us-east-2", "us-west-2", "eu-central-1", "us-gov-west-1"],
+  "inference_geos": {
+    "values": ["in_region"],
+    "source": {"ref": "model-card-google-gemma-4-e2b.html"},
+    "note": "The card names in-Region ids only (no cross-Region inference profile)."
+  },
+  "modalities": {"input": ["text", "image", "audio", "video"], "output": ["text"]},
+  "text": {"context_window": 128000},
+  "modes": [
+    {
+      "name": "priority",
+      "select": [{"fields": {"service_tier": "priority"}}],
+      "note": "Fastest response times for a price premium. The card lists the tier for this model. Selected by Chat Completions and Responses bodies service_tier. The on-demand quota is shared across the priority, default and flex tiers.",
+      "sources": [{"ref": "model-card-google-gemma-4-e2b.html"}, {"ref": "service-tiers-inference.html"}]
+    },
+    {
+      "name": "flex",
+      "select": [{"fields": {"service_tier": "flex"}}],
+      "note": "Lower-cost access for flexible, non-time-sensitive workloads. The card lists the tier for this model. Selected by Chat Completions and Responses bodies service_tier. The on-demand quota is shared across the priority, default and flex tiers.",
+      "sources": [{"ref": "model-card-google-gemma-4-e2b.html"}, {"ref": "service-tiers-inference.html"}]
+    }
+  ],
+  "cache": {"available": true, "modes": ["automatic"]},
+  "tools": {"function": true},
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The Google table on the pricing page gives one price per source Region; it is the Standard tier. The page states Priority tier prices as a 75% premium to Standard and Flex tier prices as a 50% discount to Standard; written as adjustments. Regions the page gives no value for are not priced.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [
+            {"region": ["us-east-1", "us-east-2", "us-west-2"], "cells": ["0.04", "0.08"]},
+            {"region": "eu-central-1", "cells": ["0.05", "0.10"]},
+            {"region": "us-gov-west-1", "cells": ["0.048", "0.096"]}
+          ]
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "1.75",
+          "when": [{"attr": "mode", "op": "is", "string": "priority"}],
+          "note": "Priority tier pricing is at 75% premium to Standard tier pricing."
+        },
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "flex"}],
+          "note": "Flex tier pricing is at 50% discount to Standard tier pricing."
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "ids",
+      "detail": "The source Regions of the model's ids, per endpoint and inference option.",
+      "statements": [
+        {
+          "says": "The Regional availability table(s) list In-Region: us-east-1, us-east-2, us-west-2, eu-central-1, us-gov-west-1 (one table, not split by endpoint; the Programmatic Access table names the model on bedrock-mantle).",
+          "source": {"ref": "model-card-google-gemma-4-e2b.html"}
+        },
+        {
+          "says": "Lists In-Region (bedrock-mantle): us-east-1, us-east-2, us-west-2, eu-central-1; In-Region (bedrock-runtime): us-gov-west-1.",
+          "source": {"ref": "models-region-compatibility.html"}
+        }
+      ],
+      "written": "Neither: each id's regions are the source Regions both pages list for its endpoint and inference option; the Regions only one page lists are its undecided_regions."
+    }
+  ],
+  "note": "Gemma 4 models are available only on the bedrock-mantle endpoint. On bedrock-mantle, Gemma 4 models are served under the /openai/v1 path prefix, not the /v1 prefix that most other models on this endpoint use. Use /openai/v1/chat/completions and /openai/v1/responses, and set your client's base URL to https://bedrock-mantle.{region}.api.aws/openai/v1. A request to /v1/chat/completions or /v1/responses is rejected with model google.gemma-4-e2b isn't supported on this route."
+}

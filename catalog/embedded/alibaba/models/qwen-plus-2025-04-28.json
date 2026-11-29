@@ -1,0 +1,192 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen-plus-2025-04-28",
+  "family": "qwen",
+  "display_name": "qwen-plus-2025-04-28",
+  "tasks": ["chat"],
+  "description": "The Plus model of the Qwen3 series, effectively integrates thinking mode and non-thinking mode, allowing for mode switching during conversations. Its reasoning capabilities significantly surpass those of QwQ, and its general capabilities notably exceed those of Qwen2.5-Plus, reaching the SOTA level in the same scale within the industry. This model is the snapshot from April 28, 2025.",
+  "source": {"ref": "en-model-studio-qwen-plus"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen-plus"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "versioning": "snapshot",
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions", "dashscope.text_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {
+      "site": "cn",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "constraints": [{"target": "tools.function", "effect": "unavailable"}]
+    },
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {
+      "site": "intl",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "constraints": [{"target": "tools.function", "effect": "unavailable"}]
+    }
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": true},
+  "structured_output": {"available": true},
+  "conversation": {"assistant_prefill": true},
+  "cache": {"available": false},
+  "text": {"context_window": 131072, "max_input_tokens": 98304, "max_output_tokens": 16384, "reasoning": true},
+  "thinking": {
+    "control": "dashscope_thinking",
+    "source": {"ref": "deep-thinking"},
+    "modes": [{"name": "thinking", "thinks": "yes"}, {"name": "non_thinking", "thinks": "no", "default": true}],
+    "can_turn_off": true
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.8", "2", "0.8", "8"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["2.936", "8.807", "2.936", "29.357"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen-plus"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.115", "0.287", "0.115", "1.147"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.4", "1.2", "0.4", "4"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen-plus"}
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "qwen-api-via-openai-chat-completions"}]
+    }
+  ]
+}

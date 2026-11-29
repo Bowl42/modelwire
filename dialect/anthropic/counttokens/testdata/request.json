@@ -1,0 +1,13 @@
+{
+  "model": "claude-opus-4-8",
+  "system": "You are a scientist",
+  "messages": [{"role": "user", "content": "Hello, Claude"}],
+  "tools": [
+    {
+      "name": "get_weather",
+      "description": "Get the current weather in a given location",
+      "input_schema": {"type": "object", "properties": {"location": {"type": "string"}}, "required": ["location"]}
+    }
+  ],
+  "thinking": {"type": "enabled", "budget_tokens": 2048}
+}

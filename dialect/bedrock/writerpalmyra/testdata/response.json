@@ -1,0 +1,27 @@
+{
+  "id": "chatcmpl-a689a6e150b048ca8814890d3d904d41",
+  "object": "chat.completion",
+  "created": 1745854231,
+  "model": "writer.palmyra-x5-v1:0",
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "reasoning_content": null,
+        "content": "Quantum computing harnesses quantum mechanics to process information in extraordinarily powerful ways. Unlike classical bits, which are 0 or 1, quantum bits (qubits) can exist in multiple states simultaneously through superposition. Qubits also entangle, allowing them to be interconnected in such a way that the state of one (whether it's 0 or 1) can depend on the state of another, no matter the distance between them. This combination of superposition and entanglement enables quantum computers to solve complex problems much faster than classical computers, particularly in areas like cryptography, optimization, and simulations of molecular structures. However, quantum computing is still in its early stages, facing challenges in stability and scalability.",
+        "tool_calls": []
+      },
+      "logprobs": null,
+      "finish_reason": "stop",
+      "stop_reason": null
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 43,
+    "total_tokens": 186,
+    "completion_tokens": 143,
+    "prompt_tokens_details": null
+  },
+  "prompt_logprobs": null
+}

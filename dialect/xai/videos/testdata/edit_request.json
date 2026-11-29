@@ -1,0 +1,7 @@
+{
+    "model": "grok-imagine-video",
+    "prompt": "Give the woman a silver necklace",
+    "video": {
+      "url": "https://example.com/video.mp4"
+    }
+  }

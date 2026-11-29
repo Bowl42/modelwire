@@ -1,0 +1,17 @@
+{
+  "description": "A video output mode with none of seconds, seconds_range, extend_seconds, an edit operation or resolution (an allOf member's anyOf).",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "video": {"output_modes": [{"input_type": "text", "fps": [24]}]},
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["model: /video/output_modes/* must match a schema in anyOf"]
+}

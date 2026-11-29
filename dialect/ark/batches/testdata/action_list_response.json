@@ -1,0 +1,60 @@
+{
+    "ResponseMetadata": {
+        "RequestId": "2024091819503335D2321703C1A3CCA3",
+        "Action": "ListBatchInferenceJobs",
+        "Version": "2024-01-01",
+        "Service": "ark",
+        "Region": "cn-beijing"
+    },
+    "Result": {
+        "TotalCount": 1,
+        "PageNumber": 1,
+        "PageSize": 10,
+        "Items": [
+            {
+                "Id": "bi-20240918194641-r2nwq",
+                "Name": "批量推理任务",
+                "Description": "这是一个批量推理任务",
+                "InputFileTosLocation": {
+                    "BucketName": "my-bucket-name",
+                    "ObjectKey": "batch-inference-job/dataset/my-job.jsonl"
+                },
+                "OutputDirTosLocation": {
+                    "BucketName": "my-bucket-name",
+                    "ObjectKey": "batch-inference-job/output/"
+                },
+                "CompletionWindow": "1d",
+                "Status": {
+                    "Phase": "Completed",
+                    "PhaseTime": "2024-09-18T11:50:00Z",
+                    "Message": "批量推理任务已完成"
+                },
+                "ModelReference": {
+                    "FoundationModel": {
+                        "Name": "doubao-seed-2-0-pro",
+                        "ModelVersion": "260215"
+                    }
+                },
+                "RequestCounts": {
+                    "Total": 2,
+                    "Completed": 2,
+                    "Failed": 0
+                },
+                "Tags": [
+                    {
+                        "Key": "owner",
+                        "Value": "team-a"
+                    },
+                    {
+                        "Key": "test_key",
+                        "Value": "test_value"
+                    }
+                ],
+                "ProjectName": "default",
+                "CreateTime": "2024-09-18T11:46:41Z",
+                "UpdateTime": "2024-09-18T11:50:00Z",
+                "ExpireTime": "2024-09-19T11:46:41Z"
+            }
+        ]
+    }
+}

@@ -1,0 +1,132 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "amazon.titan-embed-text-v1",
+  "family": "titan",
+  "tasks": ["embedding"],
+  "display_name": "Titan Embeddings G1 - Text",
+  "description": "Titan Text Embeddings G1 is Amazon's text embeddings model that converts text into numerical vector representations for search, personalization, and clustering.",
+  "source": {"ref": "model-card-amazon-titan-embeddings-g1---text.html"},
+  "sources": [
+    {"ref": "model-parameters-titan-embed-text.html"},
+    {"ref": "titan-embedding-models.html"},
+    {"ref": "models-region-compatibility.html"},
+    {"ref": "prov-thru-supported.html"},
+    {"ref": "us-east-1-index.json"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2023-09-28",
+  "dialects": ["bedrock.titan_text_embeddings"],
+  "sites": [
+    {
+      "site": "bedrock",
+      "ids": [
+        {
+          "id": "amazon.titan-embed-text-v1",
+          "inference_geo": "in_region",
+          "endpoints": ["runtime"],
+          "dialects": ["bedrock.titan_text_embeddings"],
+          "regions": ["us-east-1", "us-west-2", "eu-central-1", "ap-northeast-1"]
+        }
+      ]
+    }
+  ],
+  "regions": ["us-east-1", "us-west-2", "eu-central-1", "ap-northeast-1"],
+  "inference_geos": {
+    "values": ["in_region"],
+    "source": {"ref": "model-card-amazon-titan-embeddings-g1---text.html"},
+    "note": "The card: Geo inference ID \"Not supported\", Global inference ID \"Not supported\"; the in-Region id only."
+  },
+  "modes": [
+    {
+      "name": "provisioned",
+      "select": [{"setting": "account"}],
+      "note": "Provisioned Throughput: model units bought for the account, billed hourly with no commitment, a 1-month or a 6-month commitment (the commitment a price names: P1M, P6M); the request names the Provisioned Throughput's ARN as modelId. No new Provisioned Throughput can be created for a model in the Legacy state; inference profiles do not support Provisioned Throughput. To buy one through the API, name the contextual variant amazon.titan-embed-text-v1:2:8k (Provisioned Throughput supported Regions page).",
+      "sources": [
+        {"ref": "prov-throughput.html"},
+        {"ref": "model-lifecycle-legacy.html"},
+        {"ref": "pricing"},
+        {"ref": "prov-thru-supported.html"}
+      ]
+    }
+  ],
+  "modalities": {"input": ["text"]},
+  "embedding": {
+    "vector_types": ["float"],
+    "records_per_input": "one",
+    "max_inputs": 1,
+    "max_input_tokens": 8192,
+    "note": "The G1 request takes only inputText (one string) and returns embedding (an array of floats) and inputTextTokenCount; inference parameters are not supported. \"While Titan Text Embeddings V1 and Titan Text Embeddings V2 are able to accommodate up to 8,192 tokens, it is recommended to segment documents into logical segments (such as paragraphs or sections).\" No page states the vector length.",
+    "sources": [{"ref": "model-parameters-titan-embed-text.html"}, {"ref": "titan-embedding-models.html"}]
+  },
+  "constraints": [
+    {
+      "target": "modes.provisioned",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "not_in", "strings": ["us-east-1", "us-west-2"]}],
+      "note": "The Provisioned Throughput page lists single-Region support for this model only in these Regions.",
+      "sources": [{"ref": "prov-thru-supported.html"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "sources": [
+        {
+          "ref": "us-east-1-index.json",
+          "note": "The AWS Price List names the row's usage type TitanEmbeddingsG1-Text (titanModel \"Titan Embeddings G1 Text\"), the model of this file."
+        }
+      ],
+      "note": "The Amazon Titan tables on the pricing page: the \"Amazon Titan Text Embeddings\" row (on-demand input tokens; output and batch printed N/A) and the \"Amazon Titan Embeddings\" Provisioned Throughput row (no commitment printed N/A), per source Region. Regions the page gives no value for are not priced; cells are copied for every Region the page prints, including Regions where the card lists no availability.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "text_in", "per": 1000000, "label": "Price per 1M input tokens"}],
+          "rows": [
+            {"region": ["us-east-1", "us-west-2", "eu-west-1"], "cells": ["0.10"]},
+            {"region": ["eu-central-1", "ap-northeast-1"], "cells": ["0.20"]},
+            {"region": "ap-south-1", "cells": ["0.12"]}
+          ]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "provisioned"}],
+          "keys": ["region", "commitment"],
+          "columns": [{"meter": "model_unit_hours", "per": 1, "label": "Price per hour per model unit"}],
+          "rows": [
+            {"region": ["us-east-1", "us-west-2"], "commitment": null, "cells": [null]},
+            {"region": ["us-east-1", "us-west-2"], "commitment": "P1M", "cells": ["6.40"]},
+            {"region": ["us-east-1", "us-west-2"], "commitment": "P6M", "cells": ["5.10"]},
+            {"region": "ca-central-1", "commitment": null, "cells": [null]},
+            {"region": "ca-central-1", "commitment": "P1M", "cells": ["6.9722"]},
+            {"region": "ca-central-1", "commitment": "P6M", "cells": ["5.556"]},
+            {"region": "eu-central-1", "commitment": null, "cells": [null]},
+            {"region": "eu-central-1", "commitment": "P1M", "cells": ["8.0032"]},
+            {"region": "eu-central-1", "commitment": "P6M", "cells": ["6.3775"]},
+            {"region": "eu-west-2", "commitment": null, "cells": [null]},
+            {"region": "eu-west-2", "commitment": "P1M", "cells": ["8.2189"]},
+            {"region": "eu-west-2", "commitment": "P6M", "cells": ["6.55"]},
+            {"region": "sa-east-1", "commitment": null, "cells": [null]},
+            {"region": "sa-east-1", "commitment": "P1M", "cells": ["9.7426"]},
+            {"region": "sa-east-1", "commitment": "P6M", "cells": ["7.7636"]}
+          ]
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "dates.retires_not_before",
+      "statements": [
+        {
+          "says": "Model details: \"EOL no sooner than: Sep 28, 2024\".",
+          "source": {"ref": "model-card-amazon-titan-embeddings-g1---text.html"}
+        },
+        {
+          "says": "Model details, same card: \"Model EOL date: No sooner than 11/29/2024\".",
+          "source": {"ref": "model-card-amazon-titan-embeddings-g1---text.html"}
+        }
+      ],
+      "written": "Neither: the card gives two earliest-EOL dates and no page says which governs; dates.retires_not_before is left out."
+    }
+  ]
+}

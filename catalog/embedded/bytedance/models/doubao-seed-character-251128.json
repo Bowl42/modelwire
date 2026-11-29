@@ -1,0 +1,272 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "doubao-seed-character-251128",
+  "family": "doubao-seed-character",
+  "display_name": "Doubao Seed Character (251128)",
+  "description": "Model tuned for role play and storytelling: long narrated stories, multi-character plot interaction and controllable companion dialogue.",
+  "tasks": ["chat"],
+  "versioning": "snapshot",
+  "source": {"ref": "1330310"},
+  "sources": [{"ref": "1159178"}, {"ref": "2765131"}, {"ref": "2763175"}],
+  "support_class": "standard",
+  "released_at": "2026-04",
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages"],
+  "sites": [{"site": "ark"}],
+  "regions": ["cn-beijing"],
+  "modes": [
+    {
+      "name": "batch",
+      "note": "Batch inference: at least 10B tokens a day per model, shared across the account and apart from online limits; batch results report cached_tokens 0. Supported models are those the console offers; for this model the model list names the Batch API among this model's implicit-cache APIs.",
+      "select": [{"endpoint": "batches"}],
+      "sources": [{"ref": "1399517"}, {"ref": "1330310"}, {"ref": "1544106"}, {"ref": "1544681"}]
+    }
+  ],
+  "text": {
+    "context_window": 131072,
+    "max_input_tokens": 98304,
+    "max_output_tokens": 32768,
+    "default_output_tokens": 4096,
+    "reasoning": false,
+    "sources": [{"ref": "1330310"}, {"ref": "1494384"}, {"ref": "1569618"}],
+    "output_fields": [
+      {"dialect": "openai.chat_completions", "field": "max_tokens", "counts": "answer", "default": 4096},
+      {
+        "dialect": "openai.chat_completions",
+        "field": "max_completion_tokens",
+        "counts": "answer_and_reasoning",
+        "max": 65536,
+        "note": "Not together with max_tokens; once set, max_tokens' default no longer applies."
+      },
+      {"dialect": "openai.responses", "field": "max_output_tokens", "counts": "answer_and_reasoning"}
+    ]
+  },
+  "modalities": {"input": ["text"], "output": ["text"], "sources": [{"ref": "1330310"}]},
+  "tools": {
+    "function": true,
+    "choice": true,
+    "forced_choice": true,
+    "parallel": true,
+    "server": [],
+    "sources": [{"ref": "1330310"}, {"ref": "1494384"}, {"ref": "1262342"}]
+  },
+  "conversation": {
+    "system": true,
+    "sources": [{"ref": "1359497"}, {"ref": "1494384"}, {"ref": "1569618"}],
+    "assistant_prefill": true
+  },
+  "delivery": {"streaming": true, "sources": [{"ref": "1494384"}, {"ref": "1569618"}, {"ref": "2655179"}]},
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "min_tokens": 1024,
+    "routing": [{"field": "prompt_cache_key"}],
+    "note": "A prefix shorter than the minimum is not written. Keep requests with one routing value under 15 a minute.",
+    "sources": [{"ref": "1330310"}, {"ref": "1398933"}, {"ref": "2615186"}],
+    "can_turn_off": false
+  },
+  "constraints": [
+    {
+      "target": "request_fields.temperature",
+      "effect": "range",
+      "min": "0",
+      "max": "2",
+      "sources": [{"ref": "1494384"}, {"ref": "1569618"}]
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "range",
+      "min": "0",
+      "max": "1",
+      "sources": [{"ref": "1494384"}, {"ref": "1569618"}]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "constraints": [
+        {
+          "target": "request_fields.max_completion_tokens",
+          "effect": "not_with",
+          "with": "request_fields.max_tokens",
+          "sources": [{"ref": "1494384"}, {"ref": "2123288"}]
+        },
+        {
+          "target": "request_fields.max_completion_tokens",
+          "effect": "range",
+          "min": "1",
+          "max": "65536",
+          "note": "Covers the answer and the reasoning; max_tokens (default 4096) covers the answer only.",
+          "sources": [{"ref": "1494384"}]
+        }
+      ],
+      "sources": [{"ref": "1494384"}, {"ref": "chat-api"}]
+    },
+    {
+      "dialect": "openai.responses",
+      "cache": {
+        "modes": ["automatic", "explicit"],
+        "lifetimes": [
+          {
+            "name": "expire_at",
+            "max": "PT604800S",
+            "expiry": "absolute",
+            "field": "expire_at",
+            "note": "Later than creation and at most creation + 604800 s; applies to stored responses and the cache.",
+            "default_ttl": "PT259200S",
+            "field_unit": "unix_seconds"
+          }
+        ],
+        "note": "Session cache is chained by previous_response_id; prefix cache (caching.prefix true) writes the prefix without output.",
+        "sources": [{"ref": "1398933"}, {"ref": "1569618"}, {"ref": "1330310"}],
+        "by_mode": [
+          {
+            "mode": "explicit",
+            "select": [{"fields": {"caching.type": "enabled"}}],
+            "requires": ["cache_pricing_activated"]
+          },
+          {"mode": "explicit", "variant": "prefix", "min_tokens": 256},
+          {"mode": "explicit", "variant": "session", "no_minimum": true}
+        ]
+      },
+      "constraints": [
+        {
+          "target": "request_fields.reasoning.summary",
+          "effect": "ignored",
+          "note": "auto, concise and detailed are accepted outside Codex but have no effect.",
+          "sources": [{"ref": "2678892"}]
+        },
+        {
+          "target": "request_fields.text.verbosity",
+          "effect": "ignored",
+          "note": "low, medium and high are accepted outside Codex but have no effect.",
+          "sources": [{"ref": "2678892"}]
+        },
+        {
+          "target": "request_fields.instructions",
+          "effect": "not_with",
+          "with": "request_fields.caching",
+          "note": "caching enabled with instructions is an error.",
+          "sources": [{"ref": "1569618"}, {"ref": "1398933"}]
+        },
+        {
+          "target": "cache.modes.explicit",
+          "effect": "unavailable",
+          "when": [{"attr": "request", "op": "has", "string": "server_tools"}],
+          "note": "caching does not go with tools other than functions.",
+          "sources": [{"ref": "1569618"}]
+        },
+        {
+          "target": "request_fields.store",
+          "effect": "required",
+          "value": true,
+          "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}],
+          "sources": [{"ref": "1398933"}]
+        },
+        {
+          "target": "cache.modes.automatic",
+          "effect": "unavailable",
+          "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}],
+          "sources": [{"ref": "1398933"}]
+        },
+        {
+          "target": "request_fields.thinking",
+          "effect": "unchanged",
+          "when": [
+            {"attr": "request", "op": "has", "string": "explicit_cache"},
+            {"attr": "request", "op": "has", "string": "previous_response"}
+          ],
+          "note": "thinking as in the first turn.",
+          "sources": [{"ref": "1398933"}]
+        },
+        {
+          "target": "request_fields.tools",
+          "effect": "unavailable",
+          "when": [
+            {"attr": "request", "op": "has", "string": "explicit_cache"},
+            {"attr": "request", "op": "has", "string": "previous_response"}
+          ],
+          "note": "Tools only in the first turn.",
+          "sources": [{"ref": "1398933"}]
+        },
+        {
+          "target": "structured_output.formats.json_schema",
+          "effect": "unavailable",
+          "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}],
+          "note": "Not on earlier turns written to the cache; json_object works.",
+          "sources": [{"ref": "1398933"}]
+        },
+        {
+          "target": "request_fields.stream",
+          "effect": "unavailable",
+          "when": [{"attr": "request", "op": "has", "string": "cache_creation"}],
+          "note": "A prefix-cache creation request cannot stream.",
+          "sources": [{"ref": "1398933"}]
+        }
+      ],
+      "sources": [{"ref": "1569618"}]
+    },
+    {
+      "dialect": "anthropic.messages",
+      "token_count_api": true,
+      "sources": [{"ref": "2655179"}, {"ref": "2655180"}, {"ref": "1359497"}],
+      "unknown": ["cache", "conversation.assistant_prefill"]
+    }
+  ],
+  "prices": [
+    {
+      "site": "ark",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["input_tokens"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入(非音频) 元/M token"},
+            {"meter": "audio_in", "per": 1000000, "label": "输入(音频) 元/M token"},
+            {"meter": "cache_storage_token_hours", "per": 1000000, "label": "缓存存储 元/M token/小时"},
+            {"meter": "cache_read", "per": 1000000, "label": "缓存命中(非音频) 元/M token"},
+            {"meter": "cache_read_audio", "per": 1000000, "label": "缓存命中(音频) 元/M token"},
+            {"meter": "text_out", "per": 1000000, "label": "输出 元/M token"}
+          ],
+          "rows": [
+            {"input_tokens": null, "cells": ["0.80", null, "0.017", "0.16", null, "2.00"]},
+            {"input_tokens": {"op": ">", "number": "32768"}, "cells": ["1.20", null, "0.017", "0.16", null, "6.00"]}
+          ]
+        }
+      ],
+      "storage_billing": [
+        {"meter": "cache_storage_token_hours", "period": "clock_hour", "partial": "round_up", "basis": "unstated"}
+      ],
+      "note": "Rows of the price page for doubao-seed-character. Input-length bands (K tokens: [0, 32], (32, 128], (128, 256]) apply to the whole request; K read as 1024 tokens, as the model list's limits are.",
+      "source": {"ref": "1544106"},
+      "sources": [{"ref": "1544681"}, {"ref": "1398933"}, {"ref": "1399514"}],
+      "allowances": [
+        {
+          "meters": ["text_in", "audio_in", "cache_read", "cache_read_audio", "text_out"],
+          "quantity_unknown": true,
+          "period": "once",
+          "per": "model_id",
+          "excludes": ["batch"],
+          "note": "Free inference quota for new accounts, per model, shown in the console; also covers cache hits but not cache storage; base and fine-tuned models share it."
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "prices",
+      "detail": "What an hour of explicit-cache storage bills.",
+      "statements": [
+        {
+          "says": "Cache storage is billed per hour on the most tokens stored in each natural clock hour.",
+          "source": {"ref": "1544681"}
+        },
+        {
+          "says": "Storage fee = the sum over natural clock hours of the cache tokens newly added in that hour x the storage price; a part hour counts as a whole one.",
+          "source": {"ref": "1398933"}
+        }
+      ],
+      "written": "Neither: storage_billing basis is unstated; the pages disagree on whether the tokens newly added in an hour or all tokens stored are billed, and none says which governs."
+    }
+  ]
+}

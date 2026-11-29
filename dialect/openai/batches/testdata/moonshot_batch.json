@@ -1,0 +1,20 @@
+{
+  "id": "batch-cqcf2a3k6s2d8ntq3xyz",
+  "object": "batch",
+  "endpoint": "/v1/chat/completions",
+  "input_file_id": "cqcf1d5k6s2d8ntq3abc",
+  "completion_window": "3d",
+  "status": "in_progress",
+  "output_file_id": null,
+  "error_file_id": null,
+  "created_at": 1721289600,
+  "in_progress_at": 1721289660,
+  "expires_at": 1721548800,
+  "finalizing_at": null,
+  "completed_at": null,
+  "failed_at": null,
+  "cancelling_at": null,
+  "cancelled_at": null,
+  "request_counts": {"completed": 10, "failed": 0, "total": 100},
+  "metadata": {"project": "classification"}
+}

@@ -1,0 +1,35 @@
+{
+  "description": "A time window with weekday 8 (maximum 7).",
+  "files": {
+    "acme/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "acme",
+      "display_name": "Acme",
+      "url": "https://example.com/",
+      "families": [{"key": "f", "display_name": "F"}],
+      "sites": [
+        {
+          "key": "main",
+          "endpoints": [
+            {
+              "key": "api",
+              "base_url": "https://api.example.com/v1",
+              "dialects": ["openai.chat_completions", "test.speech", "test.transcriptions", "test.embeddings"]
+            }
+          ],
+          "auth": [{"kind": "bearer"}],
+          "source": {"ref": "docs"}
+        }
+      ],
+      "time_windows": {
+        "peak": {
+          "time_zone": "UTC",
+          "windows": [{"weekdays": [1, 8], "hours": ["08:00-20:00"]}],
+          "judged_at": "request_start"
+        }
+      }
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["provider: /time_windows/peak/windows/*/weekdays/* must be <= 7"]
+}

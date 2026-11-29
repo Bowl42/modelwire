@@ -1,0 +1,9 @@
+{
+  "input_type": "image",
+  "model_name": "marengo3.0",
+  "image": {
+    "media_source": {
+      "url": "https://user-bucket.com/folder/dog.jpg"
+    }
+  }
+}

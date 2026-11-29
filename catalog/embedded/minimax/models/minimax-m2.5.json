@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "MiniMax-M2.5",
+  "family": "minimax-m2.5",
+  "display_name": "MiniMax-M2.5",
+  "description": "M2-series model trained with large-scale reinforcement learning for coding, agentic tool use and search, and office work.",
+  "tasks": ["chat"],
+  "source": {"ref": "minimax-m2.5"},
+  "sources": [
+    {"ref": "platform.minimax.io-docs-faq-models.md"},
+    {"ref": "platform.minimax.cn-docs-faq-models.md"},
+    {"ref": "release-notes-models.md"},
+    {"ref": "minimax-m25"}
+  ],
+  "lifecycle": "retired",
+  "released_at": "2026-02",
+  "open_weights": true,
+  "license": "Modified-MIT",
+  "sites": [],
+  "thinking": {
+    "carrier": "inline_tags",
+    "inline_tags": {"open": "<think>", "close": "</think>"},
+    "note": "Interleaved thinking model: the thinking in earlier assistant turns must be passed back in its original format; removing the <think>...</think> part degrades performance.",
+    "source": {"ref": "minimax-m2.5"}
+  },
+  "recommended_sampling": {"temperature": "1.0", "top_p": "0.95", "top_k": "40"},
+  "dates": {"announced_at": "2026-10-19", "end_of_sale_at": "2026-10-19", "retires_at": "2026-11-18"},
+  "migration": {
+    "suggested": ["MiniMax-M3.1-Flash"],
+    "note": "On M Plan and Token Plan keys, requests naming MiniMax-M2.5 have been routed to M3.1 Flash since 2026-10-19; pay-as-you-go requests stop working at retirement.",
+    "sources": [{"ref": "platform.minimax.io-docs-faq-models.md"}, {"ref": "platform.minimax.cn-docs-faq-models.md"}]
+  },
+  "note": "Retired from MiniMax's own API on 2026-11-18 (no longer available to new users from 2026-10-19). Weights: MiniMaxAI/MiniMax-M2.5. Its faster sibling MiniMax-M2.5-highspeed (M2.5-Lightning in the announcement) was retired with it."
+}

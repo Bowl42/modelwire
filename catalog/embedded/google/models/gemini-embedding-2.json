@@ -1,0 +1,226 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemini-embedding-2",
+  "family": "gemini-embedding",
+  "tasks": ["embedding"],
+  "display_name": "Gemini Embedding 2",
+  "description": "Our first multimodal embedding model, providing efficient numerical mapping of text, images, video, audio, and PDFs into a single unified embedding space.",
+  "source": {"ref": "gemini-embedding-2"},
+  "sources": [
+    {"ref": "embeddings"},
+    {"ref": "embed-content"},
+    {"ref": "batch-embed-contents"},
+    {"ref": "pricing"},
+    {"ref": "deprecations"},
+    {"ref": "gemini-embedding-2-preview"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2026-04-22",
+  "legacy_ids": [
+    {
+      "id": "gemini-embedding-2-preview",
+      "retired_at": "2026-11-06",
+      "note": "Deprecated; effective November 6, 2026, API requests to gemini-embedding-2-preview route to gemini-embedding-2 at Gemini Embedding 2 rates, with the same API schema, pricing and embedding space.",
+      "source": {"ref": "gemini-embedding-2-preview"}
+    }
+  ],
+  "dialects": ["google.embed_content", "google.predict_embeddings"],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "v1beta/models/{model}:asyncBatchEmbedContent"}],
+      "note": "The Batch API (batches.create_embeddings; dialect google.async_batch_embed_content: models/{model}:asyncBatchEmbedContent, the batch named batches/{batch_id}), with inline requests or an input file. A 24-hour target turnaround; jobs pending or running for more than 48 hours expire.",
+      "sources": [{"ref": "batch-api"}, {"ref": "async-batch-embed-content"}, {"ref": "embeddings"}]
+    }
+  ],
+  "modalities": {"input": ["text", "image", "audio", "video"]},
+  "pdf": {"max_pages": 6, "sources": [{"ref": "embeddings"}]},
+  "embedding": {
+    "dimensions_range": {"min": "128", "max": "3072", "default": "3072"},
+    "recommended_dimensions": [768, 1536, 3072],
+    "max_input_tokens": 8192,
+    "max_parts": {"image": 6, "pdf": 1},
+    "fuses_parts": true,
+    "records_per_input": "one",
+    "purpose_prefixes": [
+      {"word": "query", "template": "task: search result | query: {content}"},
+      {
+        "word": "document",
+        "template": "title: {title} | text: {content}",
+        "note": "The document structure for every asymmetric use case (search, question answering, fact checking, code retrieval)."
+      },
+      {"word": "question_answering", "template": "task: question answering | query: {content}"},
+      {"word": "fact_verification", "template": "task: fact checking | query: {content}"},
+      {"word": "code_query", "template": "task: code retrieval | query: {content}"},
+      {"word": "classification", "template": "task: classification | query: {content}"},
+      {"word": "clustering", "template": "task: clustering | query: {content}"},
+      {"word": "similarity", "template": "task: sentence similarity | query: {content}"}
+    ],
+    "over_length": "truncated",
+    "normalized": "always",
+    "languages_as_published": "over 100 languages",
+    "note": "All modalities share the 8,192-token limit; inputs beyond it are silently truncated. Images: at most 6 per request, PNG or JPEG. Audio: at most 180 seconds, MP3 or WAV. Video: at most 120 seconds, MP4 or MOV (H264, H265, AV1, VP9). PDF: 1 file per request, up to 6 pages; each page is rendered as an image (258 tokens) and its text extracted (OCR for scanned PDFs, always on in the Gemini Developer API). Several parts in one Content give one aggregated embedding; separate Content objects give one embedding each. For text-only tasks the task goes in the prompt as a prefix; for multimodal input a prefix is generally not recommended.",
+    "sources": [{"ref": "embeddings"}, {"ref": "gemini-embedding-2"}]
+  },
+  "constraints": [
+    {
+      "target": "request_fields.task_type",
+      "effect": "unavailable",
+      "note": "You cannot use the task_type field for gemini-embedding-2; the task goes in the prompt instead.",
+      "sources": [{"ref": "embeddings"}]
+    },
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+      "note": "The pricing page marks the mode Not available on the free tier.",
+      "sources": [{"ref": "pricing"}]
+    }
+  ],
+  "sites": [
+    {"site": "api"},
+    {
+      "site": "agent_platform",
+      "released_at": "2026-04-22",
+      "modes": [
+        {
+          "name": "batch",
+          "note": "The pricing page prices Batch requests beside Online requests.",
+          "sources": [{"ref": "ap-pricing"}]
+        }
+      ],
+      "embedding": {
+        "dimensions_range": {"min": "128", "max": "3072", "default": "3072"},
+        "recommended_dimensions": [128, 768, 1536],
+        "max_input_tokens": 8192,
+        "max_parts": {"image": 6, "pdf": 1, "video": 1},
+        "over_length": "truncated",
+        "normalized": "always",
+        "note": "Inputs beyond 8192 tokens are silently truncated; all modalities share the window (audio 25 tokens per second, video 66 tokens per frame, image 258 tokens, PDF 258 tokens per page plus OCR text). Images: 6 per request (JPEG, PNG, WebP, BMP, HEIC, HEIF, AVIF), at most 16384 x 16384 pixels. Video: 1 per request, up to 120 frames (MOV, MP4; AV1, H264, H265, VP9). Audio: 180 seconds per request (MP3, WAV). EmbedContentConfig adds document_ocr and audio_track_extraction. Output embeddings are L2 normalized for non-default dimensions.",
+        "sources": [{"ref": "ap-get-multimodal-embeddings"}, {"ref": "ap-text-embeddings-api"}]
+      },
+      "note": "The Text embeddings API lists gemini-embedding-2 among its models (up to 3072 dimensions, 8192 tokens); the multimodal embeddings guide's REST sample calls publishers/google/models/gemini-embedding-2:embedContent on https://aiplatform.{LOCATION}.rep.googleapis.com, a request form no catalog dialect covers. gemini-embedding-2 uses global quotas shared by all locations; regional quotas come from the preview model gemini-embedding-2-preview, which may be deleted.",
+      "sources": [
+        {"ref": "ap-text-embeddings-api"},
+        {"ref": "ap-get-multimodal-embeddings"},
+        {"ref": "ap-model-versions"},
+        {"ref": "ap-pricing"}
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "sites",
+      "detail": "The Agent Platform listing: lifecycle.",
+      "statements": [
+        {
+          "says": "Latest available models (generally available): gemini-embedding-2, released April 22, 2026.",
+          "source": {"ref": "ap-model-versions"}
+        },
+        {"says": "Gemini Embedding 2 (Unified Multimodal, Preview).", "source": {"ref": "ap-pricing"}}
+      ],
+      "written": "Neither: the Agent Platform listing has no lifecycle."
+    }
+  ],
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Text input price"},
+            {"meter": "image_in", "per": 1000000, "label": "Image input price"},
+            {"meter": "audio_in", "per": 1000000, "label": "Audio input price"},
+            {"meter": "video_in", "per": 1000000, "label": "Video input price"}
+          ],
+          "rows": [
+            {"mode": null, "cells": ["0.20", "0.45", "6.50", "12.00"]},
+            {"mode": "batch", "cells": ["0.10", "0.225", "3.25", "6.00"]}
+          ]
+        },
+        {
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+          "keys": ["mode"],
+          "columns": [{"meter": ["text_in", "image_in", "audio_in", "video_in"], "per": 1000000}],
+          "rows": [{"mode": null, "cells": ["0"]}, {"mode": "batch", "cells": [null]}]
+        }
+      ],
+      "equivalents": [
+        {
+          "label": "image_in_per_image",
+          "price": "0.00012",
+          "per": 1,
+          "meter": "images_in",
+          "kind": "conversion",
+          "note": "$0.45 ($0.00012 per image)."
+        },
+        {
+          "label": "audio_in_per_second",
+          "price": "0.00016",
+          "per": "PT1S",
+          "meter": "audio_in_duration",
+          "kind": "conversion",
+          "note": "$6.50 ($0.00016 per second)."
+        },
+        {
+          "label": "video_in_per_frame",
+          "price": "0.00079",
+          "per": 1,
+          "kind": "conversion",
+          "note": "$12.00 ($0.00079 per frame)."
+        },
+        {
+          "label": "image_in_per_image_batch",
+          "price": "0.00006",
+          "per": 1,
+          "meter": "images_in",
+          "kind": "conversion",
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "note": "$0.225 ($0.00006 per image)."
+        },
+        {
+          "label": "audio_in_per_second_batch",
+          "price": "0.00008",
+          "per": "PT1S",
+          "meter": "audio_in_duration",
+          "kind": "conversion",
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "note": "$3.25 ($0.00008 per second)."
+        },
+        {
+          "label": "video_in_per_frame_batch",
+          "price": "0.000395",
+          "per": 1,
+          "kind": "conversion",
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "note": "$6.00 ($0.000395 per frame)."
+        }
+      ],
+      "note": "Paid Tier prices per 1M tokens. The page prints no PDF input price. The embeddings guide: the Batch API runs at 50% of the default Embedding price."
+    },
+    {
+      "site": "agent_platform",
+      "currency": "USD",
+      "source": {"ref": "ap-pricing"},
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input text"},
+            {"meter": "image_in", "per": 1000000, "label": "Input image"},
+            {"meter": "video_in", "per": 1000000, "label": "Input video"},
+            {"meter": "audio_in", "per": 1000000, "label": "Input audio"}
+          ],
+          "rows": [
+            {"mode": null, "cells": ["0.20", "0.45", "12.00", "6.50"]},
+            {"mode": "batch", "cells": ["0.10", "0.225", "6.00", "3.25"]}
+          ]
+        }
+      ],
+      "note": "The MultiModal Embeddings table, Gemini Embedding 2 (Unified Multimodal, Preview), Price /1M tokens: Online requests and Batch requests. No charges for output tokens. The page prints no PDF input price."
+    }
+  ]
+}

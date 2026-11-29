@@ -1,0 +1,17 @@
+{
+  "description": "A range constraint whose min is above its max.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "chat-1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "constraints": [{"target": "request_fields.temperature", "effect": "range", "min": "2", "max": "1"}],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["chat-1.json: constraint min > max"]
+}

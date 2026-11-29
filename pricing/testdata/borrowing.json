@@ -1,0 +1,92 @@
+{
+  "description": "A billing contract's fallback reading, stated as data (profile) and checked against Assess: a meter without a price of its own borrows, one level, in order, from the meters listed; nothing else borrows; no registry containment; no alternate measures; a quantity with a split is priced as its own meter. The cases reproduce, number for number, a gateway's published formula cases, with its meter names mapped to registry meters (its untiered cache write is cache_write, its audio cache read cache_read_audio, its image count images_out, its size attribute parameters.size); its rates carry no currency, written here as USD. Form as testdata/vectors.json.",
+  "profile": {"split_as_meter": true, "borrow": {"cache_write": ["cache_write_5m", "text_in"], "image_in": ["text_in"], "video_in": ["text_in"], "audio_in": ["text_in"], "image_out": ["text_out"], "audio_out": ["text_out"], "reasoning_out": ["text_out"], "cache_read_audio": ["cache_read"]}},
+  "vectors": [
+    {
+      "name": "one meter at a price per million",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "3", "per": 1000000}]}],
+      "quantities": [{"meter": "text_in", "quantity": "1000000"}],
+      "want": {"currency": "USD", "total": "3", "items": [{"meter": "text_in", "quantity": "1000000", "billed": "1000000", "amount": "3", "parts": [{"meter": "text_in", "quantity": "1000000"}], "tiers": [{"above": "0", "quantity": "1000000", "price": "3", "per": "1000000", "amount": "3"}]}]}
+    },
+    {
+      "name": "two meters added",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "3", "per": 1000000}, {"meter": "text_out", "price": "13", "per": 1000000}]}],
+      "quantities": [{"meter": "text_in", "quantity": "1000000"}, {"meter": "text_out", "quantity": "500000"}],
+      "want": {"currency": "USD", "total": "9.5", "items": [{"meter": "text_in", "quantity": "1000000", "billed": "1000000", "amount": "3", "parts": [{"meter": "text_in", "quantity": "1000000"}], "tiers": [{"above": "0", "quantity": "1000000", "price": "3", "per": "1000000", "amount": "3"}]}, {"meter": "text_out", "quantity": "500000", "billed": "500000", "amount": "6.5", "parts": [{"meter": "text_out", "quantity": "500000"}], "tiers": [{"above": "0", "quantity": "500000", "price": "13", "per": "1000000", "amount": "6.5"}]}]}
+    },
+    {
+      "name": "a size the conditional rule does not name takes the base price",
+      "books": [{"currency": "USD", "rules": [{"meter": "images_out", "price": "1500", "per": 1}, {"meter": "images_out", "price": "3000", "per": 1, "when": [{"attr": "parameters.size", "op": "is", "string": "1792x1024"}]}]}],
+      "quantities": [{"meter": "images_out", "quantity": "1"}],
+      "attrs": {"strings": {"parameters.size": "1024x1024"}},
+      "want": {"currency": "USD", "total": "1500", "items": [{"meter": "images_out", "quantity": "1", "billed": "1", "amount": "1500", "parts": [{"meter": "images_out", "quantity": "1"}], "tiers": [{"above": "0", "quantity": "1", "price": "1500", "per": "1", "amount": "1500"}]}]}
+    },
+    {
+      "name": "the named size takes its own price",
+      "books": [{"currency": "USD", "rules": [{"meter": "images_out", "price": "1500", "per": 1}, {"meter": "images_out", "price": "3000", "per": 1, "when": [{"attr": "parameters.size", "op": "is", "string": "1792x1024"}]}]}],
+      "quantities": [{"meter": "images_out", "quantity": "1"}],
+      "attrs": {"strings": {"parameters.size": "1792x1024"}},
+      "want": {"currency": "USD", "total": "3000", "items": [{"meter": "images_out", "quantity": "1", "billed": "1", "amount": "3000", "parts": [{"meter": "images_out", "quantity": "1"}], "tiers": [{"above": "0", "quantity": "1", "price": "3000", "per": "1", "amount": "3000"}]}]}
+    },
+    {
+      "name": "a meter outside the registry is not priced",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "3", "per": 1000000}]}],
+      "quantities": [{"meter": "audio_seconds", "quantity": "60"}],
+      "want": {"total": "0", "missing": [{"meter": "audio_seconds", "quantity": "60", "reason": "unknown_meter"}]}
+    },
+    {
+      "name": "a cache write of unstated lifetime takes the 5m price",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "3", "per": 1000000}, {"meter": "cache_write_5m", "price": "3.75", "per": 1000000}, {"meter": "cache_write_1h", "price": "6", "per": 1000000}]}],
+      "quantities": [{"meter": "cache_write", "quantity": "1000000", "split": ["cache_write_5m", "cache_write_1h"]}],
+      "want": {"currency": "USD", "total": "3.75", "items": [{"meter": "cache_write_5m", "quantity": "1000000", "billed": "1000000", "amount": "3.75", "parts": [{"meter": "cache_write", "quantity": "1000000", "via": "borrowed"}], "tiers": [{"above": "0", "quantity": "1000000", "price": "3.75", "per": "1000000", "amount": "3.75"}]}]}
+    },
+    {
+      "name": "a cache write of unstated lifetime without a 5m price takes the input price",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "3", "per": 1000000}]}],
+      "quantities": [{"meter": "cache_write", "quantity": "1000000"}],
+      "want": {"currency": "USD", "total": "3", "items": [{"meter": "text_in", "quantity": "1000000", "billed": "1000000", "amount": "3", "parts": [{"meter": "cache_write", "quantity": "1000000", "via": "borrowed"}], "tiers": [{"above": "0", "quantity": "1000000", "price": "3", "per": "1000000", "amount": "3"}]}]}
+    },
+    {
+      "name": "a cache write of a stated lifetime does not borrow",
+      "books": [{"currency": "USD", "rules": [{"meter": "cache_write_5m", "price": "3.75", "per": 1000000}]}],
+      "quantities": [{"meter": "cache_write_1h", "quantity": "1000000"}],
+      "want": {"total": "0", "missing": [{"meter": "cache_write_1h", "quantity": "1000000", "reason": "no_price"}]}
+    },
+    {
+      "name": "modality tokens without prices of their own take the text prices",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "3", "per": 1000000}, {"meter": "text_out", "price": "13", "per": 1000000}, {"meter": "cache_read", "price": "0.3", "per": 1000000}]}],
+      "quantities": [{"meter": "cache_read_audio", "quantity": "1000000"}, {"meter": "audio_in", "quantity": "1000000"}, {"meter": "image_out", "quantity": "1000000"}],
+      "want": {"currency": "USD", "total": "16.3", "items": [{"meter": "cache_read", "quantity": "1000000", "billed": "1000000", "amount": "0.3", "parts": [{"meter": "cache_read_audio", "quantity": "1000000", "via": "borrowed"}], "tiers": [{"above": "0", "quantity": "1000000", "price": "0.3", "per": "1000000", "amount": "0.3"}]}, {"meter": "text_in", "quantity": "1000000", "billed": "1000000", "amount": "3", "parts": [{"meter": "audio_in", "quantity": "1000000", "via": "borrowed"}], "tiers": [{"above": "0", "quantity": "1000000", "price": "3", "per": "1000000", "amount": "3"}]}, {"meter": "text_out", "quantity": "1000000", "billed": "1000000", "amount": "13", "parts": [{"meter": "image_out", "quantity": "1000000", "via": "borrowed"}], "tiers": [{"above": "0", "quantity": "1000000", "price": "13", "per": "1000000", "amount": "13"}]}]}
+    },
+    {
+      "name": "modality tokens with prices of their own take them",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "5", "per": 1000000}, {"meter": "text_out", "price": "10", "per": 1000000}, {"meter": "image_in", "price": "8", "per": 1000000}, {"meter": "image_out", "price": "30", "per": 1000000}]}],
+      "quantities": [{"meter": "image_in", "quantity": "1000000"}, {"meter": "image_out", "quantity": "1000000"}],
+      "want": {"currency": "USD", "total": "38", "items": [{"meter": "image_in", "quantity": "1000000", "billed": "1000000", "amount": "8", "parts": [{"meter": "image_in", "quantity": "1000000"}], "tiers": [{"above": "0", "quantity": "1000000", "price": "8", "per": "1000000", "amount": "8"}]}, {"meter": "image_out", "quantity": "1000000", "billed": "1000000", "amount": "30", "parts": [{"meter": "image_out", "quantity": "1000000"}], "tiers": [{"above": "0", "quantity": "1000000", "price": "30", "per": "1000000", "amount": "30"}]}]}
+    },
+    {
+      "name": "output image tokens never take an input price",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "3", "per": 1000000}]}],
+      "quantities": [{"meter": "image_out", "quantity": "1000000"}],
+      "want": {"total": "0", "missing": [{"meter": "image_out", "quantity": "1000000", "reason": "no_price"}]}
+    },
+    {
+      "name": "reasoning without a price of its own takes the output price",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "3", "per": 1000000}, {"meter": "text_out", "price": "15", "per": 1000000}]}],
+      "quantities": [{"meter": "reasoning_out", "quantity": "800000"}, {"meter": "text_out", "quantity": "200000"}],
+      "want": {"currency": "USD", "total": "15", "items": [{"meter": "text_out", "quantity": "1000000", "billed": "1000000", "amount": "15", "parts": [{"meter": "reasoning_out", "quantity": "800000", "via": "borrowed"}, {"meter": "text_out", "quantity": "200000"}], "tiers": [{"above": "0", "quantity": "1000000", "price": "15", "per": "1000000", "amount": "15"}]}]}
+    },
+    {
+      "name": "reasoning with a price of its own takes it",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_out", "price": "15", "per": 1000000}, {"meter": "reasoning_out", "price": "3.5", "per": 1000000}]}],
+      "quantities": [{"meter": "reasoning_out", "quantity": "800000"}, {"meter": "text_out", "quantity": "200000"}],
+      "want": {"currency": "USD", "total": "5.8", "items": [{"meter": "reasoning_out", "quantity": "800000", "billed": "800000", "amount": "2.8", "parts": [{"meter": "reasoning_out", "quantity": "800000"}], "tiers": [{"above": "0", "quantity": "800000", "price": "3.5", "per": "1000000", "amount": "2.8"}]}, {"meter": "text_out", "quantity": "200000", "billed": "200000", "amount": "3", "parts": [{"meter": "text_out", "quantity": "200000"}], "tiers": [{"above": "0", "quantity": "200000", "price": "15", "per": "1000000", "amount": "3"}]}]}
+    },
+    {
+      "name": "reasoning never takes an input price",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "3", "per": 1000000}]}],
+      "quantities": [{"meter": "reasoning_out", "quantity": "1000000"}],
+      "want": {"total": "0", "missing": [{"meter": "reasoning_out", "quantity": "1000000", "reason": "no_price"}]}
+    }
+  ]
+}

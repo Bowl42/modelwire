@@ -1,0 +1,19 @@
+{
+  "instances": [
+    {
+      "prompt": "TEXT_PROMPT",
+      "image": {
+        "gcsUri": "gs://bucket/first-frame.png",
+        "mimeType": "image/png"
+      },
+      "lastFrame": {
+        "gcsUri": "gs://bucket/last-frame.png",
+        "mimeType": "image/png"
+      }
+    }
+  ],
+  "parameters": {
+    "storageUri": "gs://video-bucket/output/",
+    "sampleCount": 1
+  }
+}

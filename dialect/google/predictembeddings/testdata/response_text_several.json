@@ -1,0 +1,1 @@
+{"predictions":[{"embeddings":{"values":[0.5],"statistics":{"token_count":3,"truncated":true}}},{"embeddings":{"values":[0.25],"statistics":{"token_count":6,"truncated":false}}}],"deployedModelId":"x"}

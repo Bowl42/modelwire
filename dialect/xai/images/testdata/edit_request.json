@@ -1,0 +1,8 @@
+{
+    "model": "grok-imagine-image-2.0",
+    "prompt": "Render this as a pencil sketch with detailed shading",
+    "image": {
+      "url": "https://docs.x.ai/assets/api-examples/images/style-realistic.png",
+      "type": "image_url"
+    }
+  }

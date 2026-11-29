@@ -1,0 +1,164 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "amazon.titan-embed-text-v2:0",
+  "family": "titan",
+  "tasks": ["embedding"],
+  "display_name": "Titan Text Embeddings V2",
+  "description": "Titan Text Embeddings V2 is Amazon's second-generation text embeddings model with configurable output dimensions and improved accuracy for retrieval tasks.",
+  "source": {"ref": "model-card-amazon-titan-text-embeddings-v2.html"},
+  "sources": [
+    {"ref": "model-parameters-titan-embed-text.html"},
+    {"ref": "titan-embedding-models.html"},
+    {"ref": "models-region-compatibility.html"},
+    {"ref": "batch-inference-supported.html"},
+    {"ref": "us-east-1-index.json"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2024-04-30",
+  "dialects": ["bedrock.titan_text_embeddings"],
+  "sites": [
+    {
+      "site": "bedrock",
+      "ids": [
+        {
+          "id": "amazon.titan-embed-text-v2:0",
+          "inference_geo": "in_region",
+          "endpoints": ["runtime"],
+          "dialects": ["bedrock.titan_text_embeddings"],
+          "regions": ["us-east-1", "us-east-2", "us-west-2", "us-gov-east-1", "us-gov-west-1", "ca-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-2", "sa-east-1"]
+        }
+      ]
+    }
+  ],
+  "regions": ["us-east-1", "us-east-2", "us-west-2", "us-gov-east-1", "us-gov-west-1", "ca-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-2", "sa-east-1"],
+  "inference_geos": {
+    "values": ["in_region"],
+    "source": {"ref": "model-card-amazon-titan-text-embeddings-v2.html"},
+    "note": "The card: Geo inference ID \"Not supported\", Global inference ID \"Not supported\"; the in-Region id only."
+  },
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "model-invocation-job"}],
+      "note": "A batch inference job (CreateModelInvocationJob, POST /model-invocation-job) with input and output in Amazon S3. The batch page lists the model for batch in-Region in ap-northeast-1, ap-northeast-2, ca-central-1, eu-central-1, eu-central-2, eu-north-1, eu-south-1, eu-south-2, eu-west-2, sa-east-1, us-east-1, us-west-2.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    }
+  ],
+  "modalities": {"input": ["text"]},
+  "embedding": {
+    "dimensions": {"values": [256, 512, 1024], "default": 1024},
+    "vector_types": ["float", "binary"],
+    "records_per_input": "one",
+    "max_inputs": 1,
+    "max_input_tokens": 8192,
+    "max_input_characters": 50000,
+    "normalized": "on_request",
+    "note": "Request fields inputText (required), dimensions (1024 default, 512, 256), normalize (defaults to true), embeddingTypes (a list of \"float\", \"binary\" or both; defaults to float). The response always carries embeddingsByType (with \"float\" even when embeddingTypes is not sent) and inputTextTokenCount; embedding (always float) is not in the response when embeddingTypes contains only binary. \"Titan Text Embeddings V2 takes as input a non-empty string with up to 8,192 tokens or 50,000 characters.\" Languages: English (100+ languages in preview).",
+    "sources": [{"ref": "model-parameters-titan-embed-text.html"}, {"ref": "titan-embedding-models.html"}]
+  },
+  "request_field_defaults": [
+    {
+      "field": "normalize",
+      "value": true,
+      "note": "normalize – (optional) Flag indicating whether or not to normalize the output embedding. Defaults to true."
+    }
+  ],
+  "constraints": [
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [
+        {
+          "attr": "region",
+          "op": "not_in",
+          "strings": ["ap-northeast-1", "ap-northeast-2", "ca-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-2", "sa-east-1", "us-east-1", "us-west-2"]
+        }
+      ],
+      "note": "In-Region batch inference is listed for this model only in these Regions.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "sources": [
+        {
+          "ref": "us-east-1-index.json",
+          "note": "The AWS Price List names the row's usage types TitanEmbeddingV2-Text-input-tokens and -batch."
+        }
+      ],
+      "note": "The \"Amazon Titan Text Embeddings V2\" row of the Amazon Titan on-demand and batch table on the pricing page (output prices printed N/A), per source Region. Regions the page gives no value for are not priced. The page prints no Provisioned Throughput price for this model. Cells are copied for every Region the page prints, including Regions where the card lists no availability.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "text_in", "per": 1000000, "label": "Price per 1M input tokens"}],
+          "rows": [
+            {"region": ["us-east-1", "us-east-2", "us-west-2"], "cells": ["0.02"]},
+            {"region": ["us-west-1", "ap-south-1"], "cells": ["0.024"]},
+            {"region": ["us-gov-east-1", "eu-west-3"], "cells": ["0.03"]},
+            {"region": "us-gov-west-1", "cells": ["0.11"]},
+            {"region": ["ca-central-1", "eu-west-2"], "cells": ["0.10"]},
+            {"region": ["eu-central-1", "sa-east-1"], "cells": ["0.20"]},
+            {"region": ["eu-central-2", "ap-northeast-3", "ap-south-2"], "cells": ["0.027"]},
+            {"region": ["eu-north-1", "eu-south-2"], "cells": ["0.021"]},
+            {"region": "eu-south-1", "cells": ["0.023"]},
+            {"region": ["eu-west-1", "ap-southeast-2"], "cells": ["0.026004"]},
+            {"region": "ap-northeast-1", "cells": ["0.029"]},
+            {"region": "ap-northeast-2", "cells": ["0.024592"]},
+            {"region": "ap-southeast-1", "cells": ["0.028"]}
+          ]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "keys": ["region"],
+          "columns": [{"meter": "text_in", "per": 1000000, "label": "Price per 1M input tokens (batch)"}],
+          "rows": [
+            {"region": ["us-east-1", "us-west-2"], "cells": ["0.01"]},
+            {"region": ["ca-central-1", "eu-west-2"], "cells": ["0.05"]},
+            {"region": ["eu-central-1", "sa-east-1"], "cells": ["0.10"]},
+            {"region": ["eu-north-1", "eu-south-2"], "cells": ["0.0105"]},
+            {"region": "eu-south-1", "cells": ["0.0115"]},
+            {"region": "ap-northeast-1", "cells": ["0.0121"]},
+            {"region": "ap-northeast-2", "cells": ["0.012296"]}
+          ]
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "dates.retires_not_before",
+      "statements": [
+        {
+          "says": "Model details: \"EOL no sooner than: Apr 30, 2025\".",
+          "source": {"ref": "model-card-amazon-titan-text-embeddings-v2.html"}
+        },
+        {
+          "says": "Model details, same card: \"Model EOL date: No sooner than 4/30/2024\".",
+          "source": {"ref": "model-card-amazon-titan-text-embeddings-v2.html"}
+        }
+      ],
+      "written": "Neither: the card gives two earliest-EOL dates and no page says which governs; dates.retires_not_before is left out."
+    },
+    {
+      "about": "modes",
+      "detail": "Whether Provisioned Throughput serves the model.",
+      "statements": [
+        {
+          "says": "Amazon Titan Text Embeddings V2 model: \"Inference types – On-Demand, Provisioned Throughput\".",
+          "source": {"ref": "titan-embedding-models.html"}
+        },
+        {
+          "says": "The Provisioned Throughput model table lists Titan Embeddings G1 - Text and Titan Multimodal Embeddings G1 but not Titan Text Embeddings V2.",
+          "source": {"ref": "prov-thru-supported.html"}
+        },
+        {
+          "says": "The card lists the Standard service tier only (Reserved not supported) and the pricing page prints no Provisioned Throughput price for the model.",
+          "source": {"ref": "model-card-amazon-titan-text-embeddings-v2.html"}
+        }
+      ],
+      "written": "Neither: no page says which governs; no provisioned mode is written."
+    }
+  ]
+}

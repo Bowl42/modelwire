@@ -1,0 +1,70 @@
+{
+  "description": "An inline time window that excepts a calendar the provider does not define.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {
+              "meter": "text_in",
+              "price": "1",
+              "per": 1000000
+            },
+            {
+              "meter": "text_in",
+              "price": "2",
+              "per": 1000000,
+              "when": [
+                {
+                  "attr": "time",
+                  "op": "within",
+                  "time": {
+                    "time_zone": "UTC",
+                    "windows": [
+                      {
+                        "weekdays": [
+                          1,
+                          2,
+                          3,
+                          4,
+                          5
+                        ],
+                        "hours": [
+                          "00:00-08:00"
+                        ]
+                      }
+                    ],
+                    "except_calendars": [
+                      "holidays"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "source": {
+            "ref": "docs"
+          }
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: time window excepts unknown calendar holidays"
+  ]
+}

@@ -1,0 +1,412 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemini-3.8-flash-lite-tts",
+  "family": "gemini-3.8",
+  "tasks": ["text_to_speech"],
+  "display_name": "Gemini 3.8 Flash-Lite TTS",
+  "description": "Google's fast, cost-efficient workhorse text-to-speech model built to replace gemini-3.1-flash-tts-preview for high-throughput production workloads.",
+  "source": {"ref": "gemini-3.8-flash-lite-tts"},
+  "sources": [
+    {"ref": "speech-generation"},
+    {"ref": "speech-generation-generate-content-true"},
+    {"ref": "pricing"},
+    {"ref": "deprecations"},
+    {"ref": "models"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2026-09-22",
+  "dialects": ["google.interactions", "google.generate_content", "google.speech"],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "v1beta/models/{model}:batchGenerateContent"}],
+      "note": "The Batch API. A 24-hour target turnaround; jobs pending or running for more than 48 hours expire. Inline requests under 20 MB in total, or an input file up to 2 GB.",
+      "sources": [{"ref": "gemini-3.8-flash-lite-tts"}, {"ref": "batch-api"}]
+    },
+    {
+      "name": "flex",
+      "lifecycle": "preview",
+      "select": [{"fields": {"service_tier": "flex"}}],
+      "note": "Best-effort (sheddable), a 1 to 15 minute latency target; requests that omit service_tier use the standard tier.",
+      "sources": [{"ref": "gemini-3.8-flash-lite-tts"}, {"ref": "flex-inference"}]
+    },
+    {
+      "name": "priority",
+      "lifecycle": "preview",
+      "select": [{"fields": {"service_tier": "priority"}}],
+      "over_limit": "downgraded",
+      "note": "Non-sheddable; traffic beyond dynamic limits is downgraded to standard processing. Its default rate limits are 0.3x the standard limit for the model and tier.",
+      "sources": [
+        {"ref": "gemini-3.8-flash-lite-tts"},
+        {"ref": "priority-inference"},
+        {"ref": "priority-inference-generate-content-true"}
+      ]
+    }
+  ],
+  "text": {
+    "max_input_tokens": 8192,
+    "max_output_tokens": 16384,
+    "sources": [{"ref": "gemini-3.8-flash-lite-tts", "note": "Output token limit 16,384 (Gemini API serving limit)."}]
+  },
+  "modalities": {"input": ["text"], "output": ["audio"]},
+  "audio": {
+    "voices": ["Zephyr", "Puck", "Charon", "Kore", "Fenrir", "Leda", "Orus", "Aoede", "Callirrhoe", "Autonoe", "Enceladus", "Iapetus", "Umbriel", "Algieba", "Despina", "Erinome", "Algenib", "Rasalgethi", "Laomedeia", "Achernar", "Alnilam", "Schedar", "Gacrux", "Pulcherrima", "Achird", "Zubenelgenubi", "Vindemiatrix", "Sadachbia", "Sadaltager", "Sulafat"],
+    "voices_listed_by": {
+      "note": "Beyond the 30 prebuilt studio voices, the Extended Voice Library (hundreds of voices across languages, regional accents, character personas and domains) is listed by GET /v1beta/voices (client.voices.list()); ListVoices returns the caller's custom stored voices first, then prebuilt catalog voices matching the filters.",
+      "source": {"ref": "speech-generation"}
+    },
+    "custom_voices": {
+      "from_prompt": true,
+      "from_recording": true,
+      "id_patterns": ["^voice_", "^voicekey_"],
+      "ttl": "P1Y",
+      "note": "Voice design and Voice remixing create stateful voice_... ids; Voice replication creates a stateful voice_... id (store=True, the default) or a stateless voicekey_... key (store=False). Stateful voices: 200 voices per project, shared across prompted and replicated voices, kept 1 year from last use (the window resets on each use); stateless voice keys: 7 days. Multi-speaker requests take prebuilt voices only.",
+      "source": {"ref": "speech-generation"}
+    },
+    "output_formats": [
+      {
+        "value": "AUDIO_WAV",
+        "format": "wav_s16le",
+        "channels": 1,
+        "note": "Complete WAV file with a RIFF header (24 kHz, mono, 16-bit PCM); the unary default."
+      },
+      {
+        "value": "AUDIO_L16",
+        "format": "pcm_s16le",
+        "channels": 1,
+        "note": "Headerless raw 16-bit signed little-endian linear PCM; the streaming default."
+      },
+      {
+        "value": "AUDIO_MULAW",
+        "format": "g711_ulaw",
+        "note": "G.711 mu-law companded audio (audio/basic / audio/mulaw). Commonly used in North American and Japanese telephony (8 kHz)."
+      },
+      {
+        "value": "AUDIO_ALAW",
+        "format": "g711_alaw",
+        "note": "G.711 A-law companded audio (audio/alaw). Commonly used in European and international telephony (8 kHz)."
+      }
+    ],
+    "tokens_per_second": "25",
+    "note": "Output format and sample rate are set in generationConfig.responseFormat.audio (mimeType, sampleRate) on generateContent, supported through the REST API while Python and JavaScript SDK support is pending; in response_format (mime_type, sample_rate) on the Interactions API. Audio tokens correspond to 25 tokens per second of audio (pricing page).",
+    "sources": [{"ref": "speech-generation"}, {"ref": "speech-generation-generate-content-true"}, {"ref": "pricing"}]
+  },
+  "speech": {
+    "multi_speaker": {
+      "max_speakers": 2,
+      "preset_voices_only": true,
+      "note": "speech_config.speakers (Interactions) or multiSpeakerVoiceConfig (generateContent); every turn names its speaker in speech_metadata. To combine custom designed or replicated voices, synthesize each speaker's turn individually."
+    },
+    "instructions": {
+      "note": "Sustained turn-level delivery (emotion, style, prosody, pace, volume) goes in speech_metadata.style of each turn (an annotation of the text item in the Interactions API, a field of the part in generateContent); point-in-time vocal events and pauses go inline in the text in angle brackets (<laugh>, <sigh>, <short pause>). The text is read strictly as a verbatim transcript."
+    },
+    "stream_framings": ["events"],
+    "languages": ["Acehnese (Arab script)", "Afrikaans", "Akan", "Amharic", "Armenian", "Assamese", "Awadhi", "Balinese", "Bangla", "Banjar (Latn script)", "Basque", "Belarusian", "Bhojpuri", "Bosnian", "Buginese", "Bulgarian", "Cantonese", "Catalan", "Cebuano", "Central Kurdish", "Chhattisgarhi", "Chinese (Hans script)", "Chinese (Hant script)", "Croatian", "Czech", "Danish", "Dutch", "Egyptian Arabic", "English", "Estonian", "Filipino", "French", "Galician", "Ganda", "Georgian", "German", "Greek", "Gujarati", "Haitian Creole", "Halh Mongolian", "Hausa", "Hebrew", "Hindi", "Hungarian", "Icelandic", "Iloko", "Indonesian", "Iranian Persian", "Italian", "Japanese", "Javanese", "Kamba", "Kannada", "Kashmiri (Arab script)", "Kashmiri (Deva script)", "Kazakh", "Khmer", "Kikuyu", "Kinyarwanda", "Kongo", "Korean", "Kyrgyz", "Lao", "Lingala", "Macedonian", "Magahi", "Maithili", "Malayalam", "Maltese", "Manipuri", "Marathi", "Minangkabau (Arab script)", "Mizo", "Nepali (individual language)", "Nigerian Fulfulde", "North Azerbaijani", "Northern Sotho", "Northern Uzbek", "Norwegian Bokmål", "Norwegian Nynorsk", "Nyanja", "Odia (individual language)", "Persian (Afghanistan)", "Polish", "Portuguese", "Punjabi", "Romanian", "Russian", "Santali", "Serbian", "Sinhala", "Slovak", "South Azerbaijani", "Southern Pashto", "Spanish", "Standard Arabic (Arab script)", "Standard Arabic (Latn script)", "Standard Latvian", "Standard Malay", "Tamil", "Telugu", "Turkish", "Vietnamese"],
+    "note": "The TTS models detect the input language automatically.",
+    "sources": [
+      {"ref": "speech-generation"},
+      {"ref": "speech-generation-generate-content-true"},
+      {"ref": "gemini-3.8-flash-lite-tts"}
+    ]
+  },
+  "request_field_defaults": [
+    {
+      "field": "response_format",
+      "value": "AUDIO_WAV",
+      "note": "Unary requests return complete WAV audio with a RIFF header (24 kHz, mono, 16-bit signed little-endian PCM)."
+    },
+    {
+      "field": "response_format",
+      "value": "AUDIO_L16",
+      "when": [{"attr": "request", "op": "has", "string": "stream"}],
+      "note": "Streaming requests return headerless raw linear PCM chunks (24 kHz, mono, 16-bit signed little-endian)."
+    },
+    {
+      "field": "sample_rate",
+      "value": "24000",
+      "note": "The page gives 24000, 16000 and 8000 Hz as examples of sample rates a request may set."
+    }
+  ],
+  "delivery": {
+    "streaming": true,
+    "sources": [{"ref": "speech-generation"}, {"ref": "speech-generation-generate-content-true"}]
+  },
+  "tools": {"function": false, "sources": [{"ref": "gemini-3.8-flash-lite-tts"}]},
+  "cache": {"available": false, "sources": [{"ref": "gemini-3.8-flash-lite-tts"}]},
+  "apis": [
+    {
+      "dialect": "google.interactions",
+      "audio": {
+        "output_formats": [
+          {
+            "value": "audio/wav",
+            "format": "wav_s16le",
+            "channels": 1,
+            "note": "Complete WAV file with a RIFF header (24 kHz, mono, 16-bit PCM); the unary default."
+          },
+          {
+            "value": "audio/l16",
+            "format": "pcm_s16le",
+            "channels": 1,
+            "note": "Headerless raw 16-bit signed little-endian linear PCM (24 kHz, mono); the streaming default."
+          },
+          {
+            "value": "audio/mulaw",
+            "format": "g711_ulaw",
+            "note": "G.711 mu-law companded audio. Commonly used in North American and Japanese telephony (8 kHz)."
+          },
+          {
+            "value": "audio/alaw",
+            "format": "g711_alaw",
+            "note": "G.711 A-law companded audio. Commonly used in European and international telephony (8 kHz)."
+          }
+        ]
+      },
+      "request_field_defaults": [
+        {
+          "field": "response_format",
+          "value": "audio/wav",
+          "note": "Unary requests return complete WAV audio with a RIFF header (24 kHz, mono, 16-bit signed little-endian PCM)."
+        },
+        {
+          "field": "response_format",
+          "value": "audio/l16",
+          "when": [{"attr": "request", "op": "has", "string": "stream"}],
+          "note": "Streaming requests return headerless raw linear PCM chunks (24 kHz, mono, 16-bit signed little-endian)."
+        },
+        {
+          "field": "sample_rate",
+          "value": "24000",
+          "note": "The page gives 24000, 16000 and 8000 Hz as examples of sample rates a request may set."
+        }
+      ],
+      "sources": [{"ref": "speech-generation"}]
+    }
+  ],
+  "constraints": [
+    {
+      "target": "model",
+      "effect": "unavailable",
+      "when": [{"attr": "api_version", "op": "is", "string": "v1"}],
+      "note": "The model uses speech generation features that are only available in the v1beta API.",
+      "sources": [{"ref": "gemini-3.8-flash-lite-tts"}]
+    },
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+      "note": "The pricing page marks the mode Not available on the free tier.",
+      "sources": [{"ref": "pricing"}]
+    },
+    {
+      "target": "modes.flex",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+      "note": "The pricing page marks the mode Not available on the free tier.",
+      "sources": [{"ref": "pricing"}]
+    },
+    {
+      "target": "modes.priority",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "tier_1"}],
+      "note": "Priority inference is available to Tier 2 and Tier 3 users.",
+      "sources": [{"ref": "priority-inference-generate-content-true"}]
+    },
+    {
+      "target": "modes.priority",
+      "effect": "unstated",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+      "note": "Priority inference is available to Tier 2 and Tier 3 users; the pricing page's Priority tab prints Free of charge for the Free Tier (see conflicts).",
+      "sources": [{"ref": "priority-inference-generate-content-true"}, {"ref": "pricing"}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "modes.flex",
+      "detail": "Whether the model takes Flex inference.",
+      "statements": [
+        {"says": "Consumption options: Flex inference supported.", "source": {"ref": "gemini-3.8-flash-lite-tts"}},
+        {"says": "A Flex tab prices Gemini 3.8 Flash-Lite TTS.", "source": {"ref": "pricing"}},
+        {
+          "says": "The following models support Flex inference: (a table that does not list the TTS models).",
+          "source": {"ref": "flex-inference"}
+        }
+      ],
+      "written": "Neither page governs: flex is listed only because the schema needs a mode entry to carry the dispute; the pricing page's Flex prices are copied as published.",
+      "undecided": true
+    },
+    {
+      "about": "modes.priority",
+      "detail": "Whether the model takes Priority inference.",
+      "statements": [
+        {"says": "Consumption options: Priority inference supported.", "source": {"ref": "gemini-3.8-flash-lite-tts"}},
+        {"says": "A Priority tab prices Gemini 3.8 Flash-Lite TTS.", "source": {"ref": "pricing"}},
+        {
+          "says": "The following models support Priority inference: (a table that does not list the TTS models).",
+          "source": {"ref": "priority-inference"}
+        }
+      ],
+      "written": "Neither page governs: priority is listed only because the schema needs a mode entry to carry the dispute; the pricing page's Priority prices are copied as published.",
+      "undecided": true
+    },
+    {
+      "about": "modes.priority",
+      "detail": "Whether the free tier can use priority inference.",
+      "statements": [
+        {
+          "says": "Priority inference is available to Tier 2 & Tier 3 users across the GenerateContent API and Interactions API endpoints.",
+          "source": {"ref": "priority-inference-generate-content-true"}
+        },
+        {"says": "Priority, Free Tier: input and output price Free of charge.", "source": {"ref": "pricing"}}
+      ],
+      "written": "Neither: priority is unstated on the free tier (a constraint) and unavailable on Tier 1, which the pricing page does not contest; the free-tier priority prices are copied as published."
+    },
+    {
+      "about": "speech.languages_as_published",
+      "statements": [
+        {
+          "says": "Supported languages: 101 languages; the model page's own text says over 100 languages.",
+          "source": {"ref": "gemini-3.8-flash-lite-tts"}
+        },
+        {
+          "says": "Fast, cost-efficient text-to-speech model built for high-throughput production workloads across 101 languages.",
+          "source": {"ref": "models"}
+        },
+        {"says": "Gemini 3.8 Flash-Lite TTS supports over 100 languages.", "source": {"ref": "speech-generation"}}
+      ],
+      "written": "Neither: languages_as_published is not written; the language list, on which the guide's table and the model page agree, is."
+    }
+  ],
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input price (text)"},
+            {"meter": "audio_out", "per": 1000000, "label": "Output price (audio)"}
+          ],
+          "rows": [
+            {"mode": null, "cells": ["0.50", "6.00"]},
+            {"mode": "batch", "cells": ["0.25", "3.00"]},
+            {"mode": "flex", "cells": ["0.25", "3.00"]},
+            {"mode": "priority", "cells": ["0.90", "10.80"]}
+          ],
+          "effective_until": "2026-12-31"
+        },
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input price (text)"},
+            {"meter": "audio_out", "per": 1000000, "label": "Output price (audio)"}
+          ],
+          "rows": [
+            {"mode": null, "cells": ["1.00", "12.00"]},
+            {"mode": "batch", "cells": ["0.50", "6.00"]},
+            {"mode": "flex", "cells": ["0.50", "6.00"]},
+            {"mode": "priority", "cells": ["1.80", "21.60"]}
+          ],
+          "effective_from": "2027-01-01"
+        },
+        {
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+          "keys": ["mode"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input price (text)"},
+            {"meter": "audio_out", "per": 1000000, "label": "Output price (audio)"}
+          ],
+          "rows": [
+            {"mode": null, "cells": ["0", "0"]},
+            {"mode": "priority", "cells": ["0", "0"]},
+            {"mode": "batch", "cells": [null, null]},
+            {"mode": "flex", "cells": [null, null]}
+          ]
+        }
+      ],
+      "equivalents": [
+        {
+          "label": "audio_out_per_10s",
+          "price": "0.0015",
+          "per": "PT10S",
+          "meter": "audio_out_duration",
+          "kind": "conversion",
+          "note": "Equivalent to $0.0015 per 10s audio.",
+          "effective_until": "2026-12-31"
+        },
+        {
+          "label": "audio_out_per_10s_2027",
+          "price": "0.003",
+          "per": "PT10S",
+          "meter": "audio_out_duration",
+          "kind": "conversion",
+          "note": "Equivalent to $0.003 per 10s audio.",
+          "effective_from": "2027-01-01"
+        },
+        {
+          "label": "audio_out_per_10s_batch",
+          "price": "0.00075",
+          "per": "PT10S",
+          "meter": "audio_out_duration",
+          "kind": "conversion",
+          "note": "Equivalent to $0.00075 per 10s audio.",
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "effective_until": "2026-12-31"
+        },
+        {
+          "label": "audio_out_per_10s_batch_2027",
+          "price": "0.0015",
+          "per": "PT10S",
+          "meter": "audio_out_duration",
+          "kind": "conversion",
+          "note": "Equivalent to $0.0015 per 10s audio.",
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "effective_from": "2027-01-01"
+        },
+        {
+          "label": "audio_out_per_10s_flex",
+          "price": "0.00075",
+          "per": "PT10S",
+          "meter": "audio_out_duration",
+          "kind": "conversion",
+          "note": "Equivalent to $0.00075 per 10s audio.",
+          "when": [{"attr": "mode", "op": "is", "string": "flex"}],
+          "effective_until": "2026-12-31"
+        },
+        {
+          "label": "audio_out_per_10s_flex_2027",
+          "price": "0.0015",
+          "per": "PT10S",
+          "meter": "audio_out_duration",
+          "kind": "conversion",
+          "note": "Equivalent to $0.0015 per 10s audio.",
+          "when": [{"attr": "mode", "op": "is", "string": "flex"}],
+          "effective_from": "2027-01-01"
+        },
+        {
+          "label": "audio_out_per_10s_priority",
+          "price": "0.0027",
+          "per": "PT10S",
+          "meter": "audio_out_duration",
+          "kind": "conversion",
+          "note": "Equivalent to $0.0027 per 10s audio.",
+          "when": [{"attr": "mode", "op": "is", "string": "priority"}],
+          "effective_until": "2026-12-31"
+        },
+        {
+          "label": "audio_out_per_10s_priority_2027",
+          "price": "0.0054",
+          "per": "PT10S",
+          "meter": "audio_out_duration",
+          "kind": "conversion",
+          "note": "Equivalent to $0.0054 per 10s audio.",
+          "when": [{"attr": "mode", "op": "is", "string": "priority"}],
+          "effective_from": "2027-01-01"
+        }
+      ],
+      "note": "Paid Tier prices per 1M tokens: input is text, output is audio. Audio tokens correspond to 25 tokens per second of audio."
+    }
+  ]
+}

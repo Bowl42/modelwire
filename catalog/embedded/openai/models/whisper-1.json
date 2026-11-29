@@ -1,0 +1,97 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "whisper-1",
+  "family": "whisper",
+  "tasks": ["speech_to_text", "speech_translation"],
+  "display_name": "Whisper",
+  "description": "General-purpose speech recognition model",
+  "source": {"ref": "whisper-1"},
+  "sources": [
+    {"ref": "deprecations"},
+    {"ref": "speech-to-text"},
+    {"ref": "transcriptions-methods-create"},
+    {"ref": "translations-methods-create"},
+    {"ref": "data-residency"}
+  ],
+  "lifecycle": "deprecated",
+  "migration": {"suggested": ["gpt-live-transcribe", "gpt-transcribe"], "uncatalogued": ["gpt-live-transcribe"]},
+  "dates": {"deprecated_at": "2026-08-26", "retires_at": "2027-02-26"},
+  "dialects": ["openai.audio_transcriptions", "openai.audio_translations"],
+  "regions": ["global", "us", "eu", "au", "ca", "jp", "in", "sg", "kr", "gb", "ae"],
+  "processing_regions": ["us", "eu"],
+  "modes": [
+    {
+      "name": "batch",
+      "available": false,
+      "note": "The model page lists v1/batch as not supported.",
+      "sources": [{"ref": "whisper-1"}]
+    }
+  ],
+  "modalities": {"input": ["audio"], "output": ["text"]},
+  "audio": {
+    "input_formats": [
+      {"value": "flac", "format": "flac"},
+      {"value": "mp3", "format": "mp3"},
+      {"value": "mp4", "format": "mp4"},
+      {"value": "mpeg", "format": "mpeg"},
+      {"value": "mpga", "format": "mpga"},
+      {"value": "m4a", "format": "m4a"},
+      {"value": "ogg", "format": "ogg"},
+      {"value": "wav", "format": "wav"},
+      {"value": "webm", "format": "webm"}
+    ],
+    "input_forms": ["upload"],
+    "max_input_size": "25 MB",
+    "note": "The request must include enough format metadata for the file to be identified; an extension-bearing filename and an appropriate content type are recommended.",
+    "sources": [{"ref": "transcriptions-methods-create"}, {"ref": "speech-to-text"}]
+  },
+  "transcription": {
+    "timestamps": ["word", "segment"],
+    "languages_as_published": "Whisper supports 98 languages, but accuracy varies by language.",
+    "prompt": {"max_tokens": 224},
+    "logprobs": false,
+    "note": "timestamp_granularities (word, segment; default segment) needs response_format verbose_json; word timestamps add latency. The speech-to-text guide says timestamp_granularities is only supported for whisper-1.",
+    "sources": [{"ref": "transcriptions-methods-create"}, {"ref": "speech-to-text"}]
+  },
+  "delivery": {"streaming": false, "sources": [{"ref": "transcriptions-methods-create"}, {"ref": "speech-to-text"}]},
+  "constraints": [
+    {
+      "target": "request_fields.stream",
+      "effect": "ignored",
+      "note": "Streaming is not supported for the whisper-1 model and will be ignored.",
+      "sources": [{"ref": "transcriptions-methods-create"}]
+    },
+    {
+      "target": "regions.ae",
+      "effect": "restricted",
+      "note": "Contact sales to access this region.",
+      "sources": [{"ref": "data-residency"}]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.audio_translations",
+      "dialect_dates": {"deprecated_at": "2026-08-26", "retires_at": "2027-02-26"},
+      "transcription": {"response_formats": ["json", "text", "srt", "verbose_json", "vtt"]},
+      "note": "Translates audio into English; the endpoint supports only whisper-1. The prompt should be in English.",
+      "sources": [{"ref": "translations-methods-create"}, {"ref": "deprecations"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {
+          "meter": "audio_in_duration",
+          "price": "0.006",
+          "per": "PT1M",
+          "note": "The model page's Pricing table: \"Use case | Transcription\", \"Cost | $0.006 | minute\"; the pricing page's Transcription table: \"Whisper | Transcription | - | - | $0.006 / minute\" in its Estimated cost column."
+        }
+      ],
+      "source": {"ref": "whisper-1"},
+      "sources": [{"ref": "pricing"}],
+      "note": "The pricing page charges regional processing (data residency) endpoints a 10% uplift for models released on or after 2026-03-05; no page read states this model's release date, so no uplift is written."
+    }
+  ],
+  "note": "Regions are the data-residency domain prefixes (us.api.openai.com, ...); global is api.openai.com."
+}

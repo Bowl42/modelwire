@@ -1,0 +1,27 @@
+{
+    "output": {
+        "message": {
+            "role": "assistant",
+            "content": [
+                {"reasoningContent": {"reasoningText": {"text": "I should look up the song.", "signature": "EqoBCkgIARABGAIiQL"}}},
+                {"text": "Let me check."},
+                {"toolUse": {"toolUseId": "tooluse_kZJMlvQmRJ6eAyJE5GIl7Q", "name": "top_song", "input": {"sign": "WZPZ"}}}
+            ]
+        }
+    },
+    "stopReason": "tool_use",
+    "usage": {
+        "inputTokens": 12,
+        "outputTokens": 70,
+        "totalTokens": 3582,
+        "cacheReadInputTokens": 2000,
+        "cacheWriteInputTokens": 1500,
+        "cacheDetails": [
+            {"inputTokens": 1000, "ttl": "1h"},
+            {"inputTokens": 500, "ttl": "5m"}
+        ]
+    },
+    "metrics": {"latencyMs": 1275},
+    "additionalModelResponseFields": {"stop_sequence": null},
+    "serviceTier": {"type": "priority"}
+}

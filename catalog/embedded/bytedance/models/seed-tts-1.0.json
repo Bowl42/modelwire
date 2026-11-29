@@ -1,0 +1,328 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "seed-tts-1.0",
+  "family": "doubao-tts",
+  "display_name": "Doubao TTS 1.0 (seed-tts-1.0)",
+  "description": "豆包语音合成大模型 with the \"豆包语音合成模型1.0\" voices; supports emotions on some voices and voice mixing.",
+  "tasks": ["text_to_speech"],
+  "source": {"ref": "speech-1598757"},
+  "sources": [{"ref": "speech-1257544"}, {"ref": "speech-1257543"}, {"ref": "speech-1359370"}],
+  "dialects": ["volcspeech.tts"],
+  "sites": [
+    {
+      "site": "volcspeech",
+      "ids": [
+        {"id": "seed-tts-1.0", "note": "计费商品为“语音合成1.0字符版”.", "billing": "per_use"},
+        {
+          "id": "seed-tts-1.0-concurr",
+          "note": "计费商品为“语音合成1.0并发版” (1598757). No page prints its concurrency price: the 历史模型价格 rows (大模型语音合成-并发版 / 大模型声音复刻-并发版, 2000元/并发/月) are tied to no resource id.",
+          "billing": "concurrency"
+        }
+      ]
+    }
+  ],
+  "modalities": {"input": ["text"], "output": ["audio"]},
+  "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "speech-1598757"}]},
+  "watermark": {
+    "marks": [
+      {
+        "kind": "visible_label",
+        "name": "aigc_watermark",
+        "default": false,
+        "opt_out": "request_field",
+        "field": "req_params.additions.aigc_watermark",
+        "note": "启用AIGC生成标识，默认值：`false`。开启后，将在音频合成结尾添加节奏标识 (an audible rhythm mark at the end)."
+      },
+      {
+        "kind": "metadata",
+        "name": "aigc_metadata",
+        "default": false,
+        "opt_out": "request_field",
+        "field": "req_params.additions.aigc_metadata.enable",
+        "fields": ["content_producer", "produce_id", "content_propagator", "propagate_id"],
+        "note": "在合成音频 header加入元数据隐式表示，支持 mp3/wav/ogg_opus; enable 默认 false."
+      }
+    ],
+    "sources": [{"ref": "speech-1598757"}]
+  },
+  "audio": {
+    "output_formats": [
+      {"value": "mp3", "format": "mp3"},
+      {"value": "pcm", "format": "pcm"},
+      {"value": "ogg_opus", "format": "ogg_opus"}
+    ],
+    "output_sample_rates": [8000, 16000, 22050, 24000, 32000, 44100, 48000],
+    "note": "Voices: every voice_type of the \"豆包语音合成模型1.0\" 音色列表 tables (1257544); voice_languages copy the 语种/方言 (or 语种) column item by item as printed, including the column's own words such as 支持30+语种识别 and 中文-河南口音. sample_rate 可选值 [8000,16000,22050,24000,32000,44100,48000], 默认 24000. bit_rate: \"可传16000、32000等。bit_rate默认设置范围为64k～160k，传了disable_default_bit_rate为true后可以设置到64k以下\"; \"bit_rate只针对MP3格式\" (the 64k～160k range is in audio.when; the range below 64k has no printed lower bound). 1598757: seed-tts-1.0 / seed-tts-1.0-concurr仅支持调用\"豆包语音合成模型1.0\"的音色. Mixing: speaker custom_mix_bigtts with mix_speaker.speakers.",
+    "sources": [{"ref": "speech-1257544"}, {"ref": "speech-1598757"}],
+    "voices": ["zh_male_lengkugege_emo_v2_mars_bigtts", "zh_female_tianxinxiaomei_emo_v2_mars_bigtts", "zh_male_guangzhoudege_emo_mars_bigtts", "zh_male_jingqiangkanye_emo_mars_bigtts", "zh_female_linjuayi_emo_v2_mars_bigtts", "zh_male_yourougongzi_emo_v2_mars_bigtts", "zh_male_ruyayichen_emo_v2_mars_bigtts", "zh_male_junlangnanyou_emo_v2_mars_bigtts", "zh_male_beijingxiaoye_emo_v2_mars_bigtts", "zh_female_roumeinvyou_emo_v2_mars_bigtts", "zh_male_yangguangqingnian_emo_v2_mars_bigtts", "zh_female_meilinvyou_emo_v2_mars_bigtts", "zh_female_shuangkuaisisi_emo_v2_mars_bigtts", "zh_male_shenyeboke_emo_v2_mars_bigtts", "en_female_candice_emo_v2_mars_bigtts", "zh_female_yingyujiaoyu_mars_bigtts", "zh_female_qinqienvsheng_moon_bigtts", "zh_male_qingyiyuxuan_mars_bigtts", "zh_male_xudong_conversation_wvae_bigtts", "en_male_jason_conversation_wvae_bigtts", "zh_female_tianmeitaozi_mars_bigtts", "zh_female_qingxinnvsheng_mars_bigtts", "zh_female_zhixingnvsheng_mars_bigtts", "zh_male_qingshuangnanda_mars_bigtts", "zh_female_linjianvhai_moon_bigtts", "zh_male_yuanboxiaoshu_moon_bigtts", "zh_male_yangguangqingnian_moon_bigtts", "zh_female_tianmeixiaoyuan_moon_bigtts", "zh_female_qingchezizi_moon_bigtts", "zh_male_jieshuoxiaoming_moon_bigtts", "zh_female_kailangjiejie_moon_bigtts", "zh_male_linjiananhai_moon_bigtts", "zh_female_tianmeiyueyue_moon_bigtts", "zh_female_xinlingjitang_moon_bigtts", "zh_male_wenrouxiaoge_mars_bigtts", "zh_female_cancan_mars_bigtts", "zh_female_shuangkuaisisi_moon_bigtts", "zh_male_wennuanahu_moon_bigtts", "zh_male_shaonianzixin_moon_bigtts", "zh_female_yueyunv_mars_bigtts", "zh_male_yuzhouzixuan_moon_bigtts", "zh_female_daimengchuanmei_moon_bigtts", "zh_male_guangxiyuanzhou_moon_bigtts", "zh_male_zhoujielun_emo_v2_mars_bigtts", "zh_female_wanwanxiaohe_moon_bigtts", "zh_female_wanqudashu_moon_bigtts", "zh_male_guozhoudege_moon_bigtts", "zh_male_haoyuxiaoge_moon_bigtts", "zh_male_beijingxiaoye_moon_bigtts", "zh_male_jingqiangkanye_moon_bigtts", "zh_female_meituojieer_moon_bigtts", "zh_male_naiqimengwa_mars_bigtts", "zh_female_popo_mars_bigtts", "zh_female_gaolengyujie_moon_bigtts", "zh_male_aojiaobazong_moon_bigtts", "zh_female_meilinvyou_moon_bigtts", "zh_male_shenyeboke_moon_bigtts", "zh_female_sajiaonvyou_moon_bigtts", "zh_female_yuanqinvyou_moon_bigtts", "zh_male_dongfanghaoran_moon_bigtts", "zh_male_M100_conversation_wvae_bigtts", "en_male_adam_mars_bigtts", "en_female_amanda_mars_bigtts", "en_male_jackson_mars_bigtts", "en_male_smith_mars_bigtts", "en_female_anna_mars_bigtts", "en_female_sarah_mars_bigtts", "en_male_dryw_mars_bigtts", "multi_female_maomao_conversation_wvae_bigtts", "multi_male_M100_conversation_wvae_bigtts", "multi_female_sophie_conversation_wvae_bigtts", "multi_male_xudong_conversation_wvae_bigtts", "multi_zh_male_youyoujunzi_moon_bigtts", "multi_female_gaolengyujie_moon_bigtts", "multi_male_jingqiangkanye_moon_bigtts", "multi_female_shuangkuaisisi_moon_bigtts", "multi_male_wanqudashu_moon_bigtts", "zh_female_maomao_conversation_wvae_bigtts", "zh_female_wenrouxiaoya_moon_bigtts", "zh_male_tiancaitongsheng_mars_bigtts", "zh_male_sunwukong_mars_bigtts", "zh_male_xionger_mars_bigtts", "zh_female_peiqi_mars_bigtts", "zh_female_wuzetian_mars_bigtts", "zh_female_gujie_mars_bigtts", "zh_female_yingtaowanzi_mars_bigtts", "zh_male_chunhui_mars_bigtts", "zh_female_shaoergushi_mars_bigtts", "zh_male_silang_mars_bigtts", "zh_female_qiaopinvsheng_mars_bigtts", "zh_male_lanxiaoyang_mars_bigtts", "zh_male_dongmanhaimian_mars_bigtts", "zh_female_jitangmeimei_mars_bigtts", "zh_female_tiexinnvsheng_mars_bigtts", "zh_female_mengyatou_mars_bigtts", "zh_male_changtianyi_mars_bigtts", "zh_male_ruyaqingnian_mars_bigtts", "zh_male_baqiqingshu_mars_bigtts", "zh_male_qingcang_mars_bigtts", "zh_male_yangguangqingnian_mars_bigtts", "zh_female_gufengshaoyu_mars_bigtts", "zh_female_wenroushunv_mars_bigtts", "zh_male_fanjuanqingnian_mars_bigtts"],
+    "voice_languages": {
+      "zh_male_lengkugege_emo_v2_mars_bigtts": ["中文"],
+      "zh_female_tianxinxiaomei_emo_v2_mars_bigtts": ["中文"],
+      "zh_male_guangzhoudege_emo_mars_bigtts": ["中文"],
+      "zh_male_jingqiangkanye_emo_mars_bigtts": ["中文"],
+      "zh_female_linjuayi_emo_v2_mars_bigtts": ["中文"],
+      "zh_male_yourougongzi_emo_v2_mars_bigtts": ["中文"],
+      "zh_male_ruyayichen_emo_v2_mars_bigtts": ["中文"],
+      "zh_male_junlangnanyou_emo_v2_mars_bigtts": ["中文"],
+      "zh_male_beijingxiaoye_emo_v2_mars_bigtts": ["中文"],
+      "zh_female_roumeinvyou_emo_v2_mars_bigtts": ["中文"],
+      "zh_male_yangguangqingnian_emo_v2_mars_bigtts": ["中文"],
+      "zh_female_meilinvyou_emo_v2_mars_bigtts": ["中文"],
+      "zh_female_shuangkuaisisi_emo_v2_mars_bigtts": ["中文", "英式英语"],
+      "zh_male_shenyeboke_emo_v2_mars_bigtts": ["中文"],
+      "en_female_candice_emo_v2_mars_bigtts": ["美式英语"],
+      "zh_female_yingyujiaoyu_mars_bigtts": ["中文", "英式英语"],
+      "zh_female_qinqienvsheng_moon_bigtts": ["中文"],
+      "zh_male_qingyiyuxuan_mars_bigtts": ["中文"],
+      "zh_male_xudong_conversation_wvae_bigtts": ["中文", "美式英语"],
+      "en_male_jason_conversation_wvae_bigtts": ["中文"],
+      "zh_female_tianmeitaozi_mars_bigtts": ["中文"],
+      "zh_female_qingxinnvsheng_mars_bigtts": ["中文"],
+      "zh_female_zhixingnvsheng_mars_bigtts": ["中文"],
+      "zh_male_qingshuangnanda_mars_bigtts": ["中文"],
+      "zh_female_linjianvhai_moon_bigtts": ["中文"],
+      "zh_male_yuanboxiaoshu_moon_bigtts": ["中文"],
+      "zh_male_yangguangqingnian_moon_bigtts": ["中文"],
+      "zh_female_tianmeixiaoyuan_moon_bigtts": ["中文"],
+      "zh_female_qingchezizi_moon_bigtts": ["中文"],
+      "zh_male_jieshuoxiaoming_moon_bigtts": ["中文"],
+      "zh_female_kailangjiejie_moon_bigtts": ["中文"],
+      "zh_male_linjiananhai_moon_bigtts": ["中文"],
+      "zh_female_tianmeiyueyue_moon_bigtts": ["中文"],
+      "zh_female_xinlingjitang_moon_bigtts": ["中文"],
+      "zh_male_wenrouxiaoge_mars_bigtts": ["中文"],
+      "zh_female_cancan_mars_bigtts": ["中文", "美式英语"],
+      "zh_female_shuangkuaisisi_moon_bigtts": ["中文", "美式英语"],
+      "zh_male_wennuanahu_moon_bigtts": ["中文", "美式英语"],
+      "zh_male_shaonianzixin_moon_bigtts": ["中文", "美式英语"],
+      "zh_female_yueyunv_mars_bigtts": ["中文"],
+      "zh_male_yuzhouzixuan_moon_bigtts": ["中文-河南口音"],
+      "zh_female_daimengchuanmei_moon_bigtts": ["中文-四川口音"],
+      "zh_male_guangxiyuanzhou_moon_bigtts": ["中文-广西口音"],
+      "zh_male_zhoujielun_emo_v2_mars_bigtts": ["中文-台湾口音"],
+      "zh_female_wanwanxiaohe_moon_bigtts": ["中文-台湾口音"],
+      "zh_female_wanqudashu_moon_bigtts": ["中文-广东口音"],
+      "zh_male_guozhoudege_moon_bigtts": ["中文-广东口音"],
+      "zh_male_haoyuxiaoge_moon_bigtts": ["中文-青岛口音"],
+      "zh_male_beijingxiaoye_moon_bigtts": ["中文-北京口音"],
+      "zh_male_jingqiangkanye_moon_bigtts": ["中文-北京口音", "美式英语"],
+      "zh_female_meituojieer_moon_bigtts": ["中文-长沙口音"],
+      "zh_male_naiqimengwa_mars_bigtts": ["中文"],
+      "zh_female_popo_mars_bigtts": ["中文"],
+      "zh_female_gaolengyujie_moon_bigtts": ["中文"],
+      "zh_male_aojiaobazong_moon_bigtts": ["中文"],
+      "zh_female_meilinvyou_moon_bigtts": ["中文"],
+      "zh_male_shenyeboke_moon_bigtts": ["中文"],
+      "zh_female_sajiaonvyou_moon_bigtts": ["中文"],
+      "zh_female_yuanqinvyou_moon_bigtts": ["中文"],
+      "zh_male_dongfanghaoran_moon_bigtts": ["中文"],
+      "zh_male_M100_conversation_wvae_bigtts": ["美式英语", "中文"],
+      "en_male_adam_mars_bigtts": ["美式英语"],
+      "en_female_amanda_mars_bigtts": ["美式英语"],
+      "en_male_jackson_mars_bigtts": ["美式英语"],
+      "en_male_smith_mars_bigtts": ["英式英语"],
+      "en_female_anna_mars_bigtts": ["英式英语"],
+      "en_female_sarah_mars_bigtts": ["澳洲英语"],
+      "en_male_dryw_mars_bigtts": ["澳洲英语"],
+      "multi_female_maomao_conversation_wvae_bigtts": ["西语", "日语"],
+      "multi_male_M100_conversation_wvae_bigtts": ["西语"],
+      "multi_female_sophie_conversation_wvae_bigtts": ["西语", "日语"],
+      "multi_male_xudong_conversation_wvae_bigtts": ["西语", "日语"],
+      "multi_zh_male_youyoujunzi_moon_bigtts": ["日语"],
+      "multi_female_gaolengyujie_moon_bigtts": ["日语"],
+      "multi_male_jingqiangkanye_moon_bigtts": ["日语", "西语"],
+      "multi_female_shuangkuaisisi_moon_bigtts": ["日语", "西语"],
+      "multi_male_wanqudashu_moon_bigtts": ["日语", "西语"],
+      "zh_female_maomao_conversation_wvae_bigtts": ["中文"],
+      "zh_female_wenrouxiaoya_moon_bigtts": ["中文"],
+      "zh_male_tiancaitongsheng_mars_bigtts": ["中文"],
+      "zh_male_sunwukong_mars_bigtts": ["中文"],
+      "zh_male_xionger_mars_bigtts": ["中文"],
+      "zh_female_peiqi_mars_bigtts": ["中文"],
+      "zh_female_wuzetian_mars_bigtts": ["中文"],
+      "zh_female_gujie_mars_bigtts": ["中文"],
+      "zh_female_yingtaowanzi_mars_bigtts": ["中文"],
+      "zh_male_chunhui_mars_bigtts": ["中文"],
+      "zh_female_shaoergushi_mars_bigtts": ["中文"],
+      "zh_male_silang_mars_bigtts": ["中文"],
+      "zh_female_qiaopinvsheng_mars_bigtts": ["中文"],
+      "zh_male_lanxiaoyang_mars_bigtts": ["中文"],
+      "zh_male_dongmanhaimian_mars_bigtts": ["中文"],
+      "zh_female_jitangmeimei_mars_bigtts": ["中文", "美式英语"],
+      "zh_female_tiexinnvsheng_mars_bigtts": ["中文", "美式英语"],
+      "zh_female_mengyatou_mars_bigtts": ["中文", "美式英语"],
+      "zh_male_changtianyi_mars_bigtts": ["中文"],
+      "zh_male_ruyaqingnian_mars_bigtts": ["中文"],
+      "zh_male_baqiqingshu_mars_bigtts": ["中文"],
+      "zh_male_qingcang_mars_bigtts": ["中文"],
+      "zh_male_yangguangqingnian_mars_bigtts": ["中文"],
+      "zh_female_gufengshaoyu_mars_bigtts": ["中文"],
+      "zh_female_wenroushunv_mars_bigtts": ["中文"],
+      "zh_male_fanjuanqingnian_mars_bigtts": ["中文"]
+    },
+    "when": [
+      {
+        "when": [{"attr": "parameters.req_params.audio_params.format", "op": "is", "string": "mp3"}],
+        "output_bitrate_range": {"as_published": {"min": "64k", "max": "160k"}}
+      }
+    ]
+  },
+  "speech": {
+    "billed_characters": {
+      "counts": "code_points",
+      "ssml": "markup_counted",
+      "instructions": "not_counted",
+      "turns": "unstated",
+      "note": "\"文档中“字”都是指字符，字符是指计算机中使用的文字和符号，1个汉字算1个字符，英文字母、希腊字母、标点符号、特殊符号、空格、回车等算1个字符; 计费使用字符数，与字节数无关; 语音合成标记语言（SSML）中的标签按照正常字符进行计费\". Voice instructions (context_texts): \"该字段文本不参与计费\" (1598757, 2528925). The response's usage.text_words (sent when the request header X-Control-Require-Usage-Tokens-Return is set) is \"本次请求计费的文本字数（含标点）\".",
+      "source": {"ref": "speech-1359370"}
+    },
+    "markup": ["ssml", "latex"],
+    "speed": {"min": "0.5", "max": "2.0"},
+    "timestamps": {
+      "granularities": ["word"],
+      "note": "audio_params.enable_timestamp (仅TTS1.0支持): 返回句级别字的时间戳 in TTSSentenceEnd, 字/词是tn; 支持中、英，其他语种、方言暂时不支持."
+    },
+    "stream_framings": ["events"],
+    "note": "explicit_language (语音合成 1.0 音色): 根据音色列表中音色的支持范围指定对应语种; 不给定参数，正常中英混. SSML: supported except for 2.0 voices (1598757). Emotions by voice (\"豆包语音合成模型1.0\" voice list): 中文音色 happy, sad, angry, surprised, fear, hate, excited, coldness, neutral, depressed, lovey-dovey, shy, comfort, tension, tender, storytelling, radio, magnetic, advertising, vocal-fry, ASMR, news, entertainment, dialect; 英文音色 neutral, happy, angry, sad, excited, chat, ASMR, warm, affectionate, authoritative; 当前仅部分音色支持设置情感，且不同音色支持的情感范围存在不同.",
+    "sources": [{"ref": "speech-1598757"}, {"ref": "speech-1359370"}]
+  },
+  "parameters": [
+    {
+      "name": "req_params.audio_params.speech_rate",
+      "min": "-50",
+      "max": "100",
+      "integer": true,
+      "default": "0",
+      "note": "语速，取值范围[-50,100]，100代表2.0倍速，-50代表0.5倍速."
+    },
+    {
+      "name": "req_params.audio_params.loudness_rate",
+      "min": "-50",
+      "max": "100",
+      "integer": true,
+      "default": "0",
+      "note": "音量，取值范围[-50,100]，100代表2.0倍音量，-50代表0.5倍音量（mix音色暂不支持）."
+    },
+    {
+      "name": "req_params.additions.silence_duration",
+      "min": "0",
+      "max": "30000",
+      "default": "0",
+      "note": "句尾静音时长 in ms; 仅追加在传入文本最后的句尾. additions is a JSON-serialized string."
+    },
+    {
+      "name": "req_params.additions.disable_markdown_filter",
+      "values": ["true", "false"],
+      "default": "false",
+      "note": "true: 解析并过滤markdown语法."
+    },
+    {"name": "req_params.additions.disable_emoji_filter", "values": ["true", "false"], "default": "false"},
+    {
+      "name": "req_params.additions.post_process.pitch",
+      "min": "-12",
+      "max": "12",
+      "integer": true,
+      "default": "0",
+      "note": "音调取值范围是[-12,12]."
+    },
+    {
+      "name": "req_params.additions.latex_parser",
+      "values": ["v2"],
+      "note": "Reads LaTeX formulas; needs disable_markdown_filter true."
+    },
+    {
+      "name": "req_params.additions.explicit_language",
+      "input": "text",
+      "note": "仅读指定语种的文本; the values differ by voice family (see the API page)."
+    },
+    {
+      "name": "req_params.additions.explicit_dialect",
+      "input": "text",
+      "note": "明确方言; only voices that support dialects."
+    },
+    {"name": "req_params.additions.aigc_watermark", "values": ["true", "false"], "default": "false"},
+    {"name": "req_params.additions.aigc_metadata", "input": "json"},
+    {
+      "name": "X-Control-Require-Usage-Tokens-Return",
+      "in": "header",
+      "input": "text",
+      "note": "若设置为`*`，会返回计费的字符数 (usage.text_words in the final object)."
+    },
+    {
+      "name": "X-Api-Request-Id",
+      "in": "header",
+      "input": "text",
+      "note": "标识客户端请求ID，uuid随机字符串. Required on 2528925 (必选); optional on 1598757 (可选)."
+    },
+    {
+      "name": "req_params.audio_params.emotion",
+      "values": ["happy", "sad", "angry", "surprised", "fear", "hate", "excited", "coldness", "neutral", "depressed", "lovey-dovey", "shy", "comfort", "tension", "tender", "storytelling", "radio", "magnetic", "advertising", "vocal-fry", "ASMR", "news", "entertainment", "dialect", "chat", "warm", "affectionate", "authoritative"],
+      "note": "Emotions by voice (\"豆包语音合成模型1.0\" voice list): 中文音色 happy, sad, angry, surprised, fear, hate, excited, coldness, neutral, depressed, lovey-dovey, shy, comfort, tension, tender, storytelling, radio, magnetic, advertising, vocal-fry, ASMR, news, entertainment, dialect; 英文音色 neutral, happy, angry, sad, excited, chat, ASMR, warm, affectionate, authoritative; 当前仅部分音色支持设置情感，且不同音色支持的情感范围存在不同."
+    },
+    {
+      "name": "req_params.audio_params.emotion_scale",
+      "min": "1",
+      "max": "5",
+      "default": "4",
+      "note": "调用emotion设置情感参数后可使用emotion_scale进一步设置情绪值，范围1~5，不设置时默认值为4."
+    },
+    {"name": "req_params.audio_params.enable_timestamp", "values": ["true", "false"], "default": "false"},
+    {
+      "name": "req_params.mix_speaker.speakers",
+      "input": "json",
+      "note": "最多支持3个音色混音; mix_factor 之和必须=1; req_params.speaker = custom_mix_bigtts; source_speaker: 1.0 voices or cloned voices (S_ or icl_ ids, not DiT_ or saturn_)."
+    },
+    {
+      "name": "req_params.additions.max_length_to_filter_parenthesis",
+      "min": "0",
+      "max": "100",
+      "integer": true,
+      "default": "100",
+      "note": "是否过滤括号内的部分，0为不过滤，100为过滤."
+    },
+    {
+      "name": "req_params.audio_params.format",
+      "values": ["mp3", "ogg_opus", "pcm"],
+      "note": "wav and the default are disputed (see conflicts)."
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "volcspeech.tts",
+      "note": "POST https://openspeech.bytedance.com/api/v3/tts/unidirectional (HTTP Chunked: one JSON object per line, audio in data as base64, final object code 20000000 with usage) and POST .../api/v3/tts/unidirectional/sse (SSE: event 352 TTSResponse, 351 TTSSentenceEnd, 152 SessionFinish, 153 SessionFailed, 151 SessionCancel; SSE reconnect and resume are not supported). The model is chosen by the X-Api-Resource-Id header."
+    }
+  ],
+  "prices": [
+    {
+      "site": "volcspeech",
+      "currency": "CNY",
+      "rules": [
+        {
+          "meter": "text_in_characters",
+          "per": 10000,
+          "unpriced": true,
+          "note": "No price row names seed-tts-1.0 or its billing item “语音合成1.0字符版”; the pricing page's current table has only 豆包语音合成模型2.0, and its 历史模型价格 rows (大模型语音合成 5元/万字符) are not tied to a resource id by any page."
+        }
+      ],
+      "source": {"ref": "speech-1359370"}
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "audio.output_formats",
+      "statements": [
+        {
+          "says": "audio_params.format: 音频编码格式，mp3/ogg_opus/pcm。接口传入wav并不会报错，在流式场景下传入wav会多次返回wav header，这种场景建议使用pcm。默认值 mp3",
+          "source": {"ref": "speech-1598757"}
+        },
+        {
+          "says": "语音输出音频格式: 输出单向流式/非流式接口：pcm / ogg_opus / mp3，默认为 pcm。注意：wav 不支持流式",
+          "source": {"ref": "speech-1257543"}
+        }
+      ],
+      "written": "Neither page governs: wav is listed as supported by one page and as not supported (or only tolerated, with repeated wav headers) by the others, so it is left out of output_formats; and the default format (mp3 vs pcm) is not written.",
+      "detail": "Whether wav is an output format of this HTTP API, and the default format."
+    }
+  ],
+  "note": "Documented only on the API page filed under 历史文档 (HTTP Chunked/SSE单向流式-V3); the current HTTP page (2528925) lists only seed-tts-2.0 and seed-icl-2.0."
+}

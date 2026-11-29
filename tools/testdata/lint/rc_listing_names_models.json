@@ -1,0 +1,17 @@
+{
+  "description": "A model's site listing naming models, which only services' listings do.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "sites": [{"site": "main", "models": ["chat-1"]}]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: site main listing names models, which only a service's listing does"]
+}

@@ -1,0 +1,41 @@
+{
+  "description": "A price book whose effective_until is before its effective_from.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {
+              "meter": "text_in",
+              "price": "1",
+              "per": 1000000
+            }
+          ],
+          "source": {
+            "ref": "docs"
+          },
+          "effective_from": "2026-03-01",
+          "effective_until": "2026-02-01"
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: book ends before it starts"
+  ]
+}

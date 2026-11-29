@@ -1,0 +1,22 @@
+{
+  "description": "A conflict about an apis path of a dialect the model is not called with.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "conflicts": [
+        {
+          "about": "apis.openai.responses.text",
+          "statements": [{"says": "A", "source": {"ref": "docs"}}, {"says": "B", "source": {"ref": "docs"}}]
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: conflict about apis.openai.responses.text: no such dialect"]
+}

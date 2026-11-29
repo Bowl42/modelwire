@@ -1,0 +1,187 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemini-embedding-001",
+  "family": "gemini-embedding",
+  "tasks": ["embedding"],
+  "display_name": "Gemini Embedding",
+  "description": "A specialized engine for high-dimensional vector representation, best for semantic search, document retrieval, and recommendation systems.",
+  "source": {"ref": "gemini-embedding-001"},
+  "sources": [
+    {"ref": "embeddings"},
+    {"ref": "embed-content"},
+    {"ref": "batch-embed-contents"},
+    {"ref": "pricing"},
+    {"ref": "deprecations"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2025-07-14",
+  "dates": {"retires_not_before": "2028-05-14"},
+  "migration": {"suggested": ["gemini-embedding-2"]},
+  "dialects": ["google.embed_content", "google.predict_embeddings"],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "v1beta/models/{model}:asyncBatchEmbedContent"}],
+      "note": "The Batch API (batches.create_embeddings; dialect google.async_batch_embed_content: models/{model}:asyncBatchEmbedContent, the batch named batches/{batch_id}), with inline requests or an input file. A 24-hour target turnaround; jobs pending or running for more than 48 hours expire.",
+      "sources": [{"ref": "batch-api"}, {"ref": "async-batch-embed-content"}, {"ref": "embeddings"}]
+    }
+  ],
+  "embedding": {
+    "dimensions_range": {"min": "128", "max": "3072", "default": "3072"},
+    "recommended_dimensions": [768, 1536, 3072],
+    "max_input_tokens": 2048,
+    "fuses_parts": false,
+    "records_per_input": "one",
+    "purposes": [
+      {"word": "similarity", "value": "SEMANTIC_SIMILARITY"},
+      {"word": "classification", "value": "CLASSIFICATION"},
+      {"word": "clustering", "value": "CLUSTERING"},
+      {"word": "document", "value": "RETRIEVAL_DOCUMENT"},
+      {"word": "query", "value": "RETRIEVAL_QUERY"},
+      {"word": "code_query", "value": "CODE_RETRIEVAL_QUERY"},
+      {"word": "question_answering", "value": "QUESTION_ANSWERING"},
+      {"word": "fact_verification", "value": "FACT_VERIFICATION"}
+    ],
+    "normalized": "at_default_dimensions",
+    "note": "Generates an individual embedding for each string in a list of inputs. The default 3072-dimension embeddings are normalized; other dimensions must be normalized by the caller. task_type sets the purpose.",
+    "sources": [{"ref": "embeddings"}, {"ref": "gemini-embedding-001"}, {"ref": "embed-content"}]
+  },
+  "constraints": [
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+      "note": "The pricing page marks the mode Not available on the free tier.",
+      "sources": [{"ref": "pricing"}]
+    }
+  ],
+  "sites": [
+    {"site": "api", "note": "The embeddings guide calls it the model for text-only use cases."},
+    {
+      "site": "agent_platform",
+      "released_at": "2025-05-20",
+      "dates": {"retires_not_before": "2028-05-20"},
+      "modalities": {"input": ["text"]},
+      "modes": [
+        {
+          "name": "batch",
+          "note": "The pricing page prices Batch requests beside Online requests.",
+          "sources": [{"ref": "ap-pricing"}]
+        }
+      ],
+      "embedding": {
+        "dimensions_range": {"max": "3072", "default": "3072"},
+        "max_input_tokens": 2048,
+        "purposes": [
+          {"word": "similarity", "value": "SEMANTIC_SIMILARITY"},
+          {"word": "classification", "value": "CLASSIFICATION"},
+          {"word": "clustering", "value": "CLUSTERING"},
+          {"word": "document", "value": "RETRIEVAL_DOCUMENT"},
+          {"word": "query", "value": "RETRIEVAL_QUERY"},
+          {"word": "code_query", "value": "CODE_RETRIEVAL_QUERY"},
+          {"word": "question_answering", "value": "QUESTION_ANSWERING"},
+          {"word": "fact_verification", "value": "FACT_VERIFICATION"}
+        ],
+        "over_length": "truncated",
+        "note": "Up to 3072 output dimensions, 2048 tokens. autoTruncate defaults to true; set to false, input over the limit returns an error.",
+        "sources": [{"ref": "ap-text-embeddings-api"}, {"ref": "ap-get-text-embeddings"}]
+      },
+      "request_field_defaults": [
+        {
+          "field": "task_type",
+          "value": "RETRIEVAL_QUERY",
+          "note": "If left blank, the default used is RETRIEVAL_QUERY."
+        }
+      ],
+      "note": "On the Agent Platform the Text embeddings API (publishers/google/models/{model}:predict) takes instances {content, task_type, title} and parameters {autoTruncate, outputDimensionality}; each prediction carries embeddings.values and statistics (token_count, truncated).",
+      "sources": [
+        {"ref": "ap-text-embeddings-api"},
+        {"ref": "ap-get-text-embeddings"},
+        {"ref": "ap-model-versions"},
+        {"ref": "ap-pricing"}
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "modalities.input",
+      "statements": [
+        {
+          "says": "A specialized engine ... providing efficient numerical mapping of text and images.",
+          "source": {"ref": "gemini-embedding-001"}
+        },
+        {"says": "Input: Text.", "source": {"ref": "gemini-embedding-001"}},
+        {"says": "For text-only use cases, gemini-embedding-001 remains available.", "source": {"ref": "embeddings"}},
+        {"says": "Our first Gemini Embeddings model for text-only use cases.", "source": {"ref": "pricing"}}
+      ],
+      "written": "Neither: the Gemini API inputs are not written (the Agent Platform listing, whose pages agree on text, states them)."
+    },
+    {
+      "about": "sites",
+      "detail": "The Agent Platform listing: embedding.max_inputs.",
+      "statements": [
+        {
+          "says": "For gemini-embedding-001, each request can only include a single input text.",
+          "source": {"ref": "ap-text-embeddings-api"}
+        },
+        {
+          "says": "For each request, you're limited to 250 input texts. The API has a maximum input token limit of 20,000.",
+          "source": {"ref": "ap-get-text-embeddings"}
+        }
+      ],
+      "written": "Neither: max_inputs is not written for the Agent Platform."
+    },
+    {
+      "about": "sites",
+      "detail": "The Agent Platform listing: embedding.normalized.",
+      "statements": [
+        {
+          "says": "The vectors are normalized, so you can use cosine similarity, dot product, or Euclidean distance.",
+          "source": {"ref": "ap-get-text-embeddings"}
+        },
+        {
+          "says": "For gemini-embedding-2, the output embeddings are already L2 normalized for non-default dimensions (unlike gemini-embedding-001).",
+          "source": {"ref": "ap-get-multimodal-embeddings"}
+        }
+      ],
+      "written": "Neither: normalized is not written for the Agent Platform."
+    }
+  ],
+  "prices": [
+    {
+      "site": "agent_platform",
+      "currency": "USD",
+      "source": {"ref": "ap-pricing"},
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": "input_count", "per": 1000, "label": "Input, Price / 1,000 count (USD)"},
+            {"meter": "output_count", "per": 1000, "label": "Output, Price / 1,000 count (USD)"}
+          ],
+          "rows": [{"mode": null, "cells": ["0.00015", "0"]}, {"mode": "batch", "cells": ["0.00012", "0"]}]
+        }
+      ],
+      "note": "The Embedding costs table, Gemini Embedding, Region Global: Online requests and Batch requests; output No charge. The page does not say what a count is."
+    },
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [{"meter": "text_in", "per": 1000000, "label": "Input price"}],
+          "rows": [{"mode": null, "cells": ["0.15"]}, {"mode": "batch", "cells": ["0.075"]}]
+        },
+        {
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+          "keys": ["mode"],
+          "columns": [{"meter": "text_in", "per": 1000000, "label": "Input price"}],
+          "rows": [{"mode": null, "cells": ["0"]}, {"mode": "batch", "cells": [null]}]
+        }
+      ],
+      "note": "Paid Tier prices per 1M tokens."
+    }
+  ]
+}

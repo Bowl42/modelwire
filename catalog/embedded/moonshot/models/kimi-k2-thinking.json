@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "kimi-k2-thinking",
+  "family": "kimi-k2",
+  "display_name": "Kimi K2 Thinking",
+  "description": "Moonshot's open-source thinking model, built as a thinking agent that reasons step by step while using tools and can execute 200-300 sequential tool calls without human intervention.",
+  "source": {"ref": "thinking.html"},
+  "sources": [{"ref": "platform-changelog"}, {"ref": "platform.kimi.ai-docs-models"}],
+  "lifecycle": "retired",
+  "released_at": "2025-11",
+  "dates": {"retires_at": "2026-05"},
+  "migration": {
+    "suggested": ["kimi-k3"],
+    "note": "The kimi-k2 series (kimi-k2-thinking and kimi-k2-thinking-turbo included) was retired in May 2026 and is no longer maintained or supported; migrate to Kimi K3.",
+    "sources": [{"ref": "platform-changelog"}]
+  },
+  "open_weights": true,
+  "sites": [],
+  "text": {"as_published": {"context_window": "256k"}, "reasoning": true, "sources": [{"ref": "thinking.html"}]},
+  "thinking": {
+    "modes": [
+      {
+        "name": "thinking",
+        "thinks": "yes",
+        "default": true,
+        "note": "Interleaved reasoning and tool calls (think, search, browse, think, code)."
+      }
+    ],
+    "source": {"ref": "thinking.html"}
+  },
+  "note": "Quantization-aware training in post-training with INT4 weight-only quantization of the MoE components gives native INT4 inference (about 2x generation speed); its benchmarks are reported in INT4. The context limit is published only as 256k (\"the model's context limit (256k)\", in the blog's evaluation notes). Released with a Turbo variant on the Open Platform API in November 2025, retired in May 2026; Moonshot's sites no longer serve it. Parameter count and license are on its Hugging Face model card, which could not be read."
+}

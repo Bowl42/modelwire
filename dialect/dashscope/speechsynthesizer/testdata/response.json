@@ -1,0 +1,15 @@
+{
+    "request_id": "ee88b03d-0457-9286-8c67-xxxxxxxxxxxx",
+    "output": {
+        "finish_reason": "stop",
+        "audio": {
+            "data": "",
+            "url": "http://dashscope-result-bj.oss-cn-beijing.aliyuncs.com/pre/qwen-audio-3.0-tts-flash/20260304/xxxxxxxx/ee88b03d-0457-9286-8c67-xxxxxxxxxxxx.wav?xxxxxxx",
+            "id": "audio_ee88b03d-0457-9286-8c67-xxxxxxxxxxxx",
+            "expires_at": 1772697707
+        }
+    },
+    "usage": {
+        "characters": 15
+    }
+}

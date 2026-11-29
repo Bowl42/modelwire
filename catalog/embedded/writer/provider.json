@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "writer",
+  "display_name": "Writer",
+  "url": "https://writer.com/",
+  "families": [
+    {"key": "palmyra-x", "display_name": "Palmyra X"},
+    {"key": "palmyra-vision", "display_name": "Palmyra Vision"}
+  ]
+}

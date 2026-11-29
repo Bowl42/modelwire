@@ -1,0 +1,17 @@
+{
+  "description": "A migration listing an uncatalogued id it names nowhere.",
+  "files": {
+    "acme/models/chat-2.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-2",
+      "family": "f",
+      "display_name": "chat-2",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "migration": {"suggested": ["chat-9"], "uncatalogued": ["chat-9", "chat-8"]}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-2.json: migration lists chat-8 as uncatalogued, but names it nowhere"]
+}

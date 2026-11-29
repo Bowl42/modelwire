@@ -1,0 +1,146 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "cosyvoice-v3.5-plus",
+  "family": "cosyvoice",
+  "display_name": "cosyvoice-v3.5-plus",
+  "tasks": ["text_to_speech"],
+  "description": "A high-expressiveness speech synthesis model in the CosyVoice series with enhanced voice cloning and design capabilities. Supports free-style instruction control while maintaining speaker similarity, offering rich synthesis styles. Reduces first-syllable latency, improves pronunciation accuracy, and enhances prosody and sound quality. Enables ultra-natural multilingual (Chinese, English, German, French, Russian, Japanese, Korean, Portuguese, Thai, Indonesian, Vietnamese) real-time speech synthesis.",
+  "source": {"ref": "en-model-studio-cosyvoice-v3-5-plus"},
+  "sources": [
+    {"ref": "zh-model-studio-cosyvoice-v3-5-plus"},
+    {"ref": "en-model-studio-cosyvoice-tts-http-api"},
+    {"ref": "zh-model-studio-cosyvoice-tts-http-api"},
+    {"ref": "en-model-studio-non-realtime-tts-user-guide"},
+    {"ref": "zh-model-studio-non-realtime-tts-user-guide"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "dialects": ["dashscope.speech_synthesizer"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}, {"site": "intl", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "lifecycle": "stable",
+  "modalities": {"input": ["text"], "output": ["audio"]},
+  "delivery": {
+    "streaming": true,
+    "websocket": true,
+    "result_url_ttl": "PT24H",
+    "sources": [{"ref": "en-model-studio-cosyvoice-tts-http-api"}, {"ref": "en-model-studio-cosyvoice-v3-5-plus"}]
+  },
+  "audio": {
+    "output_formats": [
+      {"value": "mp3", "format": "mp3"},
+      {"value": "pcm", "format": "pcm"},
+      {"value": "wav", "format": "wav"},
+      {"value": "opus", "format": "opus"}
+    ],
+    "output_sample_rates": [8000, 12000, 16000, 22050, 24000, 44100, 48000],
+    "when": [
+      {
+        "when": [{"attr": "parameters.format", "op": "is", "string": "opus"}],
+        "output_sample_rates": [8000, 12000, 16000, 24000, 48000],
+        "output_bitrate_range": {"as_published": {"min": "6 kbps", "max": "510 kbps", "default": "32 kbps"}}
+      }
+    ],
+    "custom_voices": {
+      "from_recording": true,
+      "from_prompt": true,
+      "max_per_organization": 1000,
+      "bound_to_model": true,
+      "id_patterns": ["^cosyvoice\\-v3\\.5\\-plus-"],
+      "note": "Voice cloning and voice design (model voice-enrollment) share an account quota of 1,000 custom voices; the voice name has the format {target_model}-{prefix}-{unique_id} and must be used with its target model.",
+      "source": {"ref": "en-model-studio-voice-cloning-user-guide"}
+    },
+    "no_preset_voices": {
+      "note": "Non-real-time speech synthesis guide: \"cosyvoice-v3.5-plus, cosyvoice-v3.5-flash | Cloned and designed voices No system voices.\" SSML guide: \"cosyvoice-v3.5-plus and cosyvoice-v3.5-flash do not provide preset voices.\"",
+      "source": {"ref": "en-model-studio-non-realtime-tts-user-guide"}
+    },
+    "sources": [
+      {"ref": "en-model-studio-non-realtime-tts-user-guide"},
+      {"ref": "zh-model-studio-non-realtime-tts-user-guide"},
+      {"ref": "en-model-studio-ssml-latex-user-guide"},
+      {"ref": "zh-model-studio-ssml-latex-user-guide"}
+    ]
+  },
+  "speech": {
+    "markup": ["ssml", "latex"],
+    "sources": [{"ref": "en-model-studio-cosyvoice-tts-http-api"}, {"ref": "en-model-studio-ssml-latex-user-guide"}],
+    "speed": {"min": "0.5", "max": "2.0", "default": "1.0"},
+    "timestamps": {
+      "granularities": ["word"],
+      "note": "input.word_timestamp_enabled: \"Whether to return word-level timestamps. Streaming output only.\""
+    },
+    "stream_framings": ["events"],
+    "languages": ["zh", "en", "fr", "de", "ja", "ko", "ru", "pt", "th", "id", "vi", "es", "it", "ms", "fil", "ar"],
+    "billed_characters": {
+      "counts": "code_points",
+      "weights": [{"script": "Hani", "weight": 2}],
+      "instructions": "unstated",
+      "ssml": "text_only",
+      "turns": "unstated",
+      "note": "Pricing page, Speech Synthesis: \"A Chinese character (including Simplified Chinese characters, Traditional Chinese characters, Japanese Kanji, and Korean Hanja) counts as 2 characters. Other characters (such as an English letter, a digit, a punctuation mark, a space, a Japanese kana, and a Korean letter) count as 1 character. When SSML is used, the SSML tags themselves are not counted; only the text content to be synthesized is counted.\"",
+      "source": {"ref": "en-model-studio-model-pricing"}
+    },
+    "instructions": {
+      "max_characters": 100,
+      "note": "For CosyVoice, `instruction` must not exceed 100 characters; Chinese characters count as two characters each, other characters as one. Cloned and designed voices (no system voices): natural-language instructions in Chinese, English, French, German, Japanese, Korean, Russian, Portuguese, Thai, Indonesian, and Vietnamese."
+    }
+  },
+  "parameters": [
+    {
+      "name": "format",
+      "dialect": "dashscope.speech_synthesizer",
+      "values": ["mp3", "pcm", "wav", "opus"],
+      "default": "mp3",
+      "note": "`input.format`: Audio encoding.",
+      "source": {"ref": "en-model-studio-cosyvoice-tts-http-api"}
+    }
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in_characters", "per": 10000, "label": "Input unit price (per 10,000 characters)"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.22"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "text_in_characters", "per": 10000, "label": "输入单价（每万字符）"}],
+          "rows": [{"region": "cn-beijing", "cells": ["1.5"]}]
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "text_in_characters",
+          "quantity": 10000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users: 10,000 characters."
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ],
+  "constraints": [
+    {
+      "target": "request_fields.voice",
+      "effect": "required",
+      "note": "`input.voice` | `string` | Required | — | The voice ID.",
+      "sources": [{"ref": "en-model-studio-cosyvoice-tts-http-api"}]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+        "requests": [
+            {
+                "model": "models/gemini-embedding-2",
+                "content": {"parts": [{"text": "task: classification | query: An image of a dog"}]}
+            },
+            {
+                "model": "models/gemini-embedding-2",
+                "content": {"parts": [{"inline_data": {"mime_type": "image/png", "data": "iVBORw0KGgo="}}]}
+            }
+        ]
+    }

@@ -1,0 +1,20 @@
+{
+  "$schema": "../../../schema/sources.schema.json",
+  "sources": {
+    "actions-with-palmyra-x4": {
+      "url": "https://writer.com/blog/actions-with-palmyra-x4/",
+      "verified_at": "2026-11-18T14:41:47Z"
+    },
+    "changelog": {"url": "https://dev.writer.com/home/changelog", "verified_at": "2026-11-18T14:39:41Z"},
+    "chat-with-images": {"url": "https://dev.writer.com/home/chat-with-images", "verified_at": "2026-11-18T14:39:41Z"},
+    "long-context-palmyra-x5": {
+      "url": "https://writer.com/blog/long-context-palmyra-x5/",
+      "verified_at": "2026-11-18T14:40:22Z"
+    },
+    "models": {"url": "https://dev.writer.com/home/models", "verified_at": "2026-11-18T14:39:21Z"},
+    "palmyra-vision": {"url": "https://writer.com/blog/palmyra-vision/", "verified_at": "2026-11-18T14:40:22Z"},
+    "pricing": {"url": "https://dev.writer.com/home/pricing", "verified_at": "2026-11-18T14:39:41Z"},
+    "structured-output": {"url": "https://dev.writer.com/home/structured-output", "verified_at": "2026-11-18T14:39:41Z"},
+    "tool-calling": {"url": "https://dev.writer.com/home/tool-calling", "verified_at": "2026-11-18T14:39:41Z"}
+  }
+}

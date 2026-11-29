@@ -1,0 +1,274 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "o3-2025-04-16",
+  "family": "o3",
+  "display_name": "o3",
+  "description": "Reasoning model for complex tasks, succeeded by GPT-5",
+  "aliases": ["o3"],
+  "source": {"ref": "o3"},
+  "sources": [{"ref": "deprecations"}, {"ref": "data-residency"}],
+  "lifecycle": "deprecated",
+  "migration": {"suggested": ["gpt-6.1-sol"]},
+  "released_at": "2025-04-16",
+  "dates": {"deprecated_at": "2026-06-11", "retires_at": "2026-12-11"},
+  "knowledge_cutoff": "2024-06-01",
+  "dialects": ["openai.responses", "openai.chat_completions"],
+  "regions": ["global", "us", "eu", "au", "ca", "jp", "in", "sg", "kr", "gb", "ae"],
+  "processing_regions": ["us", "eu"],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "v1/batches", "fields": {"completion_window": "24h"}}],
+      "processing_regions": ["us", "eu"],
+      "sources": [{"ref": "batch"}, {"ref": "data-residency"}]
+    },
+    {
+      "name": "flex",
+      "lifecycle": "beta",
+      "select": [{"fields": {"service_tier": "flex"}}],
+      "over_limit": "rejected",
+      "note": "Slower. Without enough capacity it answers 429 Resource Unavailable, which is not charged; a retry with standard processing is the caller's choice.",
+      "sources": [{"ref": "flex-processing"}, {"ref": "responses-methods-create"}]
+    },
+    {
+      "name": "fast",
+      "select": [{"fields": {"service_tier": "fast"}}, {"fields": {"service_tier": "priority"}}, {"setting": "project"}],
+      "over_limit": "downgraded",
+      "note": "Priority processing was renamed Fast mode on 2026-07-30. The project setting Project Service Tier = Fast makes requests that set no service_tier run in Fast mode. Traffic that ramps too fast may be downgraded to standard speed and billed at standard rates (the response says service_tier default).",
+      "sources": [{"ref": "fast-mode"}, {"ref": "responses-methods-create"}, {"ref": "pricing"}]
+    }
+  ],
+  "text": {
+    "context_window": 200000,
+    "max_output_tokens": 100000,
+    "reasoning": true,
+    "reasoning_counts_toward_output": true,
+    "sources": [{"ref": "reasoning"}]
+  },
+  "thinking": {"control": "openai_reasoning_effort", "source": {"ref": "responses-methods-create"}},
+  "modalities": {"input": ["text", "image"], "output": ["text"]},
+  "pdf": {"input_forms": ["base64", "file_id", "url"], "sources": [{"ref": "file-inputs"}]},
+  "image": {
+    "input_forms": ["base64", "url", "file_id"],
+    "input_formats": ["image/png", "image/jpeg", "image/webp", "image/gif"],
+    "max_input_images": 1500,
+    "max_request_size": "512 MB",
+    "detail_default": "auto",
+    "note": "GIF only when not animated. Resizing preserves aspect ratio and never enlarges an image.",
+    "sources": [{"ref": "images-vision"}],
+    "tiles": {
+      "edge_px": 2048,
+      "shortest_side_px": 768,
+      "tile_px": 512,
+      "base_tokens": 75,
+      "tile_tokens": 150,
+      "note": "With detail high or auto: fitted in 2048x2048 (never enlarged), the shortest side scaled down to 768 px if longer (the other side rounded down), then base tokens plus tile tokens per 512 px square covering the image."
+    },
+    "detail_levels": [
+      {"name": "low", "fixed_tokens": 75, "note": "Only the base tokens, whatever the dimensions."},
+      {"name": "high", "note": "Tile-based sizing (tiles)."},
+      {"name": "auto", "sizing_as": "high"}
+    ]
+  },
+  "tools": {
+    "function": true,
+    "server": [
+      {"name": "file_search", "types": ["file_search"]},
+      {"name": "image_generation", "types": ["image_generation"]},
+      {"name": "code_interpreter", "types": ["code_interpreter"]},
+      {"name": "mcp", "types": ["mcp"]},
+      {
+        "name": "web_search",
+        "types": ["web_search_preview", "web_search"],
+        "note": "web_search_preview: the legacy tool the Responses API still accepts."
+      }
+    ],
+    "strict_default": "when_compatible",
+    "sources": [{"ref": "o3"}, {"ref": "function-calling"}, {"ref": "responses-methods-create"}]
+  },
+  "delivery": {"streaming": true, "sources": [{"ref": "o3"}]},
+  "structured_output": {
+    "formats": ["json_schema"],
+    "keywords": {
+      "type": true,
+      "enum": true,
+      "anyOf": true,
+      "required": true,
+      "additionalProperties": true,
+      "$defs": true,
+      "$ref": true,
+      "pattern": true,
+      "format": true,
+      "multipleOf": true,
+      "maximum": true,
+      "exclusiveMaximum": true,
+      "minimum": true,
+      "exclusiveMinimum": true,
+      "minItems": true,
+      "maxItems": true
+    },
+    "strict_default": false,
+    "schema_limits": {
+      "max_properties": 5000,
+      "max_nesting_depth": 10,
+      "max_enum_values": 1000,
+      "max_string_characters": 120000,
+      "recursion": true,
+      "optional_fields": false,
+      "additional_properties": "false_only",
+      "root_object_only": true,
+      "max_enum_string_characters": {"count": 15000, "above_values": 250}
+    },
+    "key_order": "schema",
+    "string_formats": ["date-time", "time", "date", "duration", "email", "hostname", "ipv4", "ipv6", "uuid"],
+    "sources": [
+      {"ref": "o3"},
+      {"ref": "structured-outputs"},
+      {"ref": "responses-methods-create"},
+      {"ref": "completions-methods-create"}
+    ]
+  },
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "lifetimes": [
+      {
+        "name": "in_memory",
+        "max": "PT1H",
+        "default": true,
+        "note": "Typically 5 to 10 minutes of inactivity, up to one hour."
+      }
+    ],
+    "routing": [{"field": "prompt_cache_key"}],
+    "sources": [{"ref": "prompt-caching"}]
+  },
+  "constraints": [
+    {
+      "target": "regions.ae",
+      "effect": "restricted",
+      "note": "Contact sales to access this region.",
+      "sources": [{"ref": "data-residency"}]
+    },
+    {
+      "target": "modalities.input.image",
+      "effect": "restricted",
+      "when": [{"attr": "region", "op": "in", "strings": ["eu", "au", "ca", "jp", "in", "sg", "kr", "gb", "ae"]}],
+      "note": "Image support in these regions requires additional approval; contact sales.",
+      "sources": [{"ref": "data-residency"}]
+    },
+    {
+      "target": "structured_output.keywords.allOf",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.not",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.dependentRequired",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.dependentSchemas",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.if",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.then",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.else",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {
+          "meter": "cache_write_in_memory",
+          "factor": "1",
+          "of": "text_in",
+          "note": "The prompt-caching guide: \"No additional cache-write charge\"; a written input token, with no cache-write rate, is billed as uncached input."
+        },
+        {"meter": "text_in", "price": "2.00", "per": 1000000},
+        {"meter": "text_out", "price": "8.00", "per": 1000000},
+        {"meter": "cache_read", "price": "0.50", "per": 1000000}
+      ],
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000},
+            {"meter": "text_out", "per": 1000000},
+            {"meter": "cache_read", "per": 1000000}
+          ],
+          "rows": [
+            {"mode": "batch", "cells": ["1.00", "4.00", null]},
+            {"mode": "flex", "cells": ["1.00", "4.00", "0.25"]},
+            {"mode": "fast", "cells": ["3.50", "14.00", "0.875"]}
+          ]
+        }
+      ],
+      "source": {"ref": "pricing"},
+      "note": "FedRAMP endpoints are also charged a 10% uplift."
+    }
+  ],
+  "note": "Regions are the data-residency domain prefixes (us.api.openai.com, ...); global is api.openai.com.",
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "tools": {"server": [], "client": [], "strict_default": false},
+      "request_fields": {"stream_options.include_usage": true},
+      "pdf": {"input_forms": ["base64", "file_id"], "sources": [{"ref": "file-inputs"}]},
+      "sources": [{"ref": "o3"}, {"ref": "function-calling"}, {"ref": "completions-methods-create"}]
+    },
+    {
+      "dialect": "openai.responses",
+      "thinking": {"encrypted_returned": "when_not_stored"},
+      "sources": [{"ref": "reasoning"}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "structured_output.keywords",
+      "detail": "Whether minLength and maxLength are supported.",
+      "statements": [
+        {
+          "says": "Supported string properties: pattern and format; minLength and maxLength are not listed.",
+          "source": {"ref": "structured-outputs"}
+        },
+        {
+          "says": "For fine-tuned models, we additionally do not support minLength, maxLength, pattern, format.",
+          "source": {"ref": "structured-outputs"}
+        }
+      ],
+      "written": "Neither: keywords does not list minLength or maxLength, so they stay unknown."
+    }
+  ]
+}

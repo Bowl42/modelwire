@@ -1,0 +1,36 @@
+{
+  "model": "doubao-seedance-2-5-260628",
+  "content": [
+    {
+      "type": "text",
+      "text": "延长@视频1，窗户打开后进入@视频2的美术馆室内，最后镜头进入@视频3的画内"
+    },
+    {
+      "type": "video_url",
+      "video_url": {
+        "url": "https://arkdocs.tos-cn-beijing.volces.com/videos/video-generation/r2v_extend_video1_75.mov"
+      },
+      "role": "reference_video"
+    },
+    {
+      "type": "video_url",
+      "video_url": {
+        "url": "https://arkdocs.tos-cn-beijing.volces.com/videos/video-generation/r2v_extend_video2.mp4"
+      },
+      "role": "reference_video"
+    },
+    {
+      "type": "video_url",
+      "video_url": {
+        "url": "https://arkdocs.tos-cn-beijing.volces.com/videos/video-generation/r2v_extend_video3.mp4"
+      },
+      "role": "reference_video"
+    }
+  ],
+  "generate_audio": true,
+  "ratio": "adaptive",
+  "duration": 11,
+  "omni_reference_task_type": "extend",
+  "output_format": "mov",
+  "watermark": true
+}

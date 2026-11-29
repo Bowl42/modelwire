@@ -1,0 +1,25 @@
+{
+  "contents": [
+    {
+      "type": "prompt",
+      "text": "Generate four coherent story images in a 3D animated style starring the dog in @dog, in this order: entering a café, sitting by the window, smelling the aroma of coffee, and saying goodbye at the entrance. Keep the dog’s fur color, appearance, and visual style consistent. Depict one story moment per image."
+    },
+    {
+      "type": "refer_image",
+      "url": "https://p1-kling.klingai.com/kcdn/cdn-kcdn112452/kling-qa-test/dog.png",
+      "id": "dog"
+    }
+  ],
+  "settings": {
+    "result_type": "series",
+    "series_amount": 4,
+    "resolution": "2k",
+    "aspect_ratio": "3:4"
+  },
+  "options": {
+    "external_task_id": "",
+    "watermark_info": {
+      "enabled": false
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "description": "Registry tool types under a dialect the registry does not have.",
+  "registry": {"tool_types": {"nope.dialect": {"web_search_x": {"tool": "web_search"}}}},
+  "files": {},
+  "schema_valid": true,
+  "lint": ["registry.json: tool types of unknown dialect nope.dialect"]
+}

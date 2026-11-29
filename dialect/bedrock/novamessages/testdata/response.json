@@ -1,0 +1,10 @@
+{
+  "output": {
+    "message": {
+      "content": [{"text": "The tents went up just before the rain."}],
+      "role": "assistant"
+    }
+  },
+  "stopReason": "end_turn",
+  "usage": {"inputTokens": 34, "outputTokens": 11, "totalTokens": 45}
+}

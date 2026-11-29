@@ -1,0 +1,103 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "zhipu", "id": "glm-5.3"},
+  "ids": [
+    {
+      "id": "us.zai.glm-5.3",
+      "inference_geo": "us",
+      "endpoints": ["runtime", "runtime_openai"],
+      "dialects": ["bedrock.converse", "bedrock.openai_chat_completions", "openai.chat_completions", "openai.responses"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2"],
+      "note": "The card gives no source-destination table for this profile; its Regions are those the card marks Geo."
+    },
+    {
+      "id": "global.zai.glm-5.3",
+      "inference_geo": "global",
+      "endpoints": ["runtime", "runtime_openai"],
+      "dialects": ["bedrock.converse", "bedrock.openai_chat_completions", "openai.chat_completions", "openai.responses"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "af-south-1", "sa-east-1"]
+    }
+  ],
+  "source": {"ref": "model-card-zai-glm-5-3.html"},
+  "sources": [{"ref": "service-tiers-inference.html"}, {"ref": "prompt-caching.html"}],
+  "access_conditions": [
+    {
+      "kind": "approval_required",
+      "note": "Access to this model is limited to eligible customers. For more information, contact your AWS account team.",
+      "source": {"ref": "model-card-zai-glm-5-3.html"}
+    }
+  ],
+  "lifecycle": "stable",
+  "released_at": "2026-10-05",
+  "dialects": ["bedrock.converse", "bedrock.openai_chat_completions", "openai.chat_completions", "openai.responses"],
+  "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "af-south-1", "sa-east-1"],
+  "inference_geos": {
+    "values": ["us", "global"],
+    "source": {"ref": "model-card-zai-glm-5-3.html"},
+    "note": "Chosen by the model id: us. profiles route within that geography; global. routes to any supported commercial Region."
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "text": {"context_window": 1000000, "max_output_tokens": 128000},
+  "modes": [
+    {
+      "name": "priority",
+      "select": [
+        {"fields": {"service_tier": "priority"}},
+        {"fields": {"serviceTier.type": "priority"}},
+        {"header": {"name": "x-amzn-bedrock-service-tier", "value": "priority"}}
+      ],
+      "note": "Fastest response times for a price premium. The card lists the tier for this model. Selected by Chat Completions and Responses bodies service_tier; Converse serviceTier.type; InvokeModel the X-Amzn-Bedrock-Service-Tier header. The on-demand quota is shared across the priority, default and flex tiers.",
+      "sources": [{"ref": "model-card-zai-glm-5-3.html"}, {"ref": "service-tiers-inference.html"}]
+    },
+    {
+      "name": "flex",
+      "select": [
+        {"fields": {"service_tier": "flex"}},
+        {"fields": {"serviceTier.type": "flex"}},
+        {"header": {"name": "x-amzn-bedrock-service-tier", "value": "flex"}}
+      ],
+      "note": "Lower-cost access for flexible, non-time-sensitive workloads. The card lists the tier for this model. Selected by Chat Completions and Responses bodies service_tier; Converse serviceTier.type; InvokeModel the X-Amzn-Bedrock-Service-Tier header. The on-demand quota is shared across the priority, default and flex tiers.",
+      "sources": [{"ref": "model-card-zai-glm-5-3.html"}, {"ref": "service-tiers-inference.html"}]
+    }
+  ],
+  "cache": {"available": true, "modes": ["automatic", "breakpoints"]},
+  "delivery": {"streaming": true},
+  "token_count_api": false,
+  "tools": {"function": true},
+  "structured_output": {"formats": ["json_schema"], "sources": [{"ref": "structured-output.html"}]},
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The GLM 5.3 table on the pricing page, by inference option; it names no Region (one price for every source Region of the profile). All prices are per 1 million tokens; pricing shown is for the Standard tier. Priority tier pricing is at 75% premium to Standard tier pricing. Flex tier and Batch pricing is at 50% discount to Standard tier pricing. (written as adjustments).",
+      "tables": [
+        {
+          "keys": ["inference_geo"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"},
+            {"meter": "cache_read", "per": 1000000, "label": "Cache read"},
+            {"meter": "cache_write_30m", "per": 1000000, "label": "Cache write - 30m"}
+          ],
+          "rows": [
+            {"inference_geo": "global", "cells": ["1.68", "5.28", "0.312", "2.10"]},
+            {"inference_geo": "us", "cells": ["1.848", "5.808", "0.3432", "2.31"]}
+          ]
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "1.75",
+          "when": [{"attr": "mode", "op": "is", "string": "priority"}],
+          "note": "Priority tier pricing is at 75% premium to Standard tier pricing."
+        },
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "flex"}],
+          "note": "Flex tier and Batch pricing is at 50% discount to Standard tier pricing."
+        }
+      ]
+    }
+  ],
+  "note": "EOL no sooner than: \"Not Applicable, at least 45 day EOL Notice will be provided\" (the card). GLM 5.3 is available through cross-Region inference only. Requests must use the US geographic inference profile (us.zai.glm-5.3) or the global inference profile (global.zai.glm-5.3). In-Region on-demand inference is not supported. By default, GLM 5.3 supports implicit (automatic) prompt caching. Configuring explicit cache controls can improve your cache hit rate, and therefore reduce latency and cost, so we recommend using explicit prompt caching. See the prompt caching guide for more details."
+}

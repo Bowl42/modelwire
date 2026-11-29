@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "ai21", "id": "jamba-mini-1.5-2024-08"},
+  "ids": [
+    {
+      "id": "ai21.jamba-1-5-mini-v1:0",
+      "inference_geo": "in_region",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.converse", "bedrock.ai21_jamba"],
+      "regions": ["us-east-1"]
+    }
+  ],
+  "source": {"ref": "model-card-ai21-labs-jamba-1-5-mini.html"},
+  "sources": [{"ref": "model-parameters-jamba.html"}, {"ref": "model-lifecycle-legacy.html"}],
+  "lifecycle": "deprecated",
+  "released_at": "2024-08-22",
+  "dates": {
+    "retires_not_before": "2025-08-22",
+    "deprecated_at": "2026-05-26",
+    "extended_access_at": "2026-08-26",
+    "retires_at": "2026-11-26"
+  },
+  "knowledge_cutoff": "2024-03",
+  "dialects": ["bedrock.converse", "bedrock.ai21_jamba"],
+  "regions": ["us-east-1"],
+  "inference_geos": {
+    "values": ["in_region"],
+    "source": {"ref": "model-card-ai21-labs-jamba-1-5-mini.html"},
+    "note": "The card names in-Region ids only (no cross-Region inference profile)."
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "text": {"context_window": 256000, "max_output_tokens": 4096},
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The AI21 Labs table on the pricing page gives one price per source Region; it is the Standard tier. Regions the page gives no value for are not priced.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [{"region": "us-east-1", "cells": ["0.20", "0.40"]}]
+        }
+      ]
+    }
+  ],
+  "note": "A third-party model offered and billed through AWS Marketplace; charges appear under the model provider, not under Amazon Bedrock (Marketplace product id prod-ggrzjm65qmjhm).",
+  "conflicts": [
+    {
+      "about": "text.max_output_tokens",
+      "detail": "The most output tokens one response may have.",
+      "statements": [
+        {"says": "Max output tokens: 4K.", "source": {"ref": "model-card-ai21-labs-jamba-1-5-mini.html"}},
+        {"says": "max_tokens: Default 4096, Range 0 - 4096.", "source": {"ref": "model-parameters-jamba.html"}}
+      ],
+      "written": "Not a disagreement: the card's 4K is an abbreviated form that the parameters page's exact bound, 4096 (Range 0 - 4096), fits."
+    }
+  ]
+}

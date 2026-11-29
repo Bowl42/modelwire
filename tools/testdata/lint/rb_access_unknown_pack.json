@@ -1,0 +1,19 @@
+{
+  "description": "An access condition naming a pack the provider does not have.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "chat-1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "access_conditions": [
+        {"kind": "pack_at_least", "amount": "10", "currency": "USD", "packs": ["nope"], "source": {"ref": "docs"}}
+      ],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["chat-1.json: access condition names unknown pack nope"]
+}

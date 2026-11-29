@@ -1,0 +1,130 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wan2.2-animate-mix",
+  "family": "wan2.2",
+  "display_name": "wan2.2-animate-mix",
+  "tasks": ["video_edit"],
+  "description": "wan2.2-animate-mix is a character replacement model product. By uploading a character photo and a performance video, users can accurately replace the character in the original video with the character from the photo, while completely preserving environmental details such as the scene, lighting, and color tone of the original video.",
+  "source": {"ref": "en-model-studio-wan2-2-animate-mix"},
+  "sources": [
+    {"ref": "zh-model-studio-wan2-2-animate-mix"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "wan-animate-mix-api"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image2video"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["video", "image"], "output": ["video"]},
+  "request_fields": {
+    "input.image_url": true,
+    "input.video_url": true,
+    "input.watermark": true,
+    "parameters.check_image": true,
+    "parameters.mode": true
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（std）",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-std"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（pro）",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-pro"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.6", "0.9"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（std）",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-std"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（pro）",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-pro"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["1.321063", "1.908202"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wan2-2-animate-mix"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(std)",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-std"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(pro)",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-pro"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.09", "0.13"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(std)",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-std"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(pro)",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-pro"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.18", "0.26"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-wan2-2-animate-mix"}
+    }
+  ],
+  "parameters": [
+    {
+      "name": "mode",
+      "values": ["wan-std", "wan-pro"],
+      "in": "body",
+      "priced": true,
+      "note": "parameters.mode: wan-std (standard mode) or wan-pro (professional mode)."
+    }
+  ]
+}

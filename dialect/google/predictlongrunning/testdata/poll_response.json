@@ -1,0 +1,14 @@
+{
+  "name": "projects/PROJECT_ID/locations/us-central1/publishers/google/models/veo-3.1-generate-001/operations/OPERATION_ID",
+  "done": true,
+  "response": {
+    "raiMediaFilteredCount": 0,
+    "@type": "type.googleapis.com/cloud.ai.large_models.vision.GenerateVideoResponse",
+    "videos": [
+      {
+        "gcsUri": "gs://BUCKET_NAME/TIMESTAMPED_FOLDER/sample_0.mp4",
+        "mimeType": "video/mp4"
+      }
+    ]
+  }
+}
