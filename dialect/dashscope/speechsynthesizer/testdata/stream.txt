@@ -1,0 +1,20 @@
+id:1
+event:result
+:HTTP_STATUS/200
+data:{"request_id":"8ac1cd04-06af-9a63-b031-xxxxxxxxxxxx","output":{"finish_reason":"null","type":"sentence-begin","original_text":"There is a very large garden behind my house.","sentence":{"index":0,"words":[]},"audio":{"data":"","id":"audio_ee88b03d-0457-9286-8c67-xxxxxxxxxxxx","expires_at":1772697707}},"usage":{"characters":15}}
+
+id:2
+event:result
+:HTTP_STATUS/200
+data:{"request_id":"8ac1cd04-06af-9a63-b031-xxxxxxxxxxxx","output":{"finish_reason":"null","type":"sentence-synthesis","sentence":{"index":0,"words":[]},"audio":{"data":"UklGRg==","id":"audio_ee88b03d-0457-9286-8c67-xxxxxxxxxxxx","expires_at":1772697707}},"usage":{"characters":15}}
+
+id:3
+event:result
+:HTTP_STATUS/200
+data:{"request_id":"8ac1cd04-06af-9a63-b031-xxxxxxxxxxxx","output":{"finish_reason":"null","type":"sentence-end","original_text":"There is a very large garden behind my house.","sentence":{"index":0,"words":[{"text":"There","begin_index":0,"end_index":5,"begin_time":0,"end_time":320}]},"audio":{"data":"","id":"audio_ee88b03d-0457-9286-8c67-xxxxxxxxxxxx","expires_at":1772697707}},"usage":{"characters":15}}
+
+id:4
+event:result
+:HTTP_STATUS/200
+data:{"request_id":"8ac1cd04-06af-9a63-b031-xxxxxxxxxxxx","output":{"finish_reason":"stop","audio":{"data":"","url":"http://dashscope-result-bj.oss-cn-beijing.aliyuncs.com/pre/cosyvoice-v3-flash/20260304/xxxxxxxx/8ac1cd04-06af-9a63-b031-xxxxxxxxxxxx.wav?xxxxxxx","id":"audio_8ac1cd04-06af-9a63-b031-xxxxxxxxxxxx","expires_at":1772698611}},"usage":{"characters":15}}
+

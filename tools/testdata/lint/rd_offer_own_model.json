@@ -1,0 +1,44 @@
+{
+  "description": "A platform's offer of its own model.",
+  "files": {
+    "beta/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "beta",
+      "display_name": "Beta",
+      "url": "https://example.com/beta/",
+      "families": [{"key": "b", "display_name": "B"}],
+      "sites": [
+        {
+          "key": "main",
+          "endpoints": [
+            {"key": "api", "base_url": "https://api.example.com/beta/v1", "dialects": ["openai.chat_completions"]}
+          ],
+          "auth": [{"kind": "bearer"}],
+          "source": {"ref": "docs"}
+        }
+      ]
+    },
+    "beta/sources.json": {
+      "$schema": "../../../schema/sources.schema.json",
+      "sources": {"docs": {"url": "https://example.com/beta", "verified_at": "2026-11-20T00:00:00Z"}}
+    },
+    "beta/models/b-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "b-1",
+      "family": "b",
+      "display_name": "b-1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"}
+    },
+    "beta/offers/beta/b-1.json": {
+      "$schema": "../../../../../schema/offer.schema.json",
+      "model": {"publisher": "beta", "id": "b-1"},
+      "ids": [{"id": "b-1"}],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["beta/offers/beta/b-1.json: a provider's own model is a model file, not an offer"]
+}

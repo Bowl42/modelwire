@@ -1,0 +1,105 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "xai",
+  "display_name": "SpaceXSI",
+  "url": "https://docs.x.ai",
+  "families": [
+    {"key": "grok-4.7", "display_name": "Grok 4.7"},
+    {"key": "grok-4.6", "display_name": "Grok 4.6"},
+    {"key": "grok-4.5", "display_name": "Grok 4.5"},
+    {"key": "grok-4.3", "display_name": "Grok 4.3"},
+    {"key": "grok-4.20", "display_name": "Grok 4.20"},
+    {"key": "grok-build", "display_name": "Grok Build"},
+    {"key": "grok-imagine-image", "display_name": "Grok Imagine Image"},
+    {"key": "grok-imagine-video", "display_name": "Grok Imagine Video"}
+  ],
+  "sites": [
+    {
+      "key": "api",
+      "docs": "https://docs.x.ai/developers",
+      "regions": ["global", "us"],
+      "endpoints": [
+        {
+          "key": "api",
+          "base_url": "https://api.x.ai/v1",
+          "regions": ["global"],
+          "dialects": ["openai.responses", "xai.images", "xai.videos"],
+          "note": "The global endpoint. SpaceXSI may route requests between regions for capacity or reliability, so the processing location is not guaranteed. The image generation and video generation APIs are served only here, not on the US regional endpoint.",
+          "sources": [{"ref": "developers-regions"}]
+        },
+        {
+          "key": "chat_completions",
+          "base_url": "https://api.x.ai/v1",
+          "regions": ["global"],
+          "dialects": ["openai.chat_completions"],
+          "lifecycle": "deprecated",
+          "note": "Still served (POST /v1/chat/completions is in the inference API reference), but \"offered as a legacy endpoint\"; the API comparison headed \"Chat Completions API (Deprecated)\" calls it a \"Legacy endpoint, limited updates\", with new capabilities coming to the Responses API first."
+        },
+        {
+          "key": "anthropic_compat",
+          "base_url": "https://api.x.ai",
+          "regions": ["global"],
+          "dialects": ["anthropic.messages"],
+          "lifecycle": "deprecated",
+          "note": "POST /v1/messages, compatible with the Anthropic API, under Legacy & Deprecated: \"The Anthropic SDK compatibility is fully deprecated. Please migrate to the Responses API or the gRPC API.\" The legacy text completion endpoints there (/v1/complete, /v1/completions) are not supported by reasoning models."
+        },
+        {
+          "key": "us",
+          "base_url": "https://us.api.x.ai/v1",
+          "regions": ["us"],
+          "dialects": ["openai.responses"],
+          "note": "The US regional endpoint: request handling, model inference, safety moderation and retained data stay in the United States; Files, Collections and server-side tools (web search, X search, code execution) work there but are outside that guarantee. It serves only grok-4.7 and grok-4.6 and none of the image generation or video generation APIs; any other model, grok-latest included, fails with 404 Not Found. It accepts the same parameters as the global endpoint; prompt cache hits are not guaranteed across endpoints."
+        },
+        {
+          "key": "us_chat_completions",
+          "base_url": "https://us.api.x.ai/v1",
+          "regions": ["us"],
+          "dialects": ["openai.chat_completions"],
+          "lifecycle": "deprecated",
+          "note": "Chat Completions on the US regional endpoint, legacy as on the global endpoint."
+        }
+      ],
+      "auth": [
+        {"kind": "bearer", "note": "An API key, bound to a team; the same keys work on the global and the US endpoint."}
+      ],
+      "source": {"ref": "inference"},
+      "sources": [
+        {"ref": "developers-regions"},
+        {"ref": "legacy"},
+        {"ref": "comparison"},
+        {"ref": "legacy-chat-completions"},
+        {"ref": "auth"},
+        {"ref": "ephemeral-tokens"}
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {"meter": "web_search", "price": "5", "per": 1000},
+        {"meter": "x_search_posts", "price": "5", "per": 1000, "effective_from": "2026-09-21"},
+        {"meter": "x_search_profiles", "price": "10", "per": 1000, "effective_from": "2026-09-21"},
+        {"meter": "code_interpreter", "price": "5", "per": 1000},
+        {"meter": "attachment_search", "price": "5", "per": 1000},
+        {"meter": "file_search", "price": "2.50", "per": 1000},
+        {"meter": "view_image", "price": "0", "per": 1},
+        {"meter": "view_x_video", "price": "0", "per": 1},
+        {"meter": "mcp", "price": "0", "per": 1},
+        {"meter": "file_storage_gb_days", "price": "0.025", "per": 1},
+        {"meter": "collection_storage_gb_days", "price": "0.10", "per": 1},
+        {"meter": "file_download_gb", "price": "0.20", "per": 1},
+        {"meter": "collection_download_gb", "price": "0.20", "per": 1},
+        {
+          "meter": "guideline_violation_requests",
+          "price": "0.05",
+          "per": 1,
+          "when": [{"attr": "dialect", "op": "is", "string": "openai.responses"}]
+        }
+      ],
+      "source": {"ref": "pricing"},
+      "note": "Server-side tools, per successful call (failed calls are not billed), plus the model's tokens. x_search_posts: every post returned by a search or thread fetch, parent and quoted posts included; x_search_profiles: every profile a user search returns; per item fetched as of September 21, 2026 (tool usage page), no earlier price written. code_execution covers code_execution and code_interpreter; file_search covers collections_search and file_search. attachment_search is added implicitly when a request attaches files. view_image, view_x_video and remote MCP calls are not charged per call; their tokens are. The image_generation tool is billed at Image API rates, not written here. Storage per GiB per day, downloads per GiB. guideline_violation_requests: a request caught before generation as violating the usage guidelines in the Responses API; violations caught later are billed for the generation."
+    }
+  ],
+  "note": "SpaceXSI (xAI), the publisher of the Grok models; its docs are at docs.x.ai and its API at https://api.x.ai/v1 (US regional endpoint https://us.api.x.ai/v1). The Responses API is the recommended dialect; Chat Completions is a legacy endpoint and the Anthropic-compatible Messages endpoint is fully deprecated. The xAI SDK speaks a gRPC API, not catalogued as a dialect. Every response reports its cost in usage.cost_in_usd_ticks."
+}

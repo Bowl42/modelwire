@@ -1,0 +1,83 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "meta", "id": "Meta-Llama-3-8B-Instruct"},
+  "ids": [
+    {
+      "id": "meta.llama3-8b-instruct-v1:0",
+      "inference_geo": "in_region",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.converse", "bedrock.meta_llama"],
+      "regions": ["us-east-1", "us-west-2", "ca-central-1", "eu-west-2", "ap-south-1", "us-gov-west-1"]
+    }
+  ],
+  "source": {"ref": "model-card-meta-llama-3-8b-instruct.html"},
+  "sources": [{"ref": "model-parameters-meta.html"}, {"ref": "model-lifecycle-legacy.html"}],
+  "lifecycle": "deprecated",
+  "released_at": "2024-04-18",
+  "dates": {"retires_not_before": "2025-04-18"},
+  "sites": [
+    {
+      "site": "bedrock",
+      "regions": ["us-east-1", "us-west-2", "ca-central-1", "eu-west-2", "ap-south-1"],
+      "lifecycle": "deprecated",
+      "dates": {"deprecated_at": "2026-09-30", "retires_not_before": "2025-04-18", "retires_at": "2027-03-30"}
+    },
+    {
+      "site": "bedrock",
+      "regions": ["us-gov-west-1"],
+      "lifecycle": "deprecated",
+      "dates": {"deprecated_at": "2026-11-09", "retires_not_before": "2025-04-18", "retires_at": "2027-05-09"}
+    }
+  ],
+  "knowledge_cutoff": "2023-12",
+  "dialects": ["bedrock.converse", "bedrock.meta_llama"],
+  "regions": ["us-east-1", "us-west-2", "ca-central-1", "eu-west-2", "ap-south-1", "us-gov-west-1"],
+  "inference_geos": {
+    "values": ["in_region"],
+    "source": {"ref": "model-card-meta-llama-3-8b-instruct.html"},
+    "note": "The card names in-Region ids only (no cross-Region inference profile)."
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "text": {"context_window": 8000, "max_output_tokens": 8000},
+  "delivery": {"streaming": true},
+  "token_count_api": false,
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The Meta tables on the pricing page give one price per source Region for every model id of the Region (in-Region and the cross-Region inference profiles alike). Regions the page gives no value for are not priced. Provisioned Throughput and model customization prices on the same page are for custom models and model units, not on-demand use, and are not written.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [
+            {"region": ["us-east-1", "us-west-2", "us-gov-west-1"], "cells": ["0.30", "0.60"]},
+            {"region": "ap-south-1", "cells": ["0.36", "0.72"]},
+            {"region": "ca-central-1", "cells": ["0.35", "0.69"]},
+            {"region": "eu-west-2", "cells": ["0.39", "0.78"]}
+          ]
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "dialects",
+      "detail": "The request body InvokeModel takes for this model.",
+      "statements": [
+        {
+          "says": "The Invoke API sample code sends a messages body (messages with role and content, max_tokens).",
+          "source": {"ref": "model-card-meta-llama-3-8b-instruct.html"}
+        },
+        {
+          "says": "The request body has a prompt field with temperature, top_p, max_gen_len (and images for Llama 3.2 and later).",
+          "source": {"ref": "model-parameters-meta.html"}
+        }
+      ],
+      "written": "Not a disagreement that rules either body out: the inference parameters page defines the prompt body, which the file's dialect writes; the card's sample code also sends a messages body. Neither page says the other body is rejected, and no dialect for the messages body is written."
+    }
+  ]
+}

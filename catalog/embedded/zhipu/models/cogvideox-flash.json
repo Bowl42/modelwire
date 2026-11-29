@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "cogvideox-flash",
+  "family": "cogvideox",
+  "display_name": "CogVideoX-Flash",
+  "description": "免费视频生成模型.",
+  "tasks": ["video_generation"],
+  "source": {"ref": "cogvideox-flash"},
+  "sources": [
+    {"ref": "start-pricing"},
+    {"ref": "e8-a7-86-e9-a2-91-e7-94-9f-e6-88-90-e5-bc-82-e6-ad-a5"},
+    {"ref": "e6-9f-a5-e8-af-a2-e5-bc-82-e6-ad-a5-e7-bb-93-e6-9e-9c"}
+  ],
+  "dialects": ["zhipu.videos"],
+  "sites": [{"site": "cn"}],
+  "modalities": {"input": ["text", "image"], "output": ["video"]},
+  "video": {
+    "prompt_optional": true,
+    "frame_images": ["first_frame"],
+    "generates_audio": true,
+    "note": "image_url or prompt or both; up to 4K.",
+    "max_prompt_characters": 512,
+    "input_image": {"formats": ["image/png", "image/jpeg"], "max_size": "5 MB", "note": ".png, .jpeg, .jpg."},
+    "default_size_rule": {"short_edge_px": 1080, "long_edge": "follows_input_aspect"}
+  },
+  "parameters": [
+    {"name": "quality", "values": ["speed", "quality"], "default": "speed"},
+    {"name": "with_audio", "values": ["true", "false"], "default": "false"},
+    {"name": "fps", "values": ["30", "60"], "default": "30"},
+    {"name": "watermark_enabled", "values": ["true", "false"], "default": "true", "note": "China site only."}
+  ],
+  "watermark": {
+    "marks": [
+      {"name": "explicit", "default": true, "opt_out": "account"},
+      {"name": "implicit", "default": true, "opt_out": "account"}
+    ],
+    "note": "watermark_enabled true (default): an explicit AI watermark and an implicit digital watermark. false turns both off, only for customers who signed the disclaimer (个人中心-安全管理-去水印管理).",
+    "sources": [{"ref": "e8-a7-86-e9-a2-91-e7-94-9f-e6-88-90-e5-bc-82-e6-ad-a5"}]
+  },
+  "constraints": [
+    {
+      "target": "parameters.watermark_enabled",
+      "effect": "not_value",
+      "value": "false",
+      "when": [{"attr": "account", "op": "lacks", "string": "watermark_removal_approved"}],
+      "note": "false is only for customers who signed the disclaimer.",
+      "sources": [{"ref": "e8-a7-86-e9-a2-91-e7-94-9f-e6-88-90-e5-bc-82-e6-ad-a5"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "rules": [{"meter": "videos_out", "price": "0", "per": 1}]
+    }
+  ]
+}

@@ -1,0 +1,602 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "grok-4.7",
+  "family": "grok-4.7",
+  "display_name": "Grok 4.7",
+  "description": "SpaceXSI's frontier model for coding, agentic tasks, and knowledge work.",
+  "source": {"ref": "grok-4.7"},
+  "sources": [
+    {"ref": "models"},
+    {"ref": "pricing"},
+    {
+      "ref": "release-notes",
+      "note": "Release dates are given as month and day under year sections; the undated top sections precede the one headed December 2025."
+    },
+    {"ref": "advanced-api-usage-regions"}
+  ],
+  "released_at": "2026-09-21",
+  "knowledge_cutoff": "2026-05",
+  "dialects": ["openai.responses", "openai.chat_completions", "anthropic.messages"],
+  "regions": ["global", "us"],
+  "processing_regions": ["us"],
+  "clusters": {"names": ["us-east-1", "us-west-2", "us-central-1"], "source": {"ref": "grok-4.7"}},
+  "modes": [
+    {
+      "name": "batch",
+      "note": "Batch API: asynchronous; most batches complete within 24 hours, best effort. Requests do not count toward rate limits.",
+      "select": [{"endpoint": "v1/batches"}],
+      "sources": [{"ref": "batch-api"}, {"ref": "batches"}]
+    },
+    {
+      "name": "priority",
+      "note": "Higher scheduling priority when capacity is available; the response's service_tier says which tier served it.",
+      "select": [{"fields": {"service_tier": "priority"}}],
+      "sources": [{"ref": "priority-processing"}]
+    }
+  ],
+  "text": {
+    "context_window": 500000,
+    "output_unlimited": true,
+    "default_output_tokens": 128000,
+    "reasoning": true,
+    "reasoning_counts_toward_output": false,
+    "sources": [
+      {"ref": "responses"},
+      {"ref": "inference-chat-completions"},
+      {"ref": "release-notes"},
+      {"ref": "grok-4-7"}
+    ]
+  },
+  "thinking": {
+    "control": "openai_reasoning_effort",
+    "levels": [
+      {"name": "low", "anchor": "low"},
+      {"name": "medium", "anchor": "medium"},
+      {"name": "high", "anchor": "high", "default": true},
+      {"name": "xhigh", "anchor": "xhigh"}
+    ],
+    "source": {"ref": "grok-4.7"},
+    "note": "xhigh: maximum reasoning depth, with correspondingly higher latency (reasoning guide).",
+    "can_turn_off": false
+  },
+  "modalities": {"input": ["text", "image"], "output": ["text"]},
+  "image": {
+    "max_input_size": "20 MiB",
+    "input_forms": ["base64", "url"],
+    "input_formats": ["image/jpeg", "image/png"],
+    "detail_default": "auto",
+    "detail_levels": [{"name": "auto"}, {"name": "low"}, {"name": "high"}],
+    "note": "No limit on the number of images; images and text in any order. Storing request/response history on the server with images is advised against, as the request may fail.",
+    "sources": [{"ref": "understanding"}, {"ref": "legacy-chat-completions"}, {"ref": "models"}]
+  },
+  "tools": {
+    "function": true,
+    "choice": true,
+    "forced_choice": true,
+    "parallel": true,
+    "server": [
+      {
+        "name": "web_search",
+        "types": ["web_search"],
+        "note": "Includes image search (enable_image_search), billed at the Web Search rate."
+      },
+      {"name": "x_search", "types": ["x_search"], "note": "Searches X posts, user profiles and threads."},
+      {
+        "name": "code_interpreter",
+        "types": ["code_interpreter", "code_execution"],
+        "note": "Python in a sandbox. code_interpreter is the OpenAI-compatible name; the pricing page says all tool names work in the Responses API."
+      },
+      {
+        "name": "file_search",
+        "types": ["file_search", "collections_search"],
+        "note": "Collections search over uploaded document collections; file_search is the OpenAI-compatible name."
+      },
+      {
+        "name": "image_generation",
+        "types": ["image_generation"],
+        "note": "Generates and edits images with grok-imagine-image-2.0; billed at Image API rates."
+      },
+      {
+        "name": "mcp",
+        "types": ["mcp"],
+        "note": "Remote MCP servers over Streaming HTTP or SSE; require_approval and connector_id are not supported."
+      }
+    ],
+    "strict_default": true,
+    "sources": [
+      {"ref": "tools-overview"},
+      {"ref": "function-calling"},
+      {"ref": "pricing"},
+      {"ref": "web-search"},
+      {"ref": "x-search"},
+      {"ref": "code-execution"},
+      {"ref": "collections-search"},
+      {"ref": "remote-mcp"},
+      {"ref": "image-generation"},
+      {"ref": "files"},
+      {"ref": "structured-outputs"}
+    ]
+  },
+  "conversation": {
+    "system": true,
+    "mid_system": true,
+    "compaction": true,
+    "sources": [{"ref": "models"}, {"ref": "context-compaction"}]
+  },
+  "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "streaming"}, {"ref": "websocket-mode"}]},
+  "request_fields": {"presence_penalty": false, "frequency_penalty": false, "stop": false, "guidelines": true},
+  "recommended_sampling": {"temperature": "0.7", "top_p": "0.95"},
+  "structured_output": {
+    "formats": ["json_object", "json_schema"],
+    "keywords": {
+      "type": true,
+      "enum": true,
+      "const": true,
+      "anyOf": true,
+      "oneOf": true,
+      "allOf": true,
+      "$ref": true,
+      "$defs": true,
+      "required": true,
+      "additionalProperties": true,
+      "format": true,
+      "pattern": true,
+      "minimum": true,
+      "maximum": true,
+      "exclusiveMinimum": true,
+      "exclusiveMaximum": true,
+      "minLength": true,
+      "maxLength": true,
+      "minItems": true,
+      "maxItems": true,
+      "minProperties": true,
+      "maxProperties": true,
+      "prefixItems": true
+    },
+    "schema_limits": {
+      "pattern_lookaround": false,
+      "recursion": false,
+      "optional_fields": true,
+      "backreferences": false,
+      "word_boundaries": false,
+      "unicode_property_escapes": false,
+      "inline_modifiers": false,
+      "implicit_anchors": true,
+      "additional_properties_default": false,
+      "empty_variants": false,
+      "boolean_property_schemas": false,
+      "items_array": false,
+      "all_of_multiple": "not_enforced"
+    },
+    "string_formats": ["date", "time", "date-time", "email", "uuid", "ipv4", "ipv6", "uri"],
+    "string_formats_unlisted": "not_enforced",
+    "sources": [{"ref": "structured-outputs"}]
+  },
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "routing": [{"field": "prompt_cache_key"}],
+    "sources": [{"ref": "prompt-caching"}, {"ref": "maximizing-cache-hits"}, {"ref": "prompt-caching-best-practices"}]
+  },
+  "constraints": [
+    {
+      "target": "request_fields.temperature",
+      "effect": "range",
+      "min": "0",
+      "max": "2",
+      "sources": [{"ref": "text-best-practices"}, {"ref": "responses"}, {"ref": "inference-chat-completions"}]
+    },
+    {
+      "target": "request_fields.temperature",
+      "effect": "clamped",
+      "max": "1",
+      "note": "Sampling uses at most temperature 1; a value above it is sampled as 1 (the Responses API echoes the value sent).",
+      "sources": [
+        {"ref": "text-best-practices"},
+        {"ref": "responses"},
+        {"ref": "inference-chat-completions"},
+        {"ref": "legacy"}
+      ]
+    },
+    {"target": "request_fields.top_p", "effect": "range", "max": "1", "sources": [{"ref": "text-best-practices"}]},
+    {
+      "target": "request_fields.top_p",
+      "effect": "clamped",
+      "max": "0.95",
+      "note": "Sampling uses at most the model's default top_p, 0.95 for Grok models; a higher value is sampled as that default.",
+      "sources": [
+        {"ref": "text-best-practices"},
+        {"ref": "responses"},
+        {"ref": "inference-chat-completions"},
+        {"ref": "legacy"}
+      ]
+    },
+    {
+      "target": "request_fields.logprobs",
+      "effect": "ignored",
+      "note": "Not supported by models grok-4.20 and newer; silently ignored if set.",
+      "sources": [{"ref": "responses"}, {"ref": "inference-chat-completions"}, {"ref": "models"}]
+    },
+    {
+      "target": "request_fields.top_logprobs",
+      "effect": "ignored",
+      "note": "Not supported by models grok-4.20 and newer; silently ignored if set.",
+      "sources": [{"ref": "responses"}, {"ref": "inference-chat-completions"}, {"ref": "models"}]
+    },
+    {
+      "target": "modes.priority",
+      "effect": "unavailable",
+      "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+      "note": "Priority Processing is not supported for Batch API requests.",
+      "sources": [{"ref": "pricing"}]
+    },
+    {
+      "target": "request_fields.guidelines",
+      "effect": "not_with",
+      "with": "request_fields.stop",
+      "when": [
+        {"attr": "request", "op": "lacks", "string": "server_tools"},
+        {"attr": "request", "op": "lacks", "string": "file_attachments"}
+      ],
+      "note": "A request with no server-side tools and no file attachments cannot use guidelines if it sets stop; the API rejects it with 400 before the model runs.",
+      "sources": [{"ref": "custom-moderation-controls"}]
+    },
+    {
+      "target": "tools.server.web_search",
+      "effect": "not_resident",
+      "when": [{"attr": "region", "op": "is", "string": "us"}],
+      "note": "Files, Collections and server-side tools such as web search, X search and code execution still work on the US endpoint, but they are outside the US guarantee.",
+      "sources": [{"ref": "advanced-api-usage-regions"}]
+    },
+    {
+      "target": "tools.server.x_search",
+      "effect": "not_resident",
+      "when": [{"attr": "region", "op": "is", "string": "us"}],
+      "note": "Files, Collections and server-side tools such as web search, X search and code execution still work on the US endpoint, but they are outside the US guarantee.",
+      "sources": [{"ref": "advanced-api-usage-regions"}]
+    },
+    {
+      "target": "tools.server.code_interpreter",
+      "effect": "not_resident",
+      "when": [{"attr": "region", "op": "is", "string": "us"}],
+      "note": "Files, Collections and server-side tools such as web search, X search and code execution still work on the US endpoint, but they are outside the US guarantee.",
+      "sources": [{"ref": "advanced-api-usage-regions"}]
+    },
+    {
+      "target": "tools.server.file_search",
+      "effect": "not_resident",
+      "when": [{"attr": "region", "op": "is", "string": "us"}],
+      "note": "Files, Collections and server-side tools such as web search, X search and code execution still work on the US endpoint, but they are outside the US guarantee.",
+      "sources": [{"ref": "advanced-api-usage-regions"}]
+    },
+    {
+      "target": "tools.server.image_generation",
+      "effect": "not_resident",
+      "when": [{"attr": "region", "op": "is", "string": "us"}],
+      "note": "Files, Collections and server-side tools such as web search, X search and code execution still work on the US endpoint, but they are outside the US guarantee.",
+      "sources": [{"ref": "advanced-api-usage-regions"}]
+    },
+    {
+      "target": "tools.server.mcp",
+      "effect": "not_resident",
+      "when": [{"attr": "region", "op": "is", "string": "us"}],
+      "note": "Files, Collections and server-side tools such as web search, X search and code execution still work on the US endpoint, but they are outside the US guarantee.",
+      "sources": [{"ref": "advanced-api-usage-regions"}]
+    },
+    {"target": "structured_output.keywords.not", "effect": "not_enforced", "sources": [{"ref": "structured-outputs"}]},
+    {"target": "structured_output.keywords.if", "effect": "not_enforced", "sources": [{"ref": "structured-outputs"}]},
+    {"target": "structured_output.keywords.then", "effect": "not_enforced", "sources": [{"ref": "structured-outputs"}]},
+    {"target": "structured_output.keywords.else", "effect": "not_enforced", "sources": [{"ref": "structured-outputs"}]},
+    {
+      "target": "structured_output.keyword_classes.array_validation",
+      "effect": "unavailable",
+      "note": "The page: array constraints beyond minItems of 0 or 1 are not supported; an unsupported feature returns a 400 error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.minLength",
+      "effect": "not_enforced",
+      "max": "2048",
+      "note": "Values up to max are enforced; beyond it the schema is accepted and followed best effort.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.maxLength",
+      "effect": "not_enforced",
+      "max": "2048",
+      "note": "Values up to max are enforced; beyond it the schema is accepted and followed best effort.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.minItems",
+      "effect": "not_enforced",
+      "max": "256",
+      "note": "Values up to max are enforced; beyond it the schema is accepted and followed best effort.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.minProperties",
+      "effect": "not_enforced",
+      "max": "64",
+      "note": "Values up to max are enforced; beyond it the schema is accepted and followed best effort.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.maxProperties",
+      "effect": "not_enforced",
+      "max": "64",
+      "note": "Values up to max are enforced; beyond it the schema is accepted and followed best effort.",
+      "sources": [{"ref": "structured-outputs"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {
+          "meter": "text_in",
+          "price": "2.00",
+          "per": 1000000,
+          "when": [{"attr": "input_tokens", "op": "<", "number": "200000", "boundary": "unstated"}]
+        },
+        {
+          "meter": "cache_read",
+          "price": "0.50",
+          "per": 1000000,
+          "when": [{"attr": "input_tokens", "op": "<", "number": "200000", "boundary": "unstated"}]
+        },
+        {
+          "meter": "text_out",
+          "price": "6.00",
+          "per": 1000000,
+          "when": [{"attr": "input_tokens", "op": "<", "number": "200000", "boundary": "unstated"}]
+        },
+        {
+          "meter": "text_in",
+          "price": "4.00",
+          "per": 1000000,
+          "when": [{"attr": "input_tokens", "op": ">", "number": "200000", "boundary": "unstated"}]
+        },
+        {
+          "meter": "cache_read",
+          "price": "1.00",
+          "per": 1000000,
+          "when": [{"attr": "input_tokens", "op": ">", "number": "200000", "boundary": "unstated"}]
+        },
+        {
+          "meter": "text_out",
+          "price": "12.00",
+          "per": 1000000,
+          "when": [{"attr": "input_tokens", "op": ">", "number": "200000", "boundary": "unstated"}]
+        }
+      ],
+      "source": {"ref": "pricing"},
+      "adjustments": [
+        {
+          "factor": "0.8",
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "note": "Batch API: 20% off standard rates, on every token type (input, output, cached and reasoning)."
+        },
+        {
+          "factor": "2",
+          "when": [{"attr": "mode", "op": "is", "string": "priority"}],
+          "note": "Priority Processing: 2x standard rates on every token type, cache discounts applied first; billed only when the response confirms service_tier priority."
+        },
+        {
+          "factor": "1.1",
+          "meters": ["text_in", "cache_read", "text_out"],
+          "when": [{"attr": "region", "op": "is", "string": "us"}],
+          "note": "US regional endpoint: 1.1x the global token rates on input, output and cached input, long-context rates included; cache discounts applied first."
+        }
+      ],
+      "note": "Requests whose prompt reaches 200k tokens are billed at the long-context rates for all tokens in the request; cached tokens count toward the threshold. Reasoning tokens are billed as output tokens. Image input is billed as input tokens; the pages print no separate image token price. Grok 4.7 Fast (2x, or 1.5x long-context) is sold only in Cursor and Grok Build, not on the xAI API."
+    }
+  ],
+  "note": "Regions: global is https://api.x.ai/v1, which may route between regions; us is the US regional endpoint https://us.api.x.ai/v1, where request handling, inference, moderation and retained data stay in the United States. Files, Collections and server-side tools such as web search, X search and code execution still work on the US endpoint but are outside that guarantee. Sampling defaults are the publisher's recommendation. Also served over the xAI gRPC API (xAI SDK), which is not a dialect here.",
+  "apis": [
+    {
+      "dialect": "openai.responses",
+      "constraints": [
+        {
+          "target": "request_fields.metadata",
+          "effect": "ignored",
+          "note": "Not supported; only maintained for compatibility.",
+          "sources": [{"ref": "responses"}]
+        },
+        {
+          "target": "request_fields.truncation",
+          "effect": "ignored",
+          "note": "Not supported; only maintained for compatibility.",
+          "sources": [{"ref": "responses"}]
+        },
+        {
+          "target": "request_fields.context_management",
+          "effect": "ignored",
+          "note": "Parsed but not yet executed.",
+          "sources": [{"ref": "responses"}]
+        },
+        {
+          "target": "request_fields.reasoning.summary",
+          "effect": "ignored",
+          "note": "Takes auto, concise or detailed, only for compatibility; the model always returns detailed.",
+          "sources": [{"ref": "responses"}]
+        },
+        {
+          "target": "request_fields.reasoning.generate_summary",
+          "effect": "ignored",
+          "note": "Only included for compatibility.",
+          "sources": [{"ref": "responses"}]
+        },
+        {
+          "target": "request_fields.include",
+          "effect": "ignored",
+          "value": "message.output_text.logprobs",
+          "note": "Accepted for compatibility but silently ignored.",
+          "sources": [{"ref": "responses"}]
+        }
+      ],
+      "request_fields": {
+        "frequency_penalty": false,
+        "presence_penalty": false,
+        "min_p": true,
+        "top_k": true,
+        "background": false
+      },
+      "thinking": {
+        "display": [
+          {
+            "name": "detailed",
+            "shows": "summary",
+            "default": true,
+            "note": "The Responses API says the model always returns detailed, whatever reasoning.summary asks; the reasoning guide says reasoning summaries are exposed for grok-4.7."
+          }
+        ],
+        "source": {"ref": "reasoning"},
+        "encrypted_returned": "always"
+      },
+      "text": {"reasoning_preserved": true, "sources": [{"ref": "reasoning"}, {"ref": "grok-4-7"}]},
+      "note": "Responses are stored for 30 days (store, default true). Every response also carries the encrypted outputs of server-side tools.",
+      "sources": [
+        {"ref": "responses"},
+        {"ref": "comparison"},
+        {"ref": "maximizing-cache-hits"},
+        {"ref": "reasoning"},
+        {"ref": "generate-text"}
+      ]
+    },
+    {
+      "dialect": "openai.chat_completions",
+      "dialect_lifecycle": "deprecated",
+      "tools": {
+        "function": true,
+        "server": [],
+        "sources": [{"ref": "inference-chat-completions"}, {"ref": "comparison"}]
+      },
+      "cache": {
+        "routing": [{"header": "x-grok-conv-id"}, {"field": "prompt_cache_key"}],
+        "sources": [{"ref": "maximizing-cache-hits"}, {"ref": "inference-chat-completions"}]
+      },
+      "request_fields": {"deferred": true},
+      "note": "Offered as a legacy endpoint; the migration guide calls it deprecated. Function calling only. max_completion_tokens defaults to 128,000 and counts visible output only. prompt_cache_key is plumbed to x-grok-conv-id. deferred: true returns a request_id to fetch the result within 24 hours. No field carries grok-4.7's encrypted reasoning.",
+      "unknown": ["delivery.websocket", "conversation.compaction"],
+      "sources": [
+        {"ref": "legacy-chat-completions"},
+        {"ref": "comparison"},
+        {"ref": "inference-chat-completions"},
+        {"ref": "deferred-chat-completions"},
+        {"ref": "custom-moderation-controls"}
+      ],
+      "constraints": [
+        {
+          "target": "request_fields.guidelines",
+          "effect": "not_with",
+          "with": "request_fields.deferred",
+          "note": "Guidelines do not work with deferred completions; the API rejects the request with 400 before the model runs.",
+          "sources": [{"ref": "custom-moderation-controls"}]
+        },
+        {
+          "target": "request_fields.guidelines",
+          "effect": "unavailable",
+          "when": [
+            {"attr": "n", "op": ">", "number": "1"},
+            {"attr": "request", "op": "lacks", "string": "server_tools"},
+            {"attr": "request", "op": "lacks", "string": "file_attachments"}
+          ],
+          "note": "A request with no server-side tools and no file attachments cannot use guidelines if it sets n greater than 1; the API rejects it with 400.",
+          "sources": [{"ref": "custom-moderation-controls"}]
+        }
+      ]
+    },
+    {
+      "dialect": "anthropic.messages",
+      "dialect_lifecycle": "deprecated",
+      "tools": {"function": true, "server": [], "sources": [{"ref": "legacy"}]},
+      "constraints": [
+        {
+          "target": "modes.priority",
+          "effect": "unavailable",
+          "note": "Priority Processing is available for Chat Completions and Responses only.",
+          "sources": [{"ref": "pricing"}]
+        },
+        {
+          "target": "modes.batch",
+          "effect": "unavailable",
+          "note": "The Batch API takes /v1/chat/completions and /v1/responses requests.",
+          "sources": [{"ref": "batch-api"}]
+        }
+      ],
+      "note": "POST /v1/messages, compatible with the Anthropic API; the Anthropic SDK compatibility is fully deprecated. Tools: functions only, at most 1000. The usage field cache_creation_input_tokens is marked unsupported. The request body lists no thinking or effort field.",
+      "unknown": ["thinking", "cache.routing", "delivery.websocket", "conversation.compaction", "structured_output", "image", "modalities.input", "tools.strict_default"],
+      "sources": [{"ref": "legacy"}],
+      "request_fields": {"stop_sequences": false, "top_k": false}
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "prices",
+      "detail": "long-context threshold",
+      "statements": [
+        {"says": "Price table header: long context at >= 200k prompt tokens (≥ 200k).", "source": {"ref": "pricing"}},
+        {
+          "says": "Requests whose prompt reaches 200k tokens are billed at the higher rate for all tokens in the request.",
+          "source": {"ref": "grok-4.7"}
+        },
+        {
+          "says": "We charge different rates for requests which exceed the 200K context window.",
+          "source": {"ref": "grok-4.7"}
+        },
+        {
+          "says": "Long context pricing applies when total prompt tokens (including cached tokens) exceed the model's long context threshold.",
+          "source": {"ref": "usage-and-pricing"}
+        }
+      ],
+      "written": "Neither: the table header and a guide say at or above 200k, the other pages say above 200k; the boundary is written as unstated, so exactly 200,000 prompt tokens is undecided."
+    },
+    {
+      "about": "modes.priority",
+      "detail": "service_tier values",
+      "statements": [
+        {
+          "says": "service_tier accepts default (the same as omitting it) and priority.",
+          "source": {"ref": "priority-processing"}
+        },
+        {
+          "says": "service_tier is one of default, priority, fast; Fast and Priority are interchangeable: the model's fast deployment and its rates where configured, else higher scheduling priority at a higher price.",
+          "source": {"ref": "responses"}
+        },
+        {
+          "says": "service_tier is one of default, priority, fast, with the same description.",
+          "source": {"ref": "inference-chat-completions"}
+        }
+      ],
+      "written": "One mode, priority, selected by service_tier priority as the Priority Processing guide says; fast is not written as a second way to select it."
+    },
+    {
+      "about": "apis.openai.chat_completions.thinking.carrier",
+      "detail": "Whether a Chat Completions response returns the reasoning content.",
+      "statements": [
+        {"says": "Chat Completions (Deprecated): no reasoning content returned.", "source": {"ref": "comparison"}},
+        {
+          "says": "The chat completion message carries reasoning_content, the reasoning trace generated by the model.",
+          "source": {"ref": "inference-chat-completions"}
+        }
+      ],
+      "written": "Neither: whether a Chat Completions response returns the reasoning content is not written (no thinking carrier or display on that dialect)."
+    },
+    {
+      "about": "dialects",
+      "statements": [
+        {"says": "APIs: Responses API.", "source": {"ref": "grok-4-7"}},
+        {
+          "says": "Chat Completions (legacy) examples call grok-4.7; Chat Completions is unaffected by the encrypted-reasoning default.",
+          "source": {"ref": "legacy-chat-completions"}
+        },
+        {
+          "says": "prompt_cache_key on the Responses API; x-grok-conv-id header on Chat Completions.",
+          "source": {"ref": "grok-4-7"}
+        }
+      ],
+      "written": "Both hold: the release page lists the Responses API without saying it is the only one, and the same page and the legacy Chat Completions guide use grok-4.7 on Chat Completions, which the migration guide calls deprecated."
+    }
+  ]
+}

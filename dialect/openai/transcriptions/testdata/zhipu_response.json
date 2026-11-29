@@ -1,0 +1,7 @@
+{
+  "id": "<string>",
+  "created": 123,
+  "request_id": "<string>",
+  "model": "<string>",
+  "text": "<string>"
+}

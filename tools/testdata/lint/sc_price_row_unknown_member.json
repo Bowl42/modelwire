@@ -1,0 +1,29 @@
+{
+  "description": "A price table row with a member that is neither cells nor a key path (Go: PriceRow decodes itself).",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "prices": [
+        {
+          "currency": "USD",
+          "tables": [
+            {
+              "keys": ["mode"],
+              "columns": [{"meter": "text_in", "per": 1000000}, {"meter": "text_out", "per": 1000000}],
+              "rows": [{"mode": null, "cells": ["1", "2"], "Extra-Key": "x"}]
+            }
+          ],
+          "source": {"ref": "docs"}
+        }
+      ],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["model: /prices/*/tables/*/rows/* must NOT have additional properties"]
+}

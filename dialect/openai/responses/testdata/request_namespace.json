@@ -1,0 +1,29 @@
+{
+  "model": "gpt-5.5-2026-04-23",
+  "input": [
+    {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "List customer 7's open orders."}]},
+    {"type": "function_call", "id": "fc_1", "call_id": "call_1", "namespace": "crm", "name": "list_open_orders", "arguments": "{\"customer_id\":\"7\"}"},
+    {"type": "function_call_output", "call_id": "call_1", "namespace": "crm", "output": "[]"},
+    {"type": "custom_tool_call", "id": "ctc_1", "call_id": "call_2", "namespace": "crm", "name": "note", "input": "no open orders"},
+    {"type": "custom_tool_call_output", "call_id": "call_2", "output": "ok"}
+  ],
+  "tools": [
+    {
+      "type": "namespace",
+      "name": "crm",
+      "description": "CRM tools for customer lookup and order management.",
+      "tools": [
+        {
+          "type": "function",
+          "name": "list_open_orders",
+          "description": "List open orders for a customer ID.",
+          "parameters": {"type": "object", "properties": {"customer_id": {"type": "string"}}, "required": ["customer_id"]},
+          "defer_loading": true
+        },
+        {"type": "custom", "name": "note", "description": "Add a note."}
+      ]
+    },
+    {"type": "tool_search"}
+  ],
+  "parallel_tool_calls": false
+}

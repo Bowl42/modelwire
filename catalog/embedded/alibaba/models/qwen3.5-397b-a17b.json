@@ -1,0 +1,201 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3.5-397b-a17b",
+  "family": "qwen3.5",
+  "display_name": "qwen3.5-397b-a17b",
+  "tasks": ["chat"],
+  "description": "The Qwen3.5 series 397B-A17B native vision-language model is built on a hybrid architecture that integrates a linear attention mechanism with a sparse mixture-of-experts model, achieving higher inference efficiency. It delivers state-of-the-art performance comparable to leading-edge models across a wide range of tasks, including language understanding, logical reasoning, code generation, agent-based tasks, image understanding, video understanding, and graphical user interface (GUI) interactions. With its robust code-generation and agent capabilities, the model exhibits strong generalization across diverse agent.",
+  "source": {"ref": "en-model-studio-qwen3-5-397b-a17b"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-5-397b-a17b"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "deprecated",
+  "dates": {"announced_at": "2026-10-19", "end_of_sale_at": "2026-11-18", "retires_at": "2027-01-19"},
+  "migration": {"suggested": ["qwen3.8-flash"], "sources": [{"ref": "118728"}]},
+  "open_weights": true,
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages", "dashscope.multimodal_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "cn", "regions": ["us-east-1"], "scopes": ["global"]},
+    {
+      "site": "cn",
+      "regions": ["eu-central-1"],
+      "scopes": ["global"],
+      "constraints": [{"target": "tools.server", "effect": "unavailable"}]
+    },
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["global"]},
+    {
+      "site": "intl",
+      "regions": ["eu-central-1"],
+      "scopes": ["global"],
+      "constraints": [{"target": "tools.server", "effect": "unavailable"}]
+    }
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1"],
+  "scopes": ["global", "international"],
+  "modalities": {"input": ["text", "image", "video"], "output": ["text"]},
+  "tools": {"function": true, "server": [{"name": "web_search", "types": ["web_search"]}]},
+  "structured_output": {"available": true},
+  "conversation": {"assistant_prefill": true},
+  "cache": {"available": false},
+  "text": {
+    "context_window": 262144,
+    "max_input_tokens": 260096,
+    "max_output_tokens": 65536,
+    "max_reasoning_tokens": 81920,
+    "reasoning": true
+  },
+  "text_modes": [
+    {
+      "mode": "thinking",
+      "limits": {"max_input_tokens": 258048, "max_output_tokens": 65536},
+      "note": "Limits in thinking mode."
+    }
+  ],
+  "thinking": {
+    "control": "dashscope_thinking",
+    "source": {"ref": "deep-thinking"},
+    "modes": [{"name": "thinking", "thinks": "yes"}, {"name": "non_thinking", "thinks": "no"}],
+    "can_turn_off": true
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["1.2", "7.2"]}],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "128000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["3", "18"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["4.404", "26.421"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [
+            {"region": "eu-central-1", "scope": "global", "cells": ["1.2", "7.2"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["1.2", "7.2"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "128000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [
+            {"region": "eu-central-1", "scope": "global", "cells": ["3", "18"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["3", "18"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen3-5-397b-a17b"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.172", "1.032"]}],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "128000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.43", "2.58"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.6", "3.6"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.172", "1.032"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.172", "1.032"]}
+          ],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "128000"}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.43", "2.58"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.43", "2.58"]}
+          ],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "128000"},
+            {"attr": "input_tokens", "op": "<=", "number": "256000"}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen3-5-397b-a17b"}
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "qwen-api-via-openai-chat-completions"}]
+    }
+  ]
+}

@@ -1,0 +1,560 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemini-2.5-flash-lite",
+  "family": "gemini-2.5",
+  "display_name": "Gemini 2.5 Flash-Lite",
+  "description": "A small and cost effective model, built for at scale usage.",
+  "source": {"ref": "gemini-2.5-flash-lite"},
+  "sources": [{"ref": "pricing"}, {"ref": "deprecations"}, {"ref": "changelog"}],
+  "lifecycle": "stable",
+  "released_at": "2025-07-22",
+  "access": "restricted",
+  "knowledge_cutoff": "2025-01",
+  "dialects": ["google.interactions", "google.generate_content", "openai.chat_completions"],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "v1beta/models/{model}:batchGenerateContent"}],
+      "note": "The Batch API, on generateContent only (also on v1). A 24-hour target turnaround; jobs pending or running over 48 hours expire. Inline requests up to 20 MB in total, or a JSONL input file up to 2 GB.",
+      "sources": [{"ref": "batch-api"}, {"ref": "rate-limits"}]
+    },
+    {
+      "name": "flex",
+      "lifecycle": "preview",
+      "select": [{"fields": {"service_tier": "flex"}}],
+      "over_limit": "rejected",
+      "note": "Sheddable: a 1 to 15 minute latency target; when capacity is short a request fails with 503 or 429. Counts toward the standard rate limits.",
+      "sources": [{"ref": "flex-inference"}, {"ref": "flex-inference-generate-content-true"}]
+    },
+    {
+      "name": "priority",
+      "lifecycle": "preview",
+      "select": [{"fields": {"service_tier": "priority"}}],
+      "over_limit": "downgraded",
+      "note": "Not shed. Its own rate limits are by default 0.3x the standard limits for the model and tier; the response header x-gemini-service-tier names the tier that served a request.",
+      "sources": [
+        {"ref": "priority-inference"},
+        {"ref": "priority-inference-generate-content-true"},
+        {"ref": "rate-limits"}
+      ]
+    }
+  ],
+  "text": {
+    "max_input_tokens": 1048576,
+    "max_output_tokens": 65536,
+    "shared_context_budget": false,
+    "reasoning": true,
+    "reasoning_counts_toward_output": true,
+    "sources": [{"ref": "long-decode"}, {"ref": "thinking"}]
+  },
+  "thinking": {
+    "control": "gemini_thinking_level",
+    "levels": [
+      {"name": "low", "anchor": "low"},
+      {"name": "medium", "anchor": "medium"},
+      {"name": "high", "anchor": "high"}
+    ],
+    "display": [
+      {
+        "name": "none",
+        "shows": "nothing",
+        "default": true,
+        "note": "thinking_summaries none (Interactions); includeThoughts false or unset (generateContent)."
+      },
+      {
+        "name": "auto",
+        "shows": "summary",
+        "note": "thinking_summaries auto (Interactions); includeThoughts true (generateContent): summaries, not the raw thoughts."
+      }
+    ],
+    "note": "Thinking is off by default.",
+    "source": {"ref": "thinking"}
+  },
+  "modalities": {"input": ["text", "image", "video", "audio"], "output": ["text"]},
+  "image": {
+    "input_forms": ["base64", "url", "file_id"],
+    "input_formats": ["image/png", "image/jpeg", "image/webp", "image/heic", "image/heif"],
+    "max_input_images": 3600,
+    "note": "External URLs (public or pre-signed) up to 15 MB per file; Files API uploads up to 2 GB per file, kept 48 hours.",
+    "sources": [{"ref": "image-understanding"}, {"ref": "file-input-methods"}]
+  },
+  "pdf": {
+    "max_pages": 1000,
+    "input_forms": ["base64", "url", "file_id"],
+    "sources": [{"ref": "document-processing"}, {"ref": "file-input-methods"}]
+  },
+  "audio": {
+    "max_input_duration": "PT34200S",
+    "input_formats": [
+      {"value": "wav", "format": "wav"},
+      {"value": "mp3", "format": "mp3"},
+      {"value": "aiff", "format": "aiff"},
+      {"value": "aac", "format": "aac"},
+      {"value": "ogg", "format": "ogg"},
+      {"value": "flac", "format": "flac"},
+      {"value": "m4a", "format": "m4a"},
+      {"value": "pcm", "format": "pcm"},
+      {"value": "opus", "format": "opus"},
+      {"value": "g711_alaw", "format": "g711_alaw"},
+      {"value": "g711_ulaw", "format": "g711_ulaw"},
+      {"value": "webm", "format": "webm"}
+    ]
+  },
+  "tools": {
+    "function": true,
+    "choice": true,
+    "parallel": true,
+    "server": [
+      {"name": "web_search", "types": ["google_search"]},
+      {"name": "google_maps", "types": ["google_maps"]},
+      {"name": "code_interpreter", "types": ["code_execution"]},
+      {"name": "url_context", "types": ["url_context"]},
+      {"name": "file_search", "types": ["file_search"]}
+    ],
+    "sources": [
+      {"ref": "tools"},
+      {"ref": "function-calling"},
+      {"ref": "function-calling-generate-content-true"},
+      {"ref": "computer-use"}
+    ]
+  },
+  "structured_output": {
+    "formats": ["json_schema"],
+    "keywords": {
+      "type": true,
+      "title": true,
+      "description": true,
+      "properties": true,
+      "required": true,
+      "additionalProperties": true,
+      "enum": true,
+      "format": true,
+      "minimum": true,
+      "maximum": true,
+      "items": true,
+      "prefixItems": true,
+      "minItems": true,
+      "maxItems": true,
+      "anyOf": true,
+      "$defs": true,
+      "$ref": true
+    },
+    "schema_limits": {"recursion": true, "optional_fields": true, "additional_properties": "any", "size_limited": true},
+    "sources": [{"ref": "structured-output"}]
+  },
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "explicit"],
+    "sources": [{"ref": "caching"}, {"ref": "caching-generate-content-true"}]
+  },
+  "delivery": {"streaming": true, "sources": [{"ref": "streaming"}]},
+  "conversation": {"system": true},
+  "token_count_api": true,
+  "note": "Not deprecated; API access is limited to users who actively used Gemini 2.5 models.",
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "rules": [
+        {"meter": ["text_in", "image_in", "video_in"], "price": "0.10", "per": 1000000},
+        {"meter": "audio_in", "price": "0.30", "per": 1000000},
+        {"meter": "text_out", "price": "0.40", "per": 1000000},
+        {"meter": ["cache_read", "cache_read_image", "cache_read_video"], "price": "0.01", "per": 1000000},
+        {"meter": "cache_read_audio", "price": "0.03", "per": 1000000},
+        {"meter": "cache_storage_token_hours", "price": "1.00", "per": 1000000},
+        {"meter": "google_search_grounded_prompts", "price": "35", "per": 1000},
+        {"meter": "google_maps_grounded_prompts", "price": "25", "per": 1000},
+        {
+          "meter": ["text_in", "image_in", "video_in", "audio_in", "text_out"],
+          "price": "0",
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {
+          "meter": ["cache_read", "cache_read_image", "cache_read_video", "cache_read_audio", "cache_storage_token_hours"],
+          "unpriced": true,
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {
+          "meter": ["google_search_grounded_prompts", "google_maps_grounded_prompts"],
+          "price": "0",
+          "per": 1000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {
+          "meter": ["text_in", "image_in", "video_in", "audio_in", "text_out"],
+          "price": "0",
+          "per": 1000000,
+          "when": [
+            {"attr": "billing_tier", "op": "is", "string": "free"},
+            {"attr": "mode", "op": "is", "string": "priority"}
+          ]
+        },
+        {
+          "meter": ["cache_read", "cache_read_image", "cache_read_video", "cache_read_audio", "cache_storage_token_hours"],
+          "unpriced": true,
+          "per": 1000000,
+          "when": [
+            {"attr": "billing_tier", "op": "is", "string": "free"},
+            {"attr": "mode", "op": "is", "string": "priority"}
+          ]
+        },
+        {
+          "meter": ["google_search_grounded_prompts", "google_maps_grounded_prompts"],
+          "price": "0",
+          "per": 1000,
+          "when": [
+            {"attr": "billing_tier", "op": "is", "string": "free"},
+            {"attr": "mode", "op": "is", "string": "priority"}
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000},
+            {"meter": "audio_in", "per": 1000000},
+            {"meter": "text_out", "per": 1000000},
+            {"meter": ["cache_read", "cache_read_image", "cache_read_video"], "per": 1000000},
+            {"meter": "cache_read_audio", "per": 1000000},
+            {"meter": "cache_storage_token_hours", "per": 1000000},
+            {"meter": "google_search_grounded_prompts", "per": 1000},
+            {"meter": "google_maps_grounded_prompts", "per": 1000}
+          ],
+          "rows": [
+            {"mode": "batch", "cells": ["0.05", "0.15", "0.20", "0.01", "0.03", "1.00", "35", null]},
+            {"mode": "flex", "cells": ["0.05", "0.15", "0.20", "0.01", "0.03", "1.00", "35", null]},
+            {"mode": "priority", "cells": ["0.18", "0.54", "0.72", "0.018", "0.054", "1.80", "35", "25"]}
+          ]
+        },
+        {
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+          "keys": ["mode"],
+          "columns": [
+            {
+              "meter": ["text_in", "image_in", "video_in", "audio_in", "text_out", "cache_read", "cache_read_image", "cache_read_video", "cache_read_audio", "cache_storage_token_hours"],
+              "per": 1000000
+            },
+            {"meter": ["google_search_grounded_prompts", "google_maps_grounded_prompts"], "per": 1000}
+          ],
+          "rows": [{"mode": "batch", "cells": [null, null]}, {"mode": "flex", "cells": [null, null]}]
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "google_search_grounded_prompts",
+          "quantity": 1500,
+          "period": "day",
+          "shared_with": "gemini-2.5-flash-and-flash-lite"
+        },
+        {
+          "meter": "google_maps_grounded_prompts",
+          "quantity": 1500,
+          "period": "day",
+          "shared_with": "gemini-2.5-flash-and-flash-lite"
+        }
+      ],
+      "note": "Output prices include thinking tokens. PDF pages are billed as image tokens. Free tier Maps grounding: 500 RPD. Free tier Search grounding: Free of charge, up to 500 RPD (limit shared with Flash RPD)."
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "google.interactions",
+      "modes": [
+        {
+          "name": "batch",
+          "available": false,
+          "note": "The Batch API is only available with generateContent.",
+          "sources": [{"ref": "batch-api"}]
+        },
+        {
+          "name": "flex",
+          "lifecycle": "preview",
+          "select": [{"fields": {"service_tier": "flex"}}],
+          "over_limit": "rejected",
+          "note": "Sheddable: a 1 to 15 minute latency target; when capacity is short a request fails with 503 or 429. Counts toward the standard rate limits.",
+          "sources": [{"ref": "flex-inference"}, {"ref": "flex-inference-generate-content-true"}]
+        },
+        {
+          "name": "priority",
+          "lifecycle": "preview",
+          "select": [{"fields": {"service_tier": "priority"}}],
+          "over_limit": "downgraded",
+          "note": "Not shed. Its own rate limits are by default 0.3x the standard limits for the model and tier; the response header x-gemini-service-tier names the tier that served a request.",
+          "sources": [
+            {"ref": "priority-inference"},
+            {"ref": "priority-inference-generate-content-true"},
+            {"ref": "rate-limits"}
+          ]
+        }
+      ],
+      "cache": {"modes": ["automatic"]},
+      "sources": [{"ref": "batch-api"}, {"ref": "caching"}],
+      "thinking": {"encrypted_returned": "always", "source": {"ref": "thinking"}}
+    },
+    {
+      "dialect": "google.generate_content",
+      "tools": {
+        "server": [
+          {"name": "web_search", "types": ["googleSearch"]},
+          {"name": "google_maps", "types": ["googleMaps"]},
+          {"name": "code_interpreter", "types": ["codeExecution"]},
+          {"name": "url_context", "types": ["urlContext"]},
+          {"name": "file_search", "types": ["fileSearch"]}
+        ]
+      },
+      "thinking": {
+        "control": "gemini_thinking_budget",
+        "modes": [
+          {"name": "dynamic", "thinks": "dynamic", "note": "thinkingBudget -1."},
+          {"name": "budget", "thinks": "yes", "budget_range": {"min": 512, "max": 24576}},
+          {"name": "off", "thinks": "no", "note": "thinkingBudget 0.", "default": true}
+        ],
+        "note": "Gemini 2.5 models take thinkingBudget, not thinkingLevel. The model may overflow or underflow the budget.",
+        "source": {"ref": "thinking-generate-content-true"},
+        "can_turn_off": true
+      },
+      "unknown": ["thinking.levels"],
+      "sources": [{"ref": "tools-generate-content-true"}, {"ref": "thinking-generate-content-true"}],
+      "modes": [
+        {
+          "name": "batch",
+          "select": [{"endpoint": "v1beta/models/{model}:batchGenerateContent"}],
+          "note": "The Batch API, on generateContent only (also on v1). A 24-hour target turnaround; jobs pending or running over 48 hours expire. Inline requests up to 20 MB in total, or a JSONL input file up to 2 GB.",
+          "sources": [{"ref": "batch-api"}, {"ref": "rate-limits"}]
+        },
+        {
+          "name": "flex",
+          "lifecycle": "preview",
+          "select": [{"fields": {"serviceTier": "flex"}}, {"fields": {"service_tier": "flex"}}],
+          "over_limit": "rejected",
+          "note": "Sheddable: a 1 to 15 minute latency target; when capacity is short a request fails with 503 or 429. Counts toward the standard rate limits.",
+          "sources": [{"ref": "flex-inference"}, {"ref": "flex-inference-generate-content-true"}]
+        },
+        {
+          "name": "priority",
+          "lifecycle": "preview",
+          "select": [{"fields": {"serviceTier": "priority"}}, {"fields": {"service_tier": "priority"}}],
+          "over_limit": "downgraded",
+          "note": "Not shed. Its own rate limits are by default 0.3x the standard limits for the model and tier; the response header x-gemini-service-tier names the tier that served a request.",
+          "sources": [
+            {"ref": "priority-inference"},
+            {"ref": "priority-inference-generate-content-true"},
+            {"ref": "rate-limits"}
+          ]
+        }
+      ]
+    },
+    {
+      "dialect": "openai.chat_completions",
+      "thinking": {
+        "control": "openai_reasoning_effort",
+        "levels": [
+          {"name": "none", "thinks": "no", "note": "Disables thinking."},
+          {
+            "name": "low",
+            "anchor": "low",
+            "aliases": [{"word": "minimal"}],
+            "note": "thinking_budget 1,024; reasoning_effort minimal maps to the same budget."
+          },
+          {"name": "medium", "anchor": "medium", "note": "thinking_budget 8,192."},
+          {"name": "high", "anchor": "high", "note": "thinking_budget 24,576."}
+        ],
+        "can_turn_off": true,
+        "source": {
+          "ref": "openai.md",
+          "note": "Thinking: how reasoning_effort maps to thinking_level or thinking_budget; without reasoning_effort the model's default level or budget applies."
+        }
+      },
+      "tools": {"server": [], "client": []},
+      "request_fields": {"stream_options.include_usage": true},
+      "modes": [
+        {
+          "name": "batch",
+          "select": [{"endpoint": "batches"}],
+          "note": "OpenAI-compatible Batch: creating a batch, monitoring job status and viewing results; file upload and download go through the Gemini Files API, not the compatibility layer. The input is a JSONL file in OpenAI input format.",
+          "sources": [{"ref": "openai.md"}]
+        },
+        {
+          "name": "flex",
+          "lifecycle": "preview",
+          "select": [{"fields": {"service_tier": "flex"}}],
+          "over_limit": "rejected",
+          "note": "Sheddable: a 1 to 15 minute latency target; when capacity is short a request fails with 503 or 429. Counts toward the standard rate limits.",
+          "sources": [{"ref": "flex-inference"}, {"ref": "flex-inference-generate-content-true"}, {"ref": "openai.md"}]
+        },
+        {
+          "name": "priority",
+          "lifecycle": "preview",
+          "select": [{"fields": {"service_tier": "priority"}}],
+          "over_limit": "downgraded",
+          "note": "Not shed. Its own rate limits are by default 0.3x the standard limits for the model and tier; the response header x-gemini-service-tier names the tier that served a request.",
+          "sources": [
+            {"ref": "priority-inference"},
+            {"ref": "priority-inference-generate-content-true"},
+            {"ref": "rate-limits"},
+            {"ref": "openai.md"}
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "target": "request_fields.reasoning_effort",
+          "effect": "not_with",
+          "with": "request_fields.extra_body.google.thinking_config",
+          "note": "reasoning_effort and thinking_level or thinking_budget overlap, so they can't be used at the same time."
+        }
+      ],
+      "note": "OpenAI compatibility (beta). Gemini fields such as cached_content and thinking_config go in extra_body.google.",
+      "sources": [{"ref": "openai.md"}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "migration.suggested",
+      "statements": [
+        {
+          "says": "New projects should use Gemini 3.5 Flash-Lite or Gemini 3.8 Flash.",
+          "source": {"ref": "gemini-2.5-flash-lite"}
+        },
+        {"says": "New projects should use Gemini 4 Hydrogen or Gemini 3.5 Flash-Lite.", "source": {"ref": "models"}}
+      ],
+      "written": "Neither: the model page names 3.5 Flash-Lite or 3.8 Flash and the models page Gemini 4 Hydrogen or 3.5 Flash-Lite for new projects, so migration.suggested is not written."
+    },
+    {
+      "about": "max_request_size",
+      "statements": [
+        {"says": "Inline data: 100 MB per request (50 MB for PDFs).", "source": {"ref": "file-input-methods"}},
+        {"says": "Inline image data limits the total request size to 20 MB.", "source": {"ref": "image-understanding"}}
+      ],
+      "written": "Neither: inline data is 100 MB per request (50 MB for PDFs) on the file input page and 20 MB in total with inline image data on the image understanding page, so max_request_size is not written."
+    },
+    {
+      "about": "modes.priority",
+      "detail": "Whether the free tier can use priority inference.",
+      "statements": [
+        {
+          "says": "Priority inference is available to Tier 2 & Tier 3 users across the GenerateContent API and Interactions API endpoints.",
+          "source": {"ref": "priority-inference-generate-content-true"}
+        },
+        {
+          "says": "Priority, Free Tier: input, output and context caching are Free of charge.",
+          "source": {"ref": "pricing"}
+        }
+      ],
+      "written": "Neither: priority is unstated on the free tier (a constraint) and unavailable on Tier 1, which the pricing page does not contest; the free-tier priority prices are copied as published."
+    }
+  ],
+  "constraints": [
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+      "note": "The pricing page marks the mode Not available on the free tier.",
+      "sources": [{"ref": "pricing"}]
+    },
+    {
+      "target": "modes.flex",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+      "note": "The pricing page marks the mode Not available on the free tier.",
+      "sources": [{"ref": "pricing"}]
+    },
+    {
+      "target": "modes.priority",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "tier_1"}],
+      "note": "Priority inference is available to Tier 2 and Tier 3 users.",
+      "sources": [{"ref": "priority-inference-generate-content-true"}]
+    },
+    {
+      "target": "modes.priority",
+      "effect": "unstated",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+      "note": "Priority inference is available to Tier 2 and Tier 3 users; the pricing page's Priority tab prints Free of charge for the Free Tier (see conflicts).",
+      "sources": [{"ref": "priority-inference-generate-content-true"}, {"ref": "pricing"}]
+    },
+    {
+      "target": "cache.modes.explicit",
+      "effect": "unavailable",
+      "when": [{"attr": "api_version", "op": "is", "string": "v1"}],
+      "note": "Explicit caching endpoints and SDK methods are under v1beta only.",
+      "sources": [{"ref": "api-versions"}, {"ref": "caching-generate-content-true"}]
+    },
+    {
+      "target": "structured_output.keywords.minLength",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.maxLength",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.minProperties",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.maxProperties",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keyword_classes.array_validation",
+      "effect": "unavailable",
+      "note": "The page: array constraints beyond minItems of 0 or 1 are not supported; an unsupported feature returns a 400 error.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.min_length",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.max_length",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.min_properties",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.max_properties",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.unique_items",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.min_contains",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.max_contains",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "sd3.5-large",
+  "family": "stable-diffusion-3.5",
+  "tasks": ["image_generation"],
+  "display_name": "Stable Diffusion 3.5 Large",
+  "description": "The most powerful model in the Stable Diffusion family, with superior quality and prompt adherence. Ideal for professional use cases at 1 megapixel resolution.",
+  "source": {"ref": "stable-diffusion-35"},
+  "sources": [
+    {"ref": "introducing-stable-diffusion-3-5"},
+    {"ref": "stable-image"},
+    {"ref": "release-notes"},
+    {"ref": "pricing"}
+  ],
+  "released_at": "2024-10-22",
+  "open_weights": true,
+  "license": "Stability AI Community License",
+  "parameter_count": {"total": "8.1B"},
+  "modalities": {"input": ["text", "image"], "output": ["image"]},
+  "image": {
+    "max_prompt_characters": 10000,
+    "input_formats": ["image/jpeg", "image/png", "image/webp"],
+    "max_request_size": "10 MiB",
+    "outputs": [
+      {"aspect_ratio": "21:9", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "16:9", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "3:2", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "5:4", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "1:1", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "4:5", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "2:3", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "9:16", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]},
+      {"aspect_ratio": "9:21", "resolution": "1MP", "formats": ["png", "jpeg", "webp"]}
+    ]
+  },
+  "conflicts": [
+    {
+      "about": "parameter_count.total",
+      "statements": [
+        {
+          "says": "Stable Diffusion 3.5 Large: at 8.1 billion parameters.",
+          "source": {"ref": "introducing-stable-diffusion-3-5"}
+        },
+        {"says": "Stable Diffusion 3.5 Large: at 8 billion parameters.", "source": {"ref": "stable-diffusion-35"}},
+        {"says": "SD 3.5 is our most powerful 8 billion parameter base model.", "source": {"ref": "pricing"}}
+      ],
+      "written": "8.1B. Not a disagreement: \"8 billion\" on the API pages is the rounded form of the announcement's 8.1 billion."
+    }
+  ]
+}

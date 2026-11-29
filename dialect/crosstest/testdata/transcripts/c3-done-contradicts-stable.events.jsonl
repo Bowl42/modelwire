@@ -1,0 +1,4 @@
+{"type":"start","model":"m","text_source":"text"}
+{"type":"snapshot","text":"Good morning.","stable":13}
+{"type":"snapshot","text":"Good morning. See","stable":13}
+{"type":"end","response":{"text":"Good mourning. See you."}}

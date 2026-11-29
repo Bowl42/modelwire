@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen-audio-chat",
+  "family": "qwen-audio",
+  "display_name": "qwen-audio-chat",
+  "tasks": ["chat"],
+  "source": {"ref": "en-model-studio-model-pricing"},
+  "sources": [{"ref": "zh-model-studio-model-pricing"}],
+  "lifecycle": "stable",
+  "open_weights": true,
+  "dialects": ["dashscope.multimodal_generation"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "zh-model-studio-model-pricing"},
+      "rules": [
+        {"meter": "text_in", "per": 1000000, "unpriced": true},
+        {"meter": "text_out", "per": 1000000, "unpriced": true},
+        {"meter": "audio_in", "per": 1000000, "unpriced": true}
+      ],
+      "allowances": [
+        {
+          "quantity": 100000,
+          "period": "once",
+          "validity": "P90D",
+          "per": "model_id",
+          "then": "unavailable",
+          "meters": ["text_in", "text_out", "audio_in"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free trial only: the model cannot be called once the free quota is used up."
+        }
+      ]
+    }
+  ]
+}

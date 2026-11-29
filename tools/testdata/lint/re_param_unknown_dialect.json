@@ -1,0 +1,17 @@
+{
+  "description": "A parameter of a dialect the registry does not know.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "parameters": [{"name": "purpose", "input": "text", "dialect": "test.nothing"}]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: parameter purpose of unknown dialect test.nothing"]
+}

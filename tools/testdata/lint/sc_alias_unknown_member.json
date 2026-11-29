@@ -1,0 +1,17 @@
+{
+  "description": "A model alias in object form with a member the schema does not define (Go: Alias decodes itself).",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "aliases": [{"id": "chat-latest", "colour": "blue"}],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["model: /aliases/* must NOT have additional properties", "model: /aliases/* must match exactly one schema in oneOf"]
+}

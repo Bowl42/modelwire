@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "palmyra-vision",
+  "family": "palmyra-vision",
+  "tasks": ["chat"],
+  "display_name": "Palmyra Vision",
+  "description": "Palmyra Vision is a multimodal large language model (LLM) with vision capabilities developed by WRITER that can analyze and generate text based on images.",
+  "source": {"ref": "palmyra-vision"},
+  "sources": [{"ref": "changelog"}, {"ref": "pricing"}, {"ref": "models"}],
+  "released_at": "2024-02-27",
+  "modalities": {"input": ["text", "image", "video"], "output": ["text"], "sources": [{"ref": "pricing"}]},
+  "note": "The pricing page lists Palmyra Vision as deprecated (deprecation date 2026-07-13) and prices image, video and text input. Writer's reachable pages do not use the name Palmyra Vision 7B."
+}

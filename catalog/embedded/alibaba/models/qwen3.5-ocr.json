@@ -1,0 +1,68 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3.5-ocr",
+  "family": "qwen-ocr",
+  "display_name": "qwen3.5-ocr",
+  "tasks": ["chat"],
+  "description": "Qwen3.5-OCR is an upgraded OCR model with enhanced document parsing, text localization, and key information extraction. It significantly improves extraction performance for real-world documents (e.g., ID cards, driver's licenses).",
+  "source": {"ref": "en-model-studio-qwen3-5-ocr"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-5-ocr"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions", "dashscope.multimodal_generation", "openai.responses"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}, {"site": "intl", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "modalities": {"input": ["image"], "output": ["text"]},
+  "tools": {"function": false},
+  "structured_output": {"available": false},
+  "cache": {"available": false},
+  "text": {"context_window": 65536, "max_input_tokens": 49152, "max_output_tokens": 16384},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.5", "2"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen3-5-ocr"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out"]
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.069", "0.275"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen3-5-ocr"}
+    }
+  ]
+}

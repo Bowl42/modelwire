@@ -1,0 +1,16 @@
+{
+  "description": "An offer's unknown path that is not a model field.",
+  "files": {
+    "acme/offers/_/hosted-1.json": {
+      "$schema": "../../../../../schema/offer.schema.json",
+      "ids": [{"id": "hosted-1"}],
+      "display_name": "Hosted 1",
+      "dialects": ["openai.chat_completions"],
+      "sites": [{"site": "main"}],
+      "source": {"ref": "docs"},
+      "unknown": ["text.no_such_field"]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/offers/_/hosted-1.json: unknown path text.no_such_field is not a model field"]
+}

@@ -1,0 +1,90 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "text-embedding-v1",
+  "family": "text-embedding",
+  "display_name": "text-embedding-v1",
+  "tasks": ["embedding"],
+  "description": "通用文本向量，是通义实验室基于LLM底座的多语言文本统一向量模型，面向全球多个主流语种，提供高水准的向量服务，帮助开发者将文本数据快速转换为高质量的向量数据。",
+  "source": {"ref": "zh-model-studio-text-embedding-v1"},
+  "sources": [
+    {"ref": "zh-model-studio-text-embedding-v1"},
+    {"ref": "en-model-studio-text-embedding-synchronous-api"},
+    {"ref": "zh-model-studio-text-embedding-synchronous-api"},
+    {"ref": "en-model-studio-embedding-interfaces-compatible-with-openai"},
+    {"ref": "zh-model-studio-embedding-interfaces-compatible-with-openai"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "dialects": ["dashscope.text_embedding", "openai.embeddings"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "lifecycle": "stable",
+  "modalities": {"input": ["text"]},
+  "embedding": {
+    "dimensions": {"values": [1536], "default": 1536},
+    "vector_types": ["float"],
+    "records_per_input": "one",
+    "max_inputs": 25,
+    "max_input_tokens": 2048,
+    "sources": [
+      {"ref": "en-model-studio-text-embedding-synchronous-api"},
+      {"ref": "zh-model-studio-text-embedding-synchronous-api"}
+    ],
+    "purposes": [
+      {"word": "query", "value": "query"},
+      {"word": "document", "value": "document", "note": "text_type defaults to document."}
+    ],
+    "instructions": {
+      "note": "instruct: custom instructions to guide the model in understanding the query intent (DashScope API)."
+    }
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.7"]}]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "batch_file"}],
+          "keys": ["region"],
+          "columns": [{"meter": "text_in", "per": 1000000, "label": "向量输入（Batch File）"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.35"]}],
+          "source": {"ref": "zh-model-studio-text-embedding-v1"}
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"},
+      "sources": [{"ref": "zh-model-studio-text-embedding-v1"}]
+    }
+  ],
+  "modes": [
+    {
+      "name": "batch_file",
+      "select": [{"endpoint": "/compatible-mode/v1/batches"}],
+      "note": "OpenAI-compatible Batch (file input), China (Beijing); text embedding models use the /v1/embeddings url in the input file.",
+      "sources": [
+        {"ref": "batch-interfaces-compatible-with-openai"},
+        {"ref": "zh-model-studio-batch-interfaces-compatible-with-openai"}
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "target": "modes.batch_file",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "cn-beijing"}],
+      "note": "The Batch supported-model lists name embedding models only under China (Beijing).",
+      "sources": [{"ref": "batch-interfaces-compatible-with-openai"}]
+    },
+    {
+      "target": "modes.batch_file",
+      "effect": "unavailable",
+      "when": [{"attr": "site", "op": "is", "string": "intl"}],
+      "note": "The International site's Batch page lists text-embedding-v4 as the only embedding model.",
+      "sources": [{"ref": "batch-interfaces-compatible-with-openai"}]
+    }
+  ]
+}

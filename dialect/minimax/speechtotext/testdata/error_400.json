@@ -1,0 +1,9 @@
+{
+  "type": "error",
+  "error": {
+    "type": "bad_request_error",
+    "message": "invalid params, audio duration 623.4s exceeds the limit of 500s (2013)",
+    "http_code": "400"
+  },
+  "request_id": "021785229015510a2c883cf675b9804d"
+}

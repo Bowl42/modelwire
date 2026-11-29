@@ -1,0 +1,86 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wanx2.1-vace-plus",
+  "family": "wan2.1",
+  "display_name": "wanx2.1-vace-plus",
+  "tasks": ["video_edit"],
+  "description": "Wanxiang 2.1 - Video Editing Unified Model - Plus. Supports localized editing, video redrawing, background expansion, duration extension, and reference-based generation. Enables multi-modal control through text, images, or videos.",
+  "source": {"ref": "en-model-studio-wanx2-1-vace-plus"},
+  "sources": [
+    {"ref": "zh-model-studio-wanx2-1-vace-plus"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-legacy-wanx-vace-api-reference"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.video_synthesis"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["cn-beijing"], "scopes": ["chinese_mainland"]}
+  ],
+  "regions": ["cn-beijing"],
+  "scopes": ["chinese_mainland"],
+  "modalities": {"input": ["text", "image", "video"], "output": ["video"]},
+  "request_fields": {
+    "input.prompt": true,
+    "input.function": true,
+    "input.ref_images_url": true,
+    "input.video_url": true,
+    "input.mask_image_url": true,
+    "input.mask_video_url": true,
+    "input.first_frame_url": true,
+    "input.last_frame_url": true,
+    "input.first_clip_url": true,
+    "input.last_clip_url": true
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（std）",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-std"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.7"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wanx2-1-vace-plus"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Output unit price",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "scope": "chinese_mainland", "cells": ["0.100347"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ],
+  "parameters": [
+    {
+      "name": "mode",
+      "values": ["wan-std", "wan-pro"],
+      "in": "body",
+      "priced": true,
+      "note": "parameters.mode: wan-std (standard mode) or wan-pro (professional mode)."
+    }
+  ],
+  "video": {"output_modes": [{"input_type": "video", "resolution": "720P"}]}
+}

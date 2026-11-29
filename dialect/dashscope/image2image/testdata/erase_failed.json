@@ -1,0 +1,1 @@
+{ "request_id":"4246a1de-2aab-9b49-ba87-e0d12e221a06", "output":{ "task_id":"53950fb7-281a-4e60-b543-xxxxxxxxxxxx", "task_status":"FAILED", "submit_time":"2024-03-22 12:07:07.183", "scheduled_time":"2024-03-22 12:07:07.253", "end_time":"2024-03-22 12:07:07.604", "code":"InternalError.Algo", "message":"video generation error" } }

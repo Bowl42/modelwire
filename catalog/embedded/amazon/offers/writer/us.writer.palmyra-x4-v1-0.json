@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "writer", "id": "palmyra-x4"},
+  "ids": [
+    {
+      "id": "us.writer.palmyra-x4-v1:0",
+      "inference_geo": "us",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.converse", "bedrock.writer_palmyra"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2"]
+    }
+  ],
+  "source": {"ref": "model-card-writer-palmyra-x4.html"},
+  "sources": [{"ref": "model-parameters-writer-palmyra.html"}, {"ref": "model-lifecycle-legacy.html"}],
+  "lifecycle": "deprecated",
+  "released_at": "2024-09",
+  "dates": {"retires_not_before": "2025-09", "deprecated_at": "2026-09-09", "retires_at": "2027-03-09"},
+  "dialects": ["bedrock.converse", "bedrock.writer_palmyra"],
+  "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2"],
+  "inference_geos": {
+    "values": ["us"],
+    "source": {"ref": "model-card-writer-palmyra-x4.html"},
+    "note": "Chosen by the model id: us. profiles route within that geography."
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "text": {"context_window": 128000, "max_output_tokens": 8000},
+  "delivery": {"streaming": true},
+  "token_count_api": false,
+  "tools": {"function": true},
+  "constraints": [
+    {
+      "target": "tools.function",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "stream"}],
+      "note": "Tool use and response streaming are supported separately, not together: a ConverseStream request with toolConfig fails (\"This model doesn't support tool use in streaming mode.\"); use Converse."
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The Writer table on the pricing page names no Region: one price for every Region of the model; it is the Standard tier.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [{"region": null, "cells": ["2.50", "10.00"]}]
+        }
+      ]
+    }
+  ],
+  "note": "A third-party model offered and billed through AWS Marketplace; charges appear under the model provider, not under Amazon Bedrock (Marketplace product id prod-azehe4da4pzsy)."
+}

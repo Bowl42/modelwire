@@ -1,0 +1,50 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "fal",
+  "display_name": "fal",
+  "url": "https://fal.ai",
+  "sites": [
+    {
+      "key": "api",
+      "docs": "https://fal.ai/docs/api-reference/inference-api/index.md",
+      "endpoints": [
+        {
+          "key": "queue",
+          "base_url": "https://queue.fal.run",
+          "dialects": ["fal.queue_images", "fal.queue_videos", "fal.queue_speech", "fal.queue_transcriptions"],
+          "alternates": [
+            {
+              "base_url": "https://queue.falrun.com",
+              "note": "The backup host: it accepts the same API key, path, query parameters and body; replace the host in status_url, response_url and cancel_url when using it."
+            }
+          ],
+          "note": "The Queue API: POST the full model id (owner/app[/endpoint path]) to submit; the status, result and cancel URLs use only the owner and the app, and the submit answer gives them (status_url, response_url, cancel_url), which fal says not to build. A failed or cancelled request also ends COMPLETED; the result request returns its error. The queue keeps a result 1 hour after completion, 6 minutes when it is 10 KB or larger, longer while payload storage is on (the default; X-Fal-Store-IO changes it per request). The queue retries a request after a temporary runner error (connection errors, 503, 504) up to 10 attempts; X-Fal-No-Retry: 1 turns that off. The synchronous API (https://fal.run, backup https://falrun.com) runs a model in one connection without retries; it is in no dialect the registry names. The models API lists text-to-speech and speech-to-text endpoints (category text-to-speech, speech-to-text) beside image and video ones; they are submitted through the same queue.",
+          "sources": [
+            {"ref": "queue-submit"},
+            {"ref": "queue-status"},
+            {"ref": "queue-result"},
+            {"ref": "queue-cancel"},
+            {"ref": "models"}
+          ]
+        }
+      ],
+      "auth": [
+        {
+          "kind": "header",
+          "name": "Authorization",
+          "scheme": "Key",
+          "note": "A fal API key; the key needs models:requests:submit to submit, models:requests:read for status and result, models:requests:cancel to cancel (the API preset has all three). A key may be limited to a list of models when it is created. Public models also accept requests without a key."
+        }
+      ],
+      "note": "Model ids are fal endpoint ids (fal-ai/veo3.1, bytedance/seedream/v5.5/edit): an owner, an app and an optional endpoint path. Every endpoint has its own input and output schema. fal's catalog changes daily and is read live (Go package fal): GET https://api.fal.ai/v1/models (no key needed) lists the endpoints with their status, category and OpenAPI schema, GET https://api.fal.ai/v1/models/pricing (a key needed) their unit prices.",
+      "source": {"ref": "inference-api"},
+      "sources": [
+        {"ref": "key-based"},
+        {"ref": "models"},
+        {"ref": "models-doc"},
+        {"ref": "pricing"},
+        {"ref": "pricing-doc"}
+      ]
+    }
+  ]
+}

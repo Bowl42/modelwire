@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "ids": [{"id": "vidu/viduq2-fast_reference2image"}],
+  "display_name": "vidu/viduq2-fast_reference2image",
+  "dialects": ["dashscope.image_generation"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "image": {"outputs": [{"resolution": "1K"}]},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "输出单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1K"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.28125"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "zh-model-studio-model-pricing"}
+}

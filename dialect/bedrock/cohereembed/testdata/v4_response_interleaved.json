@@ -1,0 +1,11 @@
+{
+  "id": "836a33cc-61ec-4e65-afaf-c4628171a315",
+  "embeddings": { "int8": [[ 7, -3 ]] },
+  "response_type": "embeddings_by_type",
+  "inputs": [
+    { "content": [
+      { "type": "text", "text": "Quarterly ARR growth chart; outlier in Q3." },
+      { "type": "image_url", "image_url": {"url": "data:image/png;base64,iVBORw0KGgo="} }
+    ] }
+  ]
+}

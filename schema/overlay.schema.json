@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Bowl42/modelwire/main/schema/overlay.schema.json",
+  "title": "An overlay: what a caller layers over the catalog",
+  "description": "A gateway's own names, display names, capabilities and option menus for catalog models, loaded beside the catalog (Go: catalog.LoadOverlay, Catalog.WithOverlay). Nothing in it is a catalog fact, and every value stays marked as the overlay's. Catalog.WithOverlay checks it against the catalog: models are keyed by catalog model id; an alias may not be a catalog id, alias or retired id; capability and option paths must be ones the catalog knows; mappings must name catalog models and endpoints.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "models": {
+      "description": "What the overlay says of catalog models, by catalog model id.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "common.schema.json#/$defs/id"},
+      "additionalProperties": {"$ref": "#/$defs/model"}
+    },
+    "id_mappings": {
+      "description": "Names matching a glob mapped to catalog models, first match first, for names that are no catalog id or alias and no overlay alias.",
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/idMapping"}
+    },
+    "endpoints": {
+      "description": "Id mappings added to catalog endpoints, ahead of the endpoint's own (Endpoint.MapID).",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["provider", "site", "endpoint", "id_mapping"],
+        "properties": {
+          "provider": {"$ref": "common.schema.json#/$defs/key"},
+          "site": {"$ref": "common.schema.json#/$defs/key"},
+          "endpoint": {"$ref": "common.schema.json#/$defs/key"},
+          "id_mapping": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/idMapping"}}
+        }
+      }
+    },
+    "note": {"$ref": "common.schema.json#/$defs/text"}
+  },
+  "$defs": {
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "aliases": {
+          "description": "Names the caller gives the model.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "common.schema.json#/$defs/id"}
+        },
+        "display_name": {
+          "description": "The caller's name for the model, beside the catalog's display_name.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "capabilities": {
+          "description": "Capability paths in the catalog's constraint-target words (modalities.input.image, tools.server.web_search, request_fields.temperature, thinking.levels.high, modes.flex, model): false, the target lacks it; true, it has it although the catalog says otherwise.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"type": "string", "pattern": "^[a-z_]+(\\.[A-Za-z0-9_]+)*$"},
+          "additionalProperties": {"type": "boolean"}
+        },
+        "options": {
+          "description": "The caller's menus of values for request options, one per path.",
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/optionMenu"}
+        },
+        "note": {"$ref": "common.schema.json#/$defs/text"}
+      }
+    },
+    "optionMenu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "values"],
+      "properties": {
+        "path": {
+          "description": "The option, in the catalog's constraint-target words: thinking.levels, thinking.modes, modes (a service mode), parameters.<name> (a request parameter of the model or its provider, by name, key or alias) or request_fields.<field>.",
+          "type": "string",
+          "pattern": "^(thinking\\.levels|thinking\\.modes|modes|request_fields(\\.[A-Za-z][A-Za-z0-9_]*)+|parameters\\.\\S{1,200})$"
+        },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value"],
+            "properties": {
+              "value": {"description": "The value as the request carries it.", "type": ["string", "number", "boolean"]},
+              "label": {
+                "description": "The caller's label for the value.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              }
+            }
+          }
+        },
+        "note": {"$ref": "common.schema.json#/$defs/text"}
+      }
+    },
+    "idMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pattern", "model"],
+      "properties": {
+        "pattern": {"description": "A glob on the name (house-*).", "type": "string", "minLength": 1, "maxLength": 200},
+        "model": {"$ref": "common.schema.json#/$defs/id", "description": "The catalog model id."},
+        "note": {"$ref": "common.schema.json#/$defs/text"}
+      }
+    }
+  }
+}

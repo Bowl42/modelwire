@@ -1,0 +1,152 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "zhipu", "id": "glm-4.7"},
+  "ids": [
+    {
+      "id": "zai.glm-4.7",
+      "inference_geo": "in_region",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.converse", "bedrock.openai_chat_completions"],
+      "regions": ["us-east-1", "us-east-2", "us-west-2", "eu-north-1", "eu-west-2", "ap-northeast-1", "ap-south-1", "ap-southeast-2", "ap-southeast-3", "sa-east-1"],
+      "undecided_regions": ["ap-northeast-2", "ap-southeast-1", "ap-southeast-4"]
+    },
+    {
+      "id": "zai.glm-4.7",
+      "inference_geo": "in_region",
+      "endpoints": ["mantle"],
+      "dialects": ["openai.chat_completions"],
+      "regions": ["us-east-1", "us-east-2", "us-west-2", "eu-north-1", "eu-west-2", "ap-northeast-1", "ap-south-1", "ap-southeast-2", "ap-southeast-3", "sa-east-1"],
+      "undecided_regions": ["ap-northeast-2", "ap-southeast-1", "ap-southeast-4"]
+    }
+  ],
+  "source": {"ref": "model-card-zai-glm-4-7.html"},
+  "sources": [
+    {"ref": "service-tiers-inference.html"},
+    {"ref": "models-region-compatibility.html"},
+    {"ref": "model-lifecycle-legacy.html"},
+    {"ref": "batch-inference-supported.html"}
+  ],
+  "lifecycle": "deprecated",
+  "released_at": "2025-12-22",
+  "dates": {"retires_not_before": "2026-12-22", "deprecated_at": "2026-09-30", "retires_at": "2027-03-30"},
+  "sites": [
+    {
+      "site": "bedrock",
+      "endpoints": ["runtime"],
+      "delivery": {"streaming": true},
+      "token_count_api": false,
+      "structured_output": {"formats": ["json_schema"], "sources": [{"ref": "structured-output.html"}]},
+      "note": "Features the card lists for bedrock-runtime only."
+    },
+    {
+      "site": "bedrock",
+      "endpoints": ["mantle"],
+      "tools": {"function": true},
+      "note": "Features the card lists for bedrock-mantle only."
+    }
+  ],
+  "dialects": ["bedrock.converse", "bedrock.openai_chat_completions", "openai.chat_completions"],
+  "regions": ["us-east-1", "us-east-2", "us-west-2", "eu-north-1", "eu-west-2", "ap-northeast-1", "ap-south-1", "ap-southeast-2", "ap-southeast-3", "sa-east-1", "ap-northeast-2", "ap-southeast-1", "ap-southeast-4"],
+  "inference_geos": {
+    "values": ["in_region"],
+    "source": {"ref": "model-card-zai-glm-4-7.html"},
+    "note": "The card names in-Region ids only (no cross-Region inference profile)."
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "text": {"context_window": 203000, "max_output_tokens": 128000},
+  "modes": [
+    {
+      "name": "priority",
+      "select": [
+        {"fields": {"service_tier": "priority"}},
+        {"fields": {"serviceTier.type": "priority"}},
+        {"header": {"name": "x-amzn-bedrock-service-tier", "value": "priority"}}
+      ],
+      "note": "Fastest response times for a price premium. The card lists the tier for this model. Selected by Chat Completions and Responses bodies service_tier; Converse serviceTier.type; InvokeModel the X-Amzn-Bedrock-Service-Tier header. The on-demand quota is shared across the priority, default and flex tiers.",
+      "sources": [{"ref": "model-card-zai-glm-4-7.html"}, {"ref": "service-tiers-inference.html"}]
+    },
+    {
+      "name": "flex",
+      "select": [
+        {"fields": {"service_tier": "flex"}},
+        {"fields": {"serviceTier.type": "flex"}},
+        {"header": {"name": "x-amzn-bedrock-service-tier", "value": "flex"}}
+      ],
+      "note": "Lower-cost access for flexible, non-time-sensitive workloads. The card lists the tier for this model. Selected by Chat Completions and Responses bodies service_tier; Converse serviceTier.type; InvokeModel the X-Amzn-Bedrock-Service-Tier header. The on-demand quota is shared across the priority, default and flex tiers.",
+      "sources": [{"ref": "model-card-zai-glm-4-7.html"}, {"ref": "service-tiers-inference.html"}]
+    },
+    {
+      "name": "batch",
+      "select": [{"endpoint": "model-invocation-job"}],
+      "note": "A batch inference job (CreateModelInvocationJob, POST /model-invocation-job) with input and output in Amazon S3. The batch page lists the model for batch in-Region in ap-northeast-1, ap-south-1, ap-southeast-2, ap-southeast-3, eu-north-1, eu-west-2, sa-east-1, us-east-1, us-east-2, us-west-2.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    }
+  ],
+  "constraints": [
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [
+        {
+          "attr": "region",
+          "op": "not_in",
+          "strings": ["ap-northeast-1", "ap-south-1", "ap-southeast-2", "ap-southeast-3", "eu-north-1", "eu-west-2", "sa-east-1", "us-east-1", "us-east-2", "us-west-2"]
+        }
+      ],
+      "note": "In-Region batch inference is listed for this model only in these Regions.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The Z AI tables on the pricing page, one price per source Region (Standard). Priority tier pricing is at 75% premium to Standard tier pricing. Flex tier and Batch pricing is at 50% discount to Standard tier pricing. Flex tier and Batch pricing is at 50% discount to Standard tier pricing. (written as adjustments). Regions the page gives no value for are not priced. The tables are the Standard tier.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "text_in", "per": 1000000}, {"meter": "text_out", "per": 1000000}],
+          "rows": [
+            {"region": ["us-east-1", "us-east-2", "us-west-2"], "cells": ["0.60", "2.20"]},
+            {"region": ["eu-north-1", "ap-northeast-1", "ap-south-1", "ap-southeast-3", "sa-east-1"], "cells": ["0.72", "2.64"]},
+            {"region": "ap-southeast-2", "cells": ["0.6180", "2.2660"]}
+          ]
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "1.75",
+          "when": [{"attr": "mode", "op": "is", "string": "priority"}],
+          "note": "Priority tier pricing is at 75% premium to Standard tier pricing."
+        },
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "flex"}],
+          "note": "Flex tier and Batch pricing is at 50% discount to Standard tier pricing."
+        },
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "note": "Flex tier and Batch pricing is at 50% discount to Standard tier pricing."
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "ids",
+      "detail": "The source Regions of the model's ids, per endpoint and inference option.",
+      "statements": [
+        {
+          "says": "The Regional availability table(s) list In-Region: us-east-1, us-east-2, us-west-2, eu-north-1, eu-west-2, ap-northeast-1, ap-northeast-2, ap-south-1, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-southeast-4, sa-east-1 (one table, not split by endpoint; the Programmatic Access table names the model on bedrock-runtime and bedrock-mantle).",
+          "source": {"ref": "model-card-zai-glm-4-7.html"}
+        },
+        {
+          "says": "Lists In-Region (bedrock-mantle): us-east-1, us-east-2, us-west-2, eu-north-1, eu-west-2, ap-northeast-1, ap-south-1, ap-southeast-2, ap-southeast-3, sa-east-1; In-Region (bedrock-runtime): us-east-1, us-east-2, us-west-2, eu-north-1, eu-west-2, ap-northeast-1, ap-south-1, ap-southeast-2, ap-southeast-3, sa-east-1.",
+          "source": {"ref": "models-region-compatibility.html"}
+        }
+      ],
+      "written": "Neither: each id's regions are the source Regions both pages list for its endpoint and inference option; the Regions only one page lists are its undecided_regions."
+    }
+  ]
+}

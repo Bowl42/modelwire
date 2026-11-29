@@ -1,0 +1,27 @@
+{
+  "description": "A provider with models but no families.",
+  "files": {
+    "acme/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "acme",
+      "display_name": "Acme",
+      "url": "https://example.com/",
+      "sites": [
+        {
+          "key": "main",
+          "endpoints": [
+            {
+              "key": "api",
+              "base_url": "https://api.example.com/v1",
+              "dialects": ["openai.chat_completions", "test.speech", "test.transcriptions", "test.embeddings"]
+            }
+          ],
+          "auth": [{"kind": "bearer"}],
+          "source": {"ref": "docs"}
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/provider.json: models but no families", "acme/models/chat-1.json: family f is not in acme/provider.json"]
+}

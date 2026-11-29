@@ -1,0 +1,32 @@
+{
+  "description": "A service mode that requires an account feature the registry lacks.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "modes": [
+        {
+          "name": "priority",
+          "requires": [
+            "no_such_feature"
+          ]
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: mode priority requires unknown account feature no_such_feature"
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "$schema": "../../../schema/sources.schema.json",
+  "sources": {
+    "11": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/get-started/release-notes/2025/2/11",
+      "verified_at": "2026-11-19T12:30:00Z"
+    },
+    "20": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/get-started/release-notes/2026/4/20",
+      "verified_at": "2026-11-19T12:30:00Z"
+    },
+    "2024-12-2": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/get-started/release-notes/2024/12/2",
+      "verified_at": "2026-11-20T03:05:48Z"
+    },
+    "2025-10-29": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/get-started/release-notes/2025/10/29",
+      "verified_at": "2026-11-20T03:05:47Z"
+    },
+    "2025-11-17": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/get-started/release-notes/2025/11/17",
+      "verified_at": "2026-11-20T03:07:01Z"
+    },
+    "2025-9-12": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/get-started/release-notes/2025/9/12",
+      "verified_at": "2026-11-20T03:07:01Z"
+    },
+    "2026-3-30": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/get-started/release-notes/2026/3/30",
+      "verified_at": "2026-11-20T03:07:01Z"
+    },
+    "2026-8-18": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/get-started/release-notes/2026/8/18",
+      "verified_at": "2026-11-20T03:07:01Z"
+    },
+    "2026-8-31": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/get-started/release-notes/2026/8/31",
+      "verified_at": "2026-11-20T03:07:01Z"
+    },
+    "2026-9-30": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/get-started/release-notes/2026/9/30",
+      "verified_at": "2026-11-20T03:07:01Z"
+    },
+    "27": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/get-started/release-notes/2026/4/27",
+      "verified_at": "2026-11-18T14:49:37Z"
+    },
+    "28": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/get-started/release-notes/2026/5/28",
+      "verified_at": "2026-11-18T14:49:37Z"
+    },
+    "amazon-bedrock-create-embeddings": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/cloud-partner-integrations/amazon-bedrock/create-embeddings",
+      "verified_at": "2026-11-20T03:05:28Z"
+    },
+    "analyze": {
+      "url": "https://docs.twelvelabs.io/v1.3/api-reference/analyze-videos/analyze",
+      "verified_at": "2026-11-18T14:50:01Z"
+    },
+    "api-authentication": {
+      "url": "https://docs.twelvelabs.io/v1.3/api-reference/authentication",
+      "verified_at": "2026-11-20T04:43:01Z"
+    },
+    "api-create-async-embedding-task": {
+      "url": "https://docs.twelvelabs.io/v1.3/api-reference/create-embeddings-v2/create-async-embedding-task",
+      "verified_at": "2026-11-20T04:43:04Z"
+    },
+    "api-create-embeddings-v2": {
+      "url": "https://docs.twelvelabs.io/v1.3/api-reference/create-embeddings-v2/create-embeddings",
+      "verified_at": "2026-11-20T04:43:03Z"
+    },
+    "api-introduction": {
+      "url": "https://docs.twelvelabs.io/v1.3/api-reference/introduction",
+      "verified_at": "2026-11-20T04:43:02Z"
+    },
+    "introducing-marengo-2-7": {
+      "url": "https://www.twelvelabs.io/blog/introducing-marengo-2-7",
+      "verified_at": "2026-11-20T03:06:08Z"
+    },
+    "introducing-pegasus-1-2": {
+      "url": "https://www.twelvelabs.io/blog/introducing-pegasus-1-2",
+      "verified_at": "2026-11-19T12:30:00Z"
+    },
+    "introducing-pegasus-1-5": {
+      "url": "https://www.twelvelabs.io/blog/introducing-pegasus-1-5",
+      "verified_at": "2026-11-19T12:30:00Z"
+    },
+    "list-price": {"url": "https://www.twelvelabs.io/list-price", "verified_at": "2026-11-20T04:43:45Z"},
+    "marengo-3-0": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/concepts/models/marengo/marengo-3-0",
+      "verified_at": "2026-11-20T04:43:05Z"
+    },
+    "marengo-3-0-to-3-5": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/get-started/migration-guides/marengo-3-0-to-3-5",
+      "verified_at": "2026-11-20T04:43:08Z"
+    },
+    "marengo-3-5": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/concepts/models/marengo/marengo-3-5",
+      "verified_at": "2026-11-20T04:43:05Z"
+    },
+    "migrate-to-new-billing": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/get-started/plans-and-billing/migrate-to-new-billing",
+      "verified_at": "2026-11-20T04:43:07Z"
+    },
+    "pegasus-1-2-to-1-5": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/get-started/migration-guides/pegasus-1-2-to-1-5",
+      "verified_at": "2026-11-18T14:48:14Z"
+    },
+    "pegasus-1-5": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/concepts/models/pegasus/pegasus-1-5",
+      "verified_at": "2026-11-18T14:48:14Z"
+    },
+    "plans-allowances-and-overage": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/get-started/plans-and-billing/plans-allowances-and-overage",
+      "verified_at": "2026-11-20T04:43:06Z"
+    },
+    "pricing": {"url": "https://www.twelvelabs.io/pricing", "verified_at": "2026-11-20T04:43:08Z"},
+    "readme.md": {
+      "url": "https://github.com/twelvelabs-io/twelvelabs-python/blob/1.0.0/README.md",
+      "verified_at": "2026-11-20T03:11:26Z"
+    },
+    "upload-methods": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/concepts/upload-methods",
+      "verified_at": "2026-11-20T04:43:06Z"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "description": "Embedding dimensions as a list in the model and as a range in its dialect's block: the merged view has both.",
+  "files": {
+    "acme/models/embed-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "embed-1",
+      "family": "f",
+      "display_name": "embed-1",
+      "tasks": ["embedding"],
+      "dialects": ["test.embeddings"],
+      "embedding": {"dimensions": {"values": [256]}},
+      "apis": [{"dialect": "test.embeddings", "embedding": {"dimensions_range": {"min": "1", "max": "256"}}}],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["embedding dimensions both as a list and as a range"]
+}

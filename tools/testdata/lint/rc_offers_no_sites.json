@@ -1,0 +1,24 @@
+{
+  "description": "A provider without sites that has an offer.",
+  "files": {
+    "beta/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "beta",
+      "display_name": "Beta",
+      "url": "https://example.com/beta"
+    },
+    "beta/sources.json": {
+      "$schema": "../../../schema/sources.schema.json",
+      "sources": {"docs": {"url": "https://example.com/beta/docs", "verified_at": "2026-11-20T00:00:00Z"}}
+    },
+    "beta/offers/acme/chat-1.json": {
+      "$schema": "../../../../../schema/offer.schema.json",
+      "model": {"publisher": "acme", "id": "chat-1"},
+      "ids": [{"id": "chat-1"}],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["beta/provider.json: offers but no sites", "beta/offers/acme/chat-1.json: dialects though beta serves no API of its own"]
+}

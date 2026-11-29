@@ -1,0 +1,64 @@
+data: {"type":"transcript.text.delta","delta":"I"}
+
+data: {"type":"transcript.text.delta","delta":" see"}
+
+data: {"type":"transcript.text.delta","delta":" skies"}
+
+data: {"type":"transcript.text.delta","delta":" of"}
+
+data: {"type":"transcript.text.delta","delta":" blue"}
+
+data: {"type":"transcript.text.delta","delta":" and"}
+
+data: {"type":"transcript.text.delta","delta":" clouds"}
+
+data: {"type":"transcript.text.delta","delta":" of"}
+
+data: {"type":"transcript.text.delta","delta":" white"}
+
+data: {"type":"transcript.text.delta","delta":","}
+
+data: {"type":"transcript.text.delta","delta":" the"}
+
+data: {"type":"transcript.text.delta","delta":" bright"}
+
+data: {"type":"transcript.text.delta","delta":" blessed"}
+
+data: {"type":"transcript.text.delta","delta":" days"}
+
+data: {"type":"transcript.text.delta","delta":","}
+
+data: {"type":"transcript.text.delta","delta":" the"}
+
+data: {"type":"transcript.text.delta","delta":" dark"}
+
+data: {"type":"transcript.text.delta","delta":" sacred"}
+
+data: {"type":"transcript.text.delta","delta":" nights"}
+
+data: {"type":"transcript.text.delta","delta":","}
+
+data: {"type":"transcript.text.delta","delta":" and"}
+
+data: {"type":"transcript.text.delta","delta":" I"}
+
+data: {"type":"transcript.text.delta","delta":" think"}
+
+data: {"type":"transcript.text.delta","delta":" to"}
+
+data: {"type":"transcript.text.delta","delta":" myself"}
+
+data: {"type":"transcript.text.delta","delta":","}
+
+data: {"type":"transcript.text.delta","delta":" what"}
+
+data: {"type":"transcript.text.delta","delta":" a"}
+
+data: {"type":"transcript.text.delta","delta":" wonderful"}
+
+data: {"type":"transcript.text.delta","delta":" world"}
+
+data: {"type":"transcript.text.delta","delta":"."}
+
+data: {"type":"transcript.text.done","text":"I see skies of blue and clouds of white, the bright blessed days, the dark sacred nights, and I think to myself, what a wonderful world.","languages":[{"code":"en"}],"usage":{"type":"tokens","input_tokens":14,"input_token_details":{"text_tokens":0,"audio_tokens":14},"output_tokens":45,"total_tokens":59}}
+

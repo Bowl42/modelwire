@@ -1,0 +1,65 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wan2.1-t2i-plus",
+  "family": "wan2.1",
+  "display_name": "wan2.1-t2i-plus",
+  "tasks": ["image_generation"],
+  "description": "Wan2.1 Text-to-Image Plus version, Generate more image details. Upgraded in image beauty, realism, and artistry. Stronger semantic understanding ability, rich style generalization ability, supports up to 2 million pixel generation, supports smart prompt rewriting.",
+  "source": {"ref": "en-model-studio-wan2-1-t2i-plus"},
+  "sources": [
+    {"ref": "zh-model-studio-wan2-1-t2i-plus"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image_synthesis"],
+  "sites": [
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["text"], "output": ["image"]},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "图片生成"}],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.366962"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wan2-1-t2i-plus"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "Image Generation"}],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.05"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-wan2-1-t2i-plus"},
+      "allowances": [
+        {
+          "quantity": 200,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users.",
+          "meter": "images_out"
+        }
+      ]
+    }
+  ]
+}

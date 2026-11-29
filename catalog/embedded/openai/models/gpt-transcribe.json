@@ -1,0 +1,87 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gpt-transcribe",
+  "family": "gpt-transcribe",
+  "tasks": ["speech_to_text"],
+  "display_name": "GPT-Transcribe",
+  "description": "High-accuracy speech-to-text model for file and Realtime input transcription",
+  "source": {"ref": "gpt-transcribe"},
+  "sources": [
+    {"ref": "changelog"},
+    {"ref": "speech-to-text"},
+    {"ref": "transcriptions-methods-create"},
+    {"ref": "data-residency"}
+  ],
+  "released_at": "2026-07-28",
+  "dialects": ["openai.audio_transcriptions"],
+  "regions": ["global", "us", "eu", "au", "ca", "jp", "in", "sg", "kr", "gb", "ae"],
+  "processing_regions": ["us", "eu"],
+  "modalities": {"input": ["audio", "text"], "output": ["text"]},
+  "audio": {
+    "input_formats": [
+      {"value": "flac", "format": "flac"},
+      {"value": "mp3", "format": "mp3"},
+      {"value": "mp4", "format": "mp4"},
+      {"value": "mpeg", "format": "mpeg"},
+      {"value": "mpga", "format": "mpga"},
+      {"value": "m4a", "format": "m4a"},
+      {"value": "ogg", "format": "ogg"},
+      {"value": "wav", "format": "wav"},
+      {"value": "webm", "format": "webm"}
+    ],
+    "input_forms": ["upload"],
+    "max_input_size": "25 MB",
+    "note": "The request must include enough format metadata for the file to be identified; an extension-bearing filename and an appropriate content type are recommended.",
+    "sources": [{"ref": "transcriptions-methods-create"}, {"ref": "speech-to-text"}]
+  },
+  "transcription": {
+    "language_detection": true,
+    "keywords": {
+      "note": "keywords[]: words or phrases to guide transcription. Keep each keyword on one line, without <, >, a carriage return or a line feed; the API rejects the whole request otherwise."
+    },
+    "logprobs": false,
+    "note": "languages[] gives the expected input languages (ISO 639-1 codes, selected ISO 639-3 codes and regional zh locale codes such as zh-cn, zh-tw, zh-hk); unsupported or malformed codes are rejected. The response lists the detected languages; an empty array means none could be reliably detected. The API rejects a prompt that exceeds the model's length limit, which no page states.",
+    "sources": [{"ref": "transcriptions-methods-create"}, {"ref": "speech-to-text"}]
+  },
+  "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "gpt-transcribe"}, {"ref": "speech-to-text"}]},
+  "constraints": [
+    {
+      "target": "request_fields.language",
+      "effect": "not_with",
+      "with": "request_fields.languages",
+      "note": "For gpt-transcribe, languages replaces the singular language field. Don't send both fields.",
+      "sources": [{"ref": "speech-to-text"}]
+    },
+    {
+      "target": "regions.ae",
+      "effect": "restricted",
+      "note": "Contact sales to access this region.",
+      "sources": [{"ref": "data-residency"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {
+          "meter": "audio_in_duration",
+          "price": "0.0045",
+          "per": "PT1M",
+          "note": "The model page: \"Transcription audio duration\" table, \"Price | $0.0045 | minute\"; the pricing page's Transcription table: \"gpt-transcribe | Transcription | - | - | $0.0045 / minute\" in its Estimated cost column."
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "1.1",
+          "when": [
+            {"attr": "region", "op": "in", "strings": ["us", "eu", "au", "ca", "jp", "in", "sg", "kr", "gb", "ae"]}
+          ],
+          "note": "Data residency endpoints: a 10% uplift for models released on or after 2026-03-05."
+        }
+      ],
+      "source": {"ref": "gpt-transcribe"},
+      "sources": [{"ref": "pricing"}, {"ref": "data-residency"}, {"ref": "changelog"}]
+    }
+  ],
+  "note": "Regions are the data-residency domain prefixes (us.api.openai.com, ...); global is api.openai.com. The model page also lists Realtime transcription (v1/realtime/transcription_sessions, committed turns in Realtime sessions over WebSocket); the catalog has no Realtime dialect. Its only snapshot is gpt-transcribe."
+}

@@ -1,0 +1,38 @@
+{
+  "description": "A level that does not think while can_turn_off is not true.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "thinking": {
+        "levels": [
+          {
+            "name": "none",
+            "thinks": "no"
+          },
+          {
+            "name": "high"
+          }
+        ],
+        "source": {
+          "ref": "docs"
+        }
+      }
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: none thinks no, so can_turn_off must be true"
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3.7-text-embedding-flash",
+  "family": "qwen-embedding",
+  "display_name": "qwen3.7-text-embedding-flash",
+  "tasks": ["embedding"],
+  "description": "基于Qwen3.7训练的轻量级多语言文本向量模型，面向成本和吞吐敏感场景。相较text-embedding-v4，在多语言覆盖（100→201种）、长文本处理（32K→128K）和Sparse Embedding等能力上大幅升级；在语义、跨语言及代码检索评测上整体效果基本持平，其中AIRBench-zh提升约3%。支持256、512、768、1024维用户自定义向量维度，默认1024维。",
+  "source": {"ref": "zh-model-studio-qwen3-7-text-embedding-flash"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-7-text-embedding-flash"},
+    {"ref": "en-model-studio-text-embedding-synchronous-api"},
+    {"ref": "zh-model-studio-text-embedding-synchronous-api"},
+    {"ref": "en-model-studio-embedding-interfaces-compatible-with-openai"},
+    {"ref": "zh-model-studio-embedding-interfaces-compatible-with-openai"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "dialects": ["dashscope.text_embedding", "openai.embeddings"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "lifecycle": "stable",
+  "modalities": {"input": ["text"]},
+  "embedding": {
+    "dimensions": {"values": [1024, 768, 512, 256], "default": 1024},
+    "vector_types": ["float", "sparse"],
+    "records_per_input": "one",
+    "max_inputs": 20,
+    "max_input_tokens": 128000,
+    "sources": [
+      {"ref": "en-model-studio-text-embedding-synchronous-api"},
+      {"ref": "zh-model-studio-text-embedding-synchronous-api"}
+    ],
+    "purposes": [
+      {"word": "query", "value": "query"},
+      {"word": "document", "value": "document", "note": "text_type defaults to document."}
+    ],
+    "instructions": {
+      "note": "instruct: custom instructions to guide the model in understanding the query intent (DashScope API)."
+    }
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.125"]}]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "batch_file"}],
+          "keys": ["region"],
+          "columns": [{"meter": "text_in", "per": 1000, "label": "单价（每千输入Token）: Batch调用"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.000063"]}],
+          "source": {"ref": "zh-model-studio-text-embedding-synchronous-api"}
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "text_in",
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users: 1 million tokens."
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"},
+      "sources": [{"ref": "zh-model-studio-text-embedding-synchronous-api"}]
+    }
+  ],
+  "modes": [
+    {
+      "name": "batch_file",
+      "select": [{"endpoint": "/compatible-mode/v1/batches"}],
+      "note": "OpenAI-compatible Batch (file input), China (Beijing); text embedding models use the /v1/embeddings url in the input file.",
+      "sources": [
+        {"ref": "batch-interfaces-compatible-with-openai"},
+        {"ref": "zh-model-studio-batch-interfaces-compatible-with-openai"}
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "target": "modes.batch_file",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "cn-beijing"}],
+      "note": "The Batch supported-model lists name embedding models only under China (Beijing).",
+      "sources": [{"ref": "batch-interfaces-compatible-with-openai"}]
+    },
+    {
+      "target": "modes.batch_file",
+      "effect": "unavailable",
+      "when": [{"attr": "site", "op": "is", "string": "intl"}],
+      "note": "The International site's Batch page lists text-embedding-v4 as the only embedding model.",
+      "sources": [{"ref": "batch-interfaces-compatible-with-openai"}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "prices",
+      "statements": [
+        {"says": "免费额度（注）有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）", "source": {"ref": "zh-model-studio-model-pricing"}},
+        {"says": "免费额度 ... 有效期：百炼开通后90天内", "source": {"ref": "zh-model-studio-text-embedding-synchronous-api"}}
+      ],
+      "written": "Neither: the China site's pricing page and API page disagree on when the 90-day free quota starts; the allowance states no start.",
+      "detail": "cn.allowances.starts"
+    }
+  ]
+}

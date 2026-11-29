@@ -1,0 +1,160 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "zhipu", "id": "glm-5.3"},
+  "ids": [{"id": "glm-5.3"}],
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "cn", "regions": ["us-east-1"], "scopes": ["global", "us"]},
+    {"site": "cn", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["global", "us"]},
+    {"site": "intl", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-hongkong"], "scopes": ["global"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1", "ap-northeast-1", "cn-hongkong"],
+  "scopes": ["global", "international", "us"],
+  "text": {
+    "context_window": 1048576,
+    "max_input_tokens": 1048576,
+    "max_output_tokens": 131072,
+    "max_reasoning_tokens": 131072
+  },
+  "text_modes": [
+    {
+      "mode": "thinking",
+      "limits": {"max_input_tokens": 1048576, "max_output_tokens": 131072},
+      "note": "Limits in thinking mode."
+    }
+  ],
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": true},
+  "structured_output": {"available": true},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1024,
+    "max_breakpoints": 4,
+    "lookback_blocks": 20,
+    "breakpoint_fields": ["cache_control"],
+    "sources": [{"ref": "context-cache"}],
+    "lifetimes": [{"name": "ephemeral", "ttl": "PT5M", "default": true, "expiry": "sliding"}]
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["8", "28", "2"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["10.208", "32.084", "2.042"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["8", "28", "2"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["8", "28", "2"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["10.208", "32.084", "2.042"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["8", "28", "2"]}
+          ]
+        }
+      ],
+      "source": {"ref": "glm-5-3"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out", "cache_read"]
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output unit price (per million tokens) Chain-of-thought and response"
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["1.400", "4.400"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["1.131", "3.957"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["1.131", "3.957"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["1.4", "4.4"]},
+            {"region": "cn-hongkong", "scope": "global", "cells": ["1.131", "3.957"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["1.131", "3.957"]}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output unit price (per million tokens) Chain-of-thought and response"
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["1.131", "3.957"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out"]
+        }
+      ]
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "glm-5-3"},
+  "sources": [{"ref": "en-model-studio-model-pricing"}, {"ref": "zh-model-studio-model-pricing"}]
+}

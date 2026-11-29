@@ -1,0 +1,2129 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "bytedance",
+  "display_name": "ByteDance Seed",
+  "url": "https://seed.bytedance.com",
+  "families": [
+    {"key": "doubao-seed-evolving", "display_name": "Doubao Seed Evolving"},
+    {"key": "doubao-seed-2.1", "display_name": "Doubao Seed 2.1"},
+    {"key": "doubao-seed-2.0", "display_name": "Doubao Seed 2.0"},
+    {"key": "doubao-seed-character", "display_name": "Doubao Seed Character"},
+    {"key": "doubao-seed-translation", "display_name": "Doubao Seed Translation"},
+    {"key": "dola-seed-2.1", "display_name": "Dola Seed 2.1"},
+    {"key": "seed-2.0", "display_name": "Seed 2.0"},
+    {"key": "seedream", "display_name": "Seedream"},
+    {"key": "seedance", "display_name": "Seedance"},
+    {"key": "doubao-embedding", "display_name": "Doubao Embedding"},
+    {"key": "doubao-embedding-vision", "display_name": "Doubao Embedding Vision"},
+    {"key": "skylark-embedding-vision", "display_name": "Skylark Embedding Vision"},
+    {"key": "doubao-tts", "display_name": "Doubao Speech Synthesis (豆包语音合成)"},
+    {"key": "doubao-voice-clone", "display_name": "Doubao Voice Cloning (豆包声音复刻)"},
+    {"key": "doubao-asr", "display_name": "Doubao Recorded-File Recognition (豆包录音文件识别)"}
+  ],
+  "sites": [
+    {
+      "key": "ark",
+      "display_name": "Volcano Engine Ark (火山方舟)",
+      "docs": "https://www.volcengine.com/docs/82379",
+      "regions": ["cn-beijing"],
+      "endpoints": [
+        {
+          "key": "api",
+          "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+          "dialects": ["openai.chat_completions", "openai.responses", "ark.images", "ark.tasks", "ark.files", "ark.batch_chat", "ark.batch_jobs", "openai.embeddings", "ark.multimodal_embeddings"],
+          "note": "The data-plane API (数据面 API). Batch Chat (POST /batch/chat/completions) is called with a batch inference endpoint id (ep-bi-...) and is marked 待下线 (to be retired); models after doubao-seed-2.1 (doubao-seed-2.1 后续模型) no longer support it. Batch Job (POST /batches) reads and writes JSONL in TOS buckets of cn-beijing. The Context API (/context/create, /context/chat/completions) is not listed: its pages send model support to the model list's context cache section, which gives every model's explicit cache as the Responses API, and each model supports at most one explicit cache API. Embeddings: POST /embeddings (text; its API page is archived under 下线文档归档) and POST /embeddings/multimodal.",
+          "sources": [
+            {"ref": "batch-chat-api.md"},
+            {"ref": "1399517"},
+            {"ref": "context-api.md"},
+            {"ref": "create-context-cache-api.md"},
+            {"ref": "1330310"},
+            {"ref": "1302003"},
+            {"ref": "multimodal-vectorization-api.md"}
+          ]
+        },
+        {
+          "key": "compatible",
+          "base_url": "https://ark.cn-beijing.volces.com/api/compatible",
+          "dialects": ["anthropic.messages"],
+          "note": "Anthropic Messages compatible: POST /v1/messages and POST /v1/messages/count_tokens; API Key auth only. Claude Code is configured with ANTHROPIC_BASE_URL set to this base."
+        },
+        {
+          "key": "coding",
+          "base_url": "https://ark.cn-beijing.volces.com/api/coding",
+          "dialects": ["anthropic.messages"],
+          "purpose": {
+            "kind": "plan",
+            "note": "The Coding Plan's base: requests here draw on the Coding Plan quota; requests to /api/v3 do not use the plan.",
+            "source": {"ref": "coding-plan-personal-plan-overview.md"}
+          },
+          "note": "Coding Plan base for tools that speak the Anthropic protocol. The base URL decides: requests here draw on the Coding Plan quota, with the account's ordinary API key; requests to /api/v3 do not use the plan and incur extra charges (会产生额外费用). Quota exhausted within a period does not draw on other packs or the balance; the request waits for the next period.",
+          "bills": "plan",
+          "sources": [{"ref": "coding-plan-personal-plan-overview.md"}, {"ref": "coding-plan-personal-get-started.md"}]
+        },
+        {
+          "key": "coding_v3",
+          "base_url": "https://ark.cn-beijing.volces.com/api/coding/v3",
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "purpose": {
+            "kind": "plan",
+            "note": "The Coding Plan's base: requests here draw on the Coding Plan quota; requests to /api/v3 do not use the plan.",
+            "source": {"ref": "coding-plan-personal-plan-overview.md"}
+          },
+          "note": "Coding Plan base for tools that speak the OpenAI protocol; billed as the coding base is.",
+          "bills": "plan",
+          "sources": [{"ref": "coding-plan-personal-plan-overview.md"}, {"ref": "coding-plan-personal-get-started.md"}]
+        },
+        {
+          "key": "control",
+          "base_url": "https://ark.cn-beijing.volcengineapi.com",
+          "dialects": ["ark.batch_job_actions"],
+          "auth": [{"kind": "volc_signature", "service": "ark", "region": "cn-beijing"}],
+          "note": "The control-plane OpenAPI (Version 2024-01-01): POST ?Action=CreateBatchInferenceJob, GetBatchInferenceJob, ListBatchInferenceJobs, UpdateBatchInferenceJob, StopBatchInferenceJob, ResumeBatchInferenceJob, DeleteBatchInferenceJob, signed with an access key (credential scope cn-beijing/ark/request).",
+          "sources": [
+            {"ref": "create-batch-inference-job-api.md"},
+            {"ref": "resume-batch-inference-job-api.md"},
+            {"ref": "67269"}
+          ]
+        }
+      ],
+      "auth": [
+        {"kind": "bearer", "note": "Authorization: Bearer $ARK_API_KEY (a long-lived API key)."},
+        {
+          "kind": "bearer",
+          "deployment_ids_only": true,
+          "note": "Access Key authentication (使用 Access Key 鉴权): the SDK signs GetApiKey on the control plane (https://ark.cn-beijing.volcengineapi.com/, Volcano Engine signature, Service ark, Region cn-beijing) with VOLC_ACCESSKEY/VOLC_SECRETKEY to get a temporary API key and sends that as the bearer token; with Access Key authentication the model field must be an Endpoint ID (通过 Access Key 鉴权，model 字段需配置为 Endpoint ID)."
+        }
+      ],
+      "deployment_ids": [
+        {
+          "pattern": "^ep-",
+          "note": "The model field takes a Model ID (the model's preset inference endpoint, created automatically on first use) or the id of an inference endpoint the account created (ep-...; batch inference endpoints are ep-bi-...). Custom endpoints are needed for the TPM guarantee package, model units, model routing, fine-tuned models and smooth version switching. RPM and TPM limits are per account per model, shared across versions and endpoints.",
+          "source": {"ref": "2123245"}
+        },
+        {
+          "pattern": "^ep-bi-",
+          "mode": "batch",
+          "note": "Batch inference endpoint ids (批量推理接入点 ID 的格式为 ep-bi-***).",
+          "source": {"ref": "1399517"}
+        }
+      ],
+      "plans": [
+        {
+          "key": "coding_plan_lite",
+          "models": ["doubao-seed-evolving"],
+          "endpoints": ["coding", "coding_v3"],
+          "note": "Lite (Lite 套餐): moderate-intensity development, for most developers. Estimated use (Doubao Seed 2.0 Lite in Claude Code without Agent Team): about 1,200 requests per 5 hours, 9,000 per week and 18,000 per subscription month. Monthly validity from the purchase day (calendar months); quota resets every 5 hours from the first request, every Monday 00:00 and on day 1 of each subscription month; an exhausted quota waits for the next period and does not draw on packs or the balance. Usable only in AI coding tools, not for API calls (use outside coding tools may suspend the subscription or the account); for individual developers, teams use pay-as-you-go. Requests name the plan's model names (doubao-seed-evolving, doubao-seed-2.1-pro, doubao-seed-2.1-lite, doubao-seed-2.0-mini, glm-5.3 (glm-latest), glm-5.3-flash, deepseek-v4.1-flash, deepseek-v4.1-flash-economy, deepseek-v4-flash, deepseek-v4-pro, kimi-k2.8-preview, kimi-k3, kimi-k3.1-pro; lower case accepted) or ark-code-latest (the model chosen in the console, Auto mode included; a switch takes 3-5 minutes); only doubao-seed-evolving is a model id of this catalog, the pages map no other name to a version id. The subscription page offers 连续包月, 连续包季 and 连续包年 (auto-renewing monthly, quarterly, yearly) but loads its prices at run time (价格查询中...), and the docs print none; the FAQ's referral example has a friend on the Lite monthly plan paying 9.9元 x 90%. A first-purchase discount applies once per verified entity.",
+          "source": {"ref": "coding-plan-personal-plan-overview.md"}
+        },
+        {
+          "key": "coding_plan_pro",
+          "models": ["doubao-seed-evolving"],
+          "endpoints": ["coding", "coding_v3"],
+          "note": "Pro (Pro 套餐): complex projects, high-intensity work; 5 times the Lite plan's use: about 6,000 requests per 5 hours, 45,000 per week and 90,000 per subscription month (same estimate basis). Monthly validity from the purchase day (calendar months); quota resets every 5 hours from the first request, every Monday 00:00 and on day 1 of each subscription month; an exhausted quota waits for the next period and does not draw on packs or the balance. Usable only in AI coding tools, not for API calls (use outside coding tools may suspend the subscription or the account); for individual developers, teams use pay-as-you-go. Requests name the plan's model names (doubao-seed-evolving, doubao-seed-2.1-pro, doubao-seed-2.1-lite, doubao-seed-2.0-mini, glm-5.3 (glm-latest), glm-5.3-flash, deepseek-v4.1-flash, deepseek-v4.1-flash-economy, deepseek-v4-flash, deepseek-v4-pro, kimi-k2.8-preview, kimi-k3, kimi-k3.1-pro; lower case accepted) or ark-code-latest (the model chosen in the console, Auto mode included; a switch takes 3-5 minutes); only doubao-seed-evolving is a model id of this catalog, the pages map no other name to a version id. The subscription page offers 连续包月, 连续包季 and 连续包年 (auto-renewing monthly, quarterly, yearly) but loads its prices at run time (价格查询中...), and the docs print none; the FAQ's referral example has a friend on the Lite monthly plan paying 9.9元 x 90%. A first-purchase discount applies once per verified entity.",
+          "source": {"ref": "coding-plan-personal-plan-overview.md"}
+        }
+      ],
+      "source": {"ref": "1298459"},
+      "sources": [
+        {"ref": "base-url-and-authentication.md"},
+        {"ref": "coding-plan-personal-get-started.md"},
+        {"ref": "coding-plan-personal-plan-overview.md"},
+        {"ref": "2655179"},
+        {"ref": "1399517"},
+        {"ref": "1396491"},
+        {"ref": "1544136"},
+        {"ref": "coding-plan-personal-faq.md"},
+        {"ref": "codingplan-activity-volcengine"}
+      ],
+      "deduction_order": ["packs", "savings_plans", "balance"]
+    },
+    {
+      "key": "modelark",
+      "display_name": "BytePlus ModelArk",
+      "docs": "https://docs.byteplus.com/en/docs/ModelArk",
+      "regions": ["ap-southeast-1", "eu-west-1"],
+      "endpoints": [
+        {
+          "key": "api",
+          "base_url": "https://ark.ap-southeast.bytepluses.com/api/v3",
+          "regions": ["ap-southeast-1"],
+          "dialects": ["openai.chat_completions", "openai.responses", "ark.images", "ark.tasks", "ark.files", "ark.batch_chat", "ark.multimodal_embeddings"],
+          "note": "Johor, Asia Pacific. Requests to an endpoint are primarily served in its region, but some may be routed to inference resources in the other region (AP may spill over to EU). Endpoints, API keys and model activation are isolated per region. Batch Chat is marked for deprecation; models released after Dola Seed 2.1 no longer support it. Batch jobs are created through the control plane (CreateBatchInferenceJob). Multimodal embeddings: POST /embeddings/multimodal; BytePlus documents no text embedding API.",
+          "sources": [{"ref": "multimodal-vectorization-api"}]
+        },
+        {
+          "key": "compatible",
+          "base_url": "https://ark.ap-southeast.bytepluses.com/api/compatible",
+          "regions": ["ap-southeast-1"],
+          "dialects": ["anthropic.messages"],
+          "note": "Anthropic Messages compatible: POST /v1/messages and /v1/messages/count_tokens; API key auth only."
+        },
+        {
+          "key": "eu",
+          "base_url": "https://ark.eu-west.bytepluses.com/api/v3",
+          "regions": ["eu-west-1"],
+          "dialects": ["openai.chat_completions", "ark.images"],
+          "note": "Dublin, Europe: the Chat API and the Image generation API only; no batch inference. Requests may spill over to the AP region. Region availability names seed-2-0-lite as the only EU model; the model list also names seedream-5-0-lite for eu-west-1, which the deprecation notice deactivated there on 2026-09-10, so no image model the pages name is served on this endpoint now.",
+          "sources": [{"ref": "region-availability"}, {"ref": "model-list"}, {"ref": "model-deprecation-notice"}]
+        },
+        {
+          "key": "coding",
+          "base_url": "https://ark.ap-southeast.bytepluses.com/api/coding",
+          "regions": ["ap-southeast-1"],
+          "dialects": ["anthropic.messages"],
+          "purpose": {
+            "kind": "plan",
+            "note": "The Coding Plan's base: requests here draw on the Coding Plan quota; requests to /api/v3 do not consume it.",
+            "source": {"ref": "coding-plan-personal-plan-overview"}
+          },
+          "note": "Coding Plan base for Anthropic-protocol tools. The base URL decides: requests here draw on the Coding Plan quota, with an API key created in the console; requests to /api/v3 do not consume the plan quota and incur additional charges. An exhausted quota does not draw on other packages or the balance.",
+          "bills": "plan",
+          "sources": [{"ref": "coding-plan-personal-plan-overview"}, {"ref": "coding-plan-personal-get-started"}]
+        },
+        {
+          "key": "coding_v3",
+          "base_url": "https://ark.ap-southeast.bytepluses.com/api/coding/v3",
+          "regions": ["ap-southeast-1"],
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "purpose": {
+            "kind": "plan",
+            "note": "The Coding Plan's base: requests here draw on the Coding Plan quota; requests to /api/v3 do not consume it.",
+            "source": {"ref": "coding-plan-personal-plan-overview"}
+          },
+          "note": "Coding Plan base for OpenAI-protocol tools; billed as the coding base is.",
+          "bills": "plan",
+          "sources": [{"ref": "coding-plan-personal-plan-overview"}, {"ref": "coding-plan-personal-get-started"}]
+        },
+        {
+          "key": "control",
+          "base_url": "https://ark.ap-southeast-1.byteplusapi.com",
+          "regions": ["ap-southeast-1"],
+          "dialects": ["ark.batch_job_actions"],
+          "auth": [{"kind": "volc_signature", "service": "ark", "region": "ap-southeast"}],
+          "dialect_behavior": [
+            {
+              "dialect": "ark.batch_job_actions",
+              "undocumented_operations": ["ResumeBatchInferenceJob"],
+              "note": "The BytePlus control-plane reference (Manage batch inference jobs) documents Create, Get, List, Update, Stop and Delete; it has no ResumeBatchInferenceJob page.",
+              "source": {"ref": "stop-batch-inference-job-api"}
+            }
+          ],
+          "note": "The control-plane OpenAPI (Version 2024-01-01): POST ?Action=...&Version=2024-01-01 with Host ark.ap-southeast-1.byteplusapi.com. The signed sample requests name the region ap-southeast in the credential scope (ap-southeast/ark/request).",
+          "sources": [
+            {"ref": "create-batch-inference-job-api"},
+            {"ref": "stop-batch-inference-job-api"},
+            {"ref": "reference-common-parameters"}
+          ]
+        }
+      ],
+      "auth": [
+        {"kind": "bearer", "note": "Authorization: Bearer $ARK_API_KEY, a key of the region the endpoint is in."},
+        {
+          "kind": "bearer",
+          "deployment_ids_only": true,
+          "note": "Access key authentication: the model parameter must be the endpoint ID; the control plane (ark.ap-southeast-1.byteplusapi.com, OpenAPI version 2024-01-01) takes HMAC-SHA256 access key signing."
+        }
+      ],
+      "deployment_ids": [
+        {
+          "pattern": "^ep-",
+          "note": "The model field takes a model ID (preset endpoint) or the id of a custom inference endpoint (ep-...; batch endpoints ep-bi-...); custom endpoints are called only by endpoint ID.",
+          "source": {"ref": "deployment-overview"}
+        },
+        {
+          "pattern": "^ep-bi-",
+          "mode": "batch",
+          "note": "Batch inference endpoints (ep-bi-*), used by Batch Chat; models released after Dola Seed 2.1 no longer support Batch Chat.",
+          "source": {"ref": "online-inference-flex"}
+        }
+      ],
+      "plans": [
+        {
+          "key": "coding_plan_lite",
+          "endpoints": ["coding", "coding_v3"],
+          "note": "Lite: moderate-intensity development, for most developers; the overview puts its total quota at 3 times the Claude Pro plan's. Validity in calendar months from the purchase day. Usable only in AI coding tools, not for API calls (use outside coding tools may deactivate the subscription or suspend the account); an exhausted quota waits for the next period and does not draw on other packages or the balance. Requests name dola-seed-2.0-pro, dola-seed-2.0-lite, dola-seed-2.0-code, glm-5.3-flash, glm-5.2, deepseek-v4.1-flash, deepseek-v4-flash or deepseek-v4-pro, or ark-code-latest (the model chosen in the console, Auto mode included); the pages map none of these names to a model version id. The subscription page offers Monthly and Quarterly terms but loads its prices at run time (Loading pricing...), and the docs print none; the FAQ's referral example has a friend on the Lite monthly plan paying $10 x 90%. A first-purchase discount applies once per verified entity.",
+          "source": {"ref": "coding-plan-personal-plan-overview"}
+        },
+        {
+          "key": "coding_plan_pro",
+          "endpoints": ["coding", "coding_v3"],
+          "note": "Pro: complex projects, high-intensity work; 5 times the Lite plan's quota and higher TPM limits. Validity in calendar months from the purchase day. Usable only in AI coding tools, not for API calls (use outside coding tools may deactivate the subscription or suspend the account); an exhausted quota waits for the next period and does not draw on other packages or the balance. Requests name dola-seed-2.0-pro, dola-seed-2.0-lite, dola-seed-2.0-code, glm-5.3-flash, glm-5.2, deepseek-v4.1-flash, deepseek-v4-flash or deepseek-v4-pro, or ark-code-latest (the model chosen in the console, Auto mode included); the pages map none of these names to a model version id. The subscription page offers Monthly and Quarterly terms but loads its prices at run time (Loading pricing...), and the docs print none; the FAQ's referral example has a friend on the Lite monthly plan paying $10 x 90%. A first-purchase discount applies once per verified entity.",
+          "source": {"ref": "coding-plan-personal-plan-overview"}
+        }
+      ],
+      "source": {"ref": "region-availability"},
+      "sources": [
+        {"ref": "base-url-and-authentication"},
+        {"ref": "messages-api"},
+        {"ref": "batch-inference"},
+        {"ref": "coding-plan-personal-plan-overview"},
+        {"ref": "coding-plan-personal-faq"},
+        {"ref": "codingplan-activity-byteplus"}
+      ],
+      "conflicts": [
+        {
+          "about": "endpoints",
+          "detail": "The signing region of the control-plane endpoint (auth region).",
+          "statements": [
+            {
+              "says": "The sample request of CreateBatchInferenceJob and StopBatchInferenceJob signs with Credential=.../ap-southeast/ark/request, and their sample responses give Region ap-southeast.",
+              "source": {"ref": "create-batch-inference-job-api"}
+            },
+            {
+              "says": "The sample response of ListBatchInferenceJobs gives Region ap-southeast-1, the region in the host name.",
+              "source": {"ref": "list-batch-inference-jobs-api"}
+            }
+          ],
+          "written": "ap-southeast, the region the signed sample requests use."
+        },
+        {
+          "about": "plans",
+          "detail": "Estimated requests per Coding Plan tier, and how the 5-hour limit refreshes.",
+          "statements": [
+            {
+              "says": "Lite: up to about 1,900 requests every 5 hours, 12,000 per week, 24,000 per subscription month; Pro: about 9,500, 60,000 and 120,000. The 5-hour quota refreshes every 5 hours from the first request.",
+              "source": {"ref": "coding-plan-personal-plan-overview"}
+            },
+            {
+              "says": "Based on dola-seed-2.0-lite in Claude Code: Lite up to about 1,200 requests every 5 hours, 9,000 per week, 18,000 per subscription month; Pro about 6,000, 45,000 and 90,000. The 5-hour limit is a sliding window refreshed dynamically from the actual request time.",
+              "source": {"ref": "coding-plan-personal-faq"}
+            }
+          ],
+          "written": "Neither: the figures are estimates and stay in the pages; the plans state no quotas."
+        }
+      ],
+      "deduction_order": ["packs", "savings_plans", "balance"]
+    },
+    {
+      "key": "volcspeech",
+      "display_name": "Volcano Engine Doubao Speech (豆包语音)",
+      "docs": "https://www.volcengine.com/docs/6561",
+      "endpoints": [
+        {
+          "key": "tts",
+          "base_url": "https://openspeech.bytedance.com",
+          "dialects": ["volcspeech.tts", "volcspeech.tts_async"],
+          "transports": ["http", "sse"],
+          "auth": [
+            {
+              "kind": "header",
+              "name": "X-Api-Key",
+              "note": "新版控制台: X-Api-Key; the model is named in X-Api-Resource-Id."
+            },
+            {
+              "kind": "header_pair",
+              "name": "X-Api-App-Id",
+              "second_name": "X-Api-Access-Key",
+              "note": "旧版控制台 (语音合成): X-Api-App-Id (APP ID) and X-Api-Access-Key (Access Token), with X-Api-Resource-Id; 旧版控制台后续会逐步下线 (2534847, 1598757)."
+            }
+          ],
+          "note": "volcspeech.tts: POST api/v3/tts/unidirectional (HTTP Chunked, one JSON object per line) and api/v3/tts/unidirectional/sse (Server Sent Events). volcspeech.tts_async: POST api/v3/tts/submit and api/v3/tts/query. The same host serves WebSocket TTS (wss://openspeech.bytedance.com/api/v3/tts/bidirection, .../api/v3/tts/unidirectional/stream, .../api/v1/tts/ws_binary), not catalogued, and voice cloning (POST api/v3/tts/voice_clone, service voice_clone).",
+          "sources": [
+            {"ref": "speech-2528925"},
+            {"ref": "speech-1598757"},
+            {"ref": "speech-2670603"},
+            {"ref": "speech-2670604"},
+            {"ref": "speech-2534847"}
+          ]
+        },
+        {
+          "key": "asr",
+          "base_url": "https://openspeech.bytedance.com/api/v3/auc/bigmodel",
+          "dialects": ["volcspeech.asr_file", "volcspeech.asr_flash"],
+          "transports": ["http"],
+          "auth": [
+            {
+              "kind": "header",
+              "name": "X-Api-Key",
+              "note": "新版控制台: X-Api-Key; the model is named in X-Api-Resource-Id."
+            },
+            {
+              "kind": "header_pair",
+              "name": "X-Api-App-Key",
+              "second_name": "X-Api-Access-Key",
+              "note": "旧版控制台 (语音识别): X-Api-App-Key (APP ID) and X-Api-Access-Key (Access Token), with X-Api-Resource-Id (2534847, 1354868, 1631584)."
+            }
+          ],
+          "note": "volcspeech.asr_file: POST api/v3/auc/bigmodel/submit and api/v3/auc/bigmodel/query (标准版: volc.seedasr.auc, volc.bigasr.auc). volcspeech.asr_flash: POST api/v3/auc/bigmodel/recognize/flash (极速版: volc.bigasr.auc_turbo). Status codes come in the X-Api-Status-Code response header. 闲时版 (volc.bigasr.auc_idle) uses other paths on this host: POST api/v3/auc/bigmodel/idle/submit and api/v3/auc/bigmodel/idle/query, the asr_idle endpoint (2608618, 2608619, 1840838).",
+          "sources": [
+            {"ref": "speech-2606791"},
+            {"ref": "speech-2606792"},
+            {"ref": "speech-2608628"},
+            {"ref": "speech-2608618"},
+            {"ref": "speech-2608619"},
+            {"ref": "speech-2534847"}
+          ]
+        },
+        {
+          "key": "asr_idle",
+          "base_url": "https://openspeech.bytedance.com/api/v3/auc/bigmodel/idle",
+          "dialects": ["volcspeech.asr_file"],
+          "purpose": {
+            "kind": "edition",
+            "note": "The idle-time edition (闲时版, volc.bigasr.auc_idle) of recorded-file recognition.",
+            "source": {"ref": "speech-1840838"}
+          },
+          "transports": ["http"],
+          "auth": [
+            {
+              "kind": "header",
+              "name": "X-Api-Key",
+              "note": "新版控制台: X-Api-Key; the model is named in X-Api-Resource-Id."
+            },
+            {
+              "kind": "header_pair",
+              "name": "X-Api-App-Key",
+              "second_name": "X-Api-Access-Key",
+              "note": "旧版控制台 (语音识别): X-Api-App-Key (APP ID) and X-Api-Access-Key (Access Token), with X-Api-Resource-Id (2534847, 1354868, 1631584)."
+            }
+          ],
+          "note": "闲时版 (volc.bigasr.auc_idle): POST api/v3/auc/bigmodel/idle/submit and api/v3/auc/bigmodel/idle/query on this host, the same requests as the standard edition (1840838: 请求参数 音频格式/时长/大小限制 同录音文件标准版本). Status codes come in the X-Api-Status-Code response header (2608618, 2608619).",
+          "sources": [
+            {"ref": "speech-2606791"},
+            {"ref": "speech-2606792"},
+            {"ref": "speech-2608628"},
+            {"ref": "speech-1840838"},
+            {"ref": "speech-2608618"},
+            {"ref": "speech-2608619"},
+            {"ref": "speech-2534847"}
+          ]
+        },
+        {
+          "key": "tts_v1",
+          "base_url": "https://openspeech.bytedance.com",
+          "dialects": ["volcspeech.tts_sync"],
+          "transports": ["http"],
+          "auth": [
+            {
+              "kind": "header",
+              "name": "Authorization",
+              "scheme": "Bearer",
+              "separator": ";",
+              "note": "需要在请求的 Header 中填入\"Authorization\":\"Bearer;${token}\"; Bearer 和 token 使用分号 ; 分隔. The body also carries app.appid, app.token (无实际鉴权作用的Fake token，可传任意非空字符串) and app.cluster volcano_tts."
+            }
+          ],
+          "note": "POST api/v1/tts (不推荐; HTTP协议，一次性输入合成文本，一次性输出音频; 语音合成、声音复刻、不支持混音). It takes no X-Api-Resource-Id and the page names no resource id, so no catalog model lists this dialect; request.model takes seed-tts-1.1 (较默认版本音质有提升) or nothing (默认效果); 不支持\"豆包语音合成模型2.0\"的音色. text: 长度限制 1024 字节（UTF-8 编码）.",
+          "sources": [{"ref": "speech-1257584"}]
+        }
+      ],
+      "auth": [
+        {
+          "kind": "header",
+          "name": "X-Api-Key",
+          "note": "新版控制台: X-Api-Key, the console's API Key; every request also names the model in the X-Api-Resource-Id header. Each endpoint states its own auth."
+        }
+      ],
+      "deduction_order": ["packs", "balance"],
+      "source": {"ref": "speech-2534847"},
+      "sources": [
+        {"ref": "speech-2528925"},
+        {"ref": "speech-2606791"},
+        {"ref": "speech-2608628"},
+        {"ref": "speech-1359369"},
+        {"ref": "speech-1359371"},
+        {"ref": "speech-1257584"}
+      ],
+      "note": "Doubao Speech has its own console, keys and price book (CNY). 开通服务后，按预付费->后付费的顺序进行扣费; 后付费为按小时计费; 预付费资源包有效期均为1年，过期作废 (1359369). Seed-TTS 3.0 (https://voice.cn-beijing.volces.com, POST /api/v3/text-to-speech/{voice_id}/streaming with Bearer auth) is another API with no dialect in this catalog and is not listed."
+    }
+  ],
+  "lifecycle_policy": {
+    "note": "Ark retires a model version in batches: notice (启动&通知; quota is gradually lowered), EOM (End of Marketing, 停止新购: no new endpoints, fine-tunes or console batch jobs; existing endpoints keep working and the Batch Job API still takes the model until EOS), EOS (End of Service & Support, 模型服务下线: service stops; remaining endpoints are switched to the named replacement, at its latest version at the switch, or shut down, as each batch lists; image and video models are shut down, not migrated). Each batch gives the stages as date-times in UTC+8. \"一般情况下，每个版本的模型生命周期为3~6个月\". LTS (长期支持) applies to the named versions only: at least 1 year of support, a published earliest retirement date (最早下线日期), notice at least 3 months before the actual retirement, a replacement not worse in quality, stability, API capability and supply, maintenance, quality not below launch level and existing quota kept, except where law, regulation or major security risk require otherwise. Automatic migration carries over thinking but not reasoning_effort, detail or thinking-summary settings.",
+    "source": {"ref": "1350667"}
+  },
+  "time_windows": {
+    "deepseek_peak": {
+      "time_zone": "Asia/Shanghai",
+      "windows": [{"weekdays": [1, 2, 3, 4, 5], "hours": ["09:00-12:00", "14:00-18:00"]}],
+      "judged_at": "request_completion"
+    },
+    "deepseek_peak_modelark": {
+      "time_zone": "Etc/GMT-8",
+      "windows": [{"weekdays": [1, 2, 3, 4, 5], "hours": ["09:00-12:00", "14:00-18:00"]}],
+      "judged_at": "unstated"
+    }
+  },
+  "packs": [
+    {
+      "key": "ark_seedance_2_5_5m",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["video_tokens"],
+      "quantity": 5000000,
+      "price": "210",
+      "currency": "CNY",
+      "validity": "P90D",
+      "models": ["doubao-seedance-2-5-260628"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6667"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1.0952"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.8333"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model version only.",
+      "source": {"ref": "2191775"},
+      "refund": {"available": true, "within": "P7D", "unused_only": true}
+    },
+    {
+      "key": "ark_seedance_2_5_10m",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["video_tokens"],
+      "quantity": 10000000,
+      "price": "420",
+      "currency": "CNY",
+      "validity": "P90D",
+      "models": ["doubao-seedance-2-5-260628"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6667"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1.0952"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.8333"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model version only.",
+      "source": {"ref": "2191775"},
+      "refund": {"available": true, "within": "P7D", "unused_only": true}
+    },
+    {
+      "key": "ark_seedance_2_5_100m",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["video_tokens"],
+      "quantity": 100000000,
+      "price": "4200",
+      "currency": "CNY",
+      "validity": "P90D",
+      "models": ["doubao-seedance-2-5-260628"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6667"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1.0952"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.8333"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model version only.",
+      "source": {"ref": "2191775"},
+      "refund": {"available": true, "within": "P7D", "unused_only": true}
+    },
+    {
+      "key": "ark_seedance_2_5_flash_7m",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["video_tokens"],
+      "quantity": 7000000,
+      "price": "196",
+      "currency": "CNY",
+      "validity": "P90D",
+      "models": ["doubao-seedance-2-5-flash-261115"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6429"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model version only.",
+      "source": {"ref": "2191775"},
+      "refund": {"available": true, "within": "P7D", "unused_only": true}
+    },
+    {
+      "key": "ark_seedance_2_5_flash_10m",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["video_tokens"],
+      "quantity": 10000000,
+      "price": "280",
+      "currency": "CNY",
+      "validity": "P90D",
+      "models": ["doubao-seedance-2-5-flash-261115"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6429"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model version only.",
+      "source": {"ref": "2191775"},
+      "refund": {"available": true, "within": "P7D", "unused_only": true}
+    },
+    {
+      "key": "ark_seedance_2_5_flash_100m",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["video_tokens"],
+      "quantity": 100000000,
+      "price": "2800",
+      "currency": "CNY",
+      "validity": "P90D",
+      "models": ["doubao-seedance-2-5-flash-261115"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6429"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model version only.",
+      "source": {"ref": "2191775"},
+      "refund": {"available": true, "within": "P7D", "unused_only": true}
+    },
+    {
+      "key": "ark_seedance_2_0_1m",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["video_tokens"],
+      "quantity": 1000000,
+      "price": "28",
+      "currency": "CNY",
+      "validity": "P90D",
+      "min_purchase": 7,
+      "models": ["doubao-seedance-2-0-260128"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6429"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1.1071"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.8214"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "4k"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:0.5714"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "4k"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:0.9286"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model version only.",
+      "source": {"ref": "2191775"},
+      "refund": {"available": true, "within": "P7D", "unused_only": true}
+    },
+    {
+      "key": "ark_seedance_2_0_10m",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["video_tokens"],
+      "quantity": 10000000,
+      "price": "280",
+      "currency": "CNY",
+      "validity": "P90D",
+      "models": ["doubao-seedance-2-0-260128"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6429"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1.1071"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.8214"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "4k"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:0.5714"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "4k"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:0.9286"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model version only.",
+      "source": {"ref": "2191775"},
+      "refund": {"available": true, "within": "P7D", "unused_only": true}
+    },
+    {
+      "key": "ark_seedance_2_0_100m",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["video_tokens"],
+      "quantity": 100000000,
+      "price": "2800",
+      "currency": "CNY",
+      "validity": "P90D",
+      "models": ["doubao-seedance-2-0-260128"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6429"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1.1071"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.8214"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "4k"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:0.5714"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "4k"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:0.9286"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model version only.",
+      "source": {"ref": "2191775"},
+      "refund": {"available": true, "within": "P7D", "unused_only": true}
+    },
+    {
+      "key": "ark_seedance_2_0_fast_1m",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["video_tokens"],
+      "quantity": 1000000,
+      "price": "22",
+      "currency": "CNY",
+      "validity": "P90D",
+      "min_purchase": 9,
+      "models": ["doubao-seedance-2-0-fast-260128"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6818"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model version only.",
+      "source": {"ref": "2191775"},
+      "refund": {"available": true, "within": "P7D", "unused_only": true}
+    },
+    {
+      "key": "ark_seedance_2_0_fast_10m",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["video_tokens"],
+      "quantity": 10000000,
+      "price": "220",
+      "currency": "CNY",
+      "validity": "P90D",
+      "models": ["doubao-seedance-2-0-fast-260128"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6818"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model version only.",
+      "source": {"ref": "2191775"},
+      "refund": {"available": true, "within": "P7D", "unused_only": true}
+    },
+    {
+      "key": "ark_seedance_2_0_fast_100m",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["video_tokens"],
+      "quantity": 100000000,
+      "price": "2200",
+      "currency": "CNY",
+      "validity": "P90D",
+      "models": ["doubao-seedance-2-0-fast-260128"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6818"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model version only.",
+      "source": {"ref": "2191775"},
+      "refund": {"available": true, "within": "P7D", "unused_only": true}
+    },
+    {
+      "key": "ark_seedance_2_0_mini_14m",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["video_tokens"],
+      "quantity": 14000000,
+      "price": "196",
+      "currency": "CNY",
+      "validity": "P90D",
+      "models": ["doubao-seedance-2-0-mini-260615"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6429"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model version only.",
+      "source": {"ref": "2191775"},
+      "refund": {"available": true, "within": "P7D", "unused_only": true}
+    },
+    {
+      "key": "ark_seedance_2_0_mini_10m",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["video_tokens"],
+      "quantity": 10000000,
+      "price": "140",
+      "currency": "CNY",
+      "validity": "P90D",
+      "min_purchase": 2,
+      "models": ["doubao-seedance-2-0-mini-260615"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6429"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model version only.",
+      "source": {"ref": "2191775"},
+      "refund": {"available": true, "within": "P7D", "unused_only": true}
+    },
+    {
+      "key": "ark_seedance_2_0_mini_100m",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["video_tokens"],
+      "quantity": 100000000,
+      "price": "1400",
+      "currency": "CNY",
+      "validity": "P90D",
+      "models": ["doubao-seedance-2-0-mini-260615"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6429"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model version only.",
+      "source": {"ref": "2191775"},
+      "refund": {"available": true, "within": "P7D", "unused_only": true}
+    },
+    {
+      "key": "modelark_seedance_2_5_5m",
+      "kind": "pack",
+      "site": "modelark",
+      "meters": ["video_tokens"],
+      "quantity": 5000000,
+      "price": "32",
+      "currency": "USD",
+      "validity": "P90D",
+      "models": ["dreamina-seedance-2-5-260628"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.671875"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1.09375"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.828125"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model only.",
+      "source": {"ref": "seedance-2-0-model-resource-pack-rules"},
+      "refund": {"available": false}
+    },
+    {
+      "key": "modelark_seedance_2_5_10m",
+      "kind": "pack",
+      "site": "modelark",
+      "meters": ["video_tokens"],
+      "quantity": 10000000,
+      "price": "64",
+      "currency": "USD",
+      "validity": "P90D",
+      "models": ["dreamina-seedance-2-5-260628"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.671875"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1.09375"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.828125"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model only.",
+      "source": {"ref": "seedance-2-0-model-resource-pack-rules"},
+      "refund": {"available": false}
+    },
+    {
+      "key": "modelark_seedance_2_5_100m",
+      "kind": "pack",
+      "site": "modelark",
+      "meters": ["video_tokens"],
+      "quantity": 100000000,
+      "price": "640",
+      "currency": "USD",
+      "validity": "P90D",
+      "models": ["dreamina-seedance-2-5-260628"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.671875"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1.09375"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.828125"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model only.",
+      "source": {"ref": "seedance-2-0-model-resource-pack-rules"},
+      "refund": {"available": false}
+    },
+    {
+      "key": "modelark_seedance_2_5_flash_7m",
+      "kind": "pack",
+      "site": "modelark",
+      "meters": ["video_tokens"],
+      "quantity": 7000000,
+      "price": "30.1",
+      "currency": "USD",
+      "validity": "P90D",
+      "models": ["dreamina-seedance-2-5-flash-261115"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6279"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model only.",
+      "source": {"ref": "seedance-2-0-model-resource-pack-rules"},
+      "refund": {"available": false}
+    },
+    {
+      "key": "modelark_seedance_2_5_flash_10m",
+      "kind": "pack",
+      "site": "modelark",
+      "meters": ["video_tokens"],
+      "quantity": 10000000,
+      "price": "43",
+      "currency": "USD",
+      "validity": "P90D",
+      "models": ["dreamina-seedance-2-5-flash-261115"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6279"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model only.",
+      "source": {"ref": "seedance-2-0-model-resource-pack-rules"},
+      "refund": {"available": false}
+    },
+    {
+      "key": "modelark_seedance_2_5_flash_100m",
+      "kind": "pack",
+      "site": "modelark",
+      "meters": ["video_tokens"],
+      "quantity": 100000000,
+      "price": "430",
+      "currency": "USD",
+      "validity": "P90D",
+      "models": ["dreamina-seedance-2-5-flash-261115"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6279"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model only.",
+      "source": {"ref": "seedance-2-0-model-resource-pack-rules"},
+      "refund": {"available": false}
+    },
+    {
+      "key": "modelark_seedance_2_0_1m",
+      "kind": "pack",
+      "site": "modelark",
+      "meters": ["video_tokens"],
+      "quantity": 1000000,
+      "price": "4.3",
+      "currency": "USD",
+      "validity": "P90D",
+      "min_purchase": 7,
+      "models": ["dreamina-seedance-2-0-260128"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6279"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1.0930"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.7907"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "4k"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:0.5581"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "4k"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:0.9302"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model only.",
+      "source": {"ref": "seedance-2-0-model-resource-pack-rules"},
+      "refund": {"available": false}
+    },
+    {
+      "key": "modelark_seedance_2_0_10m",
+      "kind": "pack",
+      "site": "modelark",
+      "meters": ["video_tokens"],
+      "quantity": 10000000,
+      "price": "43",
+      "currency": "USD",
+      "validity": "P90D",
+      "models": ["dreamina-seedance-2-0-260128"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6279"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1.0930"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.7907"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "4k"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:0.5581"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "4k"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:0.9302"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model only.",
+      "source": {"ref": "seedance-2-0-model-resource-pack-rules"},
+      "refund": {"available": false}
+    },
+    {
+      "key": "modelark_seedance_2_0_100m",
+      "kind": "pack",
+      "site": "modelark",
+      "meters": ["video_tokens"],
+      "quantity": 100000000,
+      "price": "430",
+      "currency": "USD",
+      "validity": "P90D",
+      "models": ["dreamina-seedance-2-0-260128"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6279"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1.0930"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "1080p"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.7907"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "4k"},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:0.5581"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "is", "string": "4k"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:0.9302"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model only.",
+      "source": {"ref": "seedance-2-0-model-resource-pack-rules"},
+      "refund": {"available": false}
+    },
+    {
+      "key": "modelark_seedance_2_0_fast_1m",
+      "kind": "pack",
+      "site": "modelark",
+      "meters": ["video_tokens"],
+      "quantity": 1000000,
+      "price": "3.3",
+      "currency": "USD",
+      "validity": "P90D",
+      "min_purchase": 9,
+      "models": ["dreamina-seedance-2-0-fast-260128"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6970"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model only.",
+      "source": {"ref": "seedance-2-0-model-resource-pack-rules"},
+      "refund": {"available": false}
+    },
+    {
+      "key": "modelark_seedance_2_0_fast_10m",
+      "kind": "pack",
+      "site": "modelark",
+      "meters": ["video_tokens"],
+      "quantity": 10000000,
+      "price": "33",
+      "currency": "USD",
+      "validity": "P90D",
+      "models": ["dreamina-seedance-2-0-fast-260128"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6970"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model only.",
+      "source": {"ref": "seedance-2-0-model-resource-pack-rules"},
+      "refund": {"available": false}
+    },
+    {
+      "key": "modelark_seedance_2_0_fast_100m",
+      "kind": "pack",
+      "site": "modelark",
+      "meters": ["video_tokens"],
+      "quantity": 100000000,
+      "price": "330",
+      "currency": "USD",
+      "validity": "P90D",
+      "models": ["dreamina-seedance-2-0-fast-260128"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6970"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model only.",
+      "source": {"ref": "seedance-2-0-model-resource-pack-rules"},
+      "refund": {"available": false}
+    },
+    {
+      "key": "modelark_seedance_2_0_mini_14m",
+      "kind": "pack",
+      "site": "modelark",
+      "meters": ["video_tokens"],
+      "quantity": 14000000,
+      "price": "29.4",
+      "currency": "USD",
+      "validity": "P90D",
+      "models": ["dreamina-seedance-2-0-mini-260615"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6667"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model only.",
+      "source": {"ref": "seedance-2-0-model-resource-pack-rules"},
+      "refund": {"available": false}
+    },
+    {
+      "key": "modelark_seedance_2_0_mini_10m",
+      "kind": "pack",
+      "site": "modelark",
+      "meters": ["video_tokens"],
+      "quantity": 10000000,
+      "price": "21",
+      "currency": "USD",
+      "validity": "P90D",
+      "min_purchase": 2,
+      "models": ["dreamina-seedance-2-0-mini-260615"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6667"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model only.",
+      "source": {"ref": "seedance-2-0-model-resource-pack-rules"},
+      "refund": {"available": false}
+    },
+    {
+      "key": "modelark_seedance_2_0_mini_100m",
+      "kind": "pack",
+      "site": "modelark",
+      "meters": ["video_tokens"],
+      "quantity": 100000000,
+      "price": "210",
+      "currency": "USD",
+      "validity": "P90D",
+      "models": ["dreamina-seedance-2-0-mini-260615"],
+      "draw": [
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "has", "string": "video"}
+          ],
+          "ratio": "1:1"
+        },
+        {
+          "when": [
+            {"attr": "output_resolution", "op": "in", "strings": ["480p", "720p"]},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"}
+          ],
+          "ratio": "1:1.6667"
+        }
+      ],
+      "note": "Seedance resource pack: prepaid, offsets online-inference tokens of this one model only.",
+      "source": {"ref": "seedance-2-0-model-resource-pack-rules"},
+      "refund": {"available": false}
+    },
+    {
+      "key": "ark_doubao_search_lite",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["web_search"],
+      "quantity": 1000,
+      "price": "5.9",
+      "currency": "CNY",
+      "validity": "P1M",
+      "note": "Doubao Search subscription, Doubao Search Custom web and image search only; discount against pay as you go as printed: 3折. Valid until 23:59:59 of the same day next month; a smaller plan can be upgraded by paying the difference; its API key is separate from the pay-as-you-go key.",
+      "source": {"ref": "2272951"},
+      "use_cap": {"quantity": 50, "period": "P1D"},
+      "stackable": false
+    },
+    {
+      "key": "ark_doubao_search_explore",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["web_search"],
+      "quantity": 2000,
+      "price": "9.9",
+      "currency": "CNY",
+      "validity": "P1M",
+      "note": "Doubao Search subscription, Doubao Search Custom web and image search only; discount against pay as you go as printed: 2. Valid until 23:59:59 of the same day next month; a smaller plan can be upgraded by paying the difference; its API key is separate from the pay-as-you-go key.",
+      "source": {"ref": "2272951"},
+      "use_cap": {"quantity": 100, "period": "P1D"},
+      "stackable": false
+    },
+    {
+      "key": "ark_doubao_search_enjoy",
+      "kind": "pack",
+      "site": "ark",
+      "meters": ["web_search"],
+      "quantity": 10000,
+      "price": "99.9",
+      "currency": "CNY",
+      "validity": "P1M",
+      "note": "Doubao Search subscription, Doubao Search Custom web and image search only; discount against pay as you go as printed: 5折. Valid until 23:59:59 of the same day next month; a smaller plan can be upgraded by paying the difference; its API key is separate from the pay-as-you-go key.",
+      "source": {"ref": "2272951"},
+      "use_cap": {"quantity": 500, "period": "P1D"},
+      "stackable": false
+    },
+    {
+      "key": "ark_savings_plan_200",
+      "kind": "savings_plan",
+      "site": "ark",
+      "price": "200",
+      "currency": "CNY",
+      "validity": "P30D",
+      "refund": {"available": true, "within": "P7D", "unused_only": true},
+      "note": "Dedicated decreasing savings plan (专属递减型节省计划); offsets every Ark model, Seedance, language, image and speech models included.",
+      "source": {"ref": "2637911"}
+    },
+    {
+      "key": "ark_savings_plan_500",
+      "kind": "savings_plan",
+      "site": "ark",
+      "price": "500",
+      "currency": "CNY",
+      "validity": "P90D",
+      "refund": {"available": true, "within": "P7D", "unused_only": true},
+      "note": "Dedicated decreasing savings plan (专属递减型节省计划); offsets every Ark model, Seedance, language, image and speech models included.",
+      "source": {"ref": "2637911"}
+    },
+    {
+      "key": "ark_savings_plan_1000",
+      "kind": "savings_plan",
+      "site": "ark",
+      "price": "1000",
+      "currency": "CNY",
+      "validity": "P90D",
+      "refund": {"available": true, "within": "P7D", "unused_only": true},
+      "note": "Dedicated decreasing savings plan (专属递减型节省计划); offsets every Ark model, Seedance, language, image and speech models included.",
+      "source": {"ref": "2637911"}
+    },
+    {
+      "key": "modelark_savings_plan_30",
+      "kind": "savings_plan",
+      "site": "modelark",
+      "price": "30",
+      "currency": "USD",
+      "validity": "P1M",
+      "refund": {"available": false},
+      "note": "Dedicated decreasing AI Savings Plan; offsets every ModelArk model, Seedance, language, image and speech models included.",
+      "source": {"ref": "seedance-model-activation-usage-and-refund"}
+    },
+    {
+      "key": "modelark_savings_plan_60",
+      "kind": "savings_plan",
+      "site": "modelark",
+      "price": "60",
+      "currency": "USD",
+      "validity": "P3M",
+      "refund": {"available": false},
+      "note": "Dedicated decreasing AI Savings Plan; offsets every ModelArk model, Seedance, language, image and speech models included.",
+      "source": {"ref": "seedance-model-activation-usage-and-refund"}
+    },
+    {
+      "key": "modelark_savings_plan_100",
+      "kind": "savings_plan",
+      "site": "modelark",
+      "price": "100",
+      "currency": "USD",
+      "validity": "P3M",
+      "refund": {"available": false},
+      "note": "Dedicated decreasing AI Savings Plan; offsets every ModelArk model, Seedance, language, image and speech models included.",
+      "source": {"ref": "seedance-model-activation-usage-and-refund"}
+    },
+    {
+      "key": "volcspeech_tts_2_0_100000",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["text_in_characters"],
+      "quantity": 100000,
+      "price": "28",
+      "currency": "CNY",
+      "validity": "P1Y",
+      "models": ["seed-tts-2.0"],
+      "refund": {
+        "available": true,
+        "within": "P7D",
+        "unused_only": true,
+        "note": "未使用的预付费资源包自新购订单发货成功之日起，享受7天内（含7天）无理由全额退款; 每年可拥有10次退订退款机会 per product (1359371)."
+      },
+      "note": "资源包预付费: 豆包语音合成模型2.0 | 有效期 1年 | 资源包规格 10万字 | 资源包价格（元） 28 | 折算单价 2.8元/万字符.",
+      "source": {"ref": "speech-1359370"}
+    },
+    {
+      "key": "volcspeech_tts_2_0_20000000",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["text_in_characters"],
+      "quantity": 20000000,
+      "price": "5400",
+      "currency": "CNY",
+      "validity": "P1Y",
+      "models": ["seed-tts-2.0"],
+      "refund": {
+        "available": true,
+        "within": "P7D",
+        "unused_only": true,
+        "note": "未使用的预付费资源包自新购订单发货成功之日起，享受7天内（含7天）无理由全额退款; 每年可拥有10次退订退款机会 per product (1359371)."
+      },
+      "note": "资源包预付费: 豆包语音合成模型2.0 | 有效期 1年 | 资源包规格 2000万字 | 资源包价格（元） 5400 | 折算单价 2.7元/万字符.",
+      "source": {"ref": "speech-1359370"}
+    },
+    {
+      "key": "volcspeech_tts_2_0_200000000",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["text_in_characters"],
+      "quantity": 200000000,
+      "price": "48000",
+      "currency": "CNY",
+      "validity": "P1Y",
+      "models": ["seed-tts-2.0"],
+      "refund": {
+        "available": true,
+        "within": "P7D",
+        "unused_only": true,
+        "note": "未使用的预付费资源包自新购订单发货成功之日起，享受7天内（含7天）无理由全额退款; 每年可拥有10次退订退款机会 per product (1359371)."
+      },
+      "note": "资源包预付费: 豆包语音合成模型2.0 | 有效期 1年 | 资源包规格 20000万字 | 资源包价格（元） 48000 | 折算单价 2.4元/万字符.",
+      "source": {"ref": "speech-1359370"}
+    },
+    {
+      "key": "volcspeech_tts_2_0_2000000000",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["text_in_characters"],
+      "quantity": 2000000000,
+      "price": "420000",
+      "currency": "CNY",
+      "validity": "P1Y",
+      "models": ["seed-tts-2.0"],
+      "refund": {
+        "available": true,
+        "within": "P7D",
+        "unused_only": true,
+        "note": "未使用的预付费资源包自新购订单发货成功之日起，享受7天内（含7天）无理由全额退款; 每年可拥有10次退订退款机会 per product (1359371)."
+      },
+      "note": "资源包预付费: 豆包语音合成模型2.0 | 有效期 1年 | 资源包规格 200000万字 | 资源包价格（元） 420000 | 折算单价 2.1元/万字符.",
+      "source": {"ref": "speech-1359370"}
+    },
+    {
+      "key": "volcspeech_icl_2_0_100000",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["text_in_characters"],
+      "quantity": 100000,
+      "price": "28",
+      "currency": "CNY",
+      "validity": "P1Y",
+      "models": ["seed-icl-2.0"],
+      "refund": {
+        "available": true,
+        "within": "P7D",
+        "unused_only": true,
+        "note": "未使用的预付费资源包自新购订单发货成功之日起，享受7天内（含7天）无理由全额退款; 每年可拥有10次退订退款机会 per product (1359371)."
+      },
+      "note": "资源包预付费: 豆包声音复刻模型2.0 | 有效期 1年 | 资源包规格 10万字 | 资源包价格（元） 28 | 折算单价 2.8元/万字符.",
+      "source": {"ref": "speech-1359370"}
+    },
+    {
+      "key": "volcspeech_icl_2_0_20000000",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["text_in_characters"],
+      "quantity": 20000000,
+      "price": "5400",
+      "currency": "CNY",
+      "validity": "P1Y",
+      "models": ["seed-icl-2.0"],
+      "refund": {
+        "available": true,
+        "within": "P7D",
+        "unused_only": true,
+        "note": "未使用的预付费资源包自新购订单发货成功之日起，享受7天内（含7天）无理由全额退款; 每年可拥有10次退订退款机会 per product (1359371)."
+      },
+      "note": "资源包预付费: 豆包声音复刻模型2.0 | 有效期 1年 | 资源包规格 2000万字 | 资源包价格（元） 5400 | 折算单价 2.7元/万字符.",
+      "source": {"ref": "speech-1359370"}
+    },
+    {
+      "key": "volcspeech_icl_2_0_200000000",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["text_in_characters"],
+      "quantity": 200000000,
+      "price": "48000",
+      "currency": "CNY",
+      "validity": "P1Y",
+      "models": ["seed-icl-2.0"],
+      "refund": {
+        "available": true,
+        "within": "P7D",
+        "unused_only": true,
+        "note": "未使用的预付费资源包自新购订单发货成功之日起，享受7天内（含7天）无理由全额退款; 每年可拥有10次退订退款机会 per product (1359371)."
+      },
+      "note": "资源包预付费: 豆包声音复刻模型2.0 | 有效期 1年 | 资源包规格 20000万字 | 资源包价格（元） 48000 | 折算单价 2.4元/万字符.",
+      "source": {"ref": "speech-1359370"}
+    },
+    {
+      "key": "volcspeech_icl_2_0_2000000000",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["text_in_characters"],
+      "quantity": 2000000000,
+      "price": "420000",
+      "currency": "CNY",
+      "validity": "P1Y",
+      "models": ["seed-icl-2.0"],
+      "refund": {
+        "available": true,
+        "within": "P7D",
+        "unused_only": true,
+        "note": "未使用的预付费资源包自新购订单发货成功之日起，享受7天内（含7天）无理由全额退款; 每年可拥有10次退订退款机会 per product (1359371)."
+      },
+      "note": "资源包预付费: 豆包声音复刻模型2.0 | 有效期 1年 | 资源包规格 200000万字 | 资源包价格（元） 420000 | 折算单价 2.1元/万字符.",
+      "source": {"ref": "speech-1359370"}
+    },
+    {
+      "key": "volcspeech_asr_file_2_0_30h",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["audio_in_duration"],
+      "quantity": "PT30H",
+      "price": "23",
+      "currency": "CNY",
+      "validity": "P1Y",
+      "models": ["volc.seedasr.auc"],
+      "refund": {
+        "available": true,
+        "within": "P7D",
+        "unused_only": true,
+        "note": "未使用的预付费资源包自新购订单发货成功之日起，享受7天内（含7天）无理由全额退款; 每年可拥有10次退订退款机会 per product (1359371)."
+      },
+      "note": "资源包预付费: 豆包录音文件识别模型2.0 | 有效期 1年 | 资源包规格 30小时 | 资源包价格（元） 23 | 折算单价 ~0.77元/小时. Whether volc.bigasr.auc_turbo and volc.bigasr.auc_idle draw on it is disputed (their files' conflicts), so models names only volc.seedasr.auc.",
+      "source": {"ref": "speech-1359370"}
+    },
+    {
+      "key": "volcspeech_asr_file_2_0_1000h",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["audio_in_duration"],
+      "quantity": "PT1000H",
+      "price": "750",
+      "currency": "CNY",
+      "validity": "P1Y",
+      "models": ["volc.seedasr.auc"],
+      "refund": {
+        "available": true,
+        "within": "P7D",
+        "unused_only": true,
+        "note": "未使用的预付费资源包自新购订单发货成功之日起，享受7天内（含7天）无理由全额退款; 每年可拥有10次退订退款机会 per product (1359371)."
+      },
+      "note": "资源包预付费: 豆包录音文件识别模型2.0 | 有效期 1年 | 资源包规格 1000小时 | 资源包价格（元） 750 | 折算单价 0.75元/小时. Whether volc.bigasr.auc_turbo and volc.bigasr.auc_idle draw on it is disputed (their files' conflicts), so models names only volc.seedasr.auc.",
+      "source": {"ref": "speech-1359370"}
+    },
+    {
+      "key": "volcspeech_asr_file_2_0_10000h",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["audio_in_duration"],
+      "quantity": "PT10000H",
+      "price": "7200",
+      "currency": "CNY",
+      "validity": "P1Y",
+      "models": ["volc.seedasr.auc"],
+      "refund": {
+        "available": true,
+        "within": "P7D",
+        "unused_only": true,
+        "note": "未使用的预付费资源包自新购订单发货成功之日起，享受7天内（含7天）无理由全额退款; 每年可拥有10次退订退款机会 per product (1359371)."
+      },
+      "note": "资源包预付费: 豆包录音文件识别模型2.0 | 有效期 1年 | 资源包规格 10000小时 | 资源包价格（元） 7200 | 折算单价 0.72元/小时. Whether volc.bigasr.auc_turbo and volc.bigasr.auc_idle draw on it is disputed (their files' conflicts), so models names only volc.seedasr.auc.",
+      "source": {"ref": "speech-1359370"}
+    },
+    {
+      "key": "volcspeech_asr_file_2_0_100000h",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["audio_in_duration"],
+      "quantity": "PT100000H",
+      "price": "70000",
+      "currency": "CNY",
+      "validity": "P1Y",
+      "models": ["volc.seedasr.auc"],
+      "refund": {
+        "available": true,
+        "within": "P7D",
+        "unused_only": true,
+        "note": "未使用的预付费资源包自新购订单发货成功之日起，享受7天内（含7天）无理由全额退款; 每年可拥有10次退订退款机会 per product (1359371)."
+      },
+      "note": "资源包预付费: 豆包录音文件识别模型2.0 | 有效期 1年 | 资源包规格 100000小时 | 资源包价格（元） 70000 | 折算单价 0.7元/小时. Whether volc.bigasr.auc_turbo and volc.bigasr.auc_idle draw on it is disputed (their files' conflicts), so models names only volc.seedasr.auc.",
+      "source": {"ref": "speech-1359370"}
+    },
+    {
+      "key": "volcspeech_asr_file_2_0_300000h",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["audio_in_duration"],
+      "quantity": "PT300000H",
+      "price": "200000",
+      "currency": "CNY",
+      "validity": "P1Y",
+      "models": ["volc.seedasr.auc"],
+      "refund": {
+        "available": true,
+        "within": "P7D",
+        "unused_only": true,
+        "note": "未使用的预付费资源包自新购订单发货成功之日起，享受7天内（含7天）无理由全额退款; 每年可拥有10次退订退款机会 per product (1359371)."
+      },
+      "note": "资源包预付费: 豆包录音文件识别模型2.0 | 有效期 1年 | 资源包规格 300000小时 | 资源包价格（元） 200000 | 折算单价 0.67元/小时. Whether volc.bigasr.auc_turbo and volc.bigasr.auc_idle draw on it is disputed (their files' conflicts), so models names only volc.seedasr.auc.",
+      "source": {"ref": "speech-1359370"}
+    },
+    {
+      "key": "volcspeech_voice_slot_1_50",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["voices_created"],
+      "quantity": 1,
+      "price": "138",
+      "currency": "CNY",
+      "min_purchase": 1,
+      "refund": {"available": false, "note": "预付费服务，包括并发/QPS增购费用、音色费用等（除资源包外）一旦下单，不支持退款 (1359371)."},
+      "note": "音色槽位 | 预付费音色 | 数量阶梯 0~50 | 138元/音色. 按单次下单数量全额累进单价，不累计过往下单数量 (an order of 80 voices costs 80*88); 单次下单最多支持10000个; 每个预付费音色可支持15次音频上传训练.",
+      "source": {"ref": "speech-1359370"},
+      "max_purchase": 50
+    },
+    {
+      "key": "volcspeech_voice_slot_51_100",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["voices_created"],
+      "quantity": 1,
+      "price": "88",
+      "currency": "CNY",
+      "min_purchase": 51,
+      "refund": {"available": false, "note": "预付费服务，包括并发/QPS增购费用、音色费用等（除资源包外）一旦下单，不支持退款 (1359371)."},
+      "note": "音色槽位 | 预付费音色 | 数量阶梯 51~100 | 88元/音色. 按单次下单数量全额累进单价，不累计过往下单数量 (an order of 80 voices costs 80*88); 单次下单最多支持10000个; 每个预付费音色可支持15次音频上传训练.",
+      "source": {"ref": "speech-1359370"},
+      "max_purchase": 100
+    },
+    {
+      "key": "volcspeech_voice_slot_101_200",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["voices_created"],
+      "quantity": 1,
+      "price": "58",
+      "currency": "CNY",
+      "min_purchase": 101,
+      "refund": {"available": false, "note": "预付费服务，包括并发/QPS增购费用、音色费用等（除资源包外）一旦下单，不支持退款 (1359371)."},
+      "note": "音色槽位 | 预付费音色 | 数量阶梯 101~200 | 58元/音色. 按单次下单数量全额累进单价，不累计过往下单数量 (an order of 80 voices costs 80*88); 单次下单最多支持10000个; 每个预付费音色可支持15次音频上传训练.",
+      "source": {"ref": "speech-1359370"},
+      "max_purchase": 200
+    },
+    {
+      "key": "volcspeech_voice_slot_201_5000",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["voices_created"],
+      "quantity": 1,
+      "price": "38",
+      "currency": "CNY",
+      "min_purchase": 201,
+      "refund": {"available": false, "note": "预付费服务，包括并发/QPS增购费用、音色费用等（除资源包外）一旦下单，不支持退款 (1359371)."},
+      "note": "音色槽位 | 预付费音色 | 数量阶梯 201~5000 | 38元/音色. 按单次下单数量全额累进单价，不累计过往下单数量 (an order of 80 voices costs 80*88); 单次下单最多支持10000个; 每个预付费音色可支持15次音频上传训练.",
+      "source": {"ref": "speech-1359370"},
+      "max_purchase": 5000
+    },
+    {
+      "key": "volcspeech_voice_slot_5001_10000",
+      "kind": "pack",
+      "site": "volcspeech",
+      "meters": ["voices_created"],
+      "quantity": 1,
+      "price": "28",
+      "currency": "CNY",
+      "min_purchase": 5001,
+      "refund": {"available": false, "note": "预付费服务，包括并发/QPS增购费用、音色费用等（除资源包外）一旦下单，不支持退款 (1359371)."},
+      "note": "音色槽位 | 预付费音色 | 数量阶梯 5001~10000 | 28元/音色. 按单次下单数量全额累进单价，不累计过往下单数量 (an order of 80 voices costs 80*88); 单次下单最多支持10000个; 每个预付费音色可支持15次音频上传训练.",
+      "source": {"ref": "speech-1359370"},
+      "max_purchase": 10000
+    }
+  ],
+  "prices": [
+    {
+      "site": "ark",
+      "currency": "CNY",
+      "tax": "included",
+      "tables": [
+        {
+          "keys": ["search_source"],
+          "columns": [{"meter": "web_search_source_uses", "per": 1000, "label": "价格 元/K 次"}],
+          "rows": [
+            {"search_source": "search_engine", "cells": ["4"]},
+            {"search_source": "toutiao", "cells": ["6"]},
+            {"search_source": "douyin", "cells": ["6"]},
+            {"search_source": "moji", "cells": ["6"]}
+          ]
+        },
+        {
+          "keys": ["tool_options.assistant.feature"],
+          "columns": [{"meter": "assistant_calls", "per": 1, "label": "价格 元/次"}],
+          "rows": [
+            {"tool_options.assistant.feature": "chat", "cells": ["0.1"]},
+            {"tool_options.assistant.feature": "deep_chat", "cells": ["0.2"]},
+            {"tool_options.assistant.feature": "ai_search", "cells": ["0.2"]},
+            {"tool_options.assistant.feature": "reasoning_search", "cells": ["0.5"]}
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "meter": "web_search",
+          "price": "0.020",
+          "per": 1,
+          "when": [{"attr": "tool_options.web_search.sources", "op": "is", "string": "doubao"}],
+          "note": "Doubao Search Custom (融合信息搜索Custom版-web搜索), pay as you go, per call, settled daily; Responses web_search with sources [\"doubao\"]."
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "web_search_source_uses",
+          "quantity": 20000,
+          "period": "month",
+          "when": [{"attr": "search_source", "op": "is", "string": "search_engine"}],
+          "note": "Online content plugin, web resources (联网资源): 20K free uses a month."
+        }
+      ],
+      "note": "Online content plugin: one use per content source type a search call returns results from; one Responses web_search round may search several keywords and use the plugin several times; model tokens the plugin causes are billed by the model. Doubao Assistant: per call by feature; the model calls under it are not billed apart. Tax: the plugin and Doubao Search pages say Volcano Engine prices include VAT unless stated otherwise.",
+      "source": {"ref": "1544106"},
+      "sources": [{"ref": "1338550"}, {"ref": "1998171"}, {"ref": "2272951"}]
+    }
+  ],
+  "note": "One publisher on three sites: Volcano Engine Ark (China mainland, CNY) and BytePlus ModelArk (international, USD). The two sites name models differently (doubao-... on Ark; dola-..., seed-..., dreamina-..., skylark-... on ModelArk, sometimes with other version dates); no page states that an Ark id and a ModelArk id are the same model, so each id has its own model file. Ark also serves other publishers' models (DeepSeek, Moonshot Kimi, Zhipu GLM, 3D models of Deemos/影眸 and Hitem3D/数美) as offers. Doubao Speech (豆包语音, site volcspeech: openspeech.bytedance.com) is the third site, with its own console, keys and CNY prices; its models are named by resource ids (X-Api-Resource-Id).",
+  "services": [
+    {
+      "key": "voice_clone",
+      "kind": "voice_creation",
+      "display_name": "Voice cloning (声音复刻)",
+      "sites": [{"site": "volcspeech"}],
+      "audio": {
+        "custom_voices": {
+          "from_recording": true,
+          "note": "POST https://openspeech.bytedance.com/api/v3/tts/voice_clone with speaker_id (a voice slot bought in the console) and base64 audio (wav, mp3, ogg, m4a, aac, pcm; pcm仅支持24k，单通道; 目前限制文件上传最大10MB), optional reference text, language and demo_text (4~300字). 后付费音色: speaker_id custom_speaker_id plus custom_speaker_id of the caller's own naming (8~256 characters, letters, digits, - and _, starting with a letter; official prefixes and suffixes are rejected). 每个预付费音色可支持15次音频上传训练; a 后付费音色 is fixed once used for synthesis; 试听的音色若 7 天内未正式调用，则系统会删除该音色. demo_audio 一小时有效. Voice slots can be used by 豆包声音复刻模型2.0, 豆包实时音视频通话模型, 豆包实时语音大模型, 音色设计 and 音频生成.",
+          "source": {"ref": "speech-2534906"}
+        }
+      },
+      "prices": [
+        {
+          "site": "volcspeech",
+          "currency": "CNY",
+          "rules": [
+            {
+              "meter": "voices_created",
+              "price": "138",
+              "per": 1,
+              "note": "音色槽位 | 后付费音色 | 无阶梯 | 138元/音色. 使用后付费音色时，不会立即收取音色槽位费用。音色槽位费用将在首次使用此复刻音色进行语音合成时收取，试听字符根据声音复刻2.0模型收费. Prepaid voice slots (预付费音色, tiered by order size) are the provider packs volcspeech_voice_slot_*."
+            },
+            {
+              "meter": "voices_created",
+              "price": "30000",
+              "per": 1,
+              "when": [{"attr": "voice_kind", "op": "is", "string": "premium_clone_standard"}],
+              "note": "voice_kind premium_clone_standard is the price list row \"大模型精品复刻音色-标准版\". 音色槽位 | 大模型精品复刻音色-标准版 | 无阶梯 | 30000元/音色; 该模型不支持线上自动化交付，请和跟您对接的商务人员对接清楚后再下单."
+            },
+            {
+              "meter": "voices_created",
+              "price": "80000",
+              "per": 1,
+              "when": [{"attr": "voice_kind", "op": "is", "string": "premium_clone_professional"}],
+              "note": "voice_kind premium_clone_professional is the price list row \"大模型精品复刻音色-专业版\". 音色槽位 | 大模型精品复刻音色-专业版 | 无阶梯 | 80000元/音色; 该模型不支持线上自动化交付."
+            }
+          ],
+          "source": {"ref": "speech-1359370"}
+        }
+      ],
+      "note": "模型存储费用刊例价已调整为0元，实际以控制台为准 (1359370).",
+      "source": {"ref": "speech-2534906"},
+      "sources": [{"ref": "speech-1167802"}, {"ref": "speech-1359370"}, {"ref": "speech-1359371"}]
+    }
+  ]
+}

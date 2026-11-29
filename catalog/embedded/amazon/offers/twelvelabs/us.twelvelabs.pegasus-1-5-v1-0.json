@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "twelvelabs", "id": "pegasus1.5"},
+  "ids": [
+    {
+      "id": "us.twelvelabs.pegasus-1-5-v1:0",
+      "inference_geo": "us",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.twelvelabs_pegasus"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2"],
+      "note": "The card gives no source-destination table for this profile; its Regions are those the card marks Geo."
+    },
+    {
+      "id": "global.twelvelabs.pegasus-1-5-v1:0",
+      "inference_geo": "global",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.twelvelabs_pegasus"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "af-south-1", "sa-east-1"]
+    }
+  ],
+  "source": {"ref": "model-card-twelvelabs-pegasus-v1-5.html"},
+  "sources": [{"ref": "model-parameters-twelvelabs.html"}],
+  "lifecycle": "stable",
+  "released_at": "2026-10-08",
+  "dialects": ["bedrock.twelvelabs_pegasus"],
+  "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "af-south-1", "sa-east-1"],
+  "inference_geos": {
+    "values": ["us", "global"],
+    "source": {"ref": "model-card-twelvelabs-pegasus-v1-5.html"},
+    "note": "Chosen by the model id: us. profiles route within that geography; global. routes to any supported commercial Region."
+  },
+  "modalities": {"input": ["text", "video"], "output": ["text"]},
+  "text": {"context_window": 261120, "max_output_tokens": 98304},
+  "delivery": {"streaming": true},
+  "token_count_api": false,
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The TwelveLabs tables on the pricing page (global cross-Region inference; geo and in-Region inference), per source Region; NA cells are not written. Regions the page gives no value for are not priced. The page: \"Pegasus prices are applicable for US and Global CRIS.\"",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "video_in_seconds", "per": 1, "label": "Price per second of video input"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [
+            {"region": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-7", "il-central-1", "af-south-1", "sa-east-1"], "cells": ["0.00049", "7.50"]}
+          ],
+          "when": [{"attr": "inference_geo", "op": "is", "string": "global"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "video_in_seconds", "per": 1, "label": "Price per second of video input"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [{"region": ["us-east-1", "us-east-2", "us-west-1", "us-west-2"], "cells": ["0.00049", "7.50"]}],
+          "when": [{"attr": "inference_geo", "op": "is_not", "string": "global"}]
+        }
+      ]
+    }
+  ],
+  "note": "EOL no sooner than: \"Not Applicable. At least a 45-day EOL notice will be provided.\" (the card). Pegasus v1.5 is available through cross-Region inference only. Requests must use the US geographic inference profile (us.twelvelabs.pegasus-1-5-v1:0) or the global inference profile (global.twelvelabs.pegasus-1-5-v1:0). In-Region on-demand inference is not supported. A third-party model offered and billed through AWS Marketplace; charges appear under the model provider, not under Amazon Bedrock (Marketplace product id prod-emhhqbi7fzsyo)."
+}

@@ -1,0 +1,15 @@
+{
+    "object": "file",
+    "id": "file-20260529151145-hbh6r",
+    "purpose": "user_data",
+    "filename": "demo_img.png",
+    "bytes": 84669,
+    "mime_type": "image/png",
+    "created_at": 1780038705,
+    "expire_at": 1780643505,
+    "status": "active",
+    "tos": {
+        "bucket": "my-bucket",
+        "object_key": "ark-files/ark_processed/file-20260529151145-hbh6r/Image/demo_img.png"
+    }
+}

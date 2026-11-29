@@ -1,0 +1,8 @@
+{
+  "id": "video_123",
+  "object": "video",
+  "model": "kling-v1",
+  "created_at": 1640995200,
+  "task_id": "abcd1234efgh",
+  "status": "processing"
+}

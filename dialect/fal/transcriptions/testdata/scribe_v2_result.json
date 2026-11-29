@@ -1,0 +1,12 @@
+{
+  "text": "Hey, this is a test recording for Scribe version two, which is now available on fal.ai.",
+  "language_code": "eng",
+  "language_probability": 1,
+  "words": {
+    "speaker_id": "speaker_0",
+    "end": 0.539,
+    "type": "word",
+    "text": "Hey,",
+    "start": 0.079
+  }
+}

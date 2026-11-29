@@ -1,0 +1,25 @@
+{
+  "description": "A price rule with both precision and increment (not).",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {"meter": "audio_in_duration", "price": "1", "per": "PT1H", "precision": "PT1S", "increment": "PT1M"}
+          ],
+          "source": {"ref": "docs"}
+        }
+      ],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["model: /prices/*/rules/* must NOT be valid"]
+}

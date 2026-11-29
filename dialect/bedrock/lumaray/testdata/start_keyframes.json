@@ -1,0 +1,31 @@
+{
+  "modelId": "luma.ray-v2:0",
+  "modelInput": {
+    "prompt": "A tiger walking in snow",
+    "keyframes": {
+      "frame0": {
+        "type": "image",
+        "source": {
+          "type": "base64",
+          "media_type": "image/jpeg",
+          "data": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX///+/v7+jQ3A="
+        }
+      },
+      "frame1": {
+        "type": "image",
+        "source": {
+          "type": "base64",
+          "media_type": "image/jpeg",
+          "data": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAIAQMAAAD+wSzIAAAABlBMVEX///+/v7+jQ3A="
+        }
+      }
+    },
+    "loop": false,
+    "aspect_ratio": "16:9"
+  },
+  "outputDataConfig": {
+    "s3OutputDataConfig": {
+      "s3Uri": "s3://your-bucket-name"
+    }
+  }
+}

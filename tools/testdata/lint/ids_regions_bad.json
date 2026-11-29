@@ -1,0 +1,71 @@
+{
+  "description": "An id naming an unknown operation; a price condition on a region the site does not have.",
+  "files": {
+    "acme/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "acme",
+      "display_name": "Acme",
+      "url": "https://example.com/",
+      "families": [{"key": "f", "display_name": "F"}],
+      "sites": [
+        {
+          "key": "main",
+          "regions": ["us-east-1", "eu-west-1", "ap-south-1"],
+          "endpoints": [
+            {
+              "key": "api",
+              "base_url": "https://api.example.com/v1",
+              "dialects": ["openai.chat_completions", "openai.responses", "test.speech", "test.transcriptions", "test.embeddings"]
+            }
+          ],
+          "auth": [{"kind": "bearer"}],
+          "source": {"ref": "docs"}
+        }
+      ]
+    },
+    "acme/models/embed-2.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "embed-2",
+      "family": "f",
+      "display_name": "embed-2",
+      "tasks": ["embedding"],
+      "dialects": ["test.embeddings"],
+      "regions": ["us-east-1"],
+      "sites": [
+        {
+          "site": "main",
+          "ids": [
+            {"id": "embed-2", "operations": ["async_invoke"]},
+            {"id": "us.embed-2", "operations": ["sync"]},
+            {"id": "embed-2-concurr", "billing": "concurrency"}
+          ]
+        }
+      ],
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {"meter": "text_in", "price": "0.1", "per": 1000000},
+            {
+              "meter": "text_in",
+              "price": "0.12",
+              "per": 1000000,
+              "when": [{"attr": "region", "op": "is", "string": "mars-1"}]
+            },
+            {
+              "meter": "concurrency",
+              "price": "100",
+              "per": "P1M",
+              "when": [{"attr": "model_id", "op": "is", "string": "embed-2-concurr"}]
+            }
+          ],
+          "allowances": [{"meter": "concurrency", "quantity": 10}],
+          "source": {"ref": "docs"}
+        }
+      ],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["embed-2.json: id us.embed-2 names unknown operation sync", "embed-2.json: condition on unknown region mars-1"]
+}

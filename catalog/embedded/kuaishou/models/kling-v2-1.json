@@ -1,0 +1,142 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "kling-v2-1",
+  "family": "kling-2.1",
+  "display_name": "Kling Image 2.1",
+  "description": "Superb prompt adherence & reliable output.",
+  "tasks": ["image_generation"],
+  "source": {"ref": "capability-image"},
+  "sources": [
+    {"ref": "image-generations-2-1"},
+    {"ref": "image-multi-2-1"},
+    {"ref": "updates"},
+    {"ref": "capability-image-cn"},
+    {"ref": "pricing-image"},
+    {"ref": "pricing-image-cn"}
+  ],
+  "versioning": "moving",
+  "released_at": "2025-07-30",
+  "dialects": ["kling.images_generations", "kling.multi_image2image"],
+  "modalities": {"input": ["text", "image"], "output": ["image"]},
+  "image": {
+    "max_input_images": 1,
+    "max_prompt_characters": 2500,
+    "input_formats": ["jpg", "jpeg", "png"],
+    "max_input_size": "10 MB",
+    "outputs": [
+      {"resolution": "1k", "aspect_ratio": "16:9", "max_count": 9},
+      {"resolution": "1k", "aspect_ratio": "9:16", "max_count": 9},
+      {"resolution": "1k", "aspect_ratio": "1:1", "max_count": 9},
+      {"resolution": "1k", "aspect_ratio": "4:3", "max_count": 9},
+      {"resolution": "1k", "aspect_ratio": "3:4", "max_count": 9},
+      {"resolution": "1k", "aspect_ratio": "3:2", "max_count": 9},
+      {"resolution": "1k", "aspect_ratio": "2:3", "max_count": 9},
+      {"resolution": "1k", "aspect_ratio": "21:9", "max_count": 9},
+      {"resolution": "2k", "aspect_ratio": "16:9", "max_count": 9},
+      {"resolution": "2k", "aspect_ratio": "9:16", "max_count": 9},
+      {"resolution": "2k", "aspect_ratio": "1:1", "max_count": 9},
+      {"resolution": "2k", "aspect_ratio": "4:3", "max_count": 9},
+      {"resolution": "2k", "aspect_ratio": "3:4", "max_count": 9},
+      {"resolution": "2k", "aspect_ratio": "3:2", "max_count": 9},
+      {"resolution": "2k", "aspect_ratio": "2:3", "max_count": 9},
+      {"resolution": "2k", "aspect_ratio": "21:9", "max_count": 9}
+    ],
+    "note": "v1/images/generations: one reference image (image_reference subject or face; a face image must hold exactly 1 face), plus elements: up to 10 images and elements combined. v1/images/multi-image2image: subject images, a scene image and a style image.",
+    "sources": [{"ref": "image-generations-2-1"}, {"ref": "image-multi-2-1"}]
+  },
+  "parameters": [
+    {"name": "resolution", "values": ["1k", "2k"], "default": "1k"},
+    {"name": "n", "min": "1", "max": "9", "default": "1", "integer": true},
+    {"name": "aspect_ratio", "values": ["16:9", "9:16", "1:1", "4:3", "3:4", "3:2", "2:3", "21:9"], "default": "16:9"},
+    {"name": "negative_prompt", "input": "text"},
+    {"name": "image_reference", "values": ["subject", "face"]},
+    {"name": "image_fidelity", "min": "0", "max": "1", "default": "0.5"},
+    {"name": "human_fidelity", "min": "0", "max": "1", "default": "0.45"}
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "rules": [
+        {
+          "meter": "images_out",
+          "price": "0.014",
+          "per": 1,
+          "when": [
+            {"attr": "dialect", "op": "is", "string": "kling.images_generations"},
+            {"attr": "request", "op": "lacks", "string": "image_input"}
+          ],
+          "note": "4 Units"
+        },
+        {
+          "meter": "images_out",
+          "price": "0.028",
+          "per": 1,
+          "when": [
+            {"attr": "dialect", "op": "is", "string": "kling.images_generations"},
+            {"attr": "request", "op": "has", "string": "image_input"}
+          ],
+          "note": "8 Units"
+        },
+        {
+          "meter": "images_out",
+          "price": "0.056",
+          "per": 1,
+          "when": [{"attr": "dialect", "op": "is", "string": "kling.multi_image2image"}],
+          "note": "16 Units"
+        }
+      ],
+      "source": {"ref": "pricing-image"},
+      "note": "Total = output images x output price. Each rule note is the resource-pack units one image draws, as printed beside the price."
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "rules": [
+        {
+          "meter": "images_out",
+          "price": "0.1",
+          "per": 1,
+          "when": [
+            {"attr": "dialect", "op": "is", "string": "kling.images_generations"},
+            {"attr": "request", "op": "lacks", "string": "image_input"}
+          ],
+          "note": "4 积分"
+        },
+        {
+          "meter": "images_out",
+          "price": "0.2",
+          "per": 1,
+          "when": [
+            {"attr": "dialect", "op": "is", "string": "kling.images_generations"},
+            {"attr": "request", "op": "has", "string": "image_input"}
+          ],
+          "note": "8 积分"
+        },
+        {
+          "meter": "images_out",
+          "price": "0.4",
+          "per": 1,
+          "when": [{"attr": "dialect", "op": "is", "string": "kling.multi_image2image"}],
+          "note": "16 积分"
+        }
+      ],
+      "source": {"ref": "pricing-image-cn"},
+      "note": "Total = output images x output price. Each rule note is the resource-pack units (积分) one image draws, as printed beside the price."
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "kling.multi_image2image",
+      "parameters": [
+        {"name": "n", "min": "1", "max": "9", "default": "1", "integer": true},
+        {
+          "name": "aspect_ratio",
+          "values": ["16:9", "9:16", "1:1", "4:3", "3:4", "3:2", "2:3", "21:9"],
+          "default": "16:9"
+        }
+      ]
+    }
+  ],
+  "note": "Asynchronous: the task is polled at GET {path}/{id} (task_id or external_task_id) and listed at GET {path}?pageNum=&pageSize=; generated images are kept for 30 days. Reference images: JPG, JPEG or PNG, up to 10 MB, at least 300 px, 2:5 to 5:2; Base64 without a data: prefix, or a URL. These APIs also take the access key / secret key JWT. Text-to-image, image-to-image and multi-image to image are priced apart."
+}

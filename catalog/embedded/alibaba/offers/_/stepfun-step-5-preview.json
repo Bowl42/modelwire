@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "ids": [{"id": "stepfun/step-5-preview"}],
+  "display_name": "stepfun/step-5-preview",
+  "dialects": ["openai.chat_completions"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（每百万Token） 思维链和回答"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["7", "20"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "preview",
+  "source": {"ref": "zh-model-studio-model-pricing"}
+}

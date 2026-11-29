@@ -1,0 +1,16 @@
+{
+    "model": "grok-imagine-video-1.5",
+    "prompt": "The person from <IMAGE_0> presents the product from <IMAGE_1> on the set from <IMAGE_2>, speaking with the voice from <AUDIO_0>. A second speaker with the voice from <AUDIO_1> replies.",
+    "reference_images": [
+        {"url": "<IMAGE_URL_1>"},
+        {"url": "<IMAGE_URL_2>"},
+        {"url": "<IMAGE_URL_3>"}
+    ],
+    "reference_audios": [
+        {"voice_id": "eve"},
+        {"voice_id": "leo"}
+    ],
+    "duration": 8,
+    "aspect_ratio": "9:16",
+    "resolution": "720p"
+}

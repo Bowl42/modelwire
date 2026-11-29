@@ -1,0 +1,210 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen-image-3.0",
+  "family": "qwen-image",
+  "display_name": "qwen-image-3.0",
+  "tasks": ["image_generation", "image_edit"],
+  "description": "Accurate Prompt Understanding: Supports up to 4.5k token inputs, accurately interpreting complex text-and-image prompts and generating dense layouts in one pass. Reliable Text Rendering: Delivers crisp 10px text across 12 languages and multiple fonts, making infographics and interfaces ready to use. Efficient Batch Production: Scales everyday tasks like posters, web pages, and UI screens with better cost efficiency, keeping creative output sustainable. Qwen-Image-3.0 is built not just for visual quality, but for smooth, reliable daily creation—turning image generation into sustainable content productivity.",
+  "source": {"ref": "en-model-studio-qwen-image-3-0"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen-image-3-0"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.multimodal_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "cn", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["cn-hongkong"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-hongkong"], "scopes": ["global"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1", "ap-northeast-1", "cn-hongkong"],
+  "scopes": ["global", "international"],
+  "modalities": {"input": ["image", "text"], "output": ["image"]},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "images_in",
+              "per": 1,
+              "label": "1K图片输入",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1K"}]
+            },
+            {
+              "meter": "images_in",
+              "per": 1,
+              "label": "2K图片输入",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "2K"}]
+            },
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "1K图片生成",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1K"}]
+            },
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "2K图片生成",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "2K"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.02", "0.02", "0.18", "0.18"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "images_in",
+              "per": 1,
+              "label": "1K Image Input",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1K"}]
+            },
+            {
+              "meter": "images_in",
+              "per": 1,
+              "label": "2K Image Input",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "2K"}]
+            },
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "1K Image Output",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1K"}]
+            },
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "2K Image Output",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "2K"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.022483", "0.022483", "0.224826", "0.224826"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.02", "0.02", "0.18", "0.18"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.02", "0.02", "0.18", "0.18"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["0.02", "0.02", "0.18", "0.18"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen-image-3-0"},
+      "allowances": [
+        {
+          "quantity": 10,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users.",
+          "meters": ["images_in", "images_out"]
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "images_in",
+              "per": 1,
+              "label": "1K Image Input",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1K"}]
+            },
+            {
+              "meter": "images_in",
+              "per": 1,
+              "label": "2K Image Input",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "2K"}]
+            },
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "1K Image Generation",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1K"}]
+            },
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "2K Image Generation",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "2K"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.00275", "0.00275", "0.024754", "0.024754"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "images_in",
+              "per": 1,
+              "label": "1K Image Input",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1K"}]
+            },
+            {
+              "meter": "images_in",
+              "per": 1,
+              "label": "2K Image Input",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "2K"}]
+            },
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "1K Image Output",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1K"}]
+            },
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "2K Image Output",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "2K"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.003", "0.003", "0.03", "0.03"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.00275", "0.00275", "0.024754", "0.024754"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.00275", "0.00275", "0.024754", "0.024754"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["0.00275", "0.00275", "0.024754", "0.024754"]},
+            {"region": "cn-hongkong", "scope": "global", "cells": ["0.00275", "0.00275", "0.024754", "0.024754"]}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen-image-3-0"},
+      "allowances": [
+        {
+          "quantity": 10,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users.",
+          "meters": ["images_in", "images_out"]
+        }
+      ]
+    }
+  ],
+  "image": {"outputs": [{"resolution": "1K"}, {"resolution": "2K"}]}
+}

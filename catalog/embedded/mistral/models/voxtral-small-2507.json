@@ -1,0 +1,22 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "voxtral-small-2507",
+  "family": "voxtral",
+  "tasks": ["chat", "speech_to_text", "speech_translation"],
+  "display_name": "Voxtral Small",
+  "description": "Our first model with audio input capabilities for instruct use cases.",
+  "source": {"ref": "voxtral-small-25-07.md"},
+  "sources": [{"ref": "voxtral-small-24b-2507"}, {"ref": "voxtral"}, {"ref": "changelogs.md"}, {"ref": "models.md"}],
+  "released_at": "2025-07-15",
+  "open_weights": true,
+  "license": "Apache 2.0",
+  "parameter_count": {"total": "24B"},
+  "text": {"context_window": 32000},
+  "modalities": {"input": ["audio", "text"], "output": ["text"]},
+  "tools": {"function": true},
+  "structured_output": {
+    "formats": ["json_object", "json_schema"],
+    "sources": [{"ref": "voxtral-small-25-07.md"}, {"ref": "structured-output.md"}]
+  },
+  "note": "Built on Mistral Small 3. The model card and release post: a dedicated transcription mode; with a 32k token context length it handles audio up to 30 minutes for transcription or 40 minutes for understanding."
+}

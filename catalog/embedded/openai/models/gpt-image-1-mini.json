@@ -1,0 +1,251 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gpt-image-1-mini",
+  "family": "gpt-image",
+  "tasks": ["image_generation", "image_edit"],
+  "display_name": "GPT Image 1 mini",
+  "description": "A cost-efficient version of GPT Image 1",
+  "source": {"ref": "gpt-image-1-mini"},
+  "sources": [
+    {"ref": "image-generation"},
+    {"ref": "tools-image-generation"},
+    {"ref": "pricing"},
+    {"ref": "changelog"},
+    {"ref": "data-residency"},
+    {"ref": "deprecations"}
+  ],
+  "lifecycle": "deprecated",
+  "migration": {"suggested": ["gpt-image-2.6-sunburst", "gpt-image-2.6-flare"]},
+  "dates": {"deprecated_at": "2026-06-02", "retires_at": "2026-12-01"},
+  "served_via": [{"tool": "image_generation", "dialects": ["openai.responses"], "field": "tools[].model"}],
+  "dialects": ["openai.images_generations", "openai.images_edits"],
+  "regions": ["global", "us", "eu", "au", "ca", "jp", "in", "sg", "kr", "gb", "ae"],
+  "processing_regions": ["us", "eu"],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "v1/batches", "fields": {"completion_window": "24h"}}],
+      "sources": [{"ref": "batch"}, {"ref": "gpt-image-1-mini"}]
+    }
+  ],
+  "modalities": {"input": ["text", "image"], "output": ["image"]},
+  "image": {
+    "max_input_images": 16,
+    "input_forms": ["base64", "url", "file_id"],
+    "outputs": [
+      {"size": "auto", "formats": ["png", "jpeg", "webp"], "max_count": 10},
+      {"size": "1024x1024", "formats": ["png", "jpeg", "webp"], "max_count": 10},
+      {"size": "1536x1024", "formats": ["png", "jpeg", "webp"], "max_count": 10},
+      {"size": "1024x1536", "formats": ["png", "jpeg", "webp"], "max_count": 10}
+    ],
+    "max_prompt_characters": 32000,
+    "partial_image_output_tokens": 100,
+    "output_token_table": [
+      {"quality": "low", "size": "1024x1024", "tokens": 272},
+      {"quality": "low", "size": "1024x1536", "tokens": 408},
+      {"quality": "low", "size": "1536x1024", "tokens": 400},
+      {"quality": "medium", "size": "1024x1024", "tokens": 1056},
+      {"quality": "medium", "size": "1024x1536", "tokens": 1584},
+      {"quality": "medium", "size": "1536x1024", "tokens": 1568},
+      {"quality": "high", "size": "1024x1024", "tokens": 4160},
+      {"quality": "high", "size": "1024x1536", "tokens": 6240},
+      {"quality": "high", "size": "1536x1024", "tokens": 6208}
+    ],
+    "note": "image_url inputs may be at most 20,971,520 characters. Output tokens by quality and size: the guide's table for GPT Image models prior to gpt-image-2.",
+    "sources": [{"ref": "image-generation"}, {"ref": "generate"}, {"ref": "edit"}]
+  },
+  "parameters": [
+    {"name": "quality", "values": ["low", "medium", "high", "auto"], "default": "auto"},
+    {"name": "size", "values": ["auto", "1024x1024", "1536x1024", "1024x1536"], "default": "auto"},
+    {
+      "name": "background",
+      "values": ["transparent", "opaque", "auto"],
+      "default": "auto",
+      "note": "With transparent, set output_format to png or webp; jpeg does not support transparent backgrounds."
+    },
+    {"name": "output_format", "values": ["png", "jpeg", "webp"], "default": "png"},
+    {"name": "output_compression", "min": "0", "max": "100", "default": "100", "note": "Only with jpeg or webp output."},
+    {
+      "name": "moderation",
+      "values": ["auto", "low"],
+      "default": "auto",
+      "note": "auto: standard filtering; low: less restrictive filtering."
+    },
+    {
+      "name": "partial_images",
+      "min": "0",
+      "max": "3",
+      "default": "0",
+      "note": "Streamed partial images; each costs an additional 100 image output tokens. The Responses image_generation tool guide gives 1-3 for streaming."
+    },
+    {
+      "name": "input_fidelity",
+      "values": ["low"],
+      "default": "low",
+      "note": "How strongly edits preserve style and features, especially faces, of input images."
+    }
+  ],
+  "constraints": [
+    {
+      "target": "model",
+      "effect": "restricted",
+      "when": [{"attr": "account", "op": "lacks", "string": "verified_organization"}],
+      "note": "The image generation guide: you may need to complete API Organization Verification before using GPT Image models.",
+      "sources": [{"ref": "image-generation"}]
+    },
+    {
+      "target": "regions.ae",
+      "effect": "restricted",
+      "note": "Contact sales to access this region.",
+      "sources": [{"ref": "data-residency"}]
+    },
+    {
+      "target": "model",
+      "effect": "restricted",
+      "when": [{"attr": "region", "op": "in", "strings": ["eu", "au", "ca", "jp", "in", "sg", "kr", "gb", "ae"]}],
+      "note": "Image support in these regions requires additional approval; contact sales.",
+      "sources": [{"ref": "data-residency"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {"meter": "text_in", "price": "2.00", "per": 1000000},
+        {"meter": "cache_read", "price": "0.20", "per": 1000000},
+        {"meter": "image_in", "price": "2.50", "per": 1000000},
+        {"meter": "cache_read_image", "price": "0.25", "per": 1000000},
+        {"meter": "image_out", "price": "8.00", "per": 1000000},
+        {"meter": "text_out", "unpriced": true, "per": 1000000},
+        {"meter": "text_in", "price": "1.00", "per": 1000000, "when": [{"attr": "mode", "op": "is", "string": "batch"}]},
+        {
+          "meter": "cache_read",
+          "price": "0.10",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {
+          "meter": "image_in",
+          "price": "1.25",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {
+          "meter": "cache_read_image",
+          "price": "0.13",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {
+          "meter": "image_out",
+          "price": "4.00",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        }
+      ],
+      "source": {"ref": "pricing"},
+      "equivalents": [
+        {
+          "label": "image_output_per_image",
+          "price": "0.005",
+          "per": 1,
+          "kind": "legacy",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "low"},
+            {"attr": "parameters.size", "op": "is", "string": "1024x1024"}
+          ],
+          "note": "Legacy per-image output price table, printed on the model page and in the image generation guide; input tokens are extra."
+        },
+        {
+          "label": "image_output_per_image",
+          "price": "0.006",
+          "per": 1,
+          "kind": "legacy",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "low"},
+            {"attr": "parameters.size", "op": "is", "string": "1024x1536"}
+          ],
+          "note": "Legacy per-image output price table, printed on the model page and in the image generation guide; input tokens are extra."
+        },
+        {
+          "label": "image_output_per_image",
+          "price": "0.006",
+          "per": 1,
+          "kind": "legacy",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "low"},
+            {"attr": "parameters.size", "op": "is", "string": "1536x1024"}
+          ],
+          "note": "Legacy per-image output price table, printed on the model page and in the image generation guide; input tokens are extra."
+        },
+        {
+          "label": "image_output_per_image",
+          "price": "0.011",
+          "per": 1,
+          "kind": "legacy",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "medium"},
+            {"attr": "parameters.size", "op": "is", "string": "1024x1024"}
+          ],
+          "note": "Legacy per-image output price table, printed on the model page and in the image generation guide; input tokens are extra."
+        },
+        {
+          "label": "image_output_per_image",
+          "price": "0.015",
+          "per": 1,
+          "kind": "legacy",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "medium"},
+            {"attr": "parameters.size", "op": "is", "string": "1024x1536"}
+          ],
+          "note": "Legacy per-image output price table, printed on the model page and in the image generation guide; input tokens are extra."
+        },
+        {
+          "label": "image_output_per_image",
+          "price": "0.015",
+          "per": 1,
+          "kind": "legacy",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "medium"},
+            {"attr": "parameters.size", "op": "is", "string": "1536x1024"}
+          ],
+          "note": "Legacy per-image output price table, printed on the model page and in the image generation guide; input tokens are extra."
+        },
+        {
+          "label": "image_output_per_image",
+          "price": "0.036",
+          "per": 1,
+          "kind": "legacy",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "high"},
+            {"attr": "parameters.size", "op": "is", "string": "1024x1024"}
+          ],
+          "note": "Legacy per-image output price table, printed on the model page and in the image generation guide; input tokens are extra."
+        },
+        {
+          "label": "image_output_per_image",
+          "price": "0.052",
+          "per": 1,
+          "kind": "legacy",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "high"},
+            {"attr": "parameters.size", "op": "is", "string": "1024x1536"}
+          ],
+          "note": "Legacy per-image output price table, printed on the model page and in the image generation guide; input tokens are extra."
+        },
+        {
+          "label": "image_output_per_image",
+          "price": "0.052",
+          "per": 1,
+          "kind": "legacy",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "high"},
+            {"attr": "parameters.size", "op": "is", "string": "1536x1024"}
+          ],
+          "note": "Legacy per-image output price table, printed on the model page and in the image generation guide; input tokens are extra."
+        }
+      ]
+    }
+  ],
+  "note": "Regions are the data-residency domain prefixes (us.api.openai.com, ...); global is api.openai.com."
+}

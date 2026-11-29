@@ -1,0 +1,18 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3-coder-next",
+  "family": "qwen3-coder",
+  "display_name": "Qwen3-Coder-Next",
+  "tasks": ["chat"],
+  "description": "Open-weight coding-agent model built on Qwen3-Next-80B-A3B-Base (hybrid attention and MoE); native 256K context, extendable to 1M with YaRN.",
+  "source": {"ref": "qwen3-coder-blob-main-readme.md"},
+  "sites": [],
+  "lifecycle": "retired",
+  "released_at": "2026-02-19",
+  "dates": {"announced_at": "2026-06-08", "retires_at": "2026-10-10"},
+  "migration": {"suggested": ["qwen3.7-plus"], "sources": [{"ref": "118345"}]},
+  "sources": [{"ref": "newly-released-models"}, {"ref": "118345"}],
+  "open_weights": true,
+  "license": "Apache 2.0",
+  "text": {"context_window": 262144, "sources": [{"ref": "qwen3-coder-blob-main-readme.md"}]}
+}

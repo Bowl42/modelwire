@@ -1,0 +1,105 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "kuaishou",
+  "display_name": "Kuaishou (Kling AI)",
+  "url": "https://kling.ai/dev",
+  "families": [
+    {"key": "kling-4.0", "display_name": "Kling 4.0"},
+    {"key": "kling-3.0", "display_name": "Kling 3.0"},
+    {"key": "kling-o1", "display_name": "Kling O1"},
+    {"key": "kling-2.6", "display_name": "Kling 2.6"},
+    {"key": "kling-2.5", "display_name": "Kling 2.5"},
+    {"key": "kling-2.1", "display_name": "Kling 2.1"}
+  ],
+  "sites": [
+    {
+      "key": "intl",
+      "docs": "https://kling.ai/document-api",
+      "endpoints": [
+        {
+          "key": "api",
+          "base_url": "https://api-singapore.klingai.com",
+          "dialects": ["kling.videos", "kling.images"],
+          "note": "The API design that names the model in the path (text-to-video/kling-4.0); tasks are read at GET /tasks. It takes an API key only.",
+          "sources": [{"ref": "updates"}]
+        },
+        {
+          "key": "v1",
+          "base_url": "https://api-singapore.klingai.com",
+          "dialects": ["kling.images_generations", "kling.omni_image", "kling.multi_image2image", "kling.audio_tts"],
+          "auth": [
+            {
+              "kind": "jwt_hs256",
+              "note": "An API token made per request from the access key (iss) and secret key; Kling's example sets exp 1800 s ahead and nbf 5 s back."
+            },
+            {"kind": "bearer", "note": "An API key."}
+          ],
+          "note": "The legacy API design that names the model in model_name (v1/...); Kling has no current plan to deprecate it.",
+          "sources": [{"ref": "authentication"}, {"ref": "updates"}]
+        }
+      ],
+      "auth": [{"kind": "bearer", "note": "An API key, made in the console; it is shown once."}],
+      "note": "For servers outside China; formerly https://api.klingai.com. Prices in USD.",
+      "source": {"ref": "authentication"},
+      "sources": [{"ref": "quick-start"}, {"ref": "error-codes"}]
+    },
+    {
+      "key": "cn",
+      "docs": "https://klingai.com/document-api",
+      "endpoints": [
+        {
+          "key": "api",
+          "base_url": "https://api-beijing.klingai.com",
+          "dialects": ["kling.videos", "kling.images"],
+          "note": "The API design that names the model in the path (text-to-video/kling-4.0); tasks are read at GET /tasks. It takes an API key only.",
+          "sources": [{"ref": "updates"}]
+        },
+        {
+          "key": "v1",
+          "base_url": "https://api-beijing.klingai.com",
+          "dialects": ["kling.images_generations", "kling.omni_image", "kling.multi_image2image", "kling.audio_tts"],
+          "auth": [
+            {
+              "kind": "jwt_hs256",
+              "note": "An API token made per request from the access key (iss) and secret key; Kling's example sets exp 1800 s ahead and nbf 5 s back."
+            },
+            {"kind": "bearer", "note": "An API key."}
+          ],
+          "note": "The legacy API design that names the model in model_name (v1/...); Kling has no current plan to deprecate it.",
+          "sources": [{"ref": "authentication-cn"}, {"ref": "updates"}]
+        }
+      ],
+      "auth": [{"kind": "bearer", "note": "An API key, made in the console; it is shown once."}],
+      "note": "For servers in China; formerly https://api.klingai.com. Prices in CNY.",
+      "source": {"ref": "authentication-cn"},
+      "sources": [{"ref": "quick-start"}, {"ref": "error-codes"}]
+    }
+  ],
+  "note": "Kling AI is developed by Kuaishou Technology. Error answers carry a service code beside the HTTP status (error-codes page).",
+  "services": [
+    {
+      "key": "tts",
+      "kind": "speech_synthesis",
+      "display_name": "Text to Speech",
+      "dialect": "kling.audio_tts",
+      "endpoints": ["v1"],
+      "modalities": {"input": ["text"], "output": ["audio"]},
+      "audio": {
+        "voices_listed_by": {
+          "note": "\"The system offers a variety of voice options to choose from. For specific voice effects, voice IDs, and corresponding voice languages, see Voice Guide\" (a document at https://docs.qingque.cn/s/home/eZQDvafJ4vXQkP8T9ZPvmye8S?identityId=2E1MlYrrPk4). \"Voice preview file naming convention: Voice Name#Voice ID#Voice Language\"; \"The voice language corresponds to the Voice ID\". The guide is rendered by script and was not read: the voice ids and their languages are unknown here.",
+          "source": {"ref": "tts"}
+        }
+      },
+      "speech": {
+        "max_input_characters": 1000,
+        "speed": {"min": "0.8", "max": "2.0", "default": "1.0"},
+        "languages": ["zh", "en"],
+        "note": "text: \"The maximum length of the text content is 1000 characters; content that is too long will return an error code and other information\"; how characters are counted is not stated. voice_language (required, default zh, values zh and en) must match the voice. voice_speed: \"Valid range: [0.8, 2.0], accurate to one decimal place; values outside this range will be automatically rounded.\""
+      },
+      "limits": "text at most 1000 characters; voice_speed 0.8 to 2.0, accurate to one decimal place.",
+      "note": "POST /v1/audio/tts with a JSON body {text, voice_id, voice_language, voice_speed}; no model id. The answer is a task (task_id, task_status: submitted, processing, succeed, failed; task_status_msg) whose task_result.audios lists {id, url, duration} (duration in seconds; generated audio is cleared after 30 days), with final_unit_deduction and final_balance_deduction {quota, list_price}. The page documents no query endpoint for the task, no output format and no price; no Kling pricing page lists this API.",
+      "source": {"ref": "tts"},
+      "sources": [{"ref": "tts-cn"}]
+    }
+  ]
+}

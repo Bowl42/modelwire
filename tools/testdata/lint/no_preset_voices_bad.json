@@ -1,0 +1,130 @@
+{
+  "description": "no_preset_voices beside a list of voices.",
+  "files": {
+    "acme/models/tts-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "tts-1",
+      "family": "f",
+      "display_name": "tts-1",
+      "tasks": [
+        "text_to_speech"
+      ],
+      "dialects": [
+        "test.speech"
+      ],
+      "audio": {
+        "default_voice": "voice_1",
+        "custom_voices": {
+          "from_recording": true,
+          "id_patterns": [
+            "^voice_"
+          ],
+          "scope": "account",
+          "bound_to_model": true,
+          "ttl": "P1Y"
+        },
+        "output_formats": [
+          {
+            "value": "pcm",
+            "format": "pcm_s16le",
+            "sample_rate": 24000,
+            "channels": 1
+          },
+          {
+            "value": "opus",
+            "codec": "opus"
+          },
+          {
+            "value": "wav",
+            "container": "wav",
+            "codec": "pcm",
+            "pcm": {
+              "encoding": "signed_int",
+              "bit_depth": 16
+            }
+          }
+        ],
+        "output_sample_rates": [
+          16000,
+          24000
+        ],
+        "input_forms": [
+          "upload",
+          "url"
+        ],
+        "no_preset_voices": {
+          "note": "cloned or designed voices only",
+          "source": {
+            "ref": "docs"
+          }
+        },
+        "voices": [
+          "alloy"
+        ]
+      },
+      "speech": {
+        "max_input_characters": 4096,
+        "max_input_counted_as": "billed",
+        "billed_characters": {
+          "counts": "code_points",
+          "weights": [
+            {
+              "script": "Hani",
+              "weight": 2
+            }
+          ],
+          "instructions": "unstated",
+          "ssml": "unstated",
+          "turns": "unstated",
+          "note": "1 Han character = 2 characters",
+          "source": {
+            "ref": "docs"
+          }
+        },
+        "stream_framings": [
+          "raw",
+          "events"
+        ],
+        "speed": {
+          "min": "0.25",
+          "max": "4.0",
+          "default": "1"
+        },
+        "when": [
+          {
+            "when": [
+              {
+                "attr": "dialect",
+                "op": "is",
+                "string": "test.speech"
+              }
+            ],
+            "max_input_characters": 2000
+          }
+        ]
+      },
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {
+              "meter": "text_in_characters",
+              "price": "15",
+              "per": 1000000
+            }
+          ],
+          "source": {
+            "ref": "docs"
+          }
+        }
+      ],
+      "source": {
+        "ref": "docs"
+      }
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "acme/models/tts-1.json: no_preset_voices beside a list of voices"
+  ]
+}

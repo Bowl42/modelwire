@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gpt-5-search-api",
+  "family": "gpt-5",
+  "tasks": ["chat"],
+  "display_name": "gpt-5-search-api",
+  "description": "The Chat Completions search model: it always searches the web before responding.",
+  "source": {"ref": "tools-web-search"},
+  "sources": [{"ref": "pricing"}, {"ref": "completions-methods-create"}],
+  "dialects": ["openai.chat_completions"],
+  "text": {"context_window": 200000, "sources": [{"ref": "tools-web-search"}]},
+  "tools": {"server": [], "client": [], "sources": [{"ref": "tools-web-search"}]},
+  "request_fields": {"stream_options.include_usage": true},
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {"meter": "text_in", "price": "1.25", "per": 1000000},
+        {"meter": "text_out", "price": "10.00", "per": 1000000},
+        {"meter": "cache_read", "price": "0.125", "per": 1000000}
+      ],
+      "source": {"ref": "pricing"},
+      "note": "Listed under Search in the specialized models table."
+    }
+  ],
+  "note": "Search is not a tool here: the model searches before every response. It does not take the Responses API web_search features (domain filters, complete source lists, live-access control, returned-token budget). The web search guide recommends it only to keep an existing Chat Completions integration."
+}

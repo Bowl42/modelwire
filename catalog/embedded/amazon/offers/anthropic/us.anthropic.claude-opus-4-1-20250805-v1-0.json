@@ -1,0 +1,220 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "anthropic", "id": "claude-opus-4-1-20250805"},
+  "ids": [
+    {
+      "id": "us.anthropic.claude-opus-4-1-20250805-v1:0",
+      "inference_geo": "us",
+      "endpoints": ["runtime"],
+      "regions": ["us-east-1", "us-east-2", "us-west-2"]
+    }
+  ],
+  "source": {"ref": "model-card-anthropic-claude-opus-4-1.html"},
+  "sources": [
+    {"ref": "pricing"},
+    {"ref": "prompt-caching.html"},
+    {"ref": "models-region-compatibility.html"},
+    {"ref": "model-lifecycle-legacy.html"},
+    {"ref": "claude-messages-adaptive-thinking.html"},
+    {"ref": "model-parameters-anthropic-claude-messages-request-response.html"}
+  ],
+  "lifecycle": "deprecated",
+  "released_at": "2025-08-05",
+  "dates": {
+    "deprecated_at": "2026-07-08",
+    "extended_access_at": "2026-10-08",
+    "retires_not_before": "2026-08-05",
+    "retires_at": "2027-01-08"
+  },
+  "knowledge_cutoff": "2025-03",
+  "dialects": ["bedrock.anthropic_messages", "bedrock.converse"],
+  "regions": ["us-east-1", "us-east-2", "us-west-2"],
+  "inference_geos": {
+    "values": ["us"],
+    "source": {"ref": "model-card-anthropic-claude-opus-4-1.html"},
+    "note": "Chosen by the model id: a geography-prefixed inference profile runs in that geography's Regions."
+  },
+  "modalities": {"input": ["image", "text"], "output": ["text"]},
+  "text": {"context_window": 200000, "max_output_tokens": 32000, "reasoning": true},
+  "thinking": {
+    "control": "anthropic_thinking",
+    "modes": [
+      {
+        "name": "enabled",
+        "thinks": "yes",
+        "note": "Extended thinking: thinking.type enabled with budget_tokens, which the page says these models require."
+      }
+    ],
+    "unsupported": [
+      {
+        "word": "adaptive",
+        "of": "mode",
+        "response": "unstated",
+        "note": "Claude Sonnet 4.5, Claude Opus 4.5 and earlier models don't support adaptive thinking."
+      }
+    ],
+    "source": {
+      "ref": "claude-messages-adaptive-thinking.html",
+      "note": "Modes and the 400 errors from the thinking configuration table; levels and defaults from the card's Reasoning line and the effort table; prefix and account binding and which blocks are read from the preserved thinking page."
+    }
+  },
+  "cache": {
+    "available": true,
+    "modes": ["breakpoints"],
+    "min_tokens": 1024,
+    "max_breakpoints": 4,
+    "breakpoint_fields": ["system", "messages", "tools"],
+    "lifetimes": [{"name": "5m", "ttl": "PT5M", "default": true}]
+  },
+  "tools": {"client": [{"name": "computer", "types": ["computer_20250124"]}]},
+  "watermark": {"available": false},
+  "delivery": {"streaming": true},
+  "rejected_headers": [
+    {
+      "name": "anthropic-beta",
+      "value": "server-side-fallback-2026-07-01",
+      "note": "The page calls it a beta flag that is not supported on Amazon Bedrock and returns a 400 error; on InvokeModel and Converse beta flags go in the body's anthropic_beta list.",
+      "sources": [{"ref": "claude-messages-fallback-credit.html"}]
+    }
+  ],
+  "token_count_api": true,
+  "apis": [
+    {
+      "dialect": "bedrock.anthropic_messages",
+      "tools": {"function": true, "choice": true, "forced_choice": true, "token_efficient": true},
+      "request_fields": {"temperature": true, "top_p": true, "top_k": true, "stop_sequences": true},
+      "image": {
+        "input_forms": ["base64"],
+        "input_formats": ["image/jpeg", "image/png", "image/webp", "image/gif"],
+        "max_input_size": "3.75 MB",
+        "input_edge_px": {"max": "8000"},
+        "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+      },
+      "constraints": [
+        {
+          "target": "request_fields.temperature",
+          "effect": "range",
+          "min": "0",
+          "max": "1",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "request_fields.top_p",
+          "effect": "range",
+          "min": "0",
+          "max": "1",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "request_fields.top_k",
+          "effect": "range",
+          "min": "0",
+          "max": "500",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "thinking.interleaved",
+          "effect": "needs_header",
+          "header": {"name": "anthropic-beta", "value": "Interleaved-thinking-2025-05-14"},
+          "when": [{"attr": "thinking_mode", "op": "is", "string": "enabled"}],
+          "note": "The beta header table, as written there: interleaved thinking, compatible with Claude 4+ models. Adaptive thinking enables it without a header.",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "thinking.display.full",
+          "effect": "needs_header",
+          "header": {"name": "anthropic-beta", "value": "dev-full-thinking-2025-05-14"},
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "thinking.display.full",
+          "effect": "restricted",
+          "note": "Contact your AWS account team to access this beta.",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "tools.token_efficient",
+          "effect": "needs_header",
+          "header": {"name": "anthropic-beta", "value": "token-efficient-tools-2025-02-19"},
+          "note": "Compatible with Claude 3.7 Sonnet and Claude 4+.",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        }
+      ],
+      "thinking": {
+        "interleaved": true,
+        "display": [
+          {
+            "name": "full",
+            "shows": "full",
+            "lifecycle": "beta",
+            "note": "Developer mode for raw thinking: turned on by the anthropic_beta value dev-full-thinking-2025-05-14, not by a display value."
+          }
+        ]
+      }
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "Global cross-Region inference, and geo and in-Region inference, as the pricing page's two tables for Anthropic models state them per source Region; Regions the page has no value for are unpriced. The pricing page lists no batch prices for this model (N/A).",
+      "rules": [
+        {
+          "meter": "text_in",
+          "price": "15.00",
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is", "string": "us"},
+            {"attr": "region", "op": "in", "strings": ["us-east-1", "us-east-2", "us-west-2"]}
+          ]
+        },
+        {
+          "meter": "text_out",
+          "price": "75.00",
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is", "string": "us"},
+            {"attr": "region", "op": "in", "strings": ["us-east-1", "us-east-2", "us-west-2"]}
+          ]
+        },
+        {
+          "meter": "cache_write_5m",
+          "price": "18.75",
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is", "string": "us"},
+            {"attr": "region", "op": "in", "strings": ["us-east-1", "us-east-2", "us-west-2"]}
+          ]
+        },
+        {
+          "meter": "cache_write_1h",
+          "unpriced": true,
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is", "string": "us"},
+            {"attr": "region", "op": "in", "strings": ["us-east-1", "us-east-2", "us-west-2"]}
+          ]
+        },
+        {
+          "meter": "cache_read",
+          "price": "1.50",
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is", "string": "us"},
+            {"attr": "region", "op": "in", "strings": ["us-east-1", "us-east-2", "us-west-2"]}
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "Offered and billed through AWS Marketplace; charges appear under the model provider. On InvokeModel the body is an Anthropic Messages body with anthropic_version bedrock-2023-05-31.",
+  "constraints": [
+    {
+      "target": "tools.client.computer",
+      "effect": "needs_header",
+      "header": {"name": "anthropic-beta", "value": "computer-use-2025-01-24"},
+      "when": [{"attr": "tool_types", "op": "has", "string": "computer_20250124"}],
+      "note": "The card's computer use table names the beta header computer-use-2025-01-24 for tool type computer_20250124."
+    }
+  ]
+}

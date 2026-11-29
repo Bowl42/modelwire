@@ -1,0 +1,1 @@
+{"error":{"code":402,"message":"Insufficient credits","metadata":{"reason":"weight_exceeds_budget","limit_source":"openrouter_credits","remedy_hint":"Lower max_tokens or the prompt size, or add credits."}}}

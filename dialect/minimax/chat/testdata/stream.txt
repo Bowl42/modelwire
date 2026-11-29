@@ -1,0 +1,6 @@
+data: {"id":"02ff7eb7fe6fb505b9d5cb6945a1a98b","choices":[{"index":0,"delta":{"content":"Okay","role":"assistant"}}],"created":1722829751,"model":"MiniMax-M3.1-Flash","object":"chat.completion.chunk","output_sensitive":false,"input_sensitive_type":0,"output_sensitive_type":0}
+
+data: {"id":"02ff7eb7fe6fb505b9d5cb6945a1a98b","choices":[{"finish_reason":"stop","index":0,"delta":{"content":"Hello! How can I assist you today?","role":"assistant"}}],"created":1722829751,"model":"MiniMax-M3.1-Flash","object":"chat.completion.chunk","output_sensitive":false,"input_sensitive_type":0,"output_sensitive_type":0}
+
+data: {"id":"02ff7eb7fe6fb505b9d5cb6945a1a98b","choices":[{"finish_reason":"stop","index":0,"message":{"content":"Hello! How can I assist you today?","role":"assistant"}}],"created":1722829751,"model":"MiniMax-M3.1-Flash","object":"chat.completion","usage":{"total_tokens":73},"input_sensitive":false,"output_sensitive":false,"input_sensitive_type":0,"output_sensitive_type":0,"base_resp":{"status_code":0,"status_msg":""}}
+

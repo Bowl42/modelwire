@@ -1,0 +1,11 @@
+{
+    "model": "fun-asr",
+    "input": {
+        "file_urls": [
+            "{YOUR_AUDIO_URL}"
+        ]
+    },
+    "parameters": {
+        "vocabulary": {"John Smith": 5, "Jane Doe": 5}
+    }
+}

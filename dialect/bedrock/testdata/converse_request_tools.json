@@ -1,0 +1,74 @@
+{
+    "messages": [
+        {
+            "role": "user",
+            "content": [
+                {"image": {"format": "png", "source": {"bytes": "iVBORw0KGgo="}}},
+                {"document": {"format": "pdf", "name": "Quarterly report", "source": {"s3Location": {"uri": "s3://amzn-s3-demo-bucket/report.pdf", "bucketOwner": "111122223333"}}}},
+                {"text": "What's in this image?"},
+                {"cachePoint": {"type": "default", "ttl": "1h"}},
+                {"guardContent": {"text": {"text": "Is this safe?"}}}
+            ]
+        },
+        {
+            "role": "assistant",
+            "content": [
+                {"reasoningContent": {"reasoningText": {"text": "The user wants the most popular song.", "signature": "EqoBCkgIARABGAIiQL"}}},
+                {"reasoningContent": {"redactedContent": "RXhhbXBsZSByZWRhY3RlZA=="}},
+                {"toolUse": {"toolUseId": "tooluse_kZJMlvQmRJ6eAyJE5GIl7Q", "name": "top_song", "input": {"sign": "WZPZ"}}}
+            ]
+        },
+        {
+            "role": "user",
+            "content": [
+                {"toolResult": {"toolUseId": "tooluse_kZJMlvQmRJ6eAyJE5GIl7Q", "content": [{"json": {"song": "Elemental Hotel", "artist": "8 Storey Hike"}}], "status": "success"}},
+                {"toolResult": {"toolUseId": "tooluse_second", "content": [{"text": "Station WZPZ not found"}], "status": "error"}},
+                {"text": "Thanks"}
+            ]
+        }
+    ],
+    "system": [
+        {"text": "You are an app that creates play lists for a radio station that plays rock and pop music. Only return song names and the artist."},
+        {"cachePoint": {"type": "default"}}
+    ],
+    "inferenceConfig": {
+        "maxTokens": 2048,
+        "temperature": 0.5,
+        "topP": 0.9,
+        "stopSequences": ["SUCCESS", "FAILURE"]
+    },
+    "toolConfig": {
+        "tools": [
+            {
+                "toolSpec": {
+                    "name": "top_song",
+                    "description": "Get the most popular song played on a radio station.",
+                    "inputSchema": {
+                        "json": {
+                            "type": "object",
+                            "properties": {
+                                "sign": {
+                                    "type": "string",
+                                    "description": "The call sign for the radio station for which you want the most popular song. Example calls signs are WZPZ and WKRP."
+                                }
+                            },
+                            "required": ["sign"]
+                        }
+                    }
+                }
+            },
+            {"cachePoint": {"type": "default"}}
+        ],
+        "toolChoice": {"auto": {}}
+    },
+    "additionalModelRequestFields": {
+        "top_k": 200
+    },
+    "additionalModelResponseFieldPaths": [
+        "/stop_sequence"
+    ],
+    "outputConfig": {"textFormat": {"type": "json_schema", "structure": {"jsonSchema": {"schema": "{\"type\":\"object\",\"properties\":{\"song\":{\"type\":\"string\"}}}", "name": "song"}}}},
+    "requestMetadata": {"project": "radio"},
+    "serviceTier": {"type": "priority"},
+    "performanceConfig": {"latency": "optimized"}
+}

@@ -1,0 +1,11 @@
+{
+  "instances": [
+    {
+      "prompt": "TEXT_PROMPT"
+    }
+  ],
+  "parameters": {
+    "storageUri": "gs://video-bucket/output/",
+    "sampleCount": 2
+  }
+}

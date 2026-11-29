@@ -1,0 +1,125 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen-vl-ocr",
+  "family": "qwen-ocr",
+  "display_name": "qwen-vl-ocr",
+  "tasks": ["chat"],
+  "source": {"ref": "en-model-studio-model-pricing"},
+  "sources": [{"ref": "zh-model-studio-model-pricing"}],
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions", "dashscope.multimodal_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "cn", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["eu-central-1"], "scopes": ["global"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1"],
+  "scopes": ["global", "international"],
+  "modes": [
+    {
+      "name": "batch_file",
+      "select": [{"endpoint": "/compatible-mode/v1/batches"}],
+      "window": {"field": "completion_window", "min": "PT24H", "max": "PT336H"},
+      "limits": {"max_requests": 50000, "max_file_size": "500 MB", "max_line_size": "6 MB", "single_model": true},
+      "note": "OpenAI-compatible Batch (file input): JSONL files; the batch and context-cache discounts never apply together.",
+      "sources": [{"ref": "batch-interfaces-compatible-with-openai"}]
+    }
+  ],
+  "constraints": [
+    {
+      "target": "modes.batch_file",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "cn-beijing"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（每百万Token）"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.3", "0.5"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（每百万Token）"}
+          ],
+          "rows": [
+            {"region": "us-east-1", "scope": "global", "cells": ["0.3", "0.5"]},
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.514", "1.174"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.3", "0.5"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out"]
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {"meter": "text_out", "per": 1000000, "label": "Output unit price (per million tokens)"}
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.07", "0.16"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.043", "0.072"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.043", "0.072"]}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {"meter": "text_out", "per": 1000000, "label": "Output unit price (per million tokens)"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.043", "0.072"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out"]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "description": "A region feature naming a region the site does not have.",
+  "files": {
+    "acme/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "acme",
+      "display_name": "Acme",
+      "url": "https://example.com/",
+      "families": [{"key": "f", "display_name": "F"}],
+      "sites": [
+        {
+          "key": "main",
+          "endpoints": [
+            {
+              "key": "api",
+              "base_url": "https://api.example.com/v1",
+              "dialects": ["openai.chat_completions", "test.speech", "test.transcriptions", "test.embeddings"]
+            }
+          ],
+          "auth": [{"kind": "bearer"}],
+          "source": {"ref": "docs"},
+          "regions": ["us-east-1"],
+          "region_features": [{"feature": "batch", "regions": ["mars-1"], "available": true, "source": {"ref": "docs"}}]
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/provider.json site main: feature batch names unknown region mars-1"]
+}

@@ -1,0 +1,130 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wan2.2-animate-move",
+  "family": "wan2.2",
+  "display_name": "wan2.2-animate-move",
+  "tasks": ["video_generation"],
+  "description": "wan2.2-animate-move is a character animation generation model. Users simply upload a character photo and a reference performance video, and the model transfers the expressions and actions from the video onto the character in the image, producing a high-fidelity animated video.",
+  "source": {"ref": "en-model-studio-wan2-2-animate-move"},
+  "sources": [
+    {"ref": "zh-model-studio-wan2-2-animate-move"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "wan-animate-move-api"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image2video"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["video", "image"], "output": ["video"]},
+  "request_fields": {
+    "input.image_url": true,
+    "input.video_url": true,
+    "input.watermark": true,
+    "parameters.check_image": true,
+    "parameters.mode": true
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（std）",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-std"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（pro）",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-pro"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.4", "0.6"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（std）",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-std"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（pro）",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-pro"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.880709", "1.321063"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wan2-2-animate-move"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(std)",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-std"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(pro)",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-pro"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.06", "0.09"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(std)",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-std"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(pro)",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-pro"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.12", "0.18"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-wan2-2-animate-move"}
+    }
+  ],
+  "parameters": [
+    {
+      "name": "mode",
+      "values": ["wan-std", "wan-pro"],
+      "in": "body",
+      "priced": true,
+      "note": "parameters.mode: wan-std (standard mode) or wan-pro (professional mode)."
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "xai", "id": "grok-4.3"},
+  "ids": [
+    {
+      "id": "xai.grok-4.3",
+      "inference_geo": "in_region",
+      "endpoints": ["mantle_openai"],
+      "regions": ["us-east-1", "us-east-2", "us-west-2"],
+      "undecided_regions": ["us-gov-west-1"]
+    }
+  ],
+  "source": {"ref": "model-card-xai-grok-4-3.html"},
+  "sources": [{"ref": "models-region-compatibility.html"}, {"ref": "structured-output.html"}],
+  "lifecycle": "stable",
+  "released_at": "2026-06-15",
+  "dates": {"retires_not_before": "2027-06-15"},
+  "dialects": ["openai.chat_completions", "openai.responses"],
+  "regions": ["us-east-1", "us-east-2", "us-west-2", "us-gov-west-1"],
+  "inference_geos": {
+    "values": ["in_region"],
+    "source": {"ref": "model-card-xai-grok-4-3.html"},
+    "note": "In-Region inference only."
+  },
+  "modes": [
+    {
+      "name": "priority",
+      "select": [{"fields": {"service_tier": "priority"}}],
+      "note": "Fastest response times for a price premium. The card: Standard (service_tier default or omitted), Priority (service_tier priority) and Flex (service_tier flex).",
+      "sources": [{"ref": "model-card-xai-grok-4-3.html"}]
+    },
+    {
+      "name": "flex",
+      "select": [{"fields": {"service_tier": "flex"}}],
+      "note": "Lower-cost access for flexible, non-time-sensitive workloads. The card: Standard (service_tier default or omitted), Priority (service_tier priority) and Flex (service_tier flex).",
+      "sources": [{"ref": "model-card-xai-grok-4-3.html"}]
+    }
+  ],
+  "modalities": {"input": ["image", "text"], "output": ["text"]},
+  "text": {"context_window": 1000000, "reasoning": true},
+  "thinking": {
+    "can_turn_off": false,
+    "source": {"ref": "model-card-xai-grok-4-3.html"},
+    "note": "The card: reasoning is always on, with configurable effort; it names no effort values."
+  },
+  "tools": {"function": true},
+  "structured_output": {"formats": ["json_schema"], "sources": [{"ref": "structured-output.html"}]},
+  "watermark": {"available": false},
+  "delivery": {"streaming": true},
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "model-card-xai-grok-4-3.html"},
+      "note": "Standard tier per 1M tokens, as the card's tables state them: In-Region in the commercial Regions and in AWS GovCloud (US-West). Priority and Flex as the card states them: multipliers on the Standard rates (adjustments). The card prices no cache write.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000},
+            {"meter": "text_out", "per": 1000000},
+            {"meter": "cache_read", "per": 1000000}
+          ],
+          "rows": [
+            {"region": ["us-east-1", "us-east-2", "us-west-2"], "cells": ["1.25", "2.50", "0.20"]},
+            {"region": "us-gov-west-1", "cells": ["1.50", "3.00", "0.24"]}
+          ]
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "1.75",
+          "when": [{"attr": "mode", "op": "is", "string": "priority"}],
+          "note": "Priority is billed at 1.75x the Standard per-token rate (a 75% premium)."
+        },
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "flex"}],
+          "note": "Flex is billed at 0.5x the Standard rate (a 50% discount)."
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "ids",
+      "detail": "The source Regions of the model's ids, per endpoint and inference option.",
+      "statements": [
+        {
+          "says": "The Regional availability table(s) list In-Region: us-east-1, us-east-2, us-west-2, us-gov-west-1 (one table, not split by endpoint; the Programmatic Access table names the model on bedrock-mantle).",
+          "source": {"ref": "model-card-xai-grok-4-3.html"}
+        },
+        {
+          "says": "Lists In-Region (bedrock-mantle): us-east-1, us-east-2, us-west-2; In-Region (bedrock-runtime): us-gov-west-1.",
+          "source": {"ref": "models-region-compatibility.html"}
+        }
+      ],
+      "written": "Neither: each id's regions are the source Regions both pages list for its endpoint and inference option; the Regions only one page lists are its undecided_regions."
+    }
+  ],
+  "note": "On bedrock-mantle the model is served under /openai/v1 (/openai/v1/responses, not /v1/responses). The card does not mention prompt caching or Count tokens, though it prices cache reads."
+}

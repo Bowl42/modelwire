@@ -1,0 +1,406 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-5.3",
+  "family": "glm-5.3",
+  "display_name": "GLM-5.3",
+  "description": "智谱最新旗舰模型 (flagship): the same base model as GLM-5.2, improved by post-training for complex software engineering and agent tasks.",
+  "tasks": ["chat"],
+  "source": {"ref": "text-glm-5.3"},
+  "sources": [
+    {"ref": "llm-glm-5.3"},
+    {"ref": "migrate-to-glm-new"},
+    {"ref": "start-concept-param"},
+    {"ref": "overview-concept-param"},
+    {"ref": "new-releases"},
+    {"ref": "new-released"},
+    {"ref": "responses-introduction"},
+    {"ref": "claude-introduction"},
+    {"ref": "codex"}
+  ],
+  "dialects": ["openai.chat_completions", "zhipu.chat_async", "openai.responses", "anthropic.messages"],
+  "sites": [
+    {"site": "cn", "released_at": "2026-08-19"},
+    {
+      "site": "intl",
+      "released_at": "2026-08-18",
+      "tools": {
+        "server": [
+          {
+            "name": "web_search",
+            "types": ["web_search"],
+            "options": ["search_std", "search_pro", "search_pro_sogou", "search_pro_quark", "search_pro_jina"],
+            "note": "Web search in chat (tools type web_search): engines search_std, search_pro, search_pro_sogou, search_pro_quark on the China site, search_pro_jina on z.ai; count, search_domain_filter, search_recency_filter, content_size, result_sequence, search_result, require_search, search_prompt."
+          },
+          {
+            "name": "knowledge_retrieval",
+            "types": ["retrieval"],
+            "note": "A knowledge base of the account (retrieval.knowledge_id, prompt_template)."
+          }
+        ]
+      },
+      "sources": [{"ref": "chat-completion"}]
+    },
+    {
+      "site": "cn",
+      "endpoints": ["coding"],
+      "thinking": {
+        "levels": [
+          {"name": "low", "note": "轻量推理", "aliases": [{"word": "none"}, {"word": "minimal"}]},
+          {"name": "high", "note": "增强推理", "aliases": [{"word": "medium"}]},
+          {"name": "max", "default": true, "note": "深度推理", "aliases": [{"word": "xhigh"}]}
+        ],
+        "replay": {
+          "field": "reasoning_content",
+          "rules": [
+            {
+              "send": "used",
+              "note": "Preserved thinking: with thinking.clear_thinking false, earlier turns' reasoning_content is kept; it must be sent back complete, unmodified and in its original order, or results degrade and cache hits drop."
+            },
+            {
+              "send": "required",
+              "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+              "note": "Interleaved thinking with tools: reasoning content must be kept explicitly and returned together with the tool results (必须显式保留 Reasoning content，并在返回工具结果时一并返回)."
+            }
+          ],
+          "server_retention": "none",
+          "selected_by": {
+            "field": "thinking.clear_thinking",
+            "default": false,
+            "note": "Preserved thinking is enabled by default on the Coding Plan endpoint."
+          },
+          "source": {"ref": "guide-capabilities-thinking-mode"}
+        }
+      },
+      "note": "在 Coding Plan 请求中: none、minimal、low 映射为 low；medium、high 映射为 high；xhigh、max 映射为 max.",
+      "sources": [
+        {"ref": "guide-capabilities-thinking"},
+        {"ref": "guides-capabilities-thinking"},
+        {"ref": "guide-capabilities-thinking-mode"},
+        {"ref": "guides-capabilities-thinking-mode"}
+      ]
+    },
+    {
+      "site": "intl",
+      "endpoints": ["coding"],
+      "thinking": {
+        "levels": [
+          {"name": "low", "note": "轻量推理", "aliases": [{"word": "none"}, {"word": "minimal"}]},
+          {"name": "high", "note": "增强推理", "aliases": [{"word": "medium"}]},
+          {"name": "max", "default": true, "note": "深度推理", "aliases": [{"word": "xhigh"}]}
+        ],
+        "replay": {
+          "field": "reasoning_content",
+          "rules": [
+            {
+              "send": "used",
+              "note": "Preserved thinking: with thinking.clear_thinking false, earlier turns' reasoning_content is kept; it must be sent back complete, unmodified and in its original order, or results degrade and cache hits drop."
+            },
+            {
+              "send": "required",
+              "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+              "note": "Interleaved thinking with tools: reasoning content must be kept explicitly and returned together with the tool results (必须显式保留 Reasoning content，并在返回工具结果时一并返回)."
+            }
+          ],
+          "server_retention": "none",
+          "selected_by": {
+            "field": "thinking.clear_thinking",
+            "default": false,
+            "note": "Preserved thinking is enabled by default on the Coding Plan endpoint."
+          },
+          "source": {"ref": "guide-capabilities-thinking-mode"}
+        }
+      },
+      "note": "在 Coding Plan 请求中: none、minimal、low 映射为 low；medium、high 映射为 high；xhigh、max 映射为 max.",
+      "sources": [
+        {"ref": "guide-capabilities-thinking"},
+        {"ref": "guides-capabilities-thinking"},
+        {"ref": "guide-capabilities-thinking-mode"},
+        {"ref": "guides-capabilities-thinking-mode"}
+      ]
+    }
+  ],
+  "text": {
+    "context_window": 1048576,
+    "max_output_tokens": 131072,
+    "default_output_tokens": 65536,
+    "sources": [
+      {"ref": "text-glm-5.3"},
+      {"ref": "llm-glm-5.3"},
+      {"ref": "start-concept-param"},
+      {"ref": "overview-concept-param"},
+      {"ref": "codex"}
+    ],
+    "reasoning": true
+  },
+  "thinking": {
+    "control": "zhipu_thinking",
+    "can_turn_off": false,
+    "modes": [{"name": "enabled", "thinks": "yes", "default": true}],
+    "levels": [
+      {"name": "low", "note": "轻量推理"},
+      {"name": "high", "note": "增强推理"},
+      {"name": "max", "default": true, "note": "深度推理"}
+    ],
+    "unsupported": [
+      {
+        "word": "disabled",
+        "of": "mode",
+        "response": "error",
+        "note": "API 请求中 thinking.type 传 disabled 将会报错.",
+        "sources": [
+          {"ref": "guide-capabilities-thinking"},
+          {"ref": "guides-capabilities-thinking"},
+          {"ref": "text-glm-5.3"}
+        ]
+      },
+      {
+        "word": "none",
+        "of": "level",
+        "response": "error",
+        "endpoints": ["standard"],
+        "dialects": ["openai.chat_completions"],
+        "note": "在 API 请求中，仅支持 max、high、low，其余输入将报错.",
+        "sources": [
+          {"ref": "guide-capabilities-thinking"},
+          {"ref": "guides-capabilities-thinking"},
+          {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}
+        ]
+      },
+      {
+        "word": "minimal",
+        "of": "level",
+        "response": "error",
+        "endpoints": ["standard"],
+        "dialects": ["openai.chat_completions"],
+        "note": "在 API 请求中，仅支持 max、high、low，其余输入将报错.",
+        "sources": [
+          {"ref": "guide-capabilities-thinking"},
+          {"ref": "guides-capabilities-thinking"},
+          {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}
+        ]
+      },
+      {
+        "word": "medium",
+        "of": "level",
+        "response": "error",
+        "endpoints": ["standard"],
+        "dialects": ["openai.chat_completions"],
+        "note": "在 API 请求中，仅支持 max、high、low，其余输入将报错.",
+        "sources": [
+          {"ref": "guide-capabilities-thinking"},
+          {"ref": "guides-capabilities-thinking"},
+          {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}
+        ]
+      },
+      {
+        "word": "xhigh",
+        "of": "level",
+        "response": "error",
+        "endpoints": ["standard"],
+        "dialects": ["openai.chat_completions"],
+        "note": "在 API 请求中，仅支持 max、high、low，其余输入将报错.",
+        "sources": [
+          {"ref": "guide-capabilities-thinking"},
+          {"ref": "guides-capabilities-thinking"},
+          {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}
+        ]
+      }
+    ],
+    "carrier": "field",
+    "replay": {
+      "field": "reasoning_content",
+      "rules": [
+        {
+          "send": "used",
+          "note": "Preserved thinking: with thinking.clear_thinking false, earlier turns' reasoning_content is kept; it must be sent back complete, unmodified and in its original order, or results degrade and cache hits drop."
+        },
+        {
+          "send": "required",
+          "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+          "note": "Interleaved thinking with tools: reasoning content must be kept explicitly and returned together with the tool results (必须显式保留 Reasoning content，并在返回工具结果时一并返回)."
+        }
+      ],
+      "server_retention": "none",
+      "selected_by": {
+        "field": "thinking.clear_thinking",
+        "default": true,
+        "note": "true (default): the system ignores or removes reasoning_content of previous turns; false: keeps it (Preserved Thinking). On by default (false) on the Coding Plan endpoint, off by default on the standard API endpoint."
+      },
+      "source": {"ref": "guide-capabilities-thinking-mode"}
+    },
+    "source": {"ref": "guide-capabilities-thinking"},
+    "unlisted": {
+      "gets": "rejected",
+      "source": {
+        "ref": "guide-capabilities-thinking",
+        "note": "GLM-5.3, GLM-5.3-FLASH and GLM-5.3-FLASHX take only max, high and low; other values return an error."
+      }
+    }
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {
+    "function": true,
+    "choice": false,
+    "forced_choice": false,
+    "server": [
+      {
+        "name": "web_search",
+        "types": ["web_search"],
+        "options": ["search_std", "search_pro", "search_pro_sogou", "search_pro_quark", "search_pro_jina"],
+        "note": "Web search in chat (tools type web_search): engines search_std, search_pro, search_pro_sogou, search_pro_quark on the China site, search_pro_jina on z.ai; count, search_domain_filter, search_recency_filter, content_size, result_sequence, search_result, require_search, search_prompt.",
+        "results_billed_as": "text_in"
+      },
+      {
+        "name": "knowledge_retrieval",
+        "types": ["retrieval"],
+        "note": "A knowledge base of the account (retrieval.knowledge_id, prompt_template)."
+      },
+      {"name": "mcp", "types": ["mcp"]}
+    ],
+    "sources": [
+      {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"},
+      {"ref": "chat-completion"},
+      {"ref": "function-calling"},
+      {"ref": "api-issues"}
+    ]
+  },
+  "conversation": {"system": true},
+  "delivery": {
+    "streaming": true,
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "chat-completion"}]
+  },
+  "request_fields": {
+    "temperature": true,
+    "top_p": true,
+    "do_sample": true,
+    "stop": true,
+    "max_tokens": true,
+    "tool_stream": true
+  },
+  "recommended_sampling": {"temperature": "1", "top_p": "0.95"},
+  "structured_output": {
+    "formats": ["json_object"],
+    "sources": [
+      {"ref": "guide-capabilities-struct-output"},
+      {"ref": "guides-capabilities-struct-output"},
+      {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}
+    ]
+  },
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "note": "Implicit caching of repeated prefixes; retention is not published.",
+    "sources": [{"ref": "guide-capabilities-cache"}, {"ref": "guides-capabilities-cache"}, {"ref": "faq"}],
+    "recommended_min_tokens": 500
+  },
+  "constraints": [
+    {
+      "target": "request_fields.temperature",
+      "effect": "range",
+      "min": "0",
+      "max": "1",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "chat-completion"}]
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "range",
+      "min": "0.01",
+      "max": "1",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "chat-completion"}]
+    },
+    {
+      "target": "model",
+      "effect": "unavailable",
+      "when": [
+        {"attr": "account", "op": "has", "string": "coding_plan_history"},
+        {"attr": "dialect", "op": "in", "strings": ["openai.responses", "anthropic.messages"]}
+      ],
+      "note": "如果您有订阅过 GLM Coding Plan（含已过期），那么暂时您只能通过 OpenAI Chat Completion 协议调用模型 API.",
+      "sources": [{"ref": "text-glm-5.3"}, {"ref": "llm-glm-5.3"}]
+    },
+    {
+      "target": "request_fields.tool_choice",
+      "effect": "max_items",
+      "number": "1",
+      "note": "Default and only value auto.",
+      "sources": [
+        {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"},
+        {"ref": "function-calling"},
+        {"ref": "chat-completion"}
+      ]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.responses",
+      "unknown": ["modalities.input"],
+      "note": "The model page says GLM-5.3 takes text only; the Responses API guide's image-understanding example sends input_image to glm-5.3 (see conflicts).",
+      "sources": [{"ref": "text-glm-5.3"}, {"ref": "responses-introduction"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "rules": [
+        {"meter": "text_in", "price": "8", "per": 1000000},
+        {"meter": "text_out", "price": "28", "per": 1000000},
+        {"meter": "cache_read", "price": "2", "per": 1000000},
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "缓存存储（元/百万 Tokens/小时）: 限时免费. The page does not show the standard price after the free period."
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "rules": [
+        {"meter": "text_in", "price": "1.4", "per": 1000000},
+        {"meter": "cache_read", "price": "0.26", "per": 1000000},
+        {"meter": "text_out", "price": "4.4", "per": 1000000},
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "Cached Input Storage: Limited-time Free (no unit or later price printed)."
+        }
+      ],
+      "source": {"ref": "overview-pricing"}
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "dialects",
+      "detail": "Chat Completions base URL on z.ai",
+      "statements": [
+        {
+          "says": "The GLM-5.3 page lists https://api.z.ai/api/coding/paas/v4 for the OpenAI Chat Completion Protocol.",
+          "source": {"ref": "llm-glm-5.3"}
+        },
+        {
+          "says": "Z.ai Platform's general API endpoint is https://api.z.ai/api/paas/v4; the coding path is the GLM Coding Plan's dedicated endpoint.",
+          "source": {"ref": "api-reference-introduction"}
+        }
+      ],
+      "written": "Both are endpoints of the intl site: standard and coding."
+    },
+    {
+      "about": "apis.openai.responses.modalities.input",
+      "detail": "Image input on the Responses API",
+      "statements": [
+        {"says": "GLM-5.3 目前仅支持处理文本模态信息.", "source": {"ref": "text-glm-5.3"}},
+        {
+          "says": "The Response API image-understanding example sends input_image with model glm-5.3.",
+          "source": {"ref": "responses-introduction"}
+        }
+      ],
+      "written": "Neither on the Responses API, where the two pages disagree: its input modalities are unknown there. On the other dialects only the model page speaks: text input only."
+    }
+  ]
+}

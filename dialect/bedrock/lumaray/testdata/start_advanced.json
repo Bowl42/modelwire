@@ -1,0 +1,15 @@
+{
+  "modelId": "luma.ray-v2:0",
+  "modelInput": {
+    "prompt": "an old lady laughing underwater, wearing a scuba diving suit",
+    "aspect_ratio": "16:9",
+    "loop": true,
+    "duration": "5s",
+    "resolution": "720p"
+  },
+  "outputDataConfig": {
+    "s3OutputDataConfig": {
+      "s3Uri": "s3://your-bucket-name"
+    }
+  }
+}

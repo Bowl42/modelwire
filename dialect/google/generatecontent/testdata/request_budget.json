@@ -1,0 +1,10 @@
+{
+  "contents": [{"role": "user", "parts": [{"text": "List three colors."}]}],
+  "tools": [{"functionDeclarations": [{"name": "lookup", "description": "Look up a color", "parameters": {"type": "OBJECT", "properties": {"q": {"type": "STRING"}}}}], "codeExecution": {}}, {"urlContext": {}}],
+  "toolConfig": {"functionCallingConfig": {"mode": "VALIDATED"}},
+  "generationConfig": {
+    "responseMimeType": "application/json",
+    "responseSchema": {"type": "ARRAY", "items": {"type": "STRING"}},
+    "thinkingConfig": {"thinkingBudget": 1024, "includeThoughts": false}
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-4-air-250414",
+  "family": "glm-4",
+  "display_name": "GLM-4-Air-250414",
+  "description": "基座语言模型 for tool use, web search and code.",
+  "tasks": ["chat"],
+  "source": {"ref": "glm-4"},
+  "sources": [
+    {"ref": "start-concept-param"},
+    {"ref": "start-pricing"},
+    {"ref": "e6-96-87-e6-9c-ac-e5-88-86-e8-af-8d-e5-99-a8"},
+    {"ref": "batch"}
+  ],
+  "dialects": ["openai.chat_completions"],
+  "sites": [{"site": "cn"}],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "batches"}],
+      "requires": ["real_name_verified"],
+      "result_retention": "P30D",
+      "cancel_after": "P7D",
+      "note": "Batch API: a .jsonl file of /v4/chat/completions requests (file purpose batch); cancelled if not done in 7 days; results kept 30 days.",
+      "sources": [
+        {"ref": "batch"},
+        {"ref": "batch-api-issues"},
+        {"ref": "e5-88-9b-e5-bb-ba-e6-89-b9-e5-a4-84-e7-90-86-e4-bb-bb-e5-8a-a1"}
+      ],
+      "limits": {
+        "max_requests": 50000,
+        "max_file_size": "100 MB",
+        "single_model": true,
+        "required_fields": ["custom_id"],
+        "expected_completion": "PT24H"
+      }
+    }
+  ],
+  "text": {
+    "max_output_tokens": 16384,
+    "default_output_tokens": 16384,
+    "sources": [{"ref": "glm-4"}, {"ref": "start-concept-param"}],
+    "as_published": {"context_window": "128K"}
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {
+    "function": true,
+    "choice": false,
+    "forced_choice": false,
+    "sources": [{"ref": "function-calling"}, {"ref": "api-issues"}, {"ref": "glm-4"}]
+  },
+  "conversation": {"system": true},
+  "delivery": {"streaming": true, "sources": [{"ref": "glm-4"}]},
+  "request_fields": {"temperature": true, "top_p": true, "do_sample": true, "stop": true, "max_tokens": true},
+  "recommended_sampling": {"temperature": "0.75", "top_p": "0.9"},
+  "structured_output": {
+    "formats": ["json_object"],
+    "sources": [{"ref": "guide-capabilities-struct-output"}, {"ref": "guides-capabilities-struct-output"}]
+  },
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "note": "Implicit caching of repeated prefixes; retention is not published.",
+    "sources": [{"ref": "guide-capabilities-cache"}, {"ref": "guides-capabilities-cache"}, {"ref": "faq"}],
+    "recommended_min_tokens": 500
+  },
+  "constraints": [
+    {
+      "target": "request_fields.tool_choice",
+      "effect": "max_items",
+      "number": "1",
+      "note": "Default and only value auto.",
+      "sources": [{"ref": "function-calling"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "rules": [
+        {"meter": "text_in", "price": "0.5", "per": 1000000},
+        {"meter": "text_out", "price": "0.5", "per": 1000000},
+        {"meter": "cache_read", "price": "0.25", "per": 1000000},
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "缓存存储（元/百万 Tokens/小时）: 限时免费. The page does not show the standard price after the free period."
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "note": "支持 Batch API 的模型可享受标准调用价格的 5 折."
+        }
+      ]
+    }
+  ]
+}

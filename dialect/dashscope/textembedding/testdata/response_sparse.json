@@ -1,0 +1,24 @@
+{
+    "request_id": "1ba94ac8-e058-99bc-9cc1-7fdb37940a46",
+    "output": {
+    "embeddings": [
+      {
+         "index": 0,
+         "sparse_embedding":[
+           {"index":7149,"value":0.829,"token":"swift"},
+           {"index":111290,"value":0.9004,"token":"mournfully"}],
+         "embedding": [-0.006929283495992422,-0.005336422007530928]
+      },
+      {
+         "index": 1,
+         "sparse_embedding":[
+           {"index":246351,"value":1.0483,"token":"islet"},
+           {"index":2490,"value":0.8579,"token":"back"}],
+         "embedding": [-0.006929283495992422,-0.005336422007530928]
+      }
+    ]
+    },
+    "usage":{
+        "total_tokens":27
+    }
+}

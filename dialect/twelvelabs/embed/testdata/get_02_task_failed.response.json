@@ -1,0 +1,8 @@
+{
+  "_id": "64f8d2c7e4a1b37f8a9c5d12",
+  "status": "failed",
+  "data": null,
+  "error": {
+    "message": "The embedding service is temporarily unstable. Please try again later."
+  }
+}

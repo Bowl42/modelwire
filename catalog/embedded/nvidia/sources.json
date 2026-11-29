@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../schema/sources.schema.json",
+  "sources": {
+    "nemotron-3-nano-30b-a3b.md": {
+      "url": "https://build.nvidia.com/nvidia/nemotron-3-nano-30b-a3b.md",
+      "verified_at": "2026-11-19T12:30:00Z"
+    },
+    "nemotron-3-super-120b-a12b.md": {
+      "url": "https://build.nvidia.com/nvidia/nemotron-3-super-120b-a12b.md",
+      "verified_at": "2026-11-19T12:30:00Z"
+    },
+    "nemotron-nano-12b-v2-vl.md": {
+      "url": "https://build.nvidia.com/nvidia/nemotron-nano-12b-v2-vl.md",
+      "verified_at": "2026-11-19T12:30:00Z"
+    },
+    "nvidia-nemotron-nano-9b-v2.md": {
+      "url": "https://build.nvidia.com/nvidia/nvidia-nemotron-nano-9b-v2.md",
+      "verified_at": "2026-11-18T14:41:05Z"
+    }
+  }
+}

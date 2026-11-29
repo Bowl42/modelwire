@@ -1,0 +1,105 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "meta", "id": "Llama-4-Scout-17B-16E-Instruct"},
+  "ids": [
+    {
+      "id": "us.meta.llama4-scout-17b-instruct-v1:0",
+      "inference_geo": "us",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.converse", "bedrock.meta_llama"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2"]
+    }
+  ],
+  "source": {"ref": "model-card-meta-llama-4-scout-17b-instruct.html"},
+  "sources": [
+    {"ref": "model-parameters-meta.html"},
+    {"ref": "model-lifecycle-legacy.html"},
+    {"ref": "batch-inference-supported.html"}
+  ],
+  "lifecycle": "deprecated",
+  "released_at": "2025-04-05",
+  "dates": {"retires_not_before": "2026-04-05", "deprecated_at": "2026-09-30", "retires_at": "2027-03-30"},
+  "knowledge_cutoff": "2024-08",
+  "dialects": ["bedrock.converse", "bedrock.meta_llama"],
+  "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2"],
+  "inference_geos": {
+    "values": ["us"],
+    "source": {"ref": "model-card-meta-llama-4-scout-17b-instruct.html"},
+    "note": "Chosen by the model id: us. profiles route within that geography."
+  },
+  "modalities": {"input": ["text", "image"], "output": ["text"]},
+  "text": {"context_window": 10000000, "max_output_tokens": 8000},
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "model-invocation-job"}],
+      "note": "A batch inference job (CreateModelInvocationJob, POST /model-invocation-job) with input and output in Amazon S3. The batch page lists the model for batch through cross-Region inference profiles in us-east-1, us-east-2, us-west-1, us-west-2.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    }
+  ],
+  "delivery": {"streaming": true},
+  "token_count_api": false,
+  "constraints": [
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "not_in", "strings": ["us-east-1", "us-east-2", "us-west-1", "us-west-2"]}],
+      "note": "Batch through a cross-Region inference profile is listed for this model only in these source Regions.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    },
+    {
+      "target": "tools.function",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "stream"}],
+      "note": "Tool use and response streaming are supported separately, not together: a ConverseStream request with toolConfig fails (\"This model doesn't support tool use in streaming mode.\"); use Converse."
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The Meta tables on the pricing page give one price per source Region for every model id of the Region (in-Region and the cross-Region inference profiles alike). Regions the page gives no value for are not priced. Provisioned Throughput and model customization prices on the same page are for custom models and model units, not on-demand use, and are not written.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"},
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+              "label": "Price per 1M input tokens (batch)"
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+              "label": "Price per 1M output tokens (batch)"
+            }
+          ],
+          "rows": [
+            {"region": ["us-east-1", "us-east-2", "us-west-1", "us-west-2"], "cells": ["0.17", "0.66", "0.085", "0.33"]}
+          ]
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "dialects",
+      "detail": "The request body InvokeModel takes for this model.",
+      "statements": [
+        {
+          "says": "The Invoke API sample code sends a messages body (messages with role and content, max_tokens).",
+          "source": {"ref": "model-card-meta-llama-4-scout-17b-instruct.html"}
+        },
+        {
+          "says": "The request body has a prompt field with temperature, top_p, max_gen_len (and images for Llama 3.2 and later).",
+          "source": {"ref": "model-parameters-meta.html"}
+        }
+      ],
+      "written": "Not a disagreement that rules either body out: the inference parameters page defines the prompt body, which the file's dialect writes; the card's sample code also sends a messages body. Neither page says the other body is rejected, and no dialect for the messages body is written."
+    }
+  ]
+}

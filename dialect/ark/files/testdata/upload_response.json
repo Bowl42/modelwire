@@ -1,0 +1,16 @@
+{
+    "object": "file",
+    "id": "file-20251018114827-6zgrb",
+    "purpose": "user_data",
+    "filename": "demo.mp4",
+    "bytes": 695110,
+    "mime_type": "video/mp4",
+    "created_at": 1760759307,
+    "expire_at": 1761364107,
+    "status": "processing",
+    "preprocess_configs": {
+        "video": {
+            "fps": 0.3
+        }
+    }
+}

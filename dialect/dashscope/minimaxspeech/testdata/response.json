@@ -1,0 +1,29 @@
+{
+    "output": {
+        "base_resp": {
+            "status_code": 0,
+            "status_msg": "success"
+        },
+        "data": {
+            "audio": "fffb9064",
+            "ced": "",
+            "status": 2
+        },
+        "extra_info": {
+            "audio_channel": 1,
+            "audio_format": "mp3",
+            "audio_length": 4536,
+            "audio_sample_rate": 32000,
+            "audio_size": 74292,
+            "bitrate": 128000,
+            "invisible_character_ratio": 0,
+            "usage_characters": 34,
+            "word_count": 22
+        },
+        "trace_id": "07251d0708c723e3a8f8dd979928e429"
+    },
+    "usage": {
+        "characters": 34
+    },
+    "request_id": "35c7bb92-2898-9c4a-9be4-200bc7c5d61f"
+}

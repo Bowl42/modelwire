@@ -1,0 +1,8 @@
+data: {"b64_json":"iVBORw0KGgo=","partial_image_index":0,"type":"image_generation.partial_image"}
+
+data: {"phase":"content","text":"<svg xmlns=\"http://www.w3.org/2000/svg\">","type":"image_generation.text_chunk"}
+
+data: {"b64_json":"iVBORw0KGgo=","created":1748372400,"type":"image_generation.completed","usage":{"completion_tokens":4175,"cost":0.04,"prompt_tokens":0,"total_tokens":4175}}
+
+data: [DONE]
+

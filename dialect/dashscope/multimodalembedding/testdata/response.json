@@ -1,0 +1,43 @@
+{
+    "output": {
+        "embeddings": [
+            {
+                "index": 0,
+                "embedding": [
+                    -0.026611328125,
+                    -0.016571044921875,
+                    -0.02227783203125
+                ],
+                "type": "text"
+            },
+            {
+                "index": 1,
+                "embedding": [
+                    0.051544189453125,
+                    0.007717132568359375,
+                    0.026611328125
+                ],
+                "type": "image"
+            },
+            {
+                "index": 2,
+                "embedding": [
+                    -0.0217437744140625,
+                    -0.016448974609375,
+                    0.040679931640625
+                ],
+                "type": "video"
+            }
+        ]
+    },
+    "usage": {
+        "input_tokens": 10,
+        "input_tokens_details": {
+            "image_tokens": 896,
+            "text_tokens": 7
+        },
+        "output_tokens": 3,
+        "total_tokens": 906
+    },
+    "request_id": "1fff9502-a6c5-9472-9ee1-73930fdd04c5"
+}

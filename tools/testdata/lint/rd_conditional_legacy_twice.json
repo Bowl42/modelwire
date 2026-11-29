@@ -1,0 +1,31 @@
+{
+  "description": "Two models with the same conditional legacy id.",
+  "files": {
+    "acme/models/chat-2.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-2",
+      "family": "f",
+      "display_name": "chat-2",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "legacy_ids": [
+        {"id": "old-1", "when": [{"attr": "site", "op": "is", "string": "main"}], "source": {"ref": "docs"}}
+      ]
+    },
+    "acme/models/chat-3.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-3",
+      "family": "f",
+      "display_name": "chat-3",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "legacy_ids": [
+        {"id": "old-1", "when": [{"attr": "site", "op": "is", "string": "main"}], "source": {"ref": "docs"}}
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-3.json: conditional legacy id old-1 also names chat-2"]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "60f16544-b4f2-4149-9326-79ccc6610d67",
+  "choices": [
+    {
+      "text": "return a + b",
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop"
+    }
+  ],
+  "created": 1793084841,
+  "model": "deepseek-flash",
+  "system_fingerprint": "e72d3c7f663d3e1383b00b3884cb4501",
+  "object": "text_completion",
+  "usage": {
+    "prompt_tokens": 12,
+    "completion_tokens": 4,
+    "total_tokens": 16,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 12
+  }
+}

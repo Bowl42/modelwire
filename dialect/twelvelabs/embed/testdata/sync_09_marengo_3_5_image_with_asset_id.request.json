@@ -1,0 +1,12 @@
+{
+  "input_type": "multi_input",
+  "model_name": "marengo3.5",
+  "multi_input": {
+    "media_sources": [
+      {
+        "media_type": "image",
+        "asset_id": "68f4ddaf8aaa60d33df0e803"
+      }
+    ]
+  }
+}

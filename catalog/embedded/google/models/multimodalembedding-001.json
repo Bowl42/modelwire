@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "multimodalembedding@001",
+  "family": "multimodal-embedding",
+  "tasks": ["embedding"],
+  "display_name": "multimodalembedding@001",
+  "description": "Generates multi-dimensional vectors from image, text and video input; image and text embedding vectors are in the same semantic space with the same dimensionality.",
+  "source": {"ref": "ap-get-multimodal-embeddings"},
+  "sources": [{"ref": "ap-multimodal-embeddings-api"}, {"ref": "ap-model-versions"}, {"ref": "ap-pricing"}],
+  "lifecycle": "stable",
+  "released_at": "2024-02-12",
+  "dates": {"retires_not_before": "2027-04-01"},
+  "dialects": ["google.predict_embeddings"],
+  "modalities": {"input": ["text", "image", "video"]},
+  "embedding": {
+    "max_input_tokens": 32,
+    "languages": ["English"],
+    "records_per_input": "per_modality",
+    "over_length": "truncated",
+    "note": "Text: at most 32 tokens (about 32 words), longer input is shortened internally. Images: at most 20 MB (base64 when transcoded to PNG, or the original file in Cloud Storage), resized to 512 x 512. Video: AVI, FLV, MKV, MOV, MP4, MPEG, MPG, WEBM, WMV; only 2 minutes are analyzed at a time; audio is not considered. Default dimension 1408; parameters.dimension sets a lower one for text and image (video embeddings are 1408). Predictions carry textEmbedding, imageEmbedding and videoEmbeddings (each with startOffsetSec and endOffsetSec).",
+    "sources": [{"ref": "ap-get-multimodal-embeddings"}, {"ref": "ap-multimodal-embeddings-api"}]
+  },
+  "parameters": [
+    {
+      "name": "intervalSec",
+      "min": "4",
+      "default": "16",
+      "integer": true,
+      "priced": true,
+      "note": "instances[].video.videoSegmentConfig.intervalSec: one embedding per interval. Less than 4 returns InvalidArgumentError; intervals beyond min(video length, 120 s) degrade quality. Video modes by interval: Plus 4 <= intervalSec < 8 (up to 15 embeddings per minute), Standard 8 <= intervalSec < 15 (8), Essential intervalSec >= 15 (4)."
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "embedding.dimensions",
+      "statements": [
+        {
+          "says": "dimension: Accepted values: 128, 256, 512, or 1408.",
+          "source": {"ref": "ap-multimodal-embeddings-api"}
+        },
+        {
+          "says": "multimodalembedding@001: default dimensions 1408, supported dimensions (range) 128 to 1408, recommended lower dimensions 128, 256, or 512.",
+          "source": {"ref": "ap-get-multimodal-embeddings"}
+        }
+      ],
+      "written": "Neither: neither a dimension list nor a range is written."
+    },
+    {
+      "about": "image",
+      "detail": "Input image formats.",
+      "statements": [
+        {
+          "says": "mimeType: Supported values: image/jpeg and image/png.",
+          "source": {"ref": "ap-multimodal-embeddings-api"}
+        },
+        {"says": "Image formats: BMP, GIF, JPG, PNG.", "source": {"ref": "ap-get-multimodal-embeddings"}}
+      ],
+      "written": "Neither: no image formats are written."
+    }
+  ],
+  "note": "On the Agent Platform the Multimodal embeddings API (publishers/google/models/multimodalembedding@001:predict) takes instances {text, image, video{videoSegmentConfig}} and parameters {dimension}. The model versions page lists it as generally available with April 1, 2027 as a retirement date that may be extended but not moved earlier. The pricing page prices multimodalembedding by feature: Text $0.0002 / 1,000 count, Image $0.0001 / 1 count, Video Plus $0.002 / 1 count (up to 15 embeddings per min of video), Video Standard $0.001 / 1 count (up to 8), Video Essential $0.0005 / 1 count (up to 4). One request may carry text, image and video together, each priced per its own count, and the one input_count meter cannot keep those counts apart, so no price is written."
+}

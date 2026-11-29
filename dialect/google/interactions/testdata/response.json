@@ -1,0 +1,49 @@
+{
+  "id": "v1_ChdXS0l4YWZXTk9xbk0xZThQczhEcmlROBIXV0tJeGFmV05PcW5NMWU4UHM4RHJpUTg",
+  "object": "interaction",
+  "model": "gemini-4-hydrogen",
+  "status": "requires_action",
+  "created": "2026-05-12T17:24:26Z",
+  "updated": "2026-05-12T17:24:29Z",
+  "steps": [
+    {
+      "type": "thought",
+      "summary": [
+        {"type": "text", "text": "The user is asking for the winner of Euro 2024. "},
+        {"type": "text", "text": "I need to search for the result of the final."}
+      ],
+      "signature": "CoMDAXLI2nynRYojJIy6B1Jh9os2crpWLfB0"
+    },
+    {"type": "google_search_call", "id": "search_001", "arguments": {"queries": ["UEFA Euro 2024 winner"]}, "signature": "EqQBCgIYAhIM"},
+    {"type": "google_search_result", "call_id": "search_001", "result": [{"search_suggestions": "<!-- HTML and CSS for the search widget -->"}], "signature": "EqQBCgIYAhIN"},
+    {
+      "type": "model_output",
+      "content": [
+        {
+          "type": "text",
+          "text": "Spain won Euro 2024, defeating England 2-1 in the final. This victory marks Spain's record fourth European Championship title.",
+          "annotations": [
+            {"type": "url_citation", "url": "https://www.aljazeera.com/sports/euro-2024-final", "title": "aljazeera.com", "start_index": 0, "end_index": 56},
+            {"type": "url_citation", "url": "https://www.uefa.com/euro2024/news/spain-wins-euro-2024", "title": "uefa.com", "start_index": 57, "end_index": 124}
+          ]
+        },
+        {"type": "image", "data": "/9j/4AAQSkZJRg==", "mime_type": "image/jpeg"}
+      ]
+    },
+    {"type": "thought", "signature": "EpoGCpcGAXLI2nx", "summary": []},
+    {"type": "function_call", "id": "call_98231", "name": "get_weather", "arguments": {"location": "Madrid, Spain"}, "signature": "FcSigResp"}
+  ],
+  "usage": {
+    "total_input_tokens": 138,
+    "input_tokens_by_modality": [{"modality": "text", "tokens": 120}, {"modality": "image", "tokens": 18}],
+    "total_cached_tokens": 0,
+    "total_output_tokens": 20,
+    "output_tokens_by_modality": [{"modality": "text", "tokens": 20}],
+    "total_tool_use_tokens": 40,
+    "tool_use_tokens_by_modality": [{"modality": "text", "tokens": 40}],
+    "total_thought_tokens": 141,
+    "total_tokens": 339,
+    "grounding_tool_count": [{"type": "google_search", "count": 2}]
+  },
+  "service_tier": "priority"
+}

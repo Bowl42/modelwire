@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Bowl42/modelwire/main/schema/offer.schema.json",
+  "title": "An offer: a platform serving another publisher's model",
+  "description": "catalog/embedded/<platform>/offers/<publisher or _>/<slug of ids[0].id>.json. The merged view of an offer is the model file's model facts ($defs.modelFields) with the offer's own fields; then the offer's unknown paths are removed. No other fact carries over from the publisher's file, defaults included: a platform's context window, thinking levels and defaults, tools, structured output, constraints, modes and prices are what the offer states, else unknown.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ids", "dialects", "source"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "model": {
+      "description": "The catalog model the offer serves: its publisher (a provider key) and its id there, where the platform's pages say which model it is. Absent: the offer stands alone (display_name required; its facts are the offer's own).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["publisher", "id"],
+      "properties": {
+        "publisher": {"$ref": "common.schema.json#/$defs/key"},
+        "id": {"$ref": "common.schema.json#/$defs/id"}
+      }
+    },
+    "operator": {
+      "$ref": "common.schema.json#/$defs/key",
+      "description": "Who runs this deployment on the platform, where it is not the platform itself: a provider key, or a key of the platform's operators. Absent: the platform."
+    },
+    "ids": {
+      "description": "The ids requests name on the platform for this model, with where and how each is used.",
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/offerId"}
+    },
+    "same_weights_as": {
+      "description": "Another offer of the platform (its first id) whose deployment the platform says runs the same weights (an economy edition of a standard one).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "recommended": {
+      "description": "true: the platform names this offer the one to use among its versions.",
+      "const": true
+    },
+    "versioning": {"$ref": "model.schema.json#/properties/versioning"},
+    "versions": {"$ref": "model.schema.json#/properties/versions"},
+    "display_name": {
+      "description": "The platform's name for the model, where it differs from the model file's.",
+      "$ref": "common.schema.json#/$defs/text"
+    },
+    "source": {"description": "The platform's page for this model.", "$ref": "common.schema.json#/$defs/source"},
+    "sources": {"$ref": "model.schema.json#/properties/sources"},
+    "note": {"$ref": "model.schema.json#/properties/note"},
+    "lifecycle": {"$ref": "model.schema.json#/properties/lifecycle"},
+    "support_class": {"$ref": "model.schema.json#/properties/support_class"},
+    "migration": {"$ref": "model.schema.json#/properties/migration"},
+    "dates": {"$ref": "model.schema.json#/properties/dates"},
+    "released_at": {
+      "description": "When the platform made the model available.",
+      "$ref": "common.schema.json#/$defs/instant"
+    },
+    "access": {"$ref": "model.schema.json#/properties/access"},
+    "access_conditions": {"$ref": "model.schema.json#/properties/access_conditions"},
+    "dialects": {
+      "description": "The dialects the platform serves the model on.",
+      "$ref": "model.schema.json#/properties/dialects"
+    },
+    "sites": {"$ref": "model.schema.json#/properties/sites"},
+    "regions": {"$ref": "model.schema.json#/properties/regions"},
+    "scopes": {"$ref": "model.schema.json#/properties/scopes"},
+    "processing_regions": {"$ref": "model.schema.json#/properties/processing_regions"},
+    "inference_geos": {"$ref": "model.schema.json#/properties/inference_geos"},
+    "clusters": {"$ref": "model.schema.json#/properties/clusters"},
+    "modes": {"$ref": "model.schema.json#/properties/modes"},
+    "text_modes": {"$ref": "model.schema.json#/properties/text_modes"},
+    "max_request_size": {"$ref": "model.schema.json#/properties/max_request_size"},
+    "token_count_api": {"$ref": "model.schema.json#/properties/token_count_api"},
+    "delivery": {"$ref": "model.schema.json#/properties/delivery"},
+    "cache": {"$ref": "model.schema.json#/properties/cache"},
+    "parameters": {"$ref": "model.schema.json#/properties/parameters"},
+    "prices": {"$ref": "model.schema.json#/properties/prices"},
+    "apis": {"$ref": "model.schema.json#/properties/apis"},
+    "conflicts": {"$ref": "model.schema.json#/properties/conflicts"},
+    "constraints": {"$ref": "model.schema.json#/properties/constraints"},
+    "knowledge_cutoff": {"$ref": "model.schema.json#/properties/knowledge_cutoff"},
+    "text": {"$ref": "model.schema.json#/properties/text"},
+    "thinking": {"$ref": "model.schema.json#/properties/thinking"},
+    "modalities": {"$ref": "model.schema.json#/properties/modalities"},
+    "image": {"$ref": "model.schema.json#/properties/image"},
+    "pdf": {"$ref": "model.schema.json#/properties/pdf"},
+    "video": {"$ref": "model.schema.json#/properties/video"},
+    "audio": {"$ref": "model.schema.json#/properties/audio"},
+    "speech": {"$ref": "model.schema.json#/properties/speech"},
+    "transcription": {"$ref": "model.schema.json#/properties/transcription"},
+    "embedding": {"$ref": "model.schema.json#/properties/embedding"},
+    "tools": {"$ref": "model.schema.json#/properties/tools"},
+    "conversation": {"$ref": "model.schema.json#/properties/conversation"},
+    "request_fields": {"$ref": "model.schema.json#/properties/request_fields"},
+    "structured_output": {"$ref": "model.schema.json#/properties/structured_output"},
+    "recommended_sampling": {"$ref": "model.schema.json#/properties/recommended_sampling"},
+    "request_field_defaults": {"$ref": "model.schema.json#/properties/request_field_defaults"},
+    "token_counting": {"$ref": "model.schema.json#/properties/token_counting"},
+    "unknown": {
+      "description": "Model facts of the model file that the platform's pages leave open; they are removed from the merged view.",
+      "$ref": "common.schema.json#/$defs/paths"
+    },
+    "watermark": {"$ref": "model.schema.json#/properties/watermark"},
+    "fallback_credit": {"$ref": "model.schema.json#/properties/fallback_credit"},
+    "document": {"$ref": "model.schema.json#/properties/document"},
+    "rejected_headers": {"$ref": "model.schema.json#/properties/rejected_headers"},
+    "retrieved_at": {
+      "description": "For an offer read live from a platform's API (never a file): when it was read.",
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "offerId": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": {"$ref": "common.schema.json#/$defs/id"},
+        "inference_geo": {
+          "description": "The inference geo (offer inference_geos) a request naming this id runs in: a cross-region inference profile's geography, or in-region.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "regions": {
+          "description": "The regions (offer regions) where requests can name this id. Absent: every region of the offer.",
+          "$ref": "common.schema.json#/$defs/words"
+        },
+        "endpoints": {
+          "description": "The site endpoints (by key) that take this id. Absent: every endpoint serving the offer's dialects.",
+          "$ref": "common.schema.json#/$defs/words"
+        },
+        "dialects": {
+          "description": "The dialects that take this id. Absent: every dialect of the offer.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "common.schema.json#/$defs/dialect"}
+        },
+        "operations": {
+          "description": "The operations of the dialect that take this id (registry operations: invoke, the synchronous call; async_invoke, the asynchronous job), where the page says an id is taken by some only (Bedrock: a geo profile id for InvokeModel, the base id for StartAsyncInvoke). Absent: every operation.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}
+        },
+        "billing": {
+          "description": "How requests naming this id are billed: per_use (by the price rules' usage meters) or concurrency (by purchased concurrency slots only, the concurrency meter: no per-use charge). Absent: unstated, per the rules.",
+          "enum": ["per_use", "concurrency"]
+        },
+        "note": {"$ref": "common.schema.json#/$defs/text"},
+        "undecided_regions": {
+          "description": "Regions (offer regions) where the pages disagree on whether requests can name this id, with no page saying which governs: undecided there, neither served nor unserved. Never in regions.",
+          "$ref": "common.schema.json#/$defs/words"
+        },
+        "undecided": {
+          "description": "true: the pages disagree on whether this id is served at all (in regions, as written from the page that lists it), and none says which governs.",
+          "const": true
+        }
+      }
+    },
+    "modelFields": {
+      "description": "The facts of a model file an offer's merged view takes from it: what the model is (identity, training, weights). Everything else, request handling and its defaults included, is the platform's own: what the offer does not state is unknown on the platform.",
+      "enum": ["id", "family", "tasks", "display_name", "description", "variant_of", "knowledge_cutoff", "training_data_cutoff", "open_weights", "open_weights_promised_by", "license", "parameter_count"]
+    }
+  },
+  "allOf": [{"if": {"not": {"required": ["model"]}}, "then": {"required": ["display_name"]}}]
+}

@@ -1,0 +1,14 @@
+{
+  "description": "A registry control with a field on a dialect the registry does not have.",
+  "registry": {
+    "controls": {
+      "test_control": {
+        "description": "A test control.",
+        "fields": [{"dialect": "nope.dialect", "path": "reasoning", "role": "switch"}]
+      }
+    }
+  },
+  "files": {},
+  "schema_valid": true,
+  "lint": ["registry.json: control test_control names unknown dialect nope.dialect"]
+}

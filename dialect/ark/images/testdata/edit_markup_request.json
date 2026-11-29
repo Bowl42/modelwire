@@ -1,0 +1,9 @@
+{
+  "model": "doubao-seedream-5-5-261028",
+  "prompt": "根据手绘草图对图像进行编辑。在左下角标记区域添加一叠真实的杂志或艺术画册，并在右侧标记区域添加一个带杯碟的陶瓷杯咖啡。移除所有草图线条。保持构图不变。让新添加的物体自然融入原有场景中。",
+  "image": "https://arkdocs.tos-cn-beijing.volces.com/images/image-generation/seedream_50_pro_input2.png",
+  "size": "2K",
+  "output_format": "png",
+  "response_format": "url",
+  "watermark": true
+}

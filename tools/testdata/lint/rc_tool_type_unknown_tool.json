@@ -1,0 +1,7 @@
+{
+  "description": "A registry tool type naming a tool the registry does not have.",
+  "registry": {"tool_types": {"openai.chat_completions": {"mystery_tool": {"tool": "mystery"}}}},
+  "files": {},
+  "schema_valid": true,
+  "lint": ["registry.json: tool type openai.chat_completions mystery_tool is unknown tool mystery"]
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../schema/overlay.schema.json",
+  "models": {
+    "m-chat": {
+      "aliases": ["house-chat"],
+      "display_name": "House Chat",
+      "capabilities": {
+        "modalities.input.image": false,
+        "tools.server.web_search": true,
+        "request_fields.temperature": false
+      },
+      "options": [
+        {"path": "thinking.levels", "values": [{"value": "low", "label": "Fast"}, {"value": "high", "label": "Deep"}]},
+        {"path": "request_fields.temperature", "values": [{"value": 0}, {"value": 0.7, "label": "Balanced"}]}
+      ]
+    },
+    "m-video": {
+      "options": [
+        {"path": "parameters.duration", "values": [{"value": 4, "label": "Short"}, {"value": 8, "label": "Long"}]},
+        {"path": "parameters.size", "values": [{"value": "1280x720", "label": "720p"}]}
+      ],
+      "note": "Only the durations and sizes the house offers."
+    }
+  },
+  "id_mappings": [{"pattern": "house-video-*", "model": "m-video"}],
+  "endpoints": [
+    {"provider": "pub", "site": "main", "endpoint": "std", "id_mapping": [{"pattern": "deploy-*", "model": "m-chat"}]}
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "description": "A transcription model billed per channel by duration.",
+  "files": {
+    "acme/models/stt-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "stt-1",
+      "family": "f",
+      "display_name": "stt-1",
+      "tasks": ["speech_to_text", "speech_translation"],
+      "dialects": ["test.transcriptions"],
+      "audio": {
+        "input_formats": [{"value": "mp3", "format": "mp3"}, {"value": "flac", "format": "flac"}],
+        "input_forms": ["upload"],
+        "max_input_size": "25 MB",
+        "max_input_duration": "PT30M"
+      },
+      "transcription": {
+        "response_formats": ["json", "text", "srt"],
+        "timestamps": ["word", "segment"],
+        "diarization": {"max_speakers": 8, "known_speakers": {"max": 4, "clip_seconds": {"min": "2", "max": "10"}}},
+        "channels": {"max": 2, "billed": "each"},
+        "usage_reports": "audio_length",
+        "result_file": {"ttl": "PT24H"},
+        "when": [{"when": [{"attr": "dialect", "op": "is", "string": "test.transcriptions"}], "max_languages": 1}]
+      },
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {"meter": "audio_in_duration", "price": "0.006", "per": "PT1M", "minimum": "PT1S", "increment": "PT1S"}
+          ],
+          "source": {"ref": "docs"}
+        }
+      ],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": []
+}

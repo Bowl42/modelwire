@@ -1,0 +1,18 @@
+{
+  "description": "A PCM layout is only for codec pcm.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "chat-1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "audio": {"input_formats": [{"value": "x", "codec": "opus", "pcm": {"encoding": "float", "bit_depth": 32}}]},
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["/audio/input_formats/*/codec must be equal to constant"],
+  "lint": []
+}

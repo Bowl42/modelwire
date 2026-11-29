@@ -1,0 +1,24 @@
+{
+    "model": "kimi-k3.1-pro",
+    "messages": [
+        {
+            "role": "system",
+            "content": "You are Kimi, an AI assistant provided by Moonshot AI. You excel in Chinese and English conversations. You provide users with safe, helpful, and accurate answers. You refuse to answer any questions involving terrorism, racism, pornography, or violence. Moonshot AI is a proper noun and should not be translated into other languages."
+        },
+        {
+            "role": "user",
+            "content": [
+                {
+                    "type": "image_url",
+                    "image_url": {
+                        "url": "data:image/png;base64,iVBORw0KGgo="
+                    }
+                },
+                {
+                    "type": "text",
+                    "text": "Please describe the content of the image."
+                }
+            ]
+        }
+    ]
+}

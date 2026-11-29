@@ -1,0 +1,22 @@
+{
+  "model": "qwen-long",
+  "input": {
+    "messages": [
+      {
+        "role": "system",
+        "content": "You are a helpful assistant."
+      },
+      {
+        "role": "system",
+        "content": "fileid://{FILE_ID}"
+      },
+      {
+        "role": "user",
+        "content": "这篇文章讲了什么？"
+      }
+    ]
+  },
+  "parameters": {
+    "result_format": "message"
+  }
+}

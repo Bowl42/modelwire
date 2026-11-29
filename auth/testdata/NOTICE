@@ -1,0 +1,11 @@
+The files in sigv4/ are 17 cases of the AWS Signature Version 4 test suite,
+copied unchanged from aws-c-auth (https://github.com/awslabs/aws-c-auth,
+tests/aws-signing-test-suite/v4) and licensed under the Apache License,
+Version 2.0 (LICENSE in this directory). Only the cases whose paths need no
+escaping and whose body is not signed in a header are included.
+
+The NOTICE of aws-c-auth follows.
+
+AWS C Auth
+Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+SPDX-License-Identifier: Apache-2.0.

@@ -1,0 +1,50 @@
+{
+  "description": "An embedding model: dimensions with a default, recommended dimensions, registry and own purposes, prefixes.",
+  "files": {
+    "acme/models/embed-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "embed-1",
+      "family": "f",
+      "display_name": "embed-1",
+      "tasks": ["embedding"],
+      "dialects": ["test.embeddings"],
+      "embedding": {
+        "dimensions": {"values": [256, 512, 1024], "default": 1024},
+        "recommended_dimensions": [512, 1024],
+        "vector_types": ["float", "int8"],
+        "packings": ["json", "base64"],
+        "records_per_input": "one",
+        "max_inputs": 2048,
+        "max_input_tokens": 8192,
+        "fuses_parts": true,
+        "purposes": [{"word": "query", "value": "RETRIEVAL_QUERY"}, {"word": "code_search", "value": "CODE_SEARCH"}],
+        "purpose_prefixes": [
+          {"word": "query", "template": "task: search result | query: {content}"},
+          {"word": "document", "template": "title: {title} | text: {content}"}
+        ],
+        "truncation": {"values": ["none", "end"], "default": "end"},
+        "over_length": "truncated",
+        "normalized": "always"
+      },
+      "prices": [
+        {"currency": "USD", "rules": [{"meter": "text_in", "price": "0.02", "per": 1000000}], "source": {"ref": "docs"}}
+      ],
+      "source": {"ref": "docs"}
+    },
+    "acme/models/embed-2.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "embed-2",
+      "family": "f",
+      "display_name": "embed-2",
+      "tasks": ["embedding"],
+      "dialects": ["test.embeddings"],
+      "embedding": {
+        "dimensions_range": {"min": "128", "max": "3072", "default": "3072"},
+        "recommended_dimensions": [768, 3072]
+      },
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": []
+}

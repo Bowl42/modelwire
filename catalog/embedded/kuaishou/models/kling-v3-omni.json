@@ -1,0 +1,112 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "kling-v3-omni",
+  "family": "kling-3.0",
+  "display_name": "Kling Image 3.0 Omni",
+  "description": "Enhanced narrative expression, native 2K/4K ultra-high definition output, and image series generation.",
+  "tasks": ["image_generation"],
+  "source": {"ref": "capability-image"},
+  "sources": [
+    {"ref": "image-omni"},
+    {"ref": "updates"},
+    {"ref": "capability-image-cn"},
+    {"ref": "pricing-image"},
+    {"ref": "pricing-image-cn"}
+  ],
+  "versioning": "moving",
+  "released_at": "2026-02-25",
+  "dialects": ["kling.omni_image"],
+  "modalities": {"input": ["text", "image"], "output": ["image"]},
+  "image": {
+    "max_input_images": 10,
+    "max_prompt_characters": 2500,
+    "input_formats": ["jpg", "jpeg", "png"],
+    "max_input_size": "10 MB",
+    "outputs": [
+      {"resolution": "1k", "aspect_ratio": "16:9", "max_count": 9},
+      {"resolution": "1k", "aspect_ratio": "9:16", "max_count": 9},
+      {"resolution": "1k", "aspect_ratio": "1:1", "max_count": 9},
+      {"resolution": "1k", "aspect_ratio": "4:3", "max_count": 9},
+      {"resolution": "1k", "aspect_ratio": "3:4", "max_count": 9},
+      {"resolution": "1k", "aspect_ratio": "3:2", "max_count": 9},
+      {"resolution": "1k", "aspect_ratio": "2:3", "max_count": 9},
+      {"resolution": "1k", "aspect_ratio": "21:9", "max_count": 9},
+      {"resolution": "2k", "aspect_ratio": "16:9", "max_count": 9},
+      {"resolution": "2k", "aspect_ratio": "9:16", "max_count": 9},
+      {"resolution": "2k", "aspect_ratio": "1:1", "max_count": 9},
+      {"resolution": "2k", "aspect_ratio": "4:3", "max_count": 9},
+      {"resolution": "2k", "aspect_ratio": "3:4", "max_count": 9},
+      {"resolution": "2k", "aspect_ratio": "3:2", "max_count": 9},
+      {"resolution": "2k", "aspect_ratio": "2:3", "max_count": 9},
+      {"resolution": "2k", "aspect_ratio": "21:9", "max_count": 9},
+      {"resolution": "4k", "aspect_ratio": "16:9", "max_count": 9},
+      {"resolution": "4k", "aspect_ratio": "9:16", "max_count": 9},
+      {"resolution": "4k", "aspect_ratio": "1:1", "max_count": 9},
+      {"resolution": "4k", "aspect_ratio": "4:3", "max_count": 9},
+      {"resolution": "4k", "aspect_ratio": "3:4", "max_count": 9},
+      {"resolution": "4k", "aspect_ratio": "3:2", "max_count": 9},
+      {"resolution": "4k", "aspect_ratio": "2:3", "max_count": 9},
+      {"resolution": "4k", "aspect_ratio": "21:9", "max_count": 9}
+    ],
+    "note": "Up to 10 images and elements combined; single images 1 to 9, a series 2 to 9 or auto (default 4).",
+    "sources": [{"ref": "image-omni"}]
+  },
+  "parameters": [
+    {"name": "resolution", "values": ["1k", "2k", "4k"], "default": "1k", "priced": true},
+    {"name": "result_type", "values": ["single", "series"], "default": "single"},
+    {"name": "n", "min": "1", "max": "9", "default": "1", "integer": true},
+    {"name": "series_amount", "values": ["2", "3", "4", "5", "6", "7", "8", "9", "auto"], "default": "4"},
+    {
+      "name": "aspect_ratio",
+      "values": ["16:9", "9:16", "1:1", "4:3", "3:4", "3:2", "2:3", "21:9", "auto"],
+      "default": "auto"
+    }
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "rules": [
+        {
+          "meter": "images_out",
+          "price": "0.028",
+          "per": 1,
+          "when": [{"attr": "parameters.resolution", "op": "in", "strings": ["1k", "2k"]}],
+          "note": "8 Units"
+        },
+        {
+          "meter": "images_out",
+          "price": "0.056",
+          "per": 1,
+          "when": [{"attr": "parameters.resolution", "op": "is", "string": "4k"}],
+          "note": "16 Units"
+        }
+      ],
+      "source": {"ref": "pricing-image"},
+      "note": "Total = output images x output price. Each rule note is the resource-pack units one image draws, as printed beside the price."
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "rules": [
+        {
+          "meter": "images_out",
+          "price": "0.2",
+          "per": 1,
+          "when": [{"attr": "parameters.resolution", "op": "in", "strings": ["1k", "2k"]}],
+          "note": "8 积分"
+        },
+        {
+          "meter": "images_out",
+          "price": "0.4",
+          "per": 1,
+          "when": [{"attr": "parameters.resolution", "op": "is", "string": "4k"}],
+          "note": "16 积分"
+        }
+      ],
+      "source": {"ref": "pricing-image-cn"},
+      "note": "Total = output images x output price. Each rule note is the resource-pack units (积分) one image draws, as printed beside the price."
+    }
+  ],
+  "note": "Asynchronous: the task is polled at GET {path}/{id} (task_id or external_task_id) and listed at GET {path}?pageNum=&pageSize=; generated images are kept for 30 days. Reference images: JPG, JPEG or PNG, up to 10 MB, at least 300 px, 2:5 to 5:2; Base64 without a data: prefix, or a URL. These APIs also take the access key / secret key JWT."
+}

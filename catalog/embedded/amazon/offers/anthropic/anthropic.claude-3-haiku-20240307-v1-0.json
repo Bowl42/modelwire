@@ -1,0 +1,233 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "anthropic", "id": "claude-3-haiku-20240307"},
+  "ids": [
+    {
+      "id": "anthropic.claude-3-haiku-20240307-v1:0",
+      "inference_geo": "in_region",
+      "endpoints": ["runtime"],
+      "regions": ["us-east-1", "us-west-2", "ca-central-1", "eu-central-1", "eu-central-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-northeast-1", "ap-northeast-2", "ap-south-1", "ap-southeast-1", "ap-southeast-2", "sa-east-1", "us-gov-west-1"]
+    },
+    {
+      "id": "us.anthropic.claude-3-haiku-20240307-v1:0",
+      "inference_geo": "us",
+      "endpoints": ["runtime"],
+      "regions": ["us-east-1", "us-east-2", "us-west-2", "us-gov-east-1"]
+    },
+    {
+      "id": "eu.anthropic.claude-3-haiku-20240307-v1:0",
+      "inference_geo": "eu",
+      "endpoints": ["runtime"],
+      "regions": ["eu-central-1", "eu-west-1", "eu-west-3"]
+    }
+  ],
+  "source": {"ref": "model-card-anthropic-claude-3-haiku.html"},
+  "sources": [
+    {"ref": "pricing"},
+    {"ref": "prompt-caching.html"},
+    {"ref": "models-region-compatibility.html"},
+    {"ref": "model-lifecycle-legacy.html"},
+    {"ref": "model-parameters-anthropic-claude-messages-request-response.html"}
+  ],
+  "lifecycle": "retired",
+  "released_at": "2024-03-13",
+  "dates": {
+    "deprecated_at": "2026-03-10",
+    "extended_access_at": "2026-06-10",
+    "retires_not_before": "2025-03-13",
+    "retires_at": "2026-09-10"
+  },
+  "sites": [
+    {
+      "site": "bedrock",
+      "regions": ["ap-northeast-2", "ap-south-1", "ap-southeast-1"],
+      "lifecycle": "deprecated",
+      "dates": {
+        "deprecated_at": "2026-10-10",
+        "extended_access_at": "2026-10-10",
+        "retires_not_before": "2025-03-13",
+        "retires_at": "2026-11-13"
+      }
+    },
+    {
+      "site": "bedrock",
+      "regions": ["eu-central-2", "sa-east-1"],
+      "lifecycle": "deprecated",
+      "dates": {
+        "deprecated_at": "2026-10-13",
+        "extended_access_at": "2026-10-13",
+        "retires_not_before": "2025-03-13",
+        "retires_at": "2026-11-13"
+      }
+    },
+    {
+      "site": "bedrock",
+      "regions": ["ca-central-1"],
+      "lifecycle": "deprecated",
+      "dates": {
+        "deprecated_at": "2026-10-15",
+        "extended_access_at": "2026-10-15",
+        "retires_not_before": "2025-03-13",
+        "retires_at": "2026-11-27"
+      }
+    },
+    {"site": "bedrock", "note": "Every other Region of the offer: the lifecycle and dates of the file."}
+  ],
+  "knowledge_cutoff": "2023-08",
+  "dialects": ["bedrock.anthropic_messages", "bedrock.converse"],
+  "regions": ["ap-northeast-1", "ap-northeast-2", "ap-south-1", "ap-southeast-1", "ap-southeast-2", "ca-central-1", "eu-central-1", "eu-central-2", "eu-west-1", "eu-west-2", "eu-west-3", "sa-east-1", "us-east-1", "us-east-2", "us-gov-east-1", "us-gov-west-1", "us-west-2"],
+  "inference_geos": {
+    "values": ["in_region", "us", "eu"],
+    "source": {"ref": "model-card-anthropic-claude-3-haiku.html"},
+    "note": "Chosen by the model id: the bare id runs in the Region the request is sent to, a geography-prefixed inference profile in that geography's Regions. The card marks Geo availability on bedrock-runtime in ap-northeast-1, ap-northeast-2, ap-south-1, ap-southeast-1, ap-southeast-2 but names no inference profile for those Regions."
+  },
+  "modalities": {"input": ["image", "text"], "output": ["text"]},
+  "text": {"context_window": 200000, "max_output_tokens": 4000},
+  "rejected_headers": [
+    {
+      "name": "anthropic-beta",
+      "value": "server-side-fallback-2026-07-01",
+      "note": "The page calls it a beta flag that is not supported on Amazon Bedrock and returns a 400 error; on InvokeModel and Converse beta flags go in the body's anthropic_beta list.",
+      "sources": [{"ref": "claude-messages-fallback-credit.html"}]
+    }
+  ],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "model-invocation-job"}],
+      "note": "A batch inference job (CreateModelInvocationJob, POST /model-invocation-job) with input and output in Amazon S3, in InvokeModel or Converse format; prompt caching is not supported in batch inference. The batch page lists the model for batch in-Region only (no cross-Region inference profile), in ap-northeast-1, ap-northeast-2, ap-south-1, ap-southeast-1, ap-southeast-2, ca-central-1, eu-central-1, eu-central-2, eu-west-1, eu-west-2, eu-west-3, sa-east-1, us-east-1, us-west-2.",
+      "sources": [{"ref": "batch-inference-supported.html"}, {"ref": "batch-inference.html"}]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "bedrock.anthropic_messages",
+      "tools": {"function": true, "choice": true, "forced_choice": true},
+      "request_fields": {"temperature": true, "top_p": true, "top_k": true, "stop_sequences": true},
+      "image": {
+        "input_forms": ["base64"],
+        "input_formats": ["image/jpeg", "image/png", "image/webp", "image/gif"],
+        "max_input_size": "3.75 MB",
+        "input_edge_px": {"max": "8000"},
+        "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+      },
+      "constraints": [
+        {
+          "target": "request_fields.temperature",
+          "effect": "range",
+          "min": "0",
+          "max": "1",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "request_fields.top_p",
+          "effect": "range",
+          "min": "0",
+          "max": "1",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "request_fields.top_k",
+          "effect": "range",
+          "min": "0",
+          "max": "500",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        }
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "Global cross-Region inference, and geo and in-Region inference, as the pricing page's two tables for Anthropic models state them per source Region; Regions the page has no value for are unpriced. Batch prices are the page's batch columns. In the geo and in-Region table the page's data has only the input, output price for us-gov-east-1, us-gov-west-1; the other cells there are empty and left unpriced.",
+      "rules": [
+        {
+          "meter": "text_in",
+          "price": "0.125",
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "in", "strings": ["eu", "in_region", "us"]},
+            {"attr": "mode", "op": "is", "string": "batch"},
+            {
+              "attr": "region",
+              "op": "in",
+              "strings": ["ap-northeast-1", "ap-northeast-2", "ap-south-1", "ap-southeast-1", "ap-southeast-2", "ca-central-1", "eu-central-1", "eu-central-2", "eu-west-1", "eu-west-2", "eu-west-3", "sa-east-1", "us-east-1", "us-east-2", "us-west-2"]
+            }
+          ]
+        },
+        {
+          "meter": "text_out",
+          "price": "0.625",
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "in", "strings": ["eu", "in_region", "us"]},
+            {"attr": "mode", "op": "is", "string": "batch"},
+            {
+              "attr": "region",
+              "op": "in",
+              "strings": ["ap-northeast-1", "ap-northeast-2", "ap-south-1", "ap-southeast-1", "ap-southeast-2", "ca-central-1", "eu-central-1", "eu-central-2", "eu-west-1", "eu-west-2", "eu-west-3", "sa-east-1", "us-east-1", "us-east-2", "us-west-2"]
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "when": [{"attr": "inference_geo", "op": "in", "strings": ["eu", "in_region", "us"]}],
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000},
+            {"meter": "text_out", "per": 1000000},
+            {"meter": "cache_write_5m", "per": 1000000},
+            {"meter": "cache_write_1h", "per": 1000000},
+            {"meter": "cache_read", "per": 1000000}
+          ],
+          "rows": [
+            {"region": ["us-gov-east-1", "us-gov-west-1"], "cells": ["0.30", "1.50", null, null, null]},
+            {"region": ["ap-northeast-1", "ap-northeast-2", "ap-south-1", "ap-southeast-1", "ap-southeast-2", "ca-central-1", "eu-central-1", "eu-central-2", "eu-west-1", "eu-west-2", "eu-west-3", "sa-east-1", "us-east-1", "us-east-2", "us-west-2"], "cells": ["0.25", "1.25", null, null, null]}
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "Offered and billed through AWS Marketplace; charges appear under the model provider. On InvokeModel the body is an Anthropic Messages body with anthropic_version bedrock-2023-05-31. Requests fail with ResourceNotFoundException in a Region past its end of life. It is offered through inference profiles with limited model selection, which may get no new models or versions. The card states 4K output tokens, written as 4000.",
+  "constraints": [
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [
+        {
+          "attr": "region",
+          "op": "not_in",
+          "strings": ["ap-northeast-1", "ap-northeast-2", "ap-south-1", "ap-southeast-1", "ap-southeast-2", "ca-central-1", "eu-central-1", "eu-central-2", "eu-west-1", "eu-west-2", "eu-west-3", "sa-east-1", "us-east-1", "us-west-2"]
+        }
+      ],
+      "note": "Batch inference is listed for this model only in these source Regions.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    },
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [{"attr": "inference_geo", "op": "in", "strings": ["eu", "us"]}],
+      "note": "Batch inference runs in-Region only for this model, not through a cross-Region inference profile.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "sites",
+      "detail": "Geo (cross-Region) availability after September 10, 2026.",
+      "statements": [
+        {
+          "says": "The model remains available in the Legacy stage only in ap-northeast-2, ap-south-1, ap-southeast-1, ca-central-1, eu-central-2 and sa-east-1.",
+          "source": {"ref": "model-card-anthropic-claude-3-haiku.html"}
+        },
+        {
+          "says": "The availability list marks Geo in ap-northeast-1, ap-northeast-2, ap-south-1, ap-southeast-1, ap-southeast-2 without an EOL date, while the card names no APAC inference profile; In-Region in ap-northeast-1 and ap-southeast-2 is marked EOL 2026-09-10.",
+          "source": {"ref": "model-card-anthropic-claude-3-haiku.html"}
+        }
+      ],
+      "written": "Neither for Geo in ap-northeast-1 and ap-southeast-2, where the card's statement and its availability table disagree: no APAC inference profile is named, so no Geo id is written there and nothing is stated about it. In-Region, the statement and the table agree, and the Regions' lifecycles follow them."
+    }
+  ]
+}

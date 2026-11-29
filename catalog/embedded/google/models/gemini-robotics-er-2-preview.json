@@ -1,0 +1,456 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemini-robotics-er-2-preview",
+  "family": "gemini-robotics-er",
+  "tasks": ["chat"],
+  "display_name": "Gemini Robotics ER 2",
+  "description": "Gemini Robotics ER 2 is a vision-language model (VLM) for robotics that accepts text, image, video, and audio input. It supports spatial reasoning, video understanding, agentic code execution, multi-step tool orchestration, and multi-robot coordination.",
+  "source": {"ref": "gemini-robotics-er-2-preview"},
+  "sources": [
+    {"ref": "robotics-overview"},
+    {"ref": "robotics-overview-generate-content-true"},
+    {"ref": "robotics-agentic"},
+    {"ref": "pricing"},
+    {"ref": "deprecations"},
+    {"ref": "changelog"}
+  ],
+  "lifecycle": "preview",
+  "released_at": "2026-07-30",
+  "dialects": ["google.interactions", "google.generate_content", "openai.chat_completions"],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "v1beta/models/{model}:batchGenerateContent"}],
+      "note": "The Batch API, on generateContent only (also on v1). A 24-hour target turnaround; jobs pending or running over 48 hours expire. Inline requests up to 20 MB in total, or a JSONL input file up to 2 GB.",
+      "sources": [{"ref": "batch-api"}, {"ref": "rate-limits"}]
+    },
+    {
+      "name": "flex",
+      "available": false,
+      "note": "The model page marks the consumption option Not supported.",
+      "sources": [{"ref": "gemini-robotics-er-2-preview"}]
+    },
+    {
+      "name": "priority",
+      "available": false,
+      "note": "The model page marks the consumption option Not supported.",
+      "sources": [{"ref": "gemini-robotics-er-2-preview"}]
+    }
+  ],
+  "text": {
+    "max_input_tokens": 131072,
+    "max_output_tokens": 65536,
+    "reasoning": true,
+    "sources": [{"ref": "gemini-robotics-er-2-preview"}]
+  },
+  "thinking": {
+    "control": "gemini_thinking_level",
+    "levels": [
+      {"name": "minimal", "anchor": "minimal"},
+      {"name": "low", "anchor": "low"},
+      {"name": "medium", "anchor": "medium"},
+      {"name": "high", "anchor": "high"}
+    ],
+    "note": "The robotics guides use minimal or low for fast spatial tasks, medium as a balance of latency and performance, and high for complex tasks; the default is not stated.",
+    "source": {"ref": "robotics-agentic"}
+  },
+  "modalities": {
+    "input": ["text", "image", "video", "audio"],
+    "output": ["text"],
+    "sources": [{"ref": "gemini-robotics-er-2-preview"}]
+  },
+  "tools": {
+    "function": true,
+    "server": [
+      {"name": "web_search", "types": ["google_search"]},
+      {"name": "google_maps", "types": ["google_maps"]},
+      {"name": "code_interpreter", "types": ["code_execution"]},
+      {"name": "url_context", "types": ["url_context"]},
+      {"name": "file_search", "types": ["file_search"]}
+    ],
+    "client": [{"name": "computer", "types": ["computer_use"]}],
+    "sources": [
+      {"ref": "gemini-robotics-er-2-preview"},
+      {"ref": "tools"},
+      {"ref": "function-calling"},
+      {"ref": "computer-use"}
+    ]
+  },
+  "structured_output": {
+    "formats": ["json_schema"],
+    "keywords": {
+      "type": true,
+      "title": true,
+      "description": true,
+      "properties": true,
+      "required": true,
+      "additionalProperties": true,
+      "enum": true,
+      "format": true,
+      "minimum": true,
+      "maximum": true,
+      "items": true,
+      "prefixItems": true,
+      "minItems": true,
+      "maxItems": true,
+      "anyOf": true,
+      "$defs": true,
+      "$ref": true
+    },
+    "schema_limits": {"recursion": true, "optional_fields": true, "additional_properties": "any", "size_limited": true},
+    "sources": [{"ref": "gemini-robotics-er-2-preview"}, {"ref": "structured-output"}]
+  },
+  "cache": {"available": true, "sources": [{"ref": "gemini-robotics-er-2-preview"}, {"ref": "caching"}]},
+  "image": {
+    "note": "Cloud Storage URIs (gs://) are not accepted; load images locally or use the Files API.",
+    "sources": [{"ref": "robotics-overview"}]
+  },
+  "constraints": [
+    {
+      "target": "model",
+      "effect": "unavailable",
+      "when": [{"attr": "account", "op": "lacks", "string": "restricted_api_key"}],
+      "note": "The Gemini API does not accept requests from unrestricted API keys and returns 403 Forbidden.",
+      "sources": [{"ref": "robotics-overview"}]
+    },
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+      "note": "The pricing page marks the mode Not available on the free tier.",
+      "sources": [{"ref": "pricing"}]
+    },
+    {
+      "target": "cache",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+      "note": "The pricing page marks context caching Not available on the free tier.",
+      "sources": [{"ref": "pricing"}]
+    },
+    {
+      "target": "structured_output.keywords.minLength",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.maxLength",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.minProperties",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.maxProperties",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keyword_classes.array_validation",
+      "effect": "unavailable",
+      "note": "The page: array constraints beyond minItems of 0 or 1 are not supported; an unsupported feature returns a 400 error.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.min_length",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.max_length",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.min_properties",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.max_properties",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.unique_items",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.min_contains",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    },
+    {
+      "target": "structured_output.keywords.max_contains",
+      "effect": "ignored",
+      "note": "Not enforced by constrained decoding: the API strips and ignores it rather than returning an error; validate the output.",
+      "sources": [{"ref": "structured-output"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "rules": [
+        {
+          "meter": ["text_in", "image_in", "video_in", "audio_in"],
+          "price": "1.00",
+          "per": 1000000,
+          "effective_until": "2026-12-31"
+        },
+        {
+          "meter": ["text_in", "image_in", "video_in", "audio_in"],
+          "price": "2.00",
+          "per": 1000000,
+          "effective_from": "2027-01-01"
+        },
+        {
+          "meter": ["text_in", "image_in", "video_in", "audio_in"],
+          "price": "0",
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {
+          "meter": ["text_in", "image_in", "video_in", "audio_in"],
+          "price": "0.50",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "effective_until": "2026-12-31"
+        },
+        {
+          "meter": ["text_in", "image_in", "video_in", "audio_in"],
+          "price": "1.00",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "effective_from": "2027-01-01"
+        },
+        {
+          "meter": ["text_in", "image_in", "video_in", "audio_in"],
+          "unpriced": true,
+          "per": 1000000,
+          "when": [
+            {"attr": "mode", "op": "is", "string": "batch"},
+            {"attr": "billing_tier", "op": "is", "string": "free"}
+          ]
+        },
+        {"meter": "text_out", "price": "5.00", "per": 1000000, "effective_until": "2026-12-31"},
+        {"meter": "text_out", "price": "10.00", "per": 1000000, "effective_from": "2027-01-01"},
+        {
+          "meter": "text_out",
+          "price": "0",
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {
+          "meter": "text_out",
+          "price": "2.50",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "effective_until": "2026-12-31"
+        },
+        {
+          "meter": "text_out",
+          "price": "5.00",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "effective_from": "2027-01-01"
+        },
+        {
+          "meter": "text_out",
+          "unpriced": true,
+          "per": 1000000,
+          "when": [
+            {"attr": "mode", "op": "is", "string": "batch"},
+            {"attr": "billing_tier", "op": "is", "string": "free"}
+          ]
+        },
+        {
+          "meter": ["cache_read", "cache_read_image", "cache_read_video", "cache_read_audio"],
+          "price": "0.10",
+          "per": 1000000,
+          "effective_until": "2026-12-31"
+        },
+        {
+          "meter": ["cache_read", "cache_read_image", "cache_read_video", "cache_read_audio"],
+          "price": "0.20",
+          "per": 1000000,
+          "effective_from": "2027-01-01"
+        },
+        {
+          "meter": ["cache_read", "cache_read_image", "cache_read_video", "cache_read_audio"],
+          "unpriced": true,
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {
+          "meter": ["cache_read", "cache_read_image", "cache_read_video", "cache_read_audio"],
+          "price": "0.05",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "effective_until": "2026-12-31"
+        },
+        {
+          "meter": ["cache_read", "cache_read_image", "cache_read_video", "cache_read_audio"],
+          "price": "0.10",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "effective_from": "2027-01-01"
+        },
+        {
+          "meter": ["cache_read", "cache_read_image", "cache_read_video", "cache_read_audio"],
+          "unpriced": true,
+          "per": 1000000,
+          "when": [
+            {"attr": "mode", "op": "is", "string": "batch"},
+            {"attr": "billing_tier", "op": "is", "string": "free"}
+          ]
+        },
+        {"meter": "cache_storage_token_hours", "price": "0.50", "per": 1000000, "effective_until": "2026-12-31"},
+        {"meter": "cache_storage_token_hours", "price": "1.00", "per": 1000000, "effective_from": "2027-01-01"},
+        {
+          "meter": "cache_storage_token_hours",
+          "unpriced": true,
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0.50",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "effective_until": "2026-12-31"
+        },
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "1.00",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "effective_from": "2027-01-01"
+        },
+        {
+          "meter": "cache_storage_token_hours",
+          "unpriced": true,
+          "per": 1000000,
+          "when": [
+            {"attr": "mode", "op": "is", "string": "batch"},
+            {"attr": "billing_tier", "op": "is", "string": "free"}
+          ]
+        },
+        {"meter": "google_search_queries", "price": "14", "per": 1000},
+        {
+          "meter": "google_search_queries",
+          "unpriced": true,
+          "per": 1000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {
+          "meter": "google_search_queries",
+          "price": "14",
+          "per": 1000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {
+          "meter": "google_search_queries",
+          "unpriced": true,
+          "per": 1000,
+          "when": [
+            {"attr": "mode", "op": "is", "string": "batch"},
+            {"attr": "billing_tier", "op": "is", "string": "free"}
+          ]
+        }
+      ],
+      "allowances": [
+        {"meter": "google_search_queries", "quantity": 5000, "period": "month", "shared_with": "gemini-3-and-newer"}
+      ],
+      "caps": [
+        {
+          "meter": "google_search_queries",
+          "quantity": 1500,
+          "period": "day",
+          "note": "A default daily cap of 1,500 requests per day per project, across all paid tiers, reset at midnight Pacific Time."
+        }
+      ],
+      "note": "Output prices include thinking tokens. Grounding with Google Search: one prompt may run several search queries, each charged; retrieved context is not charged as input tokens. Paid-tier content is not used to improve Google's products."
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "google.interactions",
+      "modes": [
+        {
+          "name": "batch",
+          "available": false,
+          "note": "The Batch API is only available with generateContent.",
+          "sources": [{"ref": "batch-api"}]
+        }
+      ],
+      "sources": [{"ref": "batch-api"}]
+    },
+    {
+      "dialect": "google.generate_content",
+      "tools": {
+        "server": [
+          {"name": "web_search", "types": ["googleSearch"]},
+          {"name": "google_maps", "types": ["googleMaps"]},
+          {"name": "code_interpreter", "types": ["codeExecution"]},
+          {"name": "url_context", "types": ["urlContext"]},
+          {"name": "file_search", "types": ["fileSearch"]}
+        ],
+        "client": [{"name": "computer", "types": ["computerUse"]}]
+      },
+      "sources": [{"ref": "tools-generate-content-true"}, {"ref": "robotics-overview-generate-content-true"}]
+    },
+    {
+      "dialect": "openai.chat_completions",
+      "tools": {"server": [], "client": []},
+      "request_fields": {"stream_options.include_usage": true},
+      "modes": [
+        {
+          "name": "batch",
+          "select": [{"endpoint": "batches"}],
+          "note": "OpenAI-compatible Batch: creating a batch, monitoring job status and viewing results; file upload and download go through the Gemini Files API, not the compatibility layer. The input is a JSONL file in OpenAI input format.",
+          "sources": [{"ref": "openai.md"}]
+        },
+        {
+          "name": "flex",
+          "available": false,
+          "note": "The model page marks the consumption option Not supported.",
+          "sources": [{"ref": "gemini-robotics-er-2-preview"}, {"ref": "openai.md"}],
+          "select": [{"fields": {"service_tier": "flex"}}]
+        },
+        {
+          "name": "priority",
+          "available": false,
+          "note": "The model page marks the consumption option Not supported.",
+          "sources": [{"ref": "gemini-robotics-er-2-preview"}, {"ref": "openai.md"}],
+          "select": [{"fields": {"service_tier": "priority"}}]
+        }
+      ],
+      "constraints": [
+        {
+          "target": "request_fields.reasoning_effort",
+          "effect": "not_with",
+          "with": "request_fields.extra_body.google.thinking_config",
+          "note": "reasoning_effort and thinking_level or thinking_budget overlap, so they can't be used at the same time."
+        }
+      ],
+      "unknown": ["thinking.levels"],
+      "note": "OpenAI compatibility (beta). Gemini fields such as cached_content and thinking_config go in extra_body.google.",
+      "sources": [{"ref": "openai.md"}]
+    }
+  ]
+}

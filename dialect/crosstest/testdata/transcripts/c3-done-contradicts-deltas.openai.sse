@@ -1,0 +1,6 @@
+data: {"type":"transcript.text.delta","delta":"Their","segment_id":"seg_0"}
+
+data: {"type":"transcript.text.delta","delta":" going.","segment_id":"seg_1"}
+
+data: {"type":"transcript.text.done","text":"They're going."}
+

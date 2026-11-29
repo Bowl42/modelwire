@@ -1,0 +1,9 @@
+{
+  "model": "gpt-3.5-turbo-instruct",
+  "prompt": ["Say this is a test", "Say this is another test"],
+  "max_tokens": 7,
+  "temperature": 0,
+  "echo": true,
+  "logprobs": 2,
+  "stop": ["\n", "."]
+}

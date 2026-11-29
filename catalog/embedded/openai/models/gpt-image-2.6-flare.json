@@ -1,0 +1,291 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gpt-image-2.6-flare",
+  "family": "gpt-image",
+  "tasks": ["image_generation", "image_edit"],
+  "display_name": "GPT-Image-2.6 Flare",
+  "description": "Image generation and editing for fast iteration",
+  "source": {"ref": "gpt-image-2.6-flare"},
+  "sources": [{"ref": "image-generation"}, {"ref": "image-prompting"}, {"ref": "pricing"}, {"ref": "changelog"}],
+  "released_at": "2026-11-04",
+  "served_via": [
+    {
+      "tool": "image_generation",
+      "dialects": ["openai.responses"],
+      "field": "tools[].model",
+      "note": "The Responses reference lists it as an image_generation tool model and names gpt-image-2.6-sunburst the tool's default model."
+    }
+  ],
+  "dialects": ["openai.images_generations", "openai.images_edits"],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "v1/batches", "fields": {"completion_window": "24h"}}],
+      "sources": [{"ref": "batch"}, {"ref": "gpt-image-2.6-flare"}]
+    }
+  ],
+  "modalities": {"input": ["text", "image"], "output": ["image"]},
+  "image": {
+    "max_input_images": 16,
+    "input_forms": ["base64", "url", "file_id"],
+    "outputs": [
+      {"size": "auto", "formats": ["png", "jpeg", "webp", "gif", "svg"], "max_count": 10},
+      {"size": "1024x1024", "formats": ["png", "jpeg", "webp", "gif", "svg"], "max_count": 10},
+      {"size": "1536x1024", "formats": ["png", "jpeg", "webp", "gif", "svg"], "max_count": 10},
+      {"size": "1024x1536", "formats": ["png", "jpeg", "webp", "gif", "svg"], "max_count": 10}
+    ],
+    "max_prompt_characters": 32000,
+    "partial_image_output_tokens": 100,
+    "output_size_rule": {
+      "multiple_of_px": 16,
+      "aspect_min": "1:3",
+      "aspect_max": "3:1",
+      "max_edge_px": 3840,
+      "min_pixels": 655360,
+      "max_pixels": 8294400
+    },
+    "edit_markup": true,
+    "note": "SVG: the API renders a reference image (its quality set by quality) and an authoring model writes static SVG; image_url inputs may be at most 20,971,520 characters.",
+    "sources": [{"ref": "image-generation"}, {"ref": "generate"}, {"ref": "edit"}],
+    "markup": {
+      "max_pixels": 16777216,
+      "max_size": "50 MB",
+      "note": "A transparent PNG annotation layer (markup) on the first input image, same width and height after orientation; the first input image and the layer can each have at most 16,777,216 pixels; not combined with mask."
+    },
+    "gif": {
+      "max_frames": 16,
+      "frame_duration_ms": {"min": 20, "max": 2000, "default": 200},
+      "note": "size is per finished frame (auto or WIDTHxHEIGHT in multiples of 16); frames, frame size and n must fit the model's size limits and the request's total pixel budget. frame_duration_ms is rounded to 10 ms. No streaming, partial images or output_compression."
+    }
+  },
+  "parameters": [
+    {"name": "quality", "values": ["low", "medium", "high", "xhigh", "max", "auto"], "default": "auto"},
+    {
+      "name": "size",
+      "input": "text",
+      "default": "auto",
+      "note": "auto, 1024x1024, 1536x1024, 1024x1536, or WIDTHxHEIGHT under image.output_size_rule."
+    },
+    {
+      "name": "background",
+      "values": ["transparent", "opaque", "auto"],
+      "default": "auto",
+      "note": "With transparent, set output_format to png or webp; jpeg does not support transparent backgrounds."
+    },
+    {
+      "name": "output_format",
+      "values": ["png", "jpeg", "webp", "gif", "svg"],
+      "default": "png",
+      "value_lifecycle": {"gif": "preview"},
+      "note": "gif on generations and edits; svg on generations, disputed on edits (n must be 1; no streaming, partial images or output_compression). GIF output requires access to the GIF preview for the model."
+    },
+    {"name": "output_compression", "min": "0", "max": "100", "default": "100", "note": "Only with jpeg or webp output."},
+    {
+      "name": "moderation",
+      "values": ["auto", "low"],
+      "default": "auto",
+      "note": "auto: standard filtering; low: less restrictive filtering."
+    },
+    {
+      "name": "partial_images",
+      "min": "0",
+      "max": "3",
+      "default": "0",
+      "note": "Streamed partial images; each costs an additional 100 image output tokens. The Responses image_generation tool guide gives 1-3 for streaming."
+    },
+    {
+      "name": "complexity",
+      "values": ["low", "medium", "high"],
+      "default": "high",
+      "note": "How much the model plans before rendering, independent of quality. No separate fee. In the Responses tool it overrides reasoning.effort for the image."
+    },
+    {
+      "name": "frame_count",
+      "min": "2",
+      "max": "16",
+      "default": "9",
+      "when": [{"attr": "parameters.output_format", "op": "is", "string": "gif"}]
+    },
+    {
+      "name": "frame_duration_ms",
+      "min": "20",
+      "max": "2000",
+      "default": "200",
+      "when": [{"attr": "parameters.output_format", "op": "is", "string": "gif"}],
+      "note": "Rounded to 10 ms."
+    }
+  ],
+  "constraints": [
+    {
+      "target": "model",
+      "effect": "restricted",
+      "when": [{"attr": "account", "op": "lacks", "string": "verified_organization"}],
+      "note": "The image generation guide: you may need to complete API Organization Verification before using GPT Image models.",
+      "sources": [{"ref": "image-generation"}]
+    },
+    {
+      "target": "request_fields.input_fidelity",
+      "effect": "unavailable",
+      "note": "The image prompting guide: omit input_fidelity on image edits.",
+      "sources": [{"ref": "image-prompting"}]
+    },
+    {
+      "target": "request_fields.reasoning.summary",
+      "effect": "unavailable",
+      "note": "The image prompting guide: GPT-Image-2.6 does not support reasoning.summary.",
+      "sources": [{"ref": "image-prompting"}]
+    },
+    {
+      "target": "parameters.output_format",
+      "effect": "unstated",
+      "value": "svg",
+      "when": [{"attr": "dialect", "op": "is", "string": "openai.images_edits"}],
+      "note": "The image generation guide says the edit endpoint does not support SVG output; the edit reference lists svg in output_format (see conflicts).",
+      "sources": [{"ref": "image-generation"}, {"ref": "edit"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {"meter": "text_in", "price": "5.00", "per": 1000000},
+        {"meter": "cache_read", "price": "1.25", "per": 1000000},
+        {"meter": "image_in", "price": "8.00", "per": 1000000},
+        {"meter": "cache_read_image", "price": "2.00", "per": 1000000},
+        {"meter": "image_out", "price": "30.00", "per": 1000000},
+        {"meter": "text_out", "unpriced": true, "per": 1000000},
+        {"meter": "text_in", "price": "2.50", "per": 1000000, "when": [{"attr": "mode", "op": "is", "string": "batch"}]},
+        {
+          "meter": "cache_read",
+          "price": "0.625",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {
+          "meter": "image_in",
+          "price": "4.00",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {
+          "meter": "cache_read_image",
+          "price": "1.00",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {
+          "meter": "image_out",
+          "price": "15.00",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        }
+      ],
+      "source": {"ref": "pricing"},
+      "note": "Markup-guided edits use the same token rates as other edits, with no extra fee. SVG output: the image model's rate for the reference image plus the authoring model's rate for the tokens it uses. Adjusting complexity has no separate fee. Batch rates are published on the pricing page although the model page says Batch is not supported."
+    }
+  ],
+  "note": "The data-residency guide does not list this model.",
+  "conflicts": [
+    {
+      "about": "modes.batch",
+      "detail": "Whether the model takes Batch API requests (the batch mode).",
+      "statements": [
+        {"says": "Endpoints table: Batch (v1/batch) Not supported.", "source": {"ref": "gpt-image-2.6-flare"}},
+        {
+          "says": "Image pricing, Batch tab: gpt-image-2.6 rates of $2.50 text input, $4.00 image input, $15.00 image output per 1M tokens.",
+          "source": {"ref": "pricing"}
+        }
+      ],
+      "written": "Neither: the model page marks the Batch endpoint not supported, while the pricing page publishes batch prices for it; no page says which governs. The batch mode and its published prices stay in the file, undecided.",
+      "undecided": true
+    },
+    {
+      "about": "image.edit_markup",
+      "statements": [
+        {
+          "says": "Markup-guided edits work with supported GPT-Image-2.5 and GPT-Image-2.6 models.",
+          "source": {"ref": "image-generation"}
+        },
+        {"says": "markup: Supports GPT Image 2.5.", "source": {"ref": "edit"}}
+      ],
+      "written": "Both hold: the edit reference's \"Supports GPT Image 2.5\" does not exclude other models; the guide says markup-guided edits work with \"supported GPT-Image-2.5 and GPT-Image-2.6 models\"."
+    },
+    {
+      "about": "image.output_size_rule",
+      "statements": [
+        {
+          "says": "Sunburst and Flare support custom WIDTHxHEIGHT sizes (multiples of 16, 1:3 to 3:1, edges up to 3840, 655,360 to 8,294,400 pixels); only GPT-Image-2.5 is experimental above 2560x1440.",
+          "source": {"ref": "image-generation"}
+        },
+        {
+          "says": "Arbitrary resolutions are supported for gpt-image-2 and the gpt-image-2.5 models (the list omits 2.6); resolutions above 2560x1440 are experimental.",
+          "source": {"ref": "generate"}
+        }
+      ],
+      "written": "Both hold: the generate reference lists models with arbitrary resolutions without saying the list is complete; the guide states the custom size rule for Sunburst and Flare and says \"For GPT-Image-2.5, resolutions above 2560x1440 are experimental\"."
+    },
+    {
+      "about": "parameters",
+      "detail": "quality values xhigh and max",
+      "statements": [
+        {
+          "says": "Sunburst and Flare in GPT-Image-2.6 and GPT-Image-2.5 support xhigh and max quality.",
+          "source": {"ref": "image-generation"}
+        },
+        {
+          "says": "quality: low, medium and high for the GPT image models; gpt-image-2.5-sunburst and gpt-image-2.5-flare also support xhigh and max.",
+          "source": {"ref": "generate"}
+        }
+      ],
+      "written": "Both hold: the generate reference names the gpt-image-2.5 models as also supporting xhigh and max without excluding others; the guide says \"Sunburst and Flare in GPT-Image-2.6 and GPT-Image-2.5 support xhigh and max\"."
+    },
+    {
+      "about": "parameters",
+      "detail": "frame_duration_ms maximum",
+      "statements": [
+        {
+          "says": "frame_duration_ms: 20-2000 milliseconds per frame, rounded to 10 ms.",
+          "source": {"ref": "image-generation"}
+        },
+        {
+          "says": "frame_duration_ms: minimum 20; rounds to the nearest 10 ms and caps the encoded delay at 655,350 ms per frame.",
+          "source": {"ref": "generate"}
+        },
+        {
+          "says": "image_generation tool frame_duration_ms: minimum 20, maximum 2000.",
+          "source": {"ref": "responses-methods-create"}
+        }
+      ],
+      "written": "Both hold: the generate reference states a rounding and an encoding cap (655,350 ms), not a request maximum; the guide (20-2000 ms) and the Responses reference (minimum 20, maximum 2000) give the request range."
+    },
+    {
+      "about": "parameters",
+      "detail": "svg output on edits",
+      "statements": [
+        {
+          "says": "The image edit endpoint does not support SVG output, and an SVG is not a supported raster input for image edits.",
+          "source": {"ref": "image-generation"}
+        },
+        {
+          "says": "Edits output_format enum: png, jpeg, webp, gif, svg; \"SVG output requires a supported image model and project access.\"",
+          "source": {"ref": "edit"}
+        }
+      ],
+      "written": "Neither: whether the edits endpoint takes output_format svg is unstated (the constraint on parameters.output_format); svg on generations is not disputed."
+    },
+    {
+      "about": "served_via",
+      "statements": [
+        {
+          "says": "image_generation tool model: one of ... gpt-image-2.6-sunburst, gpt-image-2.6-flare, or chatgpt-image-latest. Default: gpt-image-2.6-sunburst.",
+          "source": {"ref": "responses-methods-create"}
+        },
+        {
+          "says": "The image generation tool uses GPT Image models including gpt-image-2.5-sunburst, gpt-image-2.5-flare, gpt-image-2, gpt-image-1.5 and gpt-image-1-mini (2.6 not listed).",
+          "source": {"ref": "tools-image-generation"}
+        }
+      ],
+      "written": "Both hold: the tools guide's list is introduced with \"including\" and does not exclude other models; the Responses reference names gpt-image-2.6-sunburst and gpt-image-2.6-flare as tool models."
+    }
+  ]
+}

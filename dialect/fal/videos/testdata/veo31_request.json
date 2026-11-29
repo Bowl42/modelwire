@@ -1,0 +1,9 @@
+{
+  "prompt": "Two person street interview in New York City.\nSample Dialogue:\nHost: \"Did you hear the news?\"\nPerson: \"Yes! Veo 3.1 is now available on fal. If you want to see it, go check their website.\"",
+  "aspect_ratio": "16:9",
+  "duration": "8s",
+  "resolution": "720p",
+  "generate_audio": true,
+  "auto_fix": true,
+  "safety_tolerance": "4"
+}

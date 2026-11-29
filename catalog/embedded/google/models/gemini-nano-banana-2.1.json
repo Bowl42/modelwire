@@ -1,0 +1,328 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemini-nano-banana-2.1",
+  "family": "nano-banana",
+  "display_name": "Gemini Nano Banana 2.1",
+  "description": "High-efficiency image generation and editing model with improved visual quality, typography, and multi-turn consistency.",
+  "tasks": ["image_generation", "image_edit"],
+  "source": {"ref": "gemini-nano-banana-2.1"},
+  "sources": [
+    {"ref": "pricing"},
+    {"ref": "deprecations"},
+    {"ref": "changelog"},
+    {"ref": "models"},
+    {"ref": "image-generation"},
+    {"ref": "image-generation-generate-content-true"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2026-10-06",
+  "dialects": ["google.interactions", "google.generate_content"],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "v1beta/models/{model}:batchGenerateContent"}],
+      "note": "The Batch API, on generateContent only (also on v1). A 24-hour target turnaround; jobs pending or running over 48 hours expire. Inline requests up to 20 MB in total, or a JSONL input file up to 2 GB.",
+      "sources": [{"ref": "batch-api"}, {"ref": "rate-limits"}]
+    }
+  ],
+  "text": {"max_input_tokens": 131072, "max_output_tokens": 32768, "reasoning": true},
+  "modalities": {"input": ["text", "image", "video"], "output": ["text", "image"]},
+  "tools": {
+    "function": false,
+    "server": [
+      {
+        "name": "web_search",
+        "types": ["google_search"],
+        "options": ["web_search", "image_search"],
+        "note": "search_types (generateContent: searchTypes) takes web search and image search, alone or together. Image search does not use real-world images of people."
+      }
+    ],
+    "sources": [{"ref": "tools"}, {"ref": "image-generation"}]
+  },
+  "cache": {"available": false},
+  "structured_output": {"available": false, "sources": [{"ref": "gemini-nano-banana-2.1"}]},
+  "pdf": {"available": true},
+  "thinking": {
+    "control": "gemini_thinking_level",
+    "levels": [
+      {"name": "minimal", "anchor": "minimal"},
+      {"name": "medium", "anchor": "medium", "default": true},
+      {"name": "high", "anchor": "high"}
+    ],
+    "can_turn_off": false,
+    "note": "minimal does not mean no thinking; thinking tokens are billed whether or not thoughts are returned.",
+    "source": {"ref": "image-generation-generate-content-true"}
+  },
+  "image": {
+    "outputs": [
+      {"size": "1024x1024", "aspect_ratio": "1:1", "resolution": "1K"},
+      {"size": "2048x2048", "aspect_ratio": "1:1", "resolution": "2K"},
+      {"size": "4096x4096", "aspect_ratio": "1:1", "resolution": "4K"},
+      {"size": "512x2048", "aspect_ratio": "1:4", "resolution": "1K"},
+      {"size": "1024x4096", "aspect_ratio": "1:4", "resolution": "2K"},
+      {"size": "2048x8192", "aspect_ratio": "1:4", "resolution": "4K"},
+      {"size": "384x3072", "aspect_ratio": "1:8", "resolution": "1K"},
+      {"size": "768x6144", "aspect_ratio": "1:8", "resolution": "2K"},
+      {"size": "1536x12288", "aspect_ratio": "1:8", "resolution": "4K"},
+      {"size": "848x1264", "aspect_ratio": "2:3", "resolution": "1K"},
+      {"size": "1696x2528", "aspect_ratio": "2:3", "resolution": "2K"},
+      {"size": "3392x5056", "aspect_ratio": "2:3", "resolution": "4K"},
+      {"size": "1264x848", "aspect_ratio": "3:2", "resolution": "1K"},
+      {"size": "2528x1696", "aspect_ratio": "3:2", "resolution": "2K"},
+      {"size": "5056x3392", "aspect_ratio": "3:2", "resolution": "4K"},
+      {"size": "896x1200", "aspect_ratio": "3:4", "resolution": "1K"},
+      {"size": "1792x2400", "aspect_ratio": "3:4", "resolution": "2K"},
+      {"size": "3584x4800", "aspect_ratio": "3:4", "resolution": "4K"},
+      {"size": "2048x512", "aspect_ratio": "4:1", "resolution": "1K"},
+      {"size": "4096x1024", "aspect_ratio": "4:1", "resolution": "2K"},
+      {"size": "8192x2048", "aspect_ratio": "4:1", "resolution": "4K"},
+      {"size": "1200x896", "aspect_ratio": "4:3", "resolution": "1K"},
+      {"size": "2400x1792", "aspect_ratio": "4:3", "resolution": "2K"},
+      {"size": "4800x3584", "aspect_ratio": "4:3", "resolution": "4K"},
+      {"size": "928x1152", "aspect_ratio": "4:5", "resolution": "1K"},
+      {"size": "1856x2304", "aspect_ratio": "4:5", "resolution": "2K"},
+      {"size": "3712x4608", "aspect_ratio": "4:5", "resolution": "4K"},
+      {"size": "1152x928", "aspect_ratio": "5:4", "resolution": "1K"},
+      {"size": "2304x1856", "aspect_ratio": "5:4", "resolution": "2K"},
+      {"size": "4608x3712", "aspect_ratio": "5:4", "resolution": "4K"},
+      {"size": "3072x384", "aspect_ratio": "8:1", "resolution": "1K"},
+      {"size": "6144x768", "aspect_ratio": "8:1", "resolution": "2K"},
+      {"size": "12288x1536", "aspect_ratio": "8:1", "resolution": "4K"},
+      {"size": "768x1376", "aspect_ratio": "9:16", "resolution": "1K"},
+      {"size": "1536x2752", "aspect_ratio": "9:16", "resolution": "2K"},
+      {"size": "3072x5504", "aspect_ratio": "9:16", "resolution": "4K"},
+      {"size": "1376x768", "aspect_ratio": "16:9", "resolution": "1K"},
+      {"size": "2752x1536", "aspect_ratio": "16:9", "resolution": "2K"},
+      {"size": "5504x3072", "aspect_ratio": "16:9", "resolution": "4K"},
+      {"size": "1584x672", "aspect_ratio": "21:9", "resolution": "1K"},
+      {"size": "3168x1344", "aspect_ratio": "21:9", "resolution": "2K"},
+      {"size": "6336x2688", "aspect_ratio": "21:9", "resolution": "4K"}
+    ],
+    "output_tokens": {"1K": 1120, "2K": 1680},
+    "max_input_images": 14,
+    "max_input_references": {"object": 10, "character": 4},
+    "thought_images": {"max": 2, "billed": false},
+    "languages": ["EN", "ar-EG", "de-DE", "es-MX", "fr-FR", "hi-IN", "id-ID", "it-IT", "ja-JP", "ko-KR", "pt-BR", "ru-RU", "ua-UA", "vi-VN", "zh-CN"],
+    "sources": [{"ref": "image-generation"}, {"ref": "image-generation-generate-content-true"}, {"ref": "pricing"}]
+  },
+  "parameters": [
+    {
+      "name": "aspect_ratio",
+      "key": "aspect_ratio",
+      "values": ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"],
+      "note": "response_format.aspect_ratio (with type image). Without it the output matches the input image's size, otherwise 1:1."
+    },
+    {
+      "name": "image_size",
+      "key": "image_size",
+      "values": ["1K", "2K", "4K"],
+      "default": "1K",
+      "priced": true,
+      "note": "response_format.image_size. An uppercase K is required; lowercase values (1k) are rejected."
+    }
+  ],
+  "watermark": {
+    "marks": [{"name": "SynthID", "default": true}],
+    "sources": [{"ref": "image-generation"}, {"ref": "image-generation-generate-content-true"}]
+  },
+  "constraints": [
+    {
+      "target": "model",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+      "note": "The pricing page marks the model Not available on the free tier.",
+      "sources": [{"ref": "pricing"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "rules": [
+        {"meter": ["text_in", "image_in", "video_in"], "price": "1.50", "per": 1000000},
+        {
+          "meter": ["text_in", "image_in", "video_in"],
+          "price": "0.75",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {"meter": "text_out", "price": "7.50", "per": 1000000},
+        {
+          "meter": "text_out",
+          "price": "3.75",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {"meter": "image_out", "price": "30.00", "per": 1000000},
+        {
+          "meter": "image_out",
+          "price": "15.00",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {
+          "meter": ["text_in", "image_in", "video_in", "text_out", "image_out"],
+          "unpriced": true,
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {
+          "meter": ["text_in", "image_in", "video_in", "text_out", "image_out"],
+          "unpriced": true,
+          "per": 1000000,
+          "when": [
+            {"attr": "mode", "op": "is", "string": "batch"},
+            {"attr": "billing_tier", "op": "is", "string": "free"}
+          ]
+        },
+        {"meter": "google_search_queries", "price": "14", "per": 1000},
+        {
+          "meter": "google_search_queries",
+          "unpriced": true,
+          "per": 1000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {
+          "meter": "google_search_queries",
+          "unpriced": true,
+          "per": 1000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {
+          "meter": "google_search_queries",
+          "unpriced": true,
+          "per": 1000,
+          "when": [
+            {"attr": "mode", "op": "is", "string": "batch"},
+            {"attr": "billing_tier", "op": "is", "string": "free"}
+          ]
+        }
+      ],
+      "allowances": [
+        {"meter": "google_search_queries", "quantity": 5000, "period": "month", "shared_with": "gemini-3-and-newer"}
+      ],
+      "caps": [
+        {
+          "meter": "google_search_queries",
+          "quantity": 1500,
+          "period": "day",
+          "note": "A default cap of 1,500 requests per day per project across all paid tiers, reset daily at midnight Pacific Time."
+        }
+      ],
+      "equivalents": [
+        {
+          "label": "image_out_per_image",
+          "price": "0.0336",
+          "per": 1,
+          "when": [{"attr": "parameters.image_size", "op": "is", "string": "1K"}],
+          "kind": "estimate"
+        },
+        {
+          "label": "image_out_per_image",
+          "price": "0.0504",
+          "per": 1,
+          "when": [{"attr": "parameters.image_size", "op": "is", "string": "2K"}],
+          "kind": "estimate"
+        },
+        {
+          "label": "image_out_per_image",
+          "price": "0.113",
+          "per": 1,
+          "when": [{"attr": "parameters.image_size", "op": "is", "string": "4K"}],
+          "kind": "estimate"
+        },
+        {
+          "label": "image_out_per_image",
+          "price": "0.0168",
+          "per": 1,
+          "when": [
+            {"attr": "parameters.image_size", "op": "is", "string": "1K"},
+            {"attr": "mode", "op": "is", "string": "batch"}
+          ],
+          "kind": "estimate"
+        },
+        {
+          "label": "image_out_per_image",
+          "price": "0.0252",
+          "per": 1,
+          "when": [
+            {"attr": "parameters.image_size", "op": "is", "string": "2K"},
+            {"attr": "mode", "op": "is", "string": "batch"}
+          ],
+          "kind": "estimate"
+        },
+        {
+          "label": "image_out_per_image",
+          "price": "0.0567",
+          "per": 1,
+          "when": [
+            {"attr": "parameters.image_size", "op": "is", "string": "4K"},
+            {"attr": "mode", "op": "is", "string": "batch"}
+          ],
+          "kind": "estimate"
+        }
+      ],
+      "note": "Output text prices include thinking tokens. A grounded request may run several search queries, each charged; retrieved context from Google Search is not charged as input tokens."
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "google.interactions",
+      "modes": [
+        {
+          "name": "batch",
+          "available": false,
+          "note": "The Batch API is only available with generateContent.",
+          "sources": [{"ref": "batch-api"}]
+        }
+      ],
+      "sources": [{"ref": "batch-api"}]
+    },
+    {
+      "dialect": "google.generate_content",
+      "tools": {
+        "server": [
+          {
+            "name": "web_search",
+            "types": ["googleSearch"],
+            "options": ["webSearch", "imageSearch"],
+            "note": "search_types (generateContent: searchTypes) takes web search and image search, alone or together. Image search does not use real-world images of people."
+          }
+        ]
+      },
+      "parameters": [
+        {
+          "name": "generationConfig.imageConfig.aspectRatio",
+          "key": "aspect_ratio",
+          "values": ["1:1", "1:4", "1:8", "2:3", "3:2", "3:4", "4:1", "4:3", "4:5", "5:4", "8:1", "9:16", "16:9", "21:9"]
+        },
+        {
+          "name": "generationConfig.imageConfig.imageSize",
+          "key": "image_size",
+          "values": ["1K", "2K", "4K"],
+          "default": "1K",
+          "priced": true
+        }
+      ],
+      "sources": [{"ref": "tools-generate-content-true"}, {"ref": "image-generation-generate-content-true"}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "image.output_tokens",
+      "statements": [
+        {
+          "says": "Nano Banana 2.1, 4K resolution: 2520 tokens for every aspect ratio.",
+          "source": {"ref": "image-generation"}
+        },
+        {
+          "says": "Output images at 4K (4096x4096px) consume 3780 tokens and are equivalent to $0.113 per image.",
+          "source": {"ref": "pricing"}
+        }
+      ],
+      "written": "Neither: output_tokens gives 1K and 2K, where the pages agree (1120 and 1680); 4K is not written.",
+      "detail": "Tokens of a 4K output image."
+    }
+  ]
+}

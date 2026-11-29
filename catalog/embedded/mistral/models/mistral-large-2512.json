@@ -1,0 +1,27 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "mistral-large-2512",
+  "family": "mistral-large",
+  "tasks": ["chat"],
+  "display_name": "Mistral Large 3",
+  "description": "Mistral Large 3, is a state-of-the-art, open-weight, general-purpose multimodal model with a granular Mixture-of-Experts architecture.",
+  "source": {"ref": "mistral-large-3-25-12.md"},
+  "sources": [
+    {"ref": "mistral-large-3-675b-instruct-2512"},
+    {"ref": "mistral-3"},
+    {"ref": "changelogs.md"},
+    {"ref": "models.md"}
+  ],
+  "released_at": "2025-12-02",
+  "open_weights": true,
+  "license": "Apache 2.0",
+  "parameter_count": {"total": "675B", "active": "41B"},
+  "text": {"context_window": 256000},
+  "modalities": {"input": ["text", "image"], "output": ["text"]},
+  "tools": {"function": true},
+  "structured_output": {
+    "formats": ["json_object", "json_schema"],
+    "sources": [{"ref": "mistral-large-3-25-12.md"}, {"ref": "structured-output.md"}]
+  },
+  "note": "Open weights: Mistral-Large-3-675B-Instruct-2512 (FP8); a granular MoE language model with 673B parameters and 39B active, and a 2.5B vision encoder."
+}

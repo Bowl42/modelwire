@@ -1,0 +1,146 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen-audio-3.1-asr-flash",
+  "family": "qwen-audio",
+  "display_name": "qwen-audio-3.1-asr-flash",
+  "tasks": ["speech_to_text"],
+  "description": "Qwen-Audio-3.1-ASR-Flash is a large-scale model supporting efficient short speech recognition, designed for high-quality, multilingual, and cultural content transcription scenarios. The model supports multilingual and multi-regional Chinese dialect recognition, and is optimized for the rhythm, cadence, and classical Chinese expression of ancient Chinese poetry. It features context enhancement, punctuation prediction, and text normalization capabilities. This version also supports controllable ASR/AST output for multiple dialects. It includes native transcription and polishing capabilities, as well as industrial-grade multi-person dialogue role-based transcription capabilities.",
+  "source": {"ref": "en-model-studio-qwen-audio-3-1-asr-flash"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen-audio-3-1-asr-flash"},
+    {"ref": "en-model-studio-qwen-audio-asr-http-api"},
+    {"ref": "zh-model-studio-qwen-audio-asr-http-api"},
+    {"ref": "en-model-studio-asr-model"},
+    {"ref": "en-model-studio-non-realtime-speech-recognition-user-guide"},
+    {"ref": "zh-model-studio-non-realtime-speech-recognition-user-guide"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "dialects": ["dashscope.audio_asr"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "lifecycle": "stable",
+  "modalities": {"input": ["audio"], "output": ["text"]},
+  "audio": {
+    "input_forms": ["url", "base64"],
+    "input_formats": [
+      {"value": "aac", "format": "aac"},
+      {"value": "amr", "format": "amr"},
+      {"value": "avi", "format": "avi"},
+      {"value": "flac", "format": "flac"},
+      {"value": "flv", "format": "flv"},
+      {"value": "m4a", "format": "m4a"},
+      {"value": "mkv", "format": "mkv"},
+      {"value": "mov", "format": "mov"},
+      {"value": "mp3", "format": "mp3"},
+      {"value": "mp4", "format": "mp4"},
+      {"value": "mpeg", "format": "mpeg"},
+      {"value": "ogg", "format": "ogg"},
+      {"value": "opus", "format": "opus"},
+      {"value": "wav", "format": "wav"},
+      {"value": "webm", "format": "webm"},
+      {"value": "wma", "format": "wma"},
+      {"value": "wmv", "format": "wmv"}
+    ],
+    "max_input_size": "2 GB",
+    "max_input_duration": "PT5M"
+  },
+  "transcription": {
+    "timestamps": ["word", "segment"],
+    "max_languages": 4,
+    "language_detection": true,
+    "languages_as_published": "Chinese (Mandarin, Cantonese, Wu, Hokkien, Hakka, Gan, Xiang, Jin; plus regional accents including Central Plains, Southwestern, Ji-Lu, Jianghuai, Lan-Yin, Jiao-Liao, Northeastern, Beijing, and Hong Kong/Taiwan—covering Henan, Shaanxi, Hubei, Sichuan, Chongqing, Yunnan, Guizhou, Guangdong, Guangxi, Hebei, Tianjin, Shandong, Anhui, Nanjing, Jiangsu, Hangzhou, Gansu, and Ningxia accents), English, Japanese, Korean, Vietnamese, Thai, Indonesian, Malay, Filipino, Hindi, Arabic, French, German, Spanish, Portuguese, Russian, Italian, Dutch, Swedish, Danish, Finnish, Norwegian, Greek, Polish, Czech, Hungarian, Romanian, Bulgarian, Croatian, Slovak, Turkish, Persian, Marathi, Malayalam, Nepali, Kyrgyz, Azerbaijani, Georgian, Armenian, Slovenian, Albanian, Estonian, Latvian, Lithuanian, Catalan, Basque, Galician, Odia, Divehi, Assamese, Northern Kurdish, Tigre, Western Frisian, Bashkir, Belarusian, Tatar, Interlingua, Meadow Mari, Toki Pona",
+    "keywords": {
+      "max_items": 2000,
+      "over_limit": "sampled",
+      "weights": {"min": "1", "max": "5"},
+      "extra_weights": [{"value": "50", "max_items": 50}]
+    },
+    "prompt": {
+      "max_characters": 400,
+      "note": "Context messages: at most 5 of each type (input_text, text); the text of one context turn may not exceed 400 characters (each character counts as 1); excess is truncated from the end."
+    },
+    "sources": [{"ref": "en-model-studio-qwen-audio-asr-http-api"}],
+    "diarization": {
+      "note": "speaker_diarization_enabled applies only to qwen-audio-3.1-asr-flash; when enabled, keep_dialect and language_hints are ignored."
+    }
+  },
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "audio_in", "per": 1000000, "label": "Input unit price"},
+            {"meter": "text_out", "per": 1000000, "label": "Output unit price"}
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.15", "0.47"]}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "audio_in", "per": 1000000, "label": "Input unit price"},
+            {"meter": "text_out", "per": 1000000, "label": "Output unit price"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.113", "0.382"]}]
+        }
+      ],
+      "allowances": [
+        {
+          "meters": ["audio_in", "text_out"],
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "ap-southeast-1"}],
+          "note": "Free quota for new users: 1 million tokens; the meters draw on one total."
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "audio_in", "per": 1000000, "label": "输入单价"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.8", "2.7"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "audio_in", "per": 1000000, "label": "输入单价"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价"}
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["1.094", "3.427"]}]
+        }
+      ],
+      "allowances": [
+        {
+          "meters": ["audio_in", "text_out"],
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users: 1 million tokens; the meters draw on one total."
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ]
+}

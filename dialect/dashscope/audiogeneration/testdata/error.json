@@ -1,0 +1,5 @@
+{
+  "request_id": "example-request-id",
+  "code": "CLIENT_ERROR",
+  "message": "text_prompt exceeds the maximum length of 3000 characters."
+}

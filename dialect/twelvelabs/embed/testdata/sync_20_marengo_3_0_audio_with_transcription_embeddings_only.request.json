@@ -1,0 +1,15 @@
+{
+  "input_type": "audio",
+  "model_name": "marengo3.0",
+  "audio": {
+    "media_source": {
+      "url": "https://user-bucket.com/audio/speech.wav"
+    },
+    "embedding_option": [
+      "transcription"
+    ],
+    "embedding_scope": [
+      "asset"
+    ]
+  }
+}

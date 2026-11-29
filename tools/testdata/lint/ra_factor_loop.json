@@ -1,0 +1,45 @@
+{
+  "description": "Two factor rules that are factors of each other.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {
+              "meter": "text_in",
+              "factor": "2",
+              "of": "text_out"
+            },
+            {
+              "meter": "text_out",
+              "factor": "2",
+              "of": "text_in"
+            }
+          ],
+          "source": {
+            "ref": "docs"
+          }
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: factor rules of text_in loop",
+    "chat-1.json: factor rules of text_out loop"
+  ]
+}

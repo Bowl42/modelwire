@@ -1,0 +1,141 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "doubao-seed-translation-250915",
+  "family": "doubao-seed-translation",
+  "display_name": "Doubao Seed Translation (250915)",
+  "description": "Multilingual translation model on a 7b multilingual text base trained from scratch; translates between 28 languages.",
+  "tasks": ["chat"],
+  "versioning": "snapshot",
+  "source": {"ref": "1330310"},
+  "sources": [{"ref": "2172655"}, {"ref": "2765131"}, {"ref": "2763175"}],
+  "support_class": "standard",
+  "released_at": "2025-09",
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages"],
+  "sites": [{"site": "ark"}],
+  "regions": ["cn-beijing"],
+  "modes": [
+    {
+      "name": "batch",
+      "note": "Batch inference: at least 10B tokens a day per model, shared across the account and apart from online limits; batch results report cached_tokens 0. Supported models are those the console offers; for this model the price page prices it under batch inference (doubao-seed-translation).",
+      "select": [{"endpoint": "batches"}],
+      "sources": [{"ref": "1399517"}, {"ref": "1330310"}, {"ref": "1544106"}, {"ref": "1544681"}]
+    }
+  ],
+  "text": {
+    "context_window": 4096,
+    "max_input_tokens": 1024,
+    "max_output_tokens": 3072,
+    "default_output_tokens": 3072,
+    "reasoning": false,
+    "sources": [{"ref": "1330310"}, {"ref": "1494384"}, {"ref": "1569618"}],
+    "output_fields": [
+      {
+        "dialect": "openai.chat_completions",
+        "field": "max_tokens",
+        "counts": "answer",
+        "default": 4096,
+        "note": "The model list prints the default answer length as 3K for this model."
+      },
+      {"dialect": "openai.responses", "field": "max_output_tokens", "counts": "answer_and_reasoning"}
+    ]
+  },
+  "modalities": {"input": ["text"], "output": ["text"], "sources": [{"ref": "1330310"}]},
+  "conversation": {
+    "system": true,
+    "sources": [{"ref": "1359497"}, {"ref": "1494384"}, {"ref": "1569618"}],
+    "assistant_prefill": true
+  },
+  "delivery": {"streaming": true, "sources": [{"ref": "1494384"}, {"ref": "1569618"}, {"ref": "2655179"}]},
+  "constraints": [
+    {
+      "target": "request_fields.temperature",
+      "effect": "range",
+      "min": "0",
+      "max": "2",
+      "sources": [{"ref": "1494384"}, {"ref": "1569618"}]
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "range",
+      "min": "0",
+      "max": "1",
+      "sources": [{"ref": "1494384"}, {"ref": "1569618"}]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"max_completion_tokens": false, "stream_options.include_usage": true},
+      "sources": [{"ref": "1494384"}, {"ref": "chat-api"}]
+    },
+    {
+      "dialect": "openai.responses",
+      "constraints": [
+        {
+          "target": "request_fields.reasoning.summary",
+          "effect": "ignored",
+          "note": "auto, concise and detailed are accepted outside Codex but have no effect.",
+          "sources": [{"ref": "2678892"}]
+        },
+        {
+          "target": "request_fields.text.verbosity",
+          "effect": "ignored",
+          "note": "low, medium and high are accepted outside Codex but have no effect.",
+          "sources": [{"ref": "2678892"}]
+        }
+      ],
+      "sources": [{"ref": "1569618"}]
+    },
+    {
+      "dialect": "anthropic.messages",
+      "token_count_api": true,
+      "sources": [{"ref": "2655179"}, {"ref": "2655180"}, {"ref": "1359497"}],
+      "unknown": ["conversation.assistant_prefill"]
+    }
+  ],
+  "prices": [
+    {
+      "site": "ark",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["input_tokens"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入(非音频) 元/M token"},
+            {"meter": "audio_in", "per": 1000000, "label": "输入(音频) 元/M token"},
+            {"meter": "cache_storage_token_hours", "per": 1000000, "label": "缓存存储 元/M token/小时"},
+            {"meter": "cache_read", "per": 1000000, "label": "缓存命中(非音频) 元/M token"},
+            {"meter": "cache_read_audio", "per": 1000000, "label": "缓存命中(音频) 元/M token"},
+            {"meter": "text_out", "per": 1000000, "label": "输出 元/M token"}
+          ],
+          "rows": [{"input_tokens": null, "cells": ["1.20", null, null, null, null, "3.60"]}]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "keys": ["input_tokens"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入(非音频) 元/M token"},
+            {"meter": "audio_in", "per": 1000000, "label": "输入(音频) 元/M token"},
+            {"meter": "cache_read", "per": 1000000, "label": "缓存命中(非音频) 元/M token"},
+            {"meter": "cache_read_audio", "per": 1000000, "label": "缓存命中(音频) 元/M token"},
+            {"meter": "text_out", "per": 1000000, "label": "输出 元/M token"}
+          ],
+          "rows": [{"input_tokens": null, "cells": ["0.60", null, "0.24", null, "1.80"]}]
+        }
+      ],
+      "note": "Rows of the price page for doubao-seed-translation. Input-length bands (K tokens: [0, 32], (32, 128], (128, 256]) apply to the whole request; K read as 1024 tokens, as the model list's limits are.",
+      "source": {"ref": "1544106"},
+      "sources": [{"ref": "1544681"}, {"ref": "1398933"}, {"ref": "1399514"}],
+      "allowances": [
+        {
+          "meters": ["text_in", "audio_in", "cache_read", "cache_read_audio", "text_out"],
+          "quantity_unknown": true,
+          "period": "once",
+          "per": "model_id",
+          "excludes": ["batch"],
+          "note": "Free inference quota for new accounts, per model, shown in the console; also covers cache hits but not cache storage; base and fine-tuned models share it."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {"id": "v6RMMiRlT7ygYkT4uULjtg", "function": {"name": "top_song", "arguments": "{\"sign\": \"WZPZ\"}"}}
+        ]
+      },
+      "stop_reason": "tool_calls"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "description": "An attr_value condition comparing with a string attr.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {
+              "meter": "text_in",
+              "price": "1",
+              "per": 1000000
+            },
+            {
+              "meter": "text_in",
+              "price": "2",
+              "per": 1000000,
+              "when": [
+                {
+                  "attr": "input_tokens",
+                  "op": "<",
+                  "attr_value": "dialect"
+                }
+              ]
+            }
+          ],
+          "source": {
+            "ref": "docs"
+          }
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: attr_value condition on dialect, which is no number attr"
+  ]
+}

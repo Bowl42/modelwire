@@ -1,0 +1,14 @@
+{
+  "instances": [
+    {
+      "video": {
+        "gcsUri": "gs://my-bucket/embeddings/supermarket-video.mp4",
+        "videoSegmentConfig": {
+          "startOffsetSec": 10,
+          "endOffsetSec": 60,
+          "intervalSec": 10
+        }
+      }
+    }
+  ]
+}

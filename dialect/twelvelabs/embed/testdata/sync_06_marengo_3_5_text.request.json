@@ -1,0 +1,7 @@
+{
+  "input_type": "multi_input",
+  "model_name": "marengo3.5",
+  "multi_input": {
+    "input_text": "man walking a dog"
+  }
+}

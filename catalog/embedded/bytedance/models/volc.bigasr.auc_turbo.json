@@ -1,0 +1,201 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "volc.bigasr.auc_turbo",
+  "family": "doubao-asr",
+  "display_name": "Doubao Recorded-File ASR flash (volc.bigasr.auc_turbo)",
+  "description": "豆包录音文件识别极速版: synchronous transcription of an audio file in one request (30 minutes of audio in about 10 s, as published).",
+  "tasks": ["speech_to_text"],
+  "source": {"ref": "speech-2608628"},
+  "sources": [
+    {"ref": "speech-1631584"},
+    {"ref": "speech-2678884"},
+    {"ref": "speech-2499930"},
+    {"ref": "speech-1354871"},
+    {"ref": "speech-1359370"},
+    {"ref": "speech-2534847"},
+    {"ref": "speech-2668039"}
+  ],
+  "dialects": ["volcspeech.asr_flash"],
+  "sites": [
+    {
+      "site": "volcspeech",
+      "ids": [{"id": "volc.bigasr.auc_turbo", "endpoints": ["asr"], "note": "The X-Api-Resource-Id header value."}],
+      "access_conditions": [
+        {
+          "kind": "approval_required",
+          "note": "极速版和闲时版已从豆包语音控制台下线，存量用户可继续使用，新用户如需使用请联系技术支持.",
+          "source": {"ref": "speech-2678884"}
+        }
+      ]
+    }
+  ],
+  "modalities": {"input": ["audio"], "output": ["text"]},
+  "released_at": "2025-07",
+  "audio": {
+    "input_formats": [
+      {"value": "wav", "format": "wav"},
+      {"value": "mp3", "format": "mp3"},
+      {"value": "ogg", "format": "ogg"}
+    ],
+    "input_forms": ["url"],
+    "max_input_size": "100 MB",
+    "max_input_duration": "PT2H",
+    "note": "最大支持 100MB 且不超过 2 小时的音频文件 (2608628); 1631584: 不超过 2h, 不超过 100MB; 上传文件二进制流 大小尽量20M以内; 多声道 处理时长会相应增长. Whether inline base64 audio (audio.data) is taken is disputed (see conflicts).",
+    "sources": [{"ref": "speech-2608628"}, {"ref": "speech-1631584"}, {"ref": "speech-2678884"}]
+  },
+  "transcription": {
+    "timestamps": ["word", "segment"],
+    "languages": ["zh-CN", "en-US", "ja-JP", "id-ID", "es-MX", "pt-BR", "de-DE", "fr-FR", "ko-KR", "fil-PH", "ms-MY", "th-TH", "ar-SA", "it-IT", "bn-BD", "el-GR", "nl-NL", "ru-RU", "tr-TR", "vi-VN", "pl-PL", "ro-RO", "ne-NP", "uk-UA", "yue-CN"],
+    "languages_as_published": "当 `language` 参数为空时，模型支持识别以下语种：中文、英文、上海话、闽南话、四川话、陕西话、粤语、冀鲁官话、兰银官话、江淮官话.",
+    "language_detection": true,
+    "keywords": {"max_items": 5000, "note": "热词总长度不得超过5000词."},
+    "prompt": {
+      "note": "corpus.context (hotwords, dialog_ctx, one image_url of at most 500 KB). The token limit is disputed (see conflicts)."
+    },
+    "channels": {"max": 2, "billed": "once", "note": "双声道计费模式，按单声道计费 (1359370)."},
+    "usage_reports": "audio_length",
+    "note": "No speaker separation, gender, language or emotion detection on 极速版 (2678884, 2499930; 1631584 removes enable_lid, enable_emotion_detection, enable_gender_detection, show_volume, show_speech_rate). Response: audio_info.duration (ms), result.text, result.utterances; status in X-Api-Status-Code. submit 与 query 接口相互独立 (2678884). 1359370 历史: 大模型录音文件识别（极速版） 正式版默认支持5并发.",
+    "sources": [
+      {"ref": "speech-2608628"},
+      {"ref": "speech-1631584"},
+      {"ref": "speech-2678884"},
+      {"ref": "speech-2499930"},
+      {"ref": "speech-1359370"}
+    ]
+  },
+  "parameters": [
+    {
+      "name": "audio.language",
+      "values": ["zh-CN", "en-US", "ja-JP", "id-ID", "es-MX", "pt-BR", "de-DE", "fr-FR", "ko-KR", "fil-PH", "ms-MY", "th-TH", "ar-SA", "it-IT", "bn-BD", "el-GR", "nl-NL", "ru-RU", "tr-TR", "vi-VN", "pl-PL", "ro-RO", "ne-NP", "uk-UA", "yue-CN"],
+      "note": "当 `language` 参数为空时，模型支持识别以下语种：中文、英文、上海话、闽南话、四川话、陕西话、粤语、冀鲁官话、兰银官话、江淮官话."
+    },
+    {"name": "audio.format", "input": "text", "note": "必选; see audio.input_formats and conflicts for the values."},
+    {"name": "audio.codec", "values": ["raw", "opus"], "default": "raw", "note": "默认为raw（pcm）."},
+    {"name": "audio.rate", "input": "text", "default": "16000", "note": "音频采样率 (int)."},
+    {"name": "audio.bits", "input": "text", "default": "16", "note": "音频采样点位数 (int); 1354868: 暂只支持16bits."},
+    {"name": "audio.channel", "values": ["1", "2"], "default": "1", "note": "1:mono, 2:stereo."},
+    {"name": "request.model_name", "values": ["bigmodel"], "note": "必选; 目前仅支持 `bigmodel`."},
+    {"name": "request.enable_itn", "values": ["true", "false"], "default": "true"},
+    {"name": "request.enable_punc", "values": ["true", "false"], "note": "Default disputed (see conflicts)."},
+    {"name": "request.enable_ddc", "values": ["true", "false"], "default": "false", "note": "语义顺滑; 目前仅支持中英文."},
+    {
+      "name": "request.enable_channel_split",
+      "values": ["true", "false"],
+      "default": "false",
+      "note": "双声道识别; channel_id 1 左声道, 2 右声道."
+    },
+    {"name": "request.show_utterances", "values": ["true", "false"], "default": "false"},
+    {
+      "name": "request.enable_auto_lang",
+      "values": ["true", "false"],
+      "default": "false",
+      "note": "自动识别语种 (the 25 languages of audio.language); not with corpus/context."
+    },
+    {"name": "request.vad_segment", "values": ["true", "false"], "default": "false"},
+    {
+      "name": "request.end_window_size",
+      "min": "300",
+      "max": "5000",
+      "integer": true,
+      "default": "800",
+      "note": "VAD 静音判停阈值 in ms; 默认值为 `800`, 推荐值 [800,1000]; setting it switches off semantic sentence splitting."
+    },
+    {
+      "name": "request.sensitive_words_filter",
+      "input": "text",
+      "note": "JSON string: system_reserved_filter, filter_with_empty, filter_with_signed."
+    },
+    {"name": "request.enable_poi_fc", "values": ["true", "false"], "default": "false"},
+    {"name": "request.enable_music_fc", "values": ["true", "false"], "default": "false"},
+    {
+      "name": "request.corpus",
+      "input": "json",
+      "note": "boosting_table_name/_id, correct_table_name/_id, context (a JSON string: hotwords, context_type dialog_ctx, context_data with text or image_url)."
+    },
+    {"name": "X-Api-Request-Id", "in": "header", "input": "text", "note": "必选; 推荐传入随机生成的UUID."},
+    {"name": "X-Api-Sequence", "in": "header", "values": ["-1"], "note": "发包序号，固定值: `-1`."}
+  ],
+  "apis": [
+    {
+      "dialect": "volcspeech.asr_flash",
+      "note": "POST https://openspeech.bytedance.com/api/v3/auc/bigmodel/recognize/flash; the result is in the response body, status in the X-Api-Status-Code header (20000000 成功, 20000003 静音音频, 45000001, 45000002, 45000151, 550XXXX, 55000031)."
+    }
+  ],
+  "prices": [
+    {
+      "site": "volcspeech",
+      "currency": "CNY",
+      "rules": [{"meter": "audio_in_duration", "per": "PT1H", "unpriced": true, "note": "Disputed (see conflicts)."}],
+      "source": {"ref": "speech-1359370"}
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "prices",
+      "statements": [
+        {
+          "says": "豆包录音文件识别模型2.0 — 标准版：volc.seedasr.auc; 极速版：volc.bigasr.auc_turbo; 闲时版：volc.bigasr.auc_idle",
+          "source": {"ref": "speech-2534847"}
+        },
+        {
+          "says": "版本对比 table: 豆包录音文件识别模型2.0 — 标准版 / 极速版 / 闲时版 (volc.bigasr.auc_turbo, volc.bigasr.auc_idle)",
+          "source": {"ref": "speech-2499930"}
+        },
+        {
+          "says": "版本对比 table: 豆包录音文件识别模型 2.0 — 标准版; 豆包录音文件识别模型 1.0 — 标准版 / 极速版 / 闲时版",
+          "source": {"ref": "speech-2678884"}
+        },
+        {"says": "按调用后付费: 豆包录音文件识别模型2.0 0.8元/小时; 历史模型价格: 大模型录音文件识别（极速版） 4.5元/小时", "source": {"ref": "speech-1359370"}}
+      ],
+      "written": "Neither: the pages disagree on whether volc.bigasr.auc_turbo is a version of 豆包录音文件识别模型2.0 (priced 0.8元/小时) or of model 1.0, and no page ties a resource id to the 历史模型价格 rows; the meter is unpriced.",
+      "detail": "Which price list row applies to volc.bigasr.auc_turbo."
+    },
+    {
+      "about": "audio.input_formats",
+      "statements": [
+        {
+          "says": "format: 可选值：`wav` / `mp3` / `ogg` / `spx` / `amr` / `aac` / `m4a`; 支持wav、mp3、ogg opus格式",
+          "source": {"ref": "speech-2608628"}
+        },
+        {"says": "音频格式: wav / mp3 / ogg / spx / amr / aac / m4a (标准版、极速版、闲时版)", "source": {"ref": "speech-2678884"}},
+        {
+          "says": "音频格式: 标准版 raw / wav / mp3 / ogg; 极速版 wav / mp3 / ogg; 闲时版 raw / wav / mp3 / ogg",
+          "source": {"ref": "speech-2499930"}
+        },
+        {"says": "音频格式: 支持 WAV / MP3/OGG OPUS", "source": {"ref": "speech-1631584"}}
+      ],
+      "written": "Neither: only wav, mp3 and ogg, which every page names, are written; raw, spx, amr, aac and m4a are left out.",
+      "detail": "Which values audio.format takes."
+    },
+    {
+      "about": "transcription.prompt",
+      "statements": [
+        {"says": "context: 上下文最大支持上传500 tokens", "source": {"ref": "speech-2608628"}},
+        {"says": "请求字段同录音文件标准版本 (1354868: 800 tokens及20轮)", "source": {"ref": "speech-1631584"}}
+      ],
+      "written": "Neither: the context limit (500 vs 800 tokens) is not written as max_tokens; both are in this entry.",
+      "detail": "The token limit of the context (上下文) a request may carry."
+    },
+    {
+      "about": "parameters",
+      "statements": [
+        {"says": "enable_punc: 启用标点，默认为`true`", "source": {"ref": "speech-2608628"}},
+        {"says": "enable_punc: 启用标点 ... 默认为false。", "source": {"ref": "speech-1354868"}}
+      ],
+      "written": "Neither: the default of request.enable_punc is not written.",
+      "detail": "Default of request.enable_punc."
+    },
+    {
+      "about": "audio.input_forms",
+      "statements": [
+        {"says": "audio.url `string` 必选 (no other audio field)", "source": {"ref": "speech-2608628"}},
+        {
+          "says": "\"audio\": {\"url\": ...  // 或  \"data\": \"base64编码音频内容\"}; 注：`audio.url` 与 `audio.data` 二选一",
+          "source": {"ref": "speech-1631584"}
+        }
+      ],
+      "written": "Neither: base64 (audio.data) is left out of input_forms; url, which both pages take, is written.",
+      "detail": "Whether inline base64 audio is taken."
+    }
+  ]
+}

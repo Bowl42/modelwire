@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../schema/sources.schema.json",
+  "sources": {
+    "llama3-model_card.md": {
+      "url": "https://github.com/meta-llama/llama-models/blob/main/models/llama3/MODEL_CARD.md",
+      "verified_at": "2026-11-18T14:29:53Z"
+    },
+    "llama3_1-model_card.md": {
+      "url": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/MODEL_CARD.md",
+      "verified_at": "2026-11-18T14:29:53Z"
+    },
+    "llama3_1-prompt_format.md": {
+      "url": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/prompt_format.md",
+      "verified_at": "2026-11-18T14:29:54Z"
+    },
+    "llama3_3-model_card.md": {
+      "url": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/MODEL_CARD.md",
+      "verified_at": "2026-11-19T12:30:00Z"
+    },
+    "llama3_3-prompt_format.md": {
+      "url": "https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/prompt_format.md",
+      "verified_at": "2026-11-18T14:29:56Z"
+    },
+    "llama4-model_card.md": {
+      "url": "https://github.com/meta-llama/llama-models/blob/main/models/llama4/MODEL_CARD.md",
+      "verified_at": "2026-11-18T14:29:57Z"
+    },
+    "llama4-prompt_format.md": {
+      "url": "https://github.com/meta-llama/llama-models/blob/main/models/llama4/prompt_format.md",
+      "verified_at": "2026-11-18T14:29:57Z"
+    },
+    "readme.md": {
+      "url": "https://github.com/meta-llama/llama-models/blob/main/README.md",
+      "verified_at": "2026-11-19T12:30:00Z"
+    }
+  }
+}

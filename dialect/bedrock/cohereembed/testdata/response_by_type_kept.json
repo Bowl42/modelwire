@@ -1,0 +1,10 @@
+{
+  "id": "836a33cc-61ec-4e65-afaf-c4628171a315",
+  "embeddings": {
+    "float": [[0.0135, -0.0272, 0.5, -1], [0.0047, 0.0189, 0, 2.5]],
+    "int8": [[7, -3, 127, -128], [0, 1, -1, 2]],
+    "ubinary": [[255], [3]]
+  },
+  "response_type": "embeddings_by_type",
+  "texts": ["RAG system design patterns for insurance claims", "Actuarial loss triangles and reserving primer"]
+}

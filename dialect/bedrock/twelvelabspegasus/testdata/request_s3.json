@@ -1,0 +1,22 @@
+{
+    "inputPrompt": "Analyze this video and provide a structured summary",
+    "mediaSource": {
+        "s3Location": {
+            "uri": "s3://path-to-video-object-in-s3",
+            "bucketOwner": "bucket-owner-account-id"
+        }
+    },
+    "temperature": 0.2,
+    "maxOutputTokens": 2048,
+    "responseFormat": {
+        "jsonSchema": {
+            "type": "object",
+            "properties": {
+                "summary":    { "type": "string" },
+                "key_scenes": { "type": "array", "items": { "type": "string" } },
+                "duration":   { "type": "string" }
+            },
+            "required": ["summary", "key_scenes"]
+        }
+    }
+}

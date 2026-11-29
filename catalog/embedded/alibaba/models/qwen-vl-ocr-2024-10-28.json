@@ -1,0 +1,59 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen-vl-ocr-2024-10-28",
+  "family": "qwen-ocr",
+  "display_name": "qwen-vl-ocr-2024-10-28",
+  "tasks": ["chat"],
+  "source": {"ref": "en-model-studio-model-pricing"},
+  "sources": [{"ref": "zh-model-studio-model-pricing"}],
+  "versioning": "snapshot",
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions", "dashscope.multimodal_generation"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}, {"site": "intl", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（每百万Token）"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["5", "5"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out"]
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {"meter": "text_out", "per": 1000000, "label": "Output unit price (per million tokens)"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.717", "0.717"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ]
+}

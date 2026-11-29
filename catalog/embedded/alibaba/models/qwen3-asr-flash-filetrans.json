@@ -1,0 +1,143 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3-asr-flash-filetrans",
+  "family": "qwen-asr",
+  "display_name": "qwen3-asr-flash-filetrans",
+  "tasks": ["speech_to_text"],
+  "description": "The large file transcription version of Qwen3-ASR-Flash. Qwen3-ASR-Flash is a highly accurate, intelligent, and robust multilingual speech recognition model based on a large language model. Leveraging a powerful foundational model, massive amounts of text and multimodal data, and tens of millions of hours of audio data, Qwen3-ASR-Flash achieves high-precision speech recognition. It can automatically determine the language and accurately recognize speech in multiple languages, ensuring precise transcription even in complex audio environments.",
+  "source": {"ref": "en-model-studio-qwen3-asr-flash-filetrans"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-asr-flash-filetrans"},
+    {"ref": "en-model-studio-qwen-asr-api-reference"},
+    {"ref": "zh-model-studio-qwen-asr-api-reference"},
+    {"ref": "en-model-studio-asr-model"},
+    {"ref": "en-model-studio-non-realtime-speech-recognition-user-guide"},
+    {"ref": "zh-model-studio-non-realtime-speech-recognition-user-guide"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "dialects": ["dashscope.filetrans"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "lifecycle": "stable",
+  "modalities": {"input": ["audio"], "output": ["text"]},
+  "delivery": {
+    "async_task": {
+      "retention": [
+        {
+          "of": "task",
+          "duration": "PT24H",
+          "note": "transcription_url: valid for 24 hours; after it expires the task cannot be queried."
+        }
+      ]
+    },
+    "sources": [{"ref": "en-model-studio-qwen-asr-api-reference"}]
+  },
+  "audio": {
+    "input_forms": ["url"],
+    "input_formats": [
+      {"value": "aac", "format": "aac"},
+      {"value": "amr", "format": "amr"},
+      {"value": "avi", "format": "avi"},
+      {"value": "flac", "format": "flac"},
+      {"value": "flv", "format": "flv"},
+      {"value": "m4a", "format": "m4a"},
+      {"value": "mkv", "format": "mkv"},
+      {"value": "mov", "format": "mov"},
+      {"value": "mp3", "format": "mp3"},
+      {"value": "mp4", "format": "mp4"},
+      {"value": "mpeg", "format": "mpeg"},
+      {"value": "ogg", "format": "ogg"},
+      {"value": "opus", "format": "opus"},
+      {"value": "wav", "format": "wav"},
+      {"value": "webm", "format": "webm"},
+      {"value": "wma", "format": "wma"},
+      {"value": "wmv", "format": "wmv"}
+    ],
+    "max_input_size": "2 GB",
+    "max_input_duration": "PT12H",
+    "input_sample_rates": [16000]
+  },
+  "transcription": {
+    "timestamps": ["word", "segment"],
+    "channels": {
+      "billed": "each",
+      "note": "channel_id: \"Each specified audio track is billed separately. For example, requesting [0, 1] for a single file will incur two separate charges.\""
+    },
+    "max_languages": 1,
+    "language_detection": true,
+    "languages_as_published": "Chinese (Mandarin, Sichuanese, Hokkien, Wu, Cantonese), English, Japanese, German, Korean, Russian, French, Portuguese, Arabic, Italian, Spanish, Hindi, Indonesian, Thai, Turkish, Ukrainian, Vietnamese, Czech, Danish, Filipino, Finnish, Icelandic, Malay, Norwegian, Polish, Swedish.",
+    "result_file": {"ttl": "PT24H"},
+    "sources": [{"ref": "en-model-studio-qwen-asr-api-reference"}]
+  },
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "audio_in_duration", "per": "PT1S", "label": "Input unit price"}],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": [{"price": "0.000035", "applies_per": "channel"}]}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "audio_in_duration", "per": "PT1S", "label": "Input unit price"}],
+          "rows": [{"region": "cn-beijing", "cells": [{"price": "0.000032", "applies_per": "channel"}]}]
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "audio_in_duration",
+          "quantity": "PT36000S",
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "ap-southeast-1"}],
+          "note": "Free quota for new users: 36,000 seconds (10 hours)."
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "audio_in_duration", "per": "PT1S", "label": "输入单价"}],
+          "rows": [{"region": "cn-beijing", "cells": [{"price": "0.00022", "applies_per": "channel"}]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "audio_in_duration", "per": "PT1S", "label": "输入单价"}],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": [{"price": "0.00026", "applies_per": "channel"}]}
+          ]
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "audio_in_duration",
+          "quantity": "PT36000S",
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users: 36,000 seconds (10 hours)."
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ]
+}

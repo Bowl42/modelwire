@@ -1,0 +1,34 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "ids": [{"id": "antdigital/Ling-3.1-flash"}],
+  "display_name": "antdigital/Ling-3.1-flash",
+  "dialects": ["openai.chat_completions"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（每百万Token） 思维链和回答"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["2", "6"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"},
+      "adjustments": [
+        {
+          "factor": "0.25",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        }
+      ]
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "zh-model-studio-model-pricing"}
+}

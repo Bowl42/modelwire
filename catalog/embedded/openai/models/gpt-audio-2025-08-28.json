@@ -1,0 +1,109 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gpt-audio-2025-08-28",
+  "family": "gpt-audio",
+  "tasks": ["chat", "speech_to_speech"],
+  "display_name": "GPT-Audio",
+  "description": "For audio inputs and outputs with Chat Completions API",
+  "aliases": ["gpt-audio"],
+  "source": {"ref": "gpt-audio"},
+  "sources": [{"ref": "deprecations"}, {"ref": "completions-methods-create"}],
+  "lifecycle": "deprecated",
+  "migration": {"suggested": ["gpt-audio-1.5"]},
+  "dates": {"deprecated_at": "2026-07-20", "retires_at": "2027-01-20"},
+  "knowledge_cutoff": "2023-10-01",
+  "dialects": ["openai.chat_completions"],
+  "text": {"context_window": 128000, "max_output_tokens": 16384},
+  "modalities": {"input": ["text", "audio"], "output": ["text", "audio"]},
+  "audio": {
+    "input_formats": [{"value": "wav", "format": "wav"}, {"value": "mp3", "format": "mp3"}],
+    "output_formats": [
+      {"value": "wav", "format": "wav"},
+      {"value": "mp3", "format": "mp3"},
+      {"value": "flac", "format": "flac"},
+      {"value": "opus", "format": "opus"},
+      {"value": "pcm16", "format": "pcm"}
+    ],
+    "voices": ["alloy", "ash", "ballad", "coral", "echo", "sage", "shimmer", "marin", "cedar"],
+    "custom_voices": {
+      "from_prompt": false,
+      "from_recording": true,
+      "max_per_organization": 20,
+      "note": "Custom voices must be created from audio samples (at most 20 per organization, samples of 60 seconds or less); voices created from text prompts are supported only in Live."
+    },
+    "note": "Audio output is requested with modalities [\"text\", \"audio\"] and the audio parameter (format and voice, both required for audio output). A custom voice is passed as an object with its id.",
+    "sources": [{"ref": "completions-methods-create"}, {"ref": "audio-chat-completions"}, {"ref": "custom-voices"}],
+    "bit_depths": [16]
+  },
+  "tools": {"function": true},
+  "delivery": {"streaming": true},
+  "request_fields": {"stream_options.include_usage": true},
+  "constraints": [
+    {
+      "target": "audio.custom_voices.from_recording",
+      "effect": "restricted",
+      "note": "Custom voices created from recordings are limited to eligible customers; contact sales.",
+      "sources": [{"ref": "custom-voices"}]
+    },
+    {
+      "target": "audio.voices",
+      "effect": "unstated",
+      "value": "verse",
+      "note": "The voice enum lists verse; the prose list of supported built-in voices does not (see conflicts).",
+      "sources": [{"ref": "completions-methods-create"}]
+    },
+    {
+      "target": "audio.output_formats",
+      "effect": "unstated",
+      "value": "aac",
+      "note": "The format enum lists aac; the prose says Must be one of wav, mp3, flac, opus, or pcm16 (see conflicts).",
+      "sources": [{"ref": "completions-methods-create"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {"meter": "text_in", "price": "2.50", "per": 1000000},
+        {"meter": "text_out", "price": "10.00", "per": 1000000},
+        {"meter": "cache_read", "unpriced": true, "per": 1000000},
+        {"meter": "audio_in", "price": "32.00", "per": 1000000},
+        {"meter": "audio_out", "price": "64.00", "per": 1000000},
+        {"meter": "cache_read_audio", "unpriced": true, "per": 1000000}
+      ],
+      "source": {"ref": "pricing"}
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "audio.output_formats",
+      "detail": "Whether aac is an output format.",
+      "statements": [
+        {
+          "says": "audio.format: Specifies the output audio format. Must be one of wav, mp3, flac, opus, or pcm16.",
+          "source": {"ref": "completions-methods-create"}
+        },
+        {
+          "says": "The audio.format enum lists wav, aac, mp3, flac, opus, pcm16.",
+          "source": {"ref": "completions-methods-create"}
+        }
+      ],
+      "written": "Neither: aac is left out; the five values both state are listed."
+    },
+    {
+      "about": "audio.voices",
+      "detail": "Which built-in voices the model speaks in.",
+      "statements": [
+        {
+          "says": "audio.voice: Supported built-in voices are alloy, ash, ballad, coral, echo, fable, nova, onyx, sage, shimmer, marin, and cedar.",
+          "source": {"ref": "completions-methods-create"}
+        },
+        {
+          "says": "The audio.voice enum lists alloy, ash, ballad, coral, echo, sage, shimmer, verse, marin, cedar.",
+          "source": {"ref": "completions-methods-create"}
+        }
+      ],
+      "written": "Neither: fable, nova, onyx and verse are left out; the nine voices both state are listed."
+    }
+  ]
+}

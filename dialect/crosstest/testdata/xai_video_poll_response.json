@@ -1,0 +1,9 @@
+{
+  "status": "done",
+  "video": {
+    "url": "https://vidgen.x.ai/xai-vidgen-bucket/xai-video-{request_id}.mp4",
+    "duration": 6,
+    "respect_moderation": true
+  },
+  "model": "grok-imagine-video"
+}

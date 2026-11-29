@@ -1,0 +1,164 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "text-embedding-v3",
+  "family": "text-embedding",
+  "display_name": "text-embedding-v3",
+  "tasks": ["embedding"],
+  "description": "The general text vectorization model is a multilingual unified text vectorization model developed by Tongyi Lab based on the large language model (LLM) foundation. This model is designed for multiple mainstream languages worldwide and provides advanced vectorization services to help developers convert text data into high-quality vector data.",
+  "source": {"ref": "en-model-studio-text-embedding-v3"},
+  "sources": [
+    {"ref": "zh-model-studio-text-embedding-v3"},
+    {"ref": "en-model-studio-text-embedding-synchronous-api"},
+    {"ref": "zh-model-studio-text-embedding-synchronous-api"},
+    {"ref": "en-model-studio-embedding-interfaces-compatible-with-openai"},
+    {"ref": "zh-model-studio-embedding-interfaces-compatible-with-openai"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "dialects": ["dashscope.text_embedding", "openai.embeddings"],
+  "sites": [
+    {
+      "site": "cn",
+      "regions": ["cn-beijing"],
+      "embedding": {
+        "dimensions": {
+          "values": [1024, 768, 512, 256, 128, 64],
+          "default": 1024,
+          "note": "China (Beijing): 1,024（默认）、768、512、256、128或64; Singapore: 1,024（默认）、768、512."
+        }
+      }
+    },
+    {
+      "site": "cn",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "embedding": {
+        "dimensions": {
+          "values": [1024, 768, 512, 256, 128, 64],
+          "default": 1024,
+          "note": "China (Beijing): 1,024（默认）、768、512、256、128或64; Singapore: 1,024（默认）、768、512."
+        }
+      }
+    },
+    {
+      "site": "intl",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "constraints": [
+        {
+          "target": "request_fields.encoding_format",
+          "effect": "default_only",
+          "when": [{"attr": "dialect", "op": "is", "string": "openai.embeddings"}],
+          "note": "encoding_format: \"Currently, only `float` is supported.\"",
+          "sources": [{"ref": "en-model-studio-text-embedding-synchronous-api"}]
+        }
+      ]
+    }
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "lifecycle": "stable",
+  "modalities": {"input": ["text"]},
+  "embedding": {
+    "dimensions": {"values": [1024, 768, 512], "default": 1024},
+    "vector_types": ["float", "sparse"],
+    "records_per_input": "one",
+    "max_inputs": 10,
+    "max_input_tokens": 8192,
+    "sources": [
+      {"ref": "en-model-studio-text-embedding-synchronous-api"},
+      {"ref": "zh-model-studio-text-embedding-synchronous-api"}
+    ],
+    "purposes": [
+      {"word": "query", "value": "query"},
+      {"word": "document", "value": "document", "note": "text_type defaults to document."}
+    ],
+    "instructions": {
+      "note": "instruct: custom instructions to guide the model in understanding the query intent (DashScope API)."
+    }
+  },
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"}],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.07"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.5"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"}],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.514"]}]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "batch_file"}],
+          "keys": ["region"],
+          "columns": [{"meter": "text_in", "per": 1000000, "label": "向量输入（Batch File）"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.25"]}],
+          "source": {"ref": "zh-model-studio-text-embedding-v3"}
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"},
+      "sources": [{"ref": "zh-model-studio-text-embedding-v3"}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "prices",
+      "statements": [
+        {"says": "text-embedding-v3 | International | $0.07 | None", "source": {"ref": "en-model-studio-model-pricing"}},
+        {
+          "says": "text-embedding-v3 ... | 500,000 tokens Validity: 90 days after you activate Model Studio",
+          "source": {"ref": "en-model-studio-text-embedding-synchronous-api"}
+        },
+        {
+          "says": "text-embedding-v3 ... | 500,000 tokens Valid for 90 days after Model Studio activation",
+          "source": {"ref": "en-model-studio-embedding-interfaces-compatible-with-openai"}
+        }
+      ],
+      "written": "Neither: the International site's pages disagree on the free quota for text-embedding-v3 in Singapore and none says which governs; the allowance is left out.",
+      "detail": "intl.allowances"
+    }
+  ],
+  "modes": [
+    {
+      "name": "batch_file",
+      "select": [{"endpoint": "/compatible-mode/v1/batches"}],
+      "note": "OpenAI-compatible Batch (file input), China (Beijing); text embedding models use the /v1/embeddings url in the input file.",
+      "sources": [
+        {"ref": "batch-interfaces-compatible-with-openai"},
+        {"ref": "zh-model-studio-batch-interfaces-compatible-with-openai"}
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "target": "modes.batch_file",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "cn-beijing"}],
+      "note": "The Batch supported-model lists name embedding models only under China (Beijing).",
+      "sources": [{"ref": "batch-interfaces-compatible-with-openai"}]
+    },
+    {
+      "target": "modes.batch_file",
+      "effect": "unavailable",
+      "when": [{"attr": "site", "op": "is", "string": "intl"}],
+      "note": "The International site's Batch page lists text-embedding-v4 as the only embedding model.",
+      "sources": [{"ref": "batch-interfaces-compatible-with-openai"}]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "input_file_id": "cqcf1d5k6s2d8ntq3abc",
+  "endpoint": "/v1/chat/completions",
+  "completion_window": "3d",
+  "metadata": {"project": "classification"}
+}

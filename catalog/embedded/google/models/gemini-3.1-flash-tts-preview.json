@@ -1,0 +1,94 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemini-3.1-flash-tts-preview",
+  "family": "gemini-3.1",
+  "tasks": ["text_to_speech"],
+  "display_name": "Gemini 3.1 Flash TTS Preview",
+  "description": "Powerful, low-latency speech generation with natural outputs, steerable prompts, and expressive audio tags for precise narration control.",
+  "source": {"ref": "gemini-3.1-flash-tts-preview"},
+  "sources": [
+    {"ref": "pricing"},
+    {"ref": "deprecations"},
+    {"ref": "models"},
+    {"ref": "speech-generation"},
+    {"ref": "speech-generation-generate-content-true"},
+    {"ref": "gemini-3.8-flash-tts"}
+  ],
+  "lifecycle": "preview",
+  "released_at": "2026-02-26",
+  "dates": {"retires_not_before": "2026-12-18"},
+  "migration": {"suggested": ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"]},
+  "dialects": ["google.interactions", "google.generate_content", "google.speech"],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "v1beta/models/{model}:batchGenerateContent"}],
+      "note": "The Batch API. A 24-hour target turnaround; jobs pending or running for more than 48 hours expire. Inline requests under 20 MB in total, or an input file up to 2 GB.",
+      "sources": [{"ref": "gemini-3.1-flash-tts-preview"}, {"ref": "batch-api"}]
+    },
+    {
+      "name": "flex",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-3.1-flash-tts-preview"}]
+    },
+    {
+      "name": "priority",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-3.1-flash-tts-preview"}]
+    }
+  ],
+  "text": {"max_input_tokens": 8192, "max_output_tokens": 16384, "sources": [{"ref": "gemini-3.1-flash-tts-preview"}]},
+  "modalities": {"input": ["text"], "output": ["audio"]},
+  "tools": {"function": false, "sources": [{"ref": "gemini-3.1-flash-tts-preview"}]},
+  "cache": {"available": false, "sources": [{"ref": "gemini-3.1-flash-tts-preview"}]},
+  "note": "A legacy preview model; Google recommends migrating to gemini-3.8-flash-tts or gemini-3.8-flash-lite-tts. The deprecations page gives December 18, 2026 as its earliest possible shutdown date.",
+  "audio": {
+    "note": "The 3.8 TTS model pages say this earlier model returned headerless raw PCM (audio/l16) by default, where the 3.8 models return WAV on unary requests. Audio tokens correspond to 25 tokens per second of audio (pricing page).",
+    "sources": [{"ref": "gemini-3.8-flash-tts"}, {"ref": "pricing"}],
+    "tokens_per_second": "25"
+  },
+  "speech": {
+    "multi_speaker": {
+      "note": "The guide's Supported models table marks single-speaker and multi-speaker generation supported, and Voice design, Voice replication and Voice remixing not supported."
+    },
+    "sources": [{"ref": "speech-generation"}]
+  },
+  "constraints": [
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+      "note": "The pricing page marks the mode Not available on the free tier.",
+      "sources": [{"ref": "pricing"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input price (text)"},
+            {"meter": "audio_out", "per": 1000000, "label": "Output price (audio)"}
+          ],
+          "rows": [{"mode": null, "cells": ["1.00", "20.00"]}, {"mode": "batch", "cells": ["0.50", "10.00"]}]
+        },
+        {
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+          "keys": ["mode"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input price (text)"},
+            {"meter": "audio_out", "per": 1000000, "label": "Output price (audio)"}
+          ],
+          "rows": [{"mode": null, "cells": ["0", "0"]}, {"mode": "batch", "cells": [null, null]}]
+        }
+      ],
+      "note": "Paid Tier prices per 1M tokens: input is text, output is audio. Audio tokens correspond to 25 tokens per second of audio."
+    }
+  ]
+}

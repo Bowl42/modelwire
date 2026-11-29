@@ -1,0 +1,174 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "amazon.titan-embed-image-v1",
+  "family": "titan",
+  "tasks": ["embedding"],
+  "display_name": "Titan Multimodal Embeddings G1",
+  "description": "Titan Multimodal Embeddings G1 is Amazon's model that generates embeddings from text and images for multimodal search and recommendation use cases.",
+  "source": {"ref": "model-card-amazon-titan-multimodal-embeddings-g1.html"},
+  "sources": [
+    {"ref": "model-parameters-titan-embed-mm.html"},
+    {"ref": "titan-multiemb-models.html"},
+    {"ref": "models-region-compatibility.html"},
+    {"ref": "batch-inference-supported.html"},
+    {"ref": "prov-thru-supported.html"},
+    {"ref": "us-east-1-index.json"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2023-11-29",
+  "dates": {"retires_not_before": "2024-11-29"},
+  "dialects": ["bedrock.titan_multimodal_embeddings"],
+  "sites": [
+    {
+      "site": "bedrock",
+      "ids": [
+        {
+          "id": "amazon.titan-embed-image-v1",
+          "inference_geo": "in_region",
+          "endpoints": ["runtime"],
+          "dialects": ["bedrock.titan_multimodal_embeddings"],
+          "regions": ["us-east-1", "us-west-2", "ca-central-1", "eu-central-1", "eu-west-1", "eu-west-2", "eu-west-3", "ap-south-1", "ap-southeast-2", "sa-east-1"]
+        }
+      ]
+    }
+  ],
+  "regions": ["us-east-1", "us-west-2", "ca-central-1", "eu-central-1", "eu-west-1", "eu-west-2", "eu-west-3", "ap-south-1", "ap-southeast-2", "sa-east-1"],
+  "inference_geos": {
+    "values": ["in_region"],
+    "source": {"ref": "model-card-amazon-titan-multimodal-embeddings-g1.html"},
+    "note": "The card: Geo inference ID \"Not supported\", Global inference ID \"Not supported\"; the in-Region id only."
+  },
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "model-invocation-job"}],
+      "note": "A batch inference job (CreateModelInvocationJob, POST /model-invocation-job) with input and output in Amazon S3. The batch page lists the model for batch in-Region in ap-south-1, ap-southeast-2, ca-central-1, eu-central-1, eu-west-1, eu-west-2, eu-west-3, sa-east-1, us-east-1, us-west-2.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    },
+    {
+      "name": "provisioned",
+      "select": [{"setting": "account"}],
+      "note": "Provisioned Throughput: model units bought for the account, billed hourly with no commitment, a 1-month or a 6-month commitment (the commitment a price names: P1M, P6M); the request names the Provisioned Throughput's ARN as modelId. No new Provisioned Throughput can be created for a model in the Legacy state; inference profiles do not support Provisioned Throughput. To buy one through the API, name the contextual variant amazon.titan-embed-image-v1:0 (Provisioned Throughput supported Regions page). Pricing page footnotes: \"*Custom model inference is limited to 1 model unit in the no-commit option\"; \"**Includes inference for base and custom models. You can buy 2+ model units\".",
+      "sources": [
+        {"ref": "prov-throughput.html"},
+        {"ref": "model-lifecycle-legacy.html"},
+        {"ref": "pricing"},
+        {"ref": "prov-thru-supported.html"}
+      ]
+    }
+  ],
+  "modalities": {"input": ["text", "image"]},
+  "embedding": {
+    "dimensions": {"values": [256, 384, 1024], "default": 1024},
+    "vector_types": ["float"],
+    "records_per_input": "one",
+    "max_inputs": 1,
+    "max_input_tokens": 256,
+    "max_parts": {"text": 1, "image": 1},
+    "fuses_parts": true,
+    "note": "At least one of inputText and inputImage (base64) is required; \"Include both to generate an embeddings vector that averages the resulting text embeddings and image embeddings vectors.\" embeddingConfig.outputEmbeddingLength takes 256, 384 or 1024 (default). Max input image size 25 MB, max input image resolution 2048 x 2048 pixels; languages: English. The response carries embedding, inputTextTokenCount and message (errors).",
+    "sources": [{"ref": "model-parameters-titan-embed-mm.html"}, {"ref": "titan-multiemb-models.html"}]
+  },
+  "constraints": [
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [
+        {
+          "attr": "region",
+          "op": "not_in",
+          "strings": ["ap-south-1", "ap-southeast-2", "ca-central-1", "eu-central-1", "eu-west-1", "eu-west-2", "eu-west-3", "sa-east-1", "us-east-1", "us-west-2"]
+        }
+      ],
+      "note": "In-Region batch inference is listed for this model only in these Regions.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    },
+    {
+      "target": "modes.provisioned",
+      "effect": "unavailable",
+      "when": [
+        {
+          "attr": "region",
+          "op": "not_in",
+          "strings": ["ap-south-1", "ap-southeast-2", "ca-central-1", "eu-central-1", "eu-west-1", "eu-west-2", "eu-west-3", "sa-east-1", "us-east-1", "us-west-2"]
+        }
+      ],
+      "note": "The Provisioned Throughput page lists single-Region support for this model only in these Regions.",
+      "sources": [{"ref": "prov-thru-supported.html"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "sources": [
+        {
+          "ref": "us-east-1-index.json",
+          "note": "The AWS Price List names the rows' usage types TitanEmbeddingsG1-Image-*."
+        }
+      ],
+      "note": "The \"Amazon Titan Multimodal Embeddings\" rows of the pricing page: on-demand and batch per 1,000 input tokens and per input image, and Provisioned Throughput per hour per model unit with no commitment, a 1-month or a 6-month commitment, per source Region. Regions the page gives no value for are not priced. Model-customization prices on the page (price per image seen in training, custom-model storage per month) are not written.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000, "label": "Price per 1,000 input tokens"},
+            {"meter": "images_in", "per": 1, "label": "Price per input image"}
+          ],
+          "rows": [
+            {"region": ["us-east-1", "us-west-2"], "cells": ["0.0008", "0.00006"]},
+            {"region": "ca-central-1", "cells": ["0.0009", "0.0001"]},
+            {"region": ["eu-central-1", "eu-west-2"], "cells": ["0.001", "0.0001"]},
+            {"region": ["eu-west-1", "ap-south-1"], "cells": ["0.001", "0.00007"]},
+            {"region": ["eu-west-3", "ap-southeast-2"], "cells": ["0.001", "0.00008"]},
+            {"region": "sa-east-1", "cells": ["0.0012", "0.0001"]}
+          ]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000, "label": "Price per 1,000 input tokens (batch)"},
+            {"meter": "images_in", "per": 1, "label": "Price per input image (batch)"}
+          ],
+          "rows": [
+            {"region": ["us-east-1", "us-west-2"], "cells": ["0.0004", "0.00003"]},
+            {"region": "ca-central-1", "cells": ["0.00045", "0.00005"]},
+            {"region": ["eu-central-1", "eu-west-2"], "cells": ["0.0005", "0.00005"]},
+            {"region": ["eu-west-1", "ap-south-1"], "cells": ["0.0005", "0.000035"]},
+            {"region": ["eu-west-3", "ap-southeast-2"], "cells": ["0.0005", "0.00004"]},
+            {"region": "sa-east-1", "cells": ["0.0006", "0.00005"]}
+          ]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "provisioned"}],
+          "keys": ["region", "commitment"],
+          "columns": [{"meter": "model_unit_hours", "per": 1, "label": "Price per hour per model unit"}],
+          "rows": [
+            {"region": ["us-east-1", "us-west-2"], "commitment": null, "cells": ["9.38"]},
+            {"region": ["us-east-1", "us-west-2"], "commitment": "P1M", "cells": ["8.45"]},
+            {"region": ["us-east-1", "us-west-2"], "commitment": "P6M", "cells": ["6.75"]},
+            {"region": "ca-central-1", "commitment": null, "cells": ["9.9778"]},
+            {"region": "ca-central-1", "commitment": "P1M", "cells": ["8.9885"]},
+            {"region": "ca-central-1", "commitment": "P6M", "cells": ["7.1802"]},
+            {"region": "eu-central-1", "commitment": null, "cells": ["11.7297"]},
+            {"region": "eu-central-1", "commitment": "P1M", "cells": ["10.5667"]},
+            {"region": "eu-central-1", "commitment": "P6M", "cells": ["8.4409"]},
+            {"region": "eu-west-2", "commitment": null, "cells": ["11.9089"]},
+            {"region": "eu-west-2", "commitment": "P1M", "cells": ["10.7282"]},
+            {"region": "eu-west-2", "commitment": "P6M", "cells": ["8.5699"]},
+            {"region": "eu-west-3", "commitment": null, "cells": ["11.91"]},
+            {"region": "eu-west-3", "commitment": "P1M", "cells": ["10.73"]},
+            {"region": "eu-west-3", "commitment": "P6M", "cells": ["8.57"]},
+            {"region": "ap-southeast-2", "commitment": null, "cells": ["12.20"]},
+            {"region": "ap-southeast-2", "commitment": "P1M", "cells": ["10.99"]},
+            {"region": "ap-southeast-2", "commitment": "P6M", "cells": ["8.78"]},
+            {"region": "sa-east-1", "commitment": null, "cells": ["14.16"]},
+            {"region": "sa-east-1", "commitment": "P1M", "cells": ["12.7579"]},
+            {"region": "sa-east-1", "commitment": "P6M", "cells": ["10.191"]}
+          ]
+        }
+      ]
+    }
+  ]
+}

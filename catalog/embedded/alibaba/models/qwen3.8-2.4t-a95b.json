@@ -1,0 +1,252 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3.8-2.4t-a95b",
+  "family": "qwen3.8",
+  "display_name": "qwen3.8-2.4t-a95b",
+  "tasks": ["chat"],
+  "description": "Qwen3.8-2.4T-A95B is the open-source release of Qwen's flagship, launched August 2026. Its sparse MoE architecture holds 2.4T total parameters with ~95B activated per step, paired with hybrid attention and a 1M token context window. Key benchmarks: GPQA Diamond 92.6, PaperBench 93.0, OSWorld 86.1, BabyVision 82.0. Ranked 4th on CodeArena.",
+  "source": {"ref": "en-model-studio-qwen3-8-2-4t-a95b"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-8-2-4t-a95b"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "qwen-api-via-openai-chat-completions"}
+  ],
+  "lifecycle": "stable",
+  "open_weights": true,
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages", "dashscope.multimodal_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": true, "server": [{"name": "web_search", "types": ["web_search"]}]},
+  "structured_output": {"available": true},
+  "conversation": {"assistant_prefill": true},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1024,
+    "max_breakpoints": 4,
+    "lookback_blocks": 20,
+    "breakpoint_fields": ["cache_control"],
+    "sources": [{"ref": "context-cache"}],
+    "lifetimes": [{"name": "ephemeral", "ttl": "PT5M", "default": true, "expiry": "sliding"}]
+  },
+  "text": {
+    "context_window": 1000000,
+    "max_input_tokens": 991808,
+    "max_output_tokens": 131072,
+    "max_reasoning_tokens": 131072,
+    "reasoning": true
+  },
+  "text_modes": [
+    {
+      "mode": "thinking",
+      "limits": {"max_input_tokens": 983616, "max_output_tokens": 131072},
+      "note": "Limits in thinking mode."
+    }
+  ],
+  "thinking": {
+    "control": "dashscope_thinking",
+    "source": {"ref": "deep-thinking"},
+    "modes": [{"name": "thinking", "thinks": "yes", "default": true}],
+    "can_turn_off": false,
+    "levels": [
+      {
+        "name": "none",
+        "note": "The API reference maps reasoning_effort none to enable_thinking false for this model; the thinking guide lists the model as thinking-only, and neither page says whether it then thinks."
+      },
+      {"name": "low", "anchor": "low", "aliases": [{"word": "minimal"}]},
+      {"name": "medium", "anchor": "medium"},
+      {"name": "xhigh", "anchor": "xhigh", "default": true, "aliases": [{"word": "high"}, {"word": "max"}]}
+    ],
+    "budget_to_level": true,
+    "unlisted": {
+      "gets": "rejected",
+      "source": {
+        "ref": "qwen-api-via-openai-chat-completions",
+        "note": "Setting a value other than the optional values and mapped values above will cause an error."
+      }
+    }
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["12", "36", "1.5", "15", "1"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["14.988", "44.965", "1.874", "18.736", "1.274"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen3-8-2-4t-a95b"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out", "cache_read", "cache_write_5m"]
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input (Cache Hit)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Hit",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["1.65", "4.951", "0.206", "2.063", "0.137"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input (Cache Hit)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Hit",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["2", "6", "0.25", "2.5", "0.17"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen3-8-2-4t-a95b"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out", "cache_read", "cache_write_5m"]
+        }
+      ]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "qwen-api-via-openai-chat-completions"}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "thinking.can_turn_off",
+      "detail": "Whether a request can turn thinking off.",
+      "statements": [
+        {
+          "says": "The thinking guide lists qwen3.8-2.4t-a95b under the Qwen3.8 open-source series that supports thinking mode only.",
+          "source": {"ref": "deep-thinking"}
+        },
+        {
+          "says": "For qwen3.8-max, qwen3.8-max-0902, qwen3.8-flash, qwen3.8-2.4t-a95b and qwen3.8-27b: \"none is mapped to enable_thinking=False\".",
+          "source": {"ref": "qwen-api-via-openai-chat-completions"}
+        }
+      ],
+      "written": "Both hold: the API reference states how the reasoning_effort word none is translated (to enable_thinking=False), not that the model then answers without thinking; the thinking guide says the model supports thinking mode only. can_turn_off false is the guide's statement; none is a level the API takes, with what the model does at it not stated."
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3-tts-flash",
+  "family": "qwen-tts",
+  "display_name": "qwen3-tts-flash",
+  "tasks": ["text_to_speech"],
+  "description": "The Qwen3-TTS-Flash is Tongyi's offline text-to-speech foundation model, featuring 17 expressive voices while enabling low-latency, high-stability audio synthesis. It supports multilingual and dialect outputs with consistent voice characteristics across languages. Trained on massive datasets, the system automatically adjusts vocal tones based on text semantics and demonstrates robust capabilities for synthesizing complex content.",
+  "source": {"ref": "en-model-studio-qwen3-tts-flash"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-tts-flash"},
+    {"ref": "en-model-studio-qwen-tts-api"},
+    {"ref": "zh-model-studio-qwen-tts-api"},
+    {"ref": "en-model-studio-non-realtime-tts-user-guide"},
+    {"ref": "zh-model-studio-non-realtime-tts-user-guide"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "dialects": ["dashscope.qwen_tts"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"], "scopes": ["chinese_mainland"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international", "chinese_mainland"],
+  "lifecycle": "stable",
+  "modalities": {"input": ["text"], "output": ["audio"]},
+  "delivery": {"streaming": true, "result_url_ttl": "PT24H", "sources": [{"ref": "en-model-studio-qwen-tts-api"}]},
+  "audio": {
+    "voices": ["Cherry", "Serena", "Ethan", "Chelsie", "Momo", "Vivian", "Moon", "Maia", "Kai", "Nofish", "Bella", "Jennifer", "Ryan", "Katerina", "Aiden", "Eldric Sage", "Mia", "Mochi", "Bellona", "Vincent", "Bunny", "Neil", "Elias", "Arthur", "Nini", "Seren", "Pip", "Stella", "Bodega", "Sonrisa", "Alek", "Dolce", "Sohee", "Ono Anna", "Lenn", "Emilien", "Andre", "Radio Gol", "Jada", "Dylan", "Li", "Marcus", "Roy", "Peter", "Sunny", "Eric", "Rocky", "Kiki"],
+    "voice_languages": {
+      "Cherry": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Serena": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Ethan": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Chelsie": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Momo": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Vivian": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Moon": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Maia": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Kai": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Nofish": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Bella": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Jennifer": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Ryan": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Katerina": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Aiden": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Eldric Sage": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Mia": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Mochi": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Bellona": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Vincent": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Bunny": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Neil": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Elias": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Arthur": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Nini": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Seren": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Pip": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Stella": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Bodega": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Sonrisa": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Alek": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Dolce": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Sohee": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Ono Anna": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Lenn": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Emilien": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Andre": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Radio Gol": ["Chinese (Mandarin)", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Jada": ["Shanghainese", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Dylan": ["Beijing dialect", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Li": ["Nanjing dialect", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Marcus": ["Shaanxi dialect", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Roy": ["Southern Min", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Peter": ["Tianjin dialect", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Sunny": ["Sichuan dialect", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Eric": ["Sichuan dialect", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Rocky": ["Cantonese", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"],
+      "Kiki": ["Cantonese", "English", "French", "German", "Russian", "Italian", "Spanish", "Portuguese", "Japanese", "Korean"]
+    },
+    "sources": [{"ref": "en-model-studio-qwen-tts-voice-list"}, {"ref": "zh-model-studio-qwen-tts-voice-list"}]
+  },
+  "speech": {
+    "max_input_characters": 600,
+    "billed_characters": {
+      "counts": "code_points",
+      "weights": [{"script": "Hani", "weight": 2}],
+      "instructions": "unstated",
+      "ssml": "text_only",
+      "turns": "unstated",
+      "note": "Pricing page, Speech Synthesis: \"A Chinese character (including Simplified Chinese characters, Traditional Chinese characters, Japanese Kanji, and Korean Hanja) counts as 2 characters. Other characters (such as an English letter, a digit, a punctuation mark, a space, a Japanese kana, and a Korean letter) count as 1 character. When SSML is used, the SSML tags themselves are not counted; only the text content to be synthesized is counted.\"",
+      "source": {"ref": "en-model-studio-model-pricing"}
+    },
+    "stream_framings": ["events"],
+    "languages_as_published": "language_type: Auto (default), Chinese, English, German, Italian, Portuguese, Spanish, Japanese, Korean, French, Russian",
+    "sources": [{"ref": "en-model-studio-qwen-tts-api"}]
+  },
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in_characters", "per": 10000, "label": "Input unit price (per 10,000 characters)"}
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.1"]},
+            {"region": "cn-beijing", "scope": "chinese_mainland", "cells": ["0.114682"]}
+          ]
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "text_in_characters",
+          "quantity": 10000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "ap-southeast-1"}],
+          "note": "Free quota for new users: 10,000 characters."
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "text_in_characters", "per": 10000, "label": "输入单价（每万字符）"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.8"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "text_in_characters", "per": 10000, "label": "输入单价（每万字符）"}],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.733924"]}]
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "text_in_characters",
+          "quantity": 10000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users: 10,000 characters."
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ],
+  "constraints": [
+    {
+      "target": "request_fields.voice",
+      "effect": "required",
+      "note": "input.voice `string` (required): \"The voice to use. See Supported system voices.\"",
+      "sources": [{"ref": "en-model-studio-qwen-tts-api"}]
+    }
+  ]
+}

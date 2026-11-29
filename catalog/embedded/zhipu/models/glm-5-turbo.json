@@ -1,0 +1,187 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-5-turbo",
+  "family": "glm-5",
+  "display_name": "GLM-5-Turbo",
+  "description": "面向 OpenClaw 龙虾场景深度优化的基座模型.",
+  "tasks": ["chat"],
+  "source": {"ref": "text-glm-5-turbo"},
+  "sources": [
+    {"ref": "llm-glm-5-turbo"},
+    {"ref": "start-concept-param"},
+    {"ref": "new-releases"},
+    {"ref": "bigmodel.cn-pricing"},
+    {"ref": "overview-pricing"}
+  ],
+  "released_at": "2026-03-15",
+  "dialects": ["openai.chat_completions", "zhipu.chat_async"],
+  "sites": [
+    {
+      "site": "cn",
+      "constraints": [
+        {
+          "target": "request_fields.temperature",
+          "effect": "range",
+          "min": "0",
+          "max": "1",
+          "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+        },
+        {
+          "target": "request_fields.top_p",
+          "effect": "range",
+          "min": "0.01",
+          "max": "1",
+          "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+        },
+        {
+          "target": "request_fields.tool_choice",
+          "effect": "max_items",
+          "number": "1",
+          "note": "Default and only value auto.",
+          "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "function-calling"}]
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "text": {
+        "sources": [{"ref": "llm-glm-5-turbo"}],
+        "as_published": {"context_window": "200K", "max_output_tokens": "128K"}
+      },
+      "thinking": {
+        "modes": [{"name": "enabled", "default": true}, {"name": "disabled", "thinks": "no"}],
+        "source": {
+          "ref": "llm-glm-5-turbo",
+          "note": "The example: thinking type \"disabled\" or \"enabled\", default is \"enabled\"."
+        }
+      },
+      "unknown": ["text.context_window", "text.max_output_tokens", "text.default_output_tokens", "tools.choice", "tools.forced_choice", "tools.server"],
+      "note": "Served on z.ai: its model page calls api.z.ai with this model. The z.ai pricing page lists no price for it, and z.ai's thinking and core parameters pages do not name it.",
+      "sources": [{"ref": "llm-glm-5-turbo"}, {"ref": "overview-pricing"}]
+    }
+  ],
+  "text": {
+    "context_window": 204800,
+    "max_output_tokens": 131072,
+    "default_output_tokens": 65536,
+    "sources": [{"ref": "start-concept-param"}, {"ref": "model-overview"}],
+    "reasoning": true
+  },
+  "thinking": {
+    "control": "zhipu_thinking",
+    "can_turn_off": true,
+    "modes": [
+      {
+        "name": "enabled",
+        "thinks": "dynamic",
+        "default": true,
+        "note": "With thinking enabled the model decides whether to think (为模型自动判断是否思考)."
+      },
+      {"name": "disabled", "thinks": "no"}
+    ],
+    "carrier": "field",
+    "replay": {
+      "field": "reasoning_content",
+      "rules": [
+        {
+          "send": "used",
+          "note": "Preserved thinking: with thinking.clear_thinking false, earlier turns' reasoning_content is kept; it must be sent back complete, unmodified and in its original order, or results degrade and cache hits drop."
+        },
+        {
+          "send": "required",
+          "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+          "note": "Interleaved thinking with tools: reasoning content must be kept explicitly and returned together with the tool results (必须显式保留 Reasoning content，并在返回工具结果时一并返回)."
+        }
+      ],
+      "server_retention": "none",
+      "selected_by": {
+        "field": "thinking.clear_thinking",
+        "default": true,
+        "note": "true (default): the system ignores or removes reasoning_content of previous turns; false: keeps it (Preserved Thinking). On by default (false) on the Coding Plan endpoint, off by default on the standard API endpoint."
+      },
+      "source": {"ref": "guide-capabilities-thinking-mode"}
+    },
+    "source": {"ref": "guide-capabilities-thinking"}
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {
+    "function": true,
+    "choice": false,
+    "forced_choice": false,
+    "server": [
+      {
+        "name": "web_search",
+        "types": ["web_search"],
+        "options": ["search_std", "search_pro", "search_pro_sogou", "search_pro_quark", "search_pro_jina"],
+        "note": "Web search in chat (tools type web_search): engines search_std, search_pro, search_pro_sogou, search_pro_quark on the China site, search_pro_jina on z.ai; count, search_domain_filter, search_recency_filter, content_size, result_sequence, search_result, require_search, search_prompt.",
+        "results_billed_as": "text_in"
+      },
+      {
+        "name": "knowledge_retrieval",
+        "types": ["retrieval"],
+        "note": "A knowledge base of the account (retrieval.knowledge_id, prompt_template)."
+      },
+      {"name": "mcp", "types": ["mcp"]}
+    ],
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "function-calling"}, {"ref": "api-issues"}]
+  },
+  "conversation": {"system": true},
+  "delivery": {
+    "streaming": true,
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "llm-glm-5-turbo"}]
+  },
+  "request_fields": {
+    "temperature": true,
+    "top_p": true,
+    "do_sample": true,
+    "stop": true,
+    "max_tokens": true,
+    "tool_stream": true
+  },
+  "recommended_sampling": {"temperature": "1", "top_p": "0.95"},
+  "structured_output": {
+    "formats": ["json_object"],
+    "sources": [
+      {"ref": "guide-capabilities-struct-output"},
+      {"ref": "guides-capabilities-struct-output"},
+      {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}
+    ]
+  },
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "note": "Implicit caching of repeated prefixes; retention is not published.",
+    "sources": [{"ref": "guide-capabilities-cache"}, {"ref": "guides-capabilities-cache"}, {"ref": "faq"}],
+    "recommended_min_tokens": 500
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "tables": [
+        {
+          "keys": ["input_tokens"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（元/百万 Tokens）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（元/百万 Tokens）"},
+            {"meter": "cache_read", "per": 1000000, "label": "缓存命中（元/百万 Tokens）"}
+          ],
+          "rows": [
+            {"input_tokens": {"op": "<", "number": "32000"}, "cells": ["5", "22", "1.2"]},
+            {"input_tokens": {"op": ">=", "number": "32000"}, "cells": ["7", "26", "1.8"]}
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "缓存存储（元/百万 Tokens/小时）: 限时免费. The page does not show the standard price after the free period."
+        }
+      ]
+    }
+  ]
+}

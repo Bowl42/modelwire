@@ -1,0 +1,132 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "z-image-turbo",
+  "family": "z-image",
+  "display_name": "z-image-turbo",
+  "tasks": ["image_generation"],
+  "description": "Z-Image-Turbo is a highly efficient image-generation model that has topped the Artificial Analysis benchmark as the world’s No. 1 open-source text-to-image model. With just 6 billion parameters and an 8-step inference process, it generates photo-realistic images comparable to those produced by large-scale commercial models, while excelling in bilingual Chinese–English text rendering, complex semantic understanding, and diverse thematic generation.",
+  "source": {"ref": "en-model-studio-z-image-turbo"},
+  "sources": [
+    {"ref": "zh-model-studio-z-image-turbo"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.multimodal_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["text"], "output": ["text", "image"]},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "images_out", "per": 1, "label": "图片生成（标准）"},
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "图片生成（思考）",
+              "when": [{"attr": "parameters.prompt_extend", "op": "is", "string": "true"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.1", "0.2"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "images_out", "per": 1, "label": "图片生成（标准）"},
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "图片生成（思考）",
+              "when": [{"attr": "parameters.prompt_extend", "op": "is", "string": "true"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.110089", "0.220177"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-z-image-turbo"},
+      "allowances": [
+        {
+          "quantity": 100,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users.",
+          "meter": "images_out"
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "images_out", "per": 1, "label": "Image Generation (Standard)"},
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "Image Generation (Thinking)",
+              "when": [{"attr": "parameters.prompt_extend", "op": "is", "string": "true"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.01434", "0.02868"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "images_out", "per": 1, "label": "Image Generation (Standard)"},
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "Image Generation (Thinking)",
+              "when": [{"attr": "parameters.prompt_extend", "op": "is", "string": "true"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.015", "0.03"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-z-image-turbo"},
+      "allowances": [
+        {
+          "quantity": 100,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users.",
+          "meter": "images_out"
+        }
+      ]
+    }
+  ],
+  "parameters": [
+    {
+      "name": "prompt_extend",
+      "values": ["true", "false"],
+      "default": "true",
+      "in": "body",
+      "priced": true,
+      "note": "Prompt rewriting (parameters.prompt_extend); priced per image with it disabled or enabled."
+    }
+  ]
+}

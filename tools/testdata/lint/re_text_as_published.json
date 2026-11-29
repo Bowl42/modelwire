@@ -1,0 +1,17 @@
+{
+  "description": "A text limit both as a count and as published.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "text": {"max_output_tokens": 8192, "as_published": {"max_output_tokens": "8K"}}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: text.max_output_tokens both as a count and as published"]
+}

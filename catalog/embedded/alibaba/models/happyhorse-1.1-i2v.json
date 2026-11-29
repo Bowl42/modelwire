@@ -1,0 +1,193 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "happyhorse-1.1-i2v",
+  "family": "happyhorse",
+  "display_name": "happyhorse-1.1-i2v",
+  "tasks": ["video_generation"],
+  "description": "HappyHorse-1.1-I2V supports Image-to-Video generation with improved visual quality, dynamic performance, and cross-clip consistency. It more accurately understands the input image and preserves creative intent, delivering significant improvements in skin texture realism, character ID consistency across clips, motion smoothness, text rendering stability, and audio-visual synchronization, producing high-quality videos with greater realism, richer details, and stronger overall consistency.",
+  "source": {"ref": "en-model-studio-happyhorse-1-1-i2v"},
+  "sources": [
+    {"ref": "zh-model-studio-happyhorse-1-1-i2v"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "happyhorse-image-to-video-api-reference"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.video_synthesis"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "cn", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["ap-northeast-1"], "scopes": ["global"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1", "ap-northeast-1"],
+  "scopes": ["global", "international"],
+  "modalities": {"input": ["image", "text"], "output": ["video"]},
+  "request_fields": {"input.prompt": true, "input.media": true},
+  "text": {"max_reasoning_tokens": 1049},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（480P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.45", "0.9", "1.2"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（480P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.524594", "1.049188", "1.348956"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.45", "0.9", "1.2"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.45", "0.9", "1.2"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["0.45", "0.9", "1.2"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-happyhorse-1-1-i2v"},
+      "allowances": [
+        {
+          "quantity": 10,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users.",
+          "meter": "video_out_seconds"
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(480P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(720P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(1080P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.0618845", "0.123769", "0.165026"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(480P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(720P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(1080P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.07", "0.14", "0.18"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.0618845", "0.123769", "0.165026"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.0618845", "0.123769", "0.165026"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["0.0618845", "0.123769", "0.165026"]}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-happyhorse-1-1-i2v"},
+      "allowances": [
+        {
+          "quantity": 10,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users.",
+          "meter": "video_out_seconds"
+        }
+      ]
+    }
+  ],
+  "video": {
+    "output_modes": [
+      {"input_type": "image", "resolution": "1080P", "seconds_range": {"min": "3", "max": "15"}, "fps": [24]},
+      {"input_type": "image", "resolution": "480P", "seconds_range": {"min": "3", "max": "15"}, "fps": [24]},
+      {"input_type": "image", "resolution": "720P", "seconds_range": {"min": "3", "max": "15"}, "fps": [24]}
+    ],
+    "note": "Output specification from the video generation model list."
+  }
+}

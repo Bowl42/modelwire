@@ -1,0 +1,14 @@
+{
+    "request_id":"<Your Request ID>",
+    "output":{
+        "task_id":"<Your Task ID>",
+        "task_status":"SUCCEEDED",
+        "submit_time":"2025-02-20 14:37:13.328",
+        "scheduled_time":"2025-02-20 14:37:13.352",
+        "end_time":"2025-02-20 14:37:14.159",
+        "url":"<包含输出结果的url>"
+    },
+    "usage":{
+        "total_tokens":258
+    }
+}

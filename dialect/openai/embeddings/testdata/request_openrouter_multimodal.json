@@ -1,0 +1,1 @@
+{"model": "m", "input": [{"content": [{"type": "text", "text": "a cat"}, {"type": "image_url", "image_url": {"url": "data:image/png;base64,iVBORw0KGgo="}}]}, {"content": [{"type": "input_audio", "input_audio": {"data": "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAA=", "format": "wav"}}]}], "input_type": "search_query"}

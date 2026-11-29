@@ -1,0 +1,254 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "kimi-k2.6",
+  "family": "kimi-k2.6",
+  "display_name": "Kimi K2.6",
+  "description": "K2 series model. No longer available to newly registered users; users registered before November 1, 2026 can continue using it until its planned retirement at the end of December 2026.",
+  "source": {"ref": "platform.kimi.ai-docs-models"},
+  "sources": [
+    {"ref": "platform.kimi.com-docs-models"},
+    {"ref": "models-overview"},
+    {"ref": "api-chat"},
+    {"ref": "platform.kimi.ai-docs-pricing-chat"},
+    {"ref": "platform.kimi.com-docs-pricing-chat"},
+    {"ref": "platform-changelog"},
+    {"ref": "platform.kimi.ai-docs-pricing-batch"},
+    {"ref": "platform.kimi.com-docs-pricing-batch"}
+  ],
+  "lifecycle": "deprecated",
+  "access_conditions": [
+    {
+      "kind": "registered_before",
+      "at": "2026-11-01",
+      "note": "Users who registered before November 1, 2026 can continue using it.",
+      "source": {"ref": "api-chat"}
+    }
+  ],
+  "released_at": "2026-04",
+  "dates": {"retires_at": "2026-12"},
+  "migration": {
+    "suggested": ["kimi-k3.1-pro", "kimi-k3"],
+    "note": "The pricing page asks K2 users to prepare their migration (to the Kimi K3.1 Pro quickstart); the parameter reference explains switching to kimi-k3: remove thinking, use reasoning_effort, pass the complete assistant message back.",
+    "sources": [{"ref": "platform.kimi.ai-docs-pricing-chat"}, {"ref": "models-overview"}]
+  },
+  "dialects": ["openai.chat_completions"],
+  "modes": [
+    {
+      "name": "batch",
+      "note": "Batch API: JSONL input file (purpose batch, non-empty, up to 100MB) of /v1/chat/completions requests, one model per batch; not subject to real-time concurrency limits; a job that does not finish within completion_window expires. Cache hits are best-effort.",
+      "select": [{"endpoint": "v1/batches"}],
+      "window": {
+        "field": "completion_window",
+        "min": "PT12H",
+        "max": "P7D",
+        "note": "Formats like 12h, 1d, 3d; minimum 12h, maximum 7d."
+      },
+      "sources": [
+        {"ref": "batch-create"},
+        {"ref": "platform.kimi.ai-docs-guide-use-batch-api"},
+        {"ref": "platform.kimi.ai-docs-pricing-batch"}
+      ]
+    }
+  ],
+  "text": {
+    "context_window": 262144,
+    "reasoning": true,
+    "reasoning_counts_toward_output": true,
+    "output_over_context": "lowered",
+    "sources": [
+      {"ref": "platform.kimi.ai-docs-pricing-chat"},
+      {"ref": "models-overview"},
+      {"ref": "api-chat"},
+      {"ref": "use-thinking-models"}
+    ]
+  },
+  "tools": {
+    "function": true,
+    "choice": true,
+    "forced_choice": false,
+    "strict_default": true,
+    "sources": [{"ref": "models-overview"}, {"ref": "use-tool-choice"}, {"ref": "api-chat"}]
+  },
+  "structured_output": {
+    "formats": ["json_object", "json_schema"],
+    "schema_dialect": {
+      "name": "MFJS (Moonshot Flavored JSON Schema)",
+      "url": "https://github.com/MoonshotAI/walle/blob/main/docs/mfjs-spec.md"
+    },
+    "strict_default": true,
+    "sources": [{"ref": "api-chat"}]
+  },
+  "conversation": {
+    "system": true,
+    "assistant_prefill": true,
+    "sources": [{"ref": "api-chat"}, {"ref": "use-partial-mode-feature-of-kimi-api"}]
+  },
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "routing": [{"field": "prompt_cache_key"}],
+    "note": "Repeated request prefixes are cached automatically. The pricing page prices no cache writes for K2 models (they are billed separately only for K3 series models).",
+    "sources": [{"ref": "platform.kimi.ai-docs-pricing-chat"}, {"ref": "api-chat"}]
+  },
+  "request_fields": {
+    "logprobs": true,
+    "top_logprobs": true,
+    "prediction": true,
+    "stop": true,
+    "safety_identifier": true,
+    "prompt_cache_key": true,
+    "reasoning_effort": false,
+    "stream_options.include_usage": true
+  },
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tax": "excluded",
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {"meter": "cache_read", "per": 1000000, "label": "Cached Input"},
+            {"meter": "cache_write_5m", "per": 1000000, "label": "5m writes"},
+            {"meter": "cache_write_1h", "per": 1000000, "label": "1h writes"}
+          ],
+          "rows": [
+            {"mode": null, "cells": ["0.95", "4.00", "0.16", null, null]},
+            {"mode": "batch", "cells": ["0.57", "2.40", "0.10", null, null]}
+          ]
+        }
+      ],
+      "source": {"ref": "platform.kimi.ai-docs-pricing-chat"},
+      "note": "K2 series models: the standard table has input, output and cached input only, no cache-write columns. Batch row from the Batch API pricing page: 60% of the standard price, cells as published; its 5m and 1h write cells are '—'. Prices exclude applicable taxes.",
+      "sources": [{"ref": "platform.kimi.ai-docs-pricing-batch"}]
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {"meter": "cache_read", "per": 1000000, "label": "Cached Input"},
+            {"meter": "cache_write_5m", "per": 1000000, "label": "5m writes"},
+            {"meter": "cache_write_1h", "per": 1000000, "label": "1h writes"}
+          ],
+          "rows": [
+            {"mode": null, "cells": ["6.50", "27.00", "1.10", null, null]},
+            {"mode": "batch", "cells": ["3.90", "16.20", "0.66", null, null]}
+          ]
+        }
+      ],
+      "source": {"ref": "platform.kimi.com-docs-pricing-chat"},
+      "note": "K2 series models: the standard table has input, output and cached input only, no cache-write columns. Batch row from the Batch API pricing page: 60% of the standard price, cells as published; its 5m and 1h write cells are '—'.",
+      "sources": [{"ref": "platform.kimi.com-docs-pricing-batch"}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "dates.end_of_sale_at",
+      "detail": "the first day new users are refused",
+      "statements": [
+        {
+          "says": "Starting October 31, 2026, K2 series models will no longer be available to newly registered users; existing users are not affected (2026 年 10 月 31 日起停止向新注册用户开放).",
+          "source": {"ref": "platform.kimi.ai-docs-pricing-chat"}
+        },
+        {
+          "says": "Users who registered before November 1, 2026 can continue using this model (11 月 1 日前注册的用户仍可继续使用).",
+          "source": {"ref": "api-chat"}
+        }
+      ],
+      "written": "Neither: the pricing page closes the model to users registering from October 31, 2026, the API reference keeps it for users registered before November 1, 2026; they disagree about October 31, so end_of_sale_at is not written. The registered_before access condition follows the API reference alone, which no page contradicts on any other day."
+    }
+  ],
+  "thinking": {
+    "control": "moonshot_thinking",
+    "modes": [
+      {"name": "enabled", "thinks": "yes", "default": true},
+      {"name": "disabled", "thinks": "no", "note": "With thinking off, the response has no reasoning_content."}
+    ],
+    "can_turn_off": true,
+    "carrier": "field",
+    "replay": {
+      "field": "reasoning_content",
+      "rules": [
+        {
+          "send": "used",
+          "note": "Used only with thinking.keep all (Preserved Thinking); then keep the reasoning_content of every earlier assistant message as-is. With keep null or omitted (the default) the server ignores reasoning_content from earlier turns."
+        }
+      ],
+      "selected_by": {
+        "field": "thinking.keep",
+        "note": "null (default) or omitted: earlier reasoning_content is ignored; \"all\": it is preserved and given to the model."
+      },
+      "source": {"ref": "api-chat"}
+    },
+    "note": "The thinking object goes in the OpenAI SDK's extra_body. reasoning_effort is not supported. Forcing a named function is incompatible with thinking (400 \"tool_choice 'specified' is incompatible with thinking enabled\"). Default thinking: {\"type\": \"enabled\"}.",
+    "source": {"ref": "api-chat"}
+  },
+  "constraints": [
+    {
+      "target": "request_fields.temperature",
+      "effect": "default_only",
+      "default": "1",
+      "when": [{"attr": "thinking_mode", "op": "is", "string": "enabled"}],
+      "note": "Fixed at 1.0 with thinking on: passing any other value returns an error.",
+      "sources": [{"ref": "models-overview"}]
+    },
+    {
+      "target": "request_fields.temperature",
+      "effect": "default_only",
+      "default": "0.6",
+      "when": [{"attr": "thinking_mode", "op": "is", "string": "disabled"}],
+      "note": "Fixed at 0.6 with thinking off: passing any other value returns an error.",
+      "sources": [{"ref": "models-overview"}]
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "default_only",
+      "default": "0.95",
+      "note": "Fixed at 0.95: passing any other value returns an error, so do not pass it.",
+      "sources": [{"ref": "models-overview"}]
+    },
+    {
+      "target": "request_fields.n",
+      "effect": "default_only",
+      "default": "1",
+      "note": "Fixed at 1: passing any other value returns an error, so do not pass it.",
+      "sources": [{"ref": "models-overview"}]
+    },
+    {
+      "target": "request_fields.presence_penalty",
+      "effect": "default_only",
+      "default": "0",
+      "note": "Fixed at 0: passing any other value returns an error, so do not pass it.",
+      "sources": [{"ref": "models-overview"}]
+    },
+    {
+      "target": "request_fields.frequency_penalty",
+      "effect": "default_only",
+      "default": "0",
+      "note": "Fixed at 0: passing any other value returns an error, so do not pass it.",
+      "sources": [{"ref": "models-overview"}]
+    },
+    {
+      "target": "request_fields.tool_choice",
+      "effect": "not_value",
+      "value": "required",
+      "note": "Passing \"required\" returns an error.",
+      "sources": [{"ref": "models-overview"}]
+    },
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [{"attr": "account", "op": "has", "string": "zero_data_retention"}],
+      "note": "The Batch API does not support Zero Data Retention.",
+      "sources": [{"ref": "zero-data-retention"}]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"model": "wan2.6-t2v", "input": {"prompt": "第1个镜头[0-3秒] 全景：雨夜的纽约街头，霓虹灯闪烁，一位身穿黑色风衣的侦探快步行走。"}, "parameters": {"size": "1280*720", "watermark": true, "duration": 15, "shot_type":"multi"}}

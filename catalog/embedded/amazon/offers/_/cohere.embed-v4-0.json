@@ -1,0 +1,141 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "display_name": "Embed v4",
+  "ids": [
+    {
+      "id": "cohere.embed-v4:0",
+      "inference_geo": "in_region",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.cohere_embed"],
+      "regions": ["us-east-1", "eu-west-1", "ap-northeast-1"],
+      "undecided": true
+    },
+    {
+      "id": "cohere.embed-v4",
+      "inference_geo": "in_region",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.cohere_embed"],
+      "regions": ["us-east-1", "eu-west-1", "ap-northeast-1"],
+      "undecided": true
+    },
+    {
+      "id": "us.cohere.embed-v4:0",
+      "inference_geo": "us",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.cohere_embed"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2"]
+    },
+    {
+      "id": "eu.cohere.embed-v4:0",
+      "inference_geo": "eu",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.cohere_embed"],
+      "regions": ["eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3"]
+    },
+    {
+      "id": "global.cohere.embed-v4:0",
+      "inference_geo": "global",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.cohere_embed"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "sa-east-1"]
+    }
+  ],
+  "source": {"ref": "model-card-cohere-embed-v4.html"},
+  "sources": [
+    {"ref": "model-parameters-embed-v4.html"},
+    {"ref": "models-region-compatibility.html"},
+    {"ref": "amazonbedrockfoundationmodels-us-east-1-index.json"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2025-04-15",
+  "dates": {"retires_not_before": "2026-04-15"},
+  "dialects": ["bedrock.cohere_embed"],
+  "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "sa-east-1"],
+  "inference_geos": {
+    "values": ["in_region", "us", "eu", "global"],
+    "source": {"ref": "model-card-cohere-embed-v4.html"},
+    "note": "Chosen by the model id: the bare id runs in the Region the request is sent to; us. and eu. profiles route within their geographies; global. routes to any supported commercial Region."
+  },
+  "modalities": {"input": ["text", "image"]},
+  "embedding": {
+    "dimensions": {"values": [256, 512, 1024, 1536], "default": 1536},
+    "vector_types": ["float", "int8", "uint8", "binary", "ubinary"],
+    "max_inputs": 96,
+    "fuses_parts": true,
+    "as_published": {"max_input_tokens": "128k", "max_input_bytes": "~20 MB"},
+    "purposes": [
+      {"word": "document", "value": "search_document"},
+      {"word": "query", "value": "search_query"},
+      {"word": "classification", "value": "classification"},
+      {"word": "clustering", "value": "clustering"}
+    ],
+    "truncation": {
+      "values": ["none", "start", "end"],
+      "note": "truncate: LEFT drops tokens from the start; RIGHT drops from the end; NONE returns an error if the input exceeds the limit. The page states no default."
+    },
+    "note": "input_type is required. texts (max 96 per call), images (data-URI base64, max 96 per call; not together with texts) or inputs (max 96 items, each a content list of text and image_url parts, embedded together: \"The number of returned vectors matches the length of your texts array or the number of inputs items\"). output_dimension 256, 512, 1024, 1536 (default 1536); embedding_types \"One or more of: float, int8, uint8, binary, ubinary. If omitted, returns float embeddings.\" (the examples on the page show only float and int8); max_tokens is the truncation budget per input document. Limits (as_published): \"Maximum input tokens: 128k tokens max. Image files are converted into tokens, and total tokens should be less than 128k.\"; \"Request size cap: ~20 MB total payload\"; \"Up to ~128k tokens per document\". Image files png, jpeg, webp or gif up to 5 MB; images over 2,458,624 pixels are downsampled, under 3,136 pixels upsampled. Token accounting per inputs item: \"Tokens from an image input ≈ (image pixels ÷ 784) x 4\"; interleaved text and image = (image pixels ÷ 784) x 4 + (text tokens).",
+    "sources": [{"ref": "model-parameters-embed-v4.html"}]
+  },
+  "delivery": {"streaming": false},
+  "token_count_api": false,
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "sources": [
+        {
+          "ref": "amazonbedrockfoundationmodels-us-east-1-index.json",
+          "note": "The AWS Price List names the row's model \"Embed v4\", provider Cohere."
+        }
+      ],
+      "note": "The \"Embed 4 Model\" row of the Cohere table on the pricing page: price per 1M input tokens (output and per-image printed N/A), per source Region; the page prints one table for every inference option. Regions the page gives no value for are not priced.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "text_in", "per": 1000000, "label": "Price per 1M input tokens"}],
+          "rows": [
+            {"region": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "sa-east-1"], "cells": ["0.12"]}
+          ]
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "ids",
+      "detail": "The in-Region model id.",
+      "statements": [
+        {
+          "says": "\"The model ID for Cohere Embed v4 is cohere.embed-v4.\"",
+          "source": {"ref": "model-parameters-embed-v4.html"}
+        },
+        {
+          "says": "The same page's code examples set model_id = 'cohere.embed-v4:0'.",
+          "source": {"ref": "model-parameters-embed-v4.html"}
+        },
+        {
+          "says": "Programmatic Access: Model ID cohere.embed-v4:0, geo ids us.cohere.embed-v4:0 and eu.cohere.embed-v4:0, global id global.cohere.embed-v4:0.",
+          "source": {"ref": "model-card-cohere-embed-v4.html"}
+        }
+      ],
+      "written": "Neither: no page says which governs; both in-Region ids are written undecided. The inference-profile ids are undisputed.",
+      "undecided": true
+    },
+    {
+      "about": "embedding",
+      "detail": "The response shape when one non-float embedding type is requested.",
+      "statements": [
+        {
+          "says": "\"If you requested a single embedding type (e.g., only float)\" the response has response_type \"embeddings_floats\" with embeddings as a list of vectors; multiple types give \"embeddings_by_type\".",
+          "source": {"ref": "model-parameters-embed-v4.html"}
+        },
+        {
+          "says": "Example A requests embedding_types [\"int8\"] alone and its response has \"embeddings\": { \"int8\": [...] } with response_type \"embeddings_by_type\".",
+          "source": {"ref": "model-parameters-embed-v4.html"}
+        }
+      ],
+      "written": "Neither: no page says which governs; recorded for readers (the catalog holds no response-shape field)."
+    }
+  ],
+  "note": "A third-party model offered and billed through AWS Marketplace; charges appear under the model provider, not under Amazon Bedrock (Marketplace product id prod-ft3cj5gst3spo). The pricing page prints the per-image cell N/A and no separate price for image input tokens; the parameters page says image files are converted into tokens (\"Tokens from an image input ≈ (image pixels ÷ 784) x 4\"), but no page says whether they bill at the printed input-token price, so image input is not priced."
+}

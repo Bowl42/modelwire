@@ -1,0 +1,66 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "text-embedding-async-v2",
+  "family": "text-embedding",
+  "display_name": "text-embedding-async-v2",
+  "tasks": ["embedding"],
+  "description": "通用文本向量的批处理接口，通过这个接口客户可以以文本方式一次性的提交大批量的向量计算请求，在系统完成所有的计算之后，大模型服务平台会将结果信息存储在结果文件中供客户下载解析。",
+  "source": {"ref": "zh-model-studio-text-embedding-async-v2"},
+  "sources": [{"ref": "zh-model-studio-text-embedding-batch-api"}, {"ref": "zh-model-studio-model-pricing"}],
+  "dialects": ["dashscope.text_embedding"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "lifecycle": "stable",
+  "modalities": {"input": ["text"]},
+  "delivery": {
+    "async_task": {"retention": [{"of": "task", "duration": "PT24H", "note": "任务数据（如任务状态、处理结果URL等）仅保留24小时，超时后会被自动清除。"}]},
+    "sources": [{"ref": "zh-model-studio-text-embedding-batch-api"}]
+  },
+  "embedding": {
+    "dimensions": {"values": [1536], "default": 1536},
+    "vector_types": ["float"],
+    "max_inputs": 100000,
+    "max_input_tokens": 2048,
+    "purposes": [
+      {"word": "query", "value": "query"},
+      {"word": "document", "value": "document", "note": "text_type defaults to document."}
+    ],
+    "sources": [{"ref": "zh-model-studio-text-embedding-batch-api"}]
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.7"]}]
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "text_in",
+          "quantity": 20000000,
+          "period": "once",
+          "validity": "P90D",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users: 2000万Token (20 million tokens)."
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "prices",
+      "statements": [
+        {"says": "免费额度（注）有效期：自开通百炼/模型发布/申请通过之日起90天内（以较晚者为准）", "source": {"ref": "zh-model-studio-model-pricing"}},
+        {"says": "免费额度 ... 有效期：百炼开通后90天内", "source": {"ref": "zh-model-studio-text-embedding-batch-api"}}
+      ],
+      "written": "Neither: the China site's pricing page and API page disagree on when the 90-day free quota starts; the allowance states no start.",
+      "detail": "cn.allowances.starts"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{"event":"messageStart","payload":{"p":"abcdefghijk","role":"assistant"}}
+{"event":"contentBlockDelta","payload":{"contentBlockIndex":0,"delta":{"text":"The report finds "},"p":"abcdefg"}}
+{"event":"contentBlockDelta","payload":{"contentBlockIndex":0,"delta":{"text":"revenue grew 12%."},"p":"abcdefgh"}}
+{"event":"contentBlockDelta","payload":{"contentBlockIndex":0,"delta":{"citation":{"title":"Annual report","sourceContent":[{"text":"Revenue grew 12% year over year."}],"location":{"documentChar":{"documentIndex":0,"start":120,"end":152}}}},"p":"abcd"}}
+{"event":"contentBlockStop","payload":{"contentBlockIndex":0,"p":"abcdefghij"}}
+{"event":"messageStop","payload":{"stopReason":"end_turn","p":"abcdefghijklmnopqrstuvw"}}
+{"event":"metadata","payload":{"usage":{"inputTokens":1520,"outputTokens":18,"totalTokens":1538},"metrics":{"latencyMs":904},"p":"abcdefghijklmnopqrstuvwxyzABCDEF"}}

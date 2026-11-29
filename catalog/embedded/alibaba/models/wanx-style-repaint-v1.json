@@ -1,0 +1,41 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wanx-style-repaint-v1",
+  "family": "wanx",
+  "display_name": "wanx-style-repaint-v1",
+  "tasks": ["image_edit"],
+  "source": {"ref": "wanx-style-repaint-v1"},
+  "sources": [{"ref": "en-model-studio-model-pricing"}, {"ref": "zh-model-studio-model-pricing"}],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image_generation"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "modalities": {"input": ["image"], "output": ["image"]},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "图片生成"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.12"]}]
+        }
+      ],
+      "source": {"ref": "wanx-style-repaint-v1"},
+      "allowances": [
+        {
+          "quantity": 500,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users.",
+          "meter": "images_out"
+        }
+      ]
+    }
+  ]
+}

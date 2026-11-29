@@ -1,0 +1,26 @@
+{
+  "description": "A duration meter priced per a number.",
+  "files": {
+    "acme/models/stt-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "stt-1",
+      "family": "f",
+      "display_name": "stt-1",
+      "tasks": ["speech_to_text"],
+      "dialects": ["test.transcriptions"],
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {"meter": "audio_in_duration", "price": "0.006", "per": 60},
+            {"meter": "audio_out_duration", "price": "1", "per": 1}
+          ],
+          "source": {"ref": "docs"}
+        }
+      ],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["audio_in_duration per 60: a duration meter", "audio_out_duration per 1: a duration meter"]
+}

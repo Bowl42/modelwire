@@ -1,0 +1,30 @@
+{
+  "description": "A service mode that falls back to a mode the model lacks.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "modes": [
+        {
+          "name": "priority",
+          "fallback_to": "flex"
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: mode priority falls back to unknown mode flex"
+  ]
+}

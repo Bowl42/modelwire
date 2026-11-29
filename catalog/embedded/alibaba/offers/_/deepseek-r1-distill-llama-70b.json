@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "ids": [{"id": "deepseek-r1-distill-llama-70b"}],
+  "display_name": "deepseek-r1-distill-llama-70b",
+  "dialects": ["openai.chat_completions"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}, {"site": "intl", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {"meter": "text_out", "per": 1000000, "label": "Output unit price (per million tokens)"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0", "0"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "en-model-studio-model-pricing"},
+  "sources": [{"ref": "zh-model-studio-model-pricing"}]
+}

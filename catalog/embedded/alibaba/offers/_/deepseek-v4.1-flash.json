@@ -1,0 +1,233 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "ids": [{"id": "deepseek-v4.1-flash"}],
+  "display_name": "deepseek-v4.1-flash",
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {
+      "site": "cn",
+      "regions": ["us-east-1"],
+      "scopes": ["global"],
+      "constraints": [{"target": "tools.server", "effect": "unavailable"}]
+    },
+    {
+      "site": "cn",
+      "regions": ["eu-central-1"],
+      "scopes": ["global"],
+      "constraints": [{"target": "tools.server", "effect": "unavailable"}]
+    },
+    {
+      "site": "cn",
+      "regions": ["ap-northeast-1"],
+      "scopes": ["global"],
+      "constraints": [{"target": "tools.server", "effect": "unavailable"}]
+    },
+    {"site": "cn", "regions": ["cn-hongkong"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-hongkong"], "scopes": ["hong_kong"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1", "ap-northeast-1", "cn-hongkong"],
+  "scopes": ["global", "hong_kong", "international"],
+  "text": {
+    "context_window": 1000000,
+    "max_input_tokens": 1000000,
+    "max_output_tokens": 393216,
+    "max_reasoning_tokens": 393216
+  },
+  "text_modes": [
+    {
+      "mode": "thinking",
+      "limits": {"max_input_tokens": 1000000, "max_output_tokens": 393216},
+      "note": "Limits in thinking mode."
+    }
+  ],
+  "modalities": {"input": ["text", "image"], "output": ["text"]},
+  "tools": {"function": true, "server": [{"name": "web_search", "types": ["web_search"]}]},
+  "structured_output": {"available": true},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1024,
+    "max_breakpoints": 4,
+    "lookback_blocks": 20,
+    "breakpoint_fields": ["cache_control"],
+    "sources": [{"ref": "context-cache"}],
+    "lifetimes": [{"name": "ephemeral", "ttl": "PT5M", "default": true, "expiry": "sliding"}]
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（闲时）",
+              "when": [{"attr": "time", "op": "within", "window": "offpeak_ds"}]
+            },
+            {"meter": "text_in", "per": 1000000, "label": "输入（忙时）"},
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（闲时）",
+              "when": [{"attr": "time", "op": "within", "window": "offpeak_ds"}]
+            },
+            {"meter": "text_out", "per": 1000000, "label": "输出（忙时）"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中，闲时）",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "time", "op": "within", "window": "offpeak_ds"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中，忙时）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["1", "2", "4", "8", "0.02", "0.04"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（闲时）",
+              "when": [{"attr": "time", "op": "within", "window": "offpeak_ds"}]
+            },
+            {"meter": "text_in", "per": 1000000, "label": "输入（忙时）"},
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（闲时）",
+              "when": [{"attr": "time", "op": "within", "window": "offpeak_ds"}]
+            },
+            {"meter": "text_out", "per": 1000000, "label": "输出（忙时）"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中，闲时）",
+              "when": [
+                {"attr": "request", "op": "lacks", "string": "explicit_cache"},
+                {"attr": "time", "op": "within", "window": "offpeak_ds"}
+              ]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中，忙时）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["1.094", "2.188", "4.375", "8.75", "0.022", "0.044"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["1", "2", "4", "8", "0.02", "0.04"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["1", "2", "4", "8", "0.02", "0.04"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["1", "2", "4", "8", "0.02", "0.04"]},
+            {"region": "cn-hongkong", "scope": "global", "cells": ["1", "2", "4", "8", "0.02", "0.04"]}
+          ]
+        }
+      ],
+      "source": {"ref": "deepseek-v4-1-flash"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out", "cache_read"]
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input unit price (per million tokens) (off-peak)",
+              "when": [{"attr": "time", "op": "within", "window": "offpeak_ds"}]
+            },
+            {"meter": "text_out", "per": 1000000, "label": "Output unit price (per million tokens)"},
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output unit price (per million tokens) (off-peak)",
+              "when": [{"attr": "time", "op": "within", "window": "offpeak_ds"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.3", "0.15", "1.2", "0.6"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.283", "0.141", "1.131", "0.565"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.283", "0.141", "1.131", "0.565"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["0.283", "0.141", "1.131", "0.565"]},
+            {"region": "cn-hongkong", "scope": "hong_kong", "cells": ["0.283", "0.141", "1.131", "0.565"]}
+          ]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input unit price (per million tokens) (off-peak)",
+              "when": [{"attr": "time", "op": "within", "window": "offpeak_ds"}]
+            },
+            {"meter": "text_out", "per": 1000000, "label": "Output unit price (per million tokens)"},
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output unit price (per million tokens) (off-peak)",
+              "when": [{"attr": "time", "op": "within", "window": "offpeak_ds"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.283", "0.141", "1.131", "0.565"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out"]
+        }
+      ]
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "deepseek-v4-1-flash"},
+  "sources": [{"ref": "en-model-studio-model-pricing"}, {"ref": "zh-model-studio-model-pricing"}]
+}

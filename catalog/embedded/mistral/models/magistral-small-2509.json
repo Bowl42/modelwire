@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "magistral-small-2509",
+  "family": "magistral",
+  "tasks": ["chat"],
+  "display_name": "Magistral Small 1.2",
+  "description": "Our small multimodal reasoning model update of September 2025.",
+  "source": {"ref": "magistral-small-1-2-25-09.md"},
+  "sources": [
+    {"ref": "magistral-small-2509"},
+    {"ref": "native-reasoning.md"},
+    {"ref": "changelogs.md"},
+    {"ref": "models.md"}
+  ],
+  "open_weights": true,
+  "license": "Apache 2.0",
+  "parameter_count": {"total": "24B"},
+  "text": {"context_window": 128000, "reasoning": true},
+  "modalities": {"input": ["text", "image"], "output": ["text"]},
+  "thinking": {
+    "modes": [{"name": "native", "thinks": "yes", "default": true}],
+    "source": {"ref": "native-reasoning.md"},
+    "note": "Native reasoning models always generate thinking traces without any extra parameters."
+  },
+  "tools": {"function": true},
+  "conflicts": [
+    {
+      "about": "released_at",
+      "statements": [
+        {"says": "Release date: 2025-09-18.", "source": {"ref": "magistral-small-1-2-25-09.md"}},
+        {
+          "says": "Dated 2025-09-17: We released Magistral Medium 1.2 (magistral-medium-2509) and Magistral Small 1.2 (magistral-small-2509).",
+          "source": {"ref": "changelogs.md"}
+        }
+      ],
+      "written": "Neither: the model page (2025-09-18) and the changelog entry dated 2025-09-17 (\"We released ... magistral-small-2509\") disagree; released_at is not written."
+    }
+  ],
+  "note": "Open weights: Magistral-Small-2509, built on Mistral Small 3.2 (2506) with added reasoning; [THINK] and [/THINK] special tokens encapsulate the reasoning. The model card says performance might degrade past 40k tokens."
+}

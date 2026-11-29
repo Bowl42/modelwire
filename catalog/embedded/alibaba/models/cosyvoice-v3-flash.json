@@ -1,0 +1,435 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "cosyvoice-v3-flash",
+  "family": "cosyvoice",
+  "display_name": "cosyvoice-v3-flash",
+  "tasks": ["text_to_speech"],
+  "description": "Synthesis Capabilities: CosyVoice-v3-Flash is the high-performance speech synthesis model in the CosyVoice series from Tongyi Labs, offering improved naturalness, timbre, prosody, and emotional expressiveness compared to previous versions. This model supports real-time streaming text-to-speech synthesis. Cloning Capabilities: CosyVoice-v3-Flash is also the speech cloning model in the CosyVoice series from Tongyi Labs. Compared to previous versions, it improves pronunciation accuracy and timbre similarity, and adds support for more less commonly spoken languages ​​(German, Spanish, French, Italian, Russian). It can quickly generate highly similar and naturally sounding custom voices from just 5-20 seconds of reference audio.",
+  "source": {"ref": "en-model-studio-cosyvoice-v3-flash"},
+  "sources": [
+    {"ref": "zh-model-studio-cosyvoice-v3-flash"},
+    {"ref": "en-model-studio-cosyvoice-tts-http-api"},
+    {"ref": "zh-model-studio-cosyvoice-tts-http-api"},
+    {"ref": "en-model-studio-non-realtime-tts-user-guide"},
+    {"ref": "zh-model-studio-non-realtime-tts-user-guide"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "dialects": ["dashscope.speech_synthesizer"],
+  "sites": [
+    {
+      "site": "cn",
+      "regions": ["cn-beijing"],
+      "audio": {
+        "voices": ["longanyang", "longanhuan_v3", "longanhuan", "longhuhu_v3", "longpaopao_v3", "longjielidou_v3", "longxian_v3", "longling_v3", "longshanshan_v3", "longniuniu_v3", "longjiaxin_v3", "longjiayi_v3", "longanyue_v3", "longlaotie_v3", "longshange_v3", "longanmin_v3", "loongkyong_v3", "loongriko_v3", "loongtomoka_v3", "loongabby_v3", "loongandy_v3", "loongannie_v3", "loongava_v3", "loongbeth_v3", "loongbetty_v3", "loongcally_v3", "loongcindy_v3", "loongdavid_v3", "loongdonna_v3", "loongemily_v3", "loongeric_v3", "loongluna_v3", "loongluca_v3", "loongtomoya_v3", "loongyuuna_v3", "loongyuuma_v3", "loongjihun_v3", "loongindah_v3", "longfei_v3", "longyingxiao_v3", "longyingxun_v3", "longyingjing_v3", "longyingling_v3", "longyingtao_v3", "longxiaochun_v3", "longxiaoxia_v3", "longyumi_v3", "longanyun_v3", "longanwen_v3", "longanli_v3", "longanlang_v3", "longyingmu_v3", "longantai_v3", "longhua_v3", "longcheng_v3", "longze_v3", "longzhe_v3", "longyan_v3", "longxing_v3", "longtian_v3", "longwan_v3", "longqiang_v3", "longfeifei_v3", "longhao_v3", "longanrou_v3", "longhan_v3", "longanzhi_v3", "longanling_v3", "longanya_v3", "longanqin_v3", "longmiao_v3", "longsanshu_v3", "longyuan_v3", "longyue_v3", "longxiu_v3", "longnan_v3", "longwanjun_v3", "longyichen_v3", "longlaobo_v3", "longlaoyi_v3", "longjiqi_v3", "longhouge_v3", "longdaiyu_v3", "longanran_v3", "longanxuan_v3", "longshuo_v3", "longshu_v3", "loongbella_v3"],
+        "voice_languages": {
+          "longanyang": ["中文（普通话）", "英文"],
+          "longanhuan_v3": ["中文（普通话、广东话、东北话、河南话、湖南话、陕西话、山东话、四川话、安徽话）", "英文"],
+          "longanhuan": ["中文（普通话）", "英文"],
+          "longhuhu_v3": ["中文（普通话）", "英文"],
+          "longpaopao_v3": ["中文（普通话）", "英文"],
+          "longjielidou_v3": ["中文（普通话）", "英文"],
+          "longxian_v3": ["中文（普通话）", "英文"],
+          "longling_v3": ["中文（普通话）", "英文"],
+          "longshanshan_v3": ["中文（普通话）", "英文"],
+          "longniuniu_v3": ["中文（普通话）", "英文"],
+          "longjiaxin_v3": ["中文（粤语）", "英文"],
+          "longjiayi_v3": ["中文（粤语）", "英文"],
+          "longanyue_v3": ["中文（粤语）", "英文"],
+          "longlaotie_v3": ["中文（东北话）", "英文"],
+          "longshange_v3": ["中文（陕西话）", "英文"],
+          "longanmin_v3": ["中文（闽南话）", "英文"],
+          "loongkyong_v3": ["韩语"],
+          "loongriko_v3": ["日语"],
+          "loongtomoka_v3": ["日语"],
+          "loongabby_v3": ["美式英语"],
+          "loongandy_v3": ["美式英语"],
+          "loongannie_v3": ["美式英语"],
+          "loongava_v3": ["美式英语"],
+          "loongbeth_v3": ["美式英语"],
+          "loongbetty_v3": ["美式英语"],
+          "loongcally_v3": ["美式英语"],
+          "loongcindy_v3": ["美式英语"],
+          "loongdavid_v3": ["美式英语"],
+          "loongdonna_v3": ["美式英语"],
+          "loongemily_v3": ["英式英语"],
+          "loongeric_v3": ["英式英语"],
+          "loongluna_v3": ["英式英语"],
+          "loongluca_v3": ["英式英语"],
+          "loongtomoya_v3": ["日语"],
+          "loongyuuna_v3": ["日语"],
+          "loongyuuma_v3": ["日语"],
+          "loongjihun_v3": ["韩语"],
+          "loongindah_v3": ["印尼语"],
+          "longfei_v3": ["中文（普通话）", "英文"],
+          "longyingxiao_v3": ["中文（普通话）", "英文"],
+          "longyingxun_v3": ["中文（普通话）", "英文"],
+          "longyingjing_v3": ["中文（普通话）", "英文"],
+          "longyingling_v3": ["中文（普通话）", "英文"],
+          "longyingtao_v3": ["中文（普通话）", "英文"],
+          "longxiaochun_v3": ["中文（普通话）", "英文"],
+          "longxiaoxia_v3": ["中文（普通话）", "英文"],
+          "longyumi_v3": ["中文（普通话）", "英文"],
+          "longanyun_v3": ["中文（普通话）", "英文"],
+          "longanwen_v3": ["中文（普通话）", "英文"],
+          "longanli_v3": ["中文（普通话）", "英文"],
+          "longanlang_v3": ["中文（普通话）", "英文"],
+          "longyingmu_v3": ["中文（普通话）", "英文"],
+          "longantai_v3": ["中文（普通话）", "英文"],
+          "longhua_v3": ["中文（普通话）", "英文"],
+          "longcheng_v3": ["中文（普通话）", "英文"],
+          "longze_v3": ["中文（普通话）", "英文"],
+          "longzhe_v3": ["中文（普通话）", "英文"],
+          "longyan_v3": ["中文（普通话）", "英文"],
+          "longxing_v3": ["中文（普通话）", "英文"],
+          "longtian_v3": ["中文（普通话）", "英文"],
+          "longwan_v3": ["中文（普通话）", "英文"],
+          "longqiang_v3": ["中文（普通话）", "英文"],
+          "longfeifei_v3": ["中文（普通话）", "英文"],
+          "longhao_v3": ["中文（普通话）", "英文"],
+          "longanrou_v3": ["中文（普通话）", "英文"],
+          "longhan_v3": ["中文（普通话）", "英文"],
+          "longanzhi_v3": ["中文（普通话）", "英文"],
+          "longanling_v3": ["中文（普通话）", "英文"],
+          "longanya_v3": ["中文（普通话）", "英文"],
+          "longanqin_v3": ["中文（普通话）", "英文"],
+          "longmiao_v3": ["中文（普通话）", "英文"],
+          "longsanshu_v3": ["中文（普通话）", "英文"],
+          "longyuan_v3": ["中文（普通话）", "英文"],
+          "longyue_v3": ["中文（普通话）", "英文"],
+          "longxiu_v3": ["中文（普通话）", "英文"],
+          "longnan_v3": ["中文（普通话）", "英文"],
+          "longwanjun_v3": ["中文（普通话）", "英文"],
+          "longyichen_v3": ["中文（普通话）", "英文"],
+          "longlaobo_v3": ["中文（普通话）", "英文"],
+          "longlaoyi_v3": ["中文（普通话）", "英文"],
+          "longjiqi_v3": ["中文（普通话）", "英文"],
+          "longhouge_v3": ["中文（普通话）", "英文"],
+          "longdaiyu_v3": ["中文（普通话）", "英文"],
+          "longanran_v3": ["中文（普通话）", "英文"],
+          "longanxuan_v3": ["中文（普通话）", "英文"],
+          "longshuo_v3": ["中文（普通话）", "英文"],
+          "longshu_v3": ["中文（普通话）", "英文"],
+          "loongbella_v3": ["中文（普通话）", "英文"]
+        }
+      },
+      "sources": [{"ref": "zh-model-studio-cosyvoice-voice-list"}]
+    },
+    {
+      "site": "cn",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "audio": {
+        "voices": ["longanyang", "longanhuan", "longhuhu_v3", "longjielidou_v3", "longshanshan_v3", "longniuniu_v3", "longanyue_v3", "longshange_v3", "longanmin_v3", "loongandy_v3", "loongindah_v3", "longyingxiao_v3", "longyingxun_v3", "longyingtao_v3", "longanyun_v3", "longanwen_v3", "longanli_v3", "longanlang_v3", "longyingmu_v3", "longhua_v3", "longwan_v3", "longanzhi_v3", "longanya_v3", "longanqin_v3", "longwanjun_v3", "longyichen_v3", "longlaobo_v3", "longlaoyi_v3", "longjiqi_v3", "longhouge_v3", "longdaiyu_v3", "longanxuan_v3"],
+        "voice_languages": {
+          "longanyang": ["中文（普通话）", "英文"],
+          "longanhuan": ["中文（普通话）", "英文"],
+          "longhuhu_v3": ["中文（普通话）", "英文"],
+          "longjielidou_v3": ["中文（普通话）", "英文"],
+          "longshanshan_v3": ["中文（普通话）", "英文"],
+          "longniuniu_v3": ["中文（普通话）", "英文"],
+          "longanyue_v3": ["中文（粤语）", "英文"],
+          "longshange_v3": ["中文（陕西话）", "英文"],
+          "longanmin_v3": ["中文（闽南话）", "英文"],
+          "loongandy_v3": ["美式英语"],
+          "loongindah_v3": ["印尼语"],
+          "longyingxiao_v3": ["中文（普通话）", "英文"],
+          "longyingxun_v3": ["中文（普通话）", "英文"],
+          "longyingtao_v3": ["中文（普通话）", "英文"],
+          "longanyun_v3": ["中文（普通话）", "英文"],
+          "longanwen_v3": ["中文（普通话）", "英文"],
+          "longanli_v3": ["中文（普通话）", "英文"],
+          "longanlang_v3": ["中文（普通话）", "英文"],
+          "longyingmu_v3": ["中文（普通话）", "英文"],
+          "longhua_v3": ["中文（普通话）", "英文"],
+          "longwan_v3": ["中文（普通话）", "英文"],
+          "longanzhi_v3": ["中文（普通话）", "英文"],
+          "longanya_v3": ["中文（普通话）", "英文"],
+          "longanqin_v3": ["中文（普通话）", "英文"],
+          "longwanjun_v3": ["中文（普通话）", "英文"],
+          "longyichen_v3": ["中文（普通话）", "英文"],
+          "longlaobo_v3": ["中文（普通话）", "英文"],
+          "longlaoyi_v3": ["中文（普通话）", "英文"],
+          "longjiqi_v3": ["中文（普通话）", "英文"],
+          "longhouge_v3": ["中文（普通话）", "英文"],
+          "longdaiyu_v3": ["中文（普通话）", "英文"],
+          "longanxuan_v3": ["中文（普通话）", "英文"]
+        }
+      },
+      "sources": [{"ref": "zh-model-studio-cosyvoice-voice-list"}]
+    },
+    {
+      "site": "intl",
+      "regions": ["cn-beijing"],
+      "audio": {
+        "voices": ["longanyang", "longanhuan_v3", "longanhuan", "longhuhu_v3", "longpaopao_v3", "longjielidou_v3", "longxian_v3", "longling_v3", "longshanshan_v3", "longniuniu_v3", "longjiaxin_v3", "longjiayi_v3", "longanyue_v3", "longlaotie_v3", "longshange_v3", "longanmin_v3", "longfei_v3", "longyingxiao_v3", "longyingxun_v3", "longyingjing_v3", "longyingling_v3", "longyingtao_v3", "longxiaochun_v3", "longxiaoxia_v3", "longyumi_v3", "longanyun_v3", "longanwen_v3", "longanli_v3", "longanlang_v3", "longyingmu_v3", "longantai_v3", "longhua_v3", "longcheng_v3", "longze_v3", "longzhe_v3", "longyan_v3", "longxing_v3", "longtian_v3", "longwan_v3", "longqiang_v3", "longfeifei_v3", "longhao_v3", "longanrou_v3", "longhan_v3", "longanzhi_v3", "longanling_v3", "longanya_v3", "longanqin_v3", "longmiao_v3", "longsanshu_v3", "longyuan_v3", "longyue_v3", "longxiu_v3", "longnan_v3", "longwanjun_v3", "longyichen_v3", "longlaobo_v3", "longlaoyi_v3", "longjiqi_v3", "longhouge_v3", "longdaiyu_v3", "longanran_v3", "longanxuan_v3", "longshuo_v3", "longshu_v3", "loongbella_v3"],
+        "voice_languages": {
+          "longanyang": ["Chinese (Mandarin)", "English"],
+          "longanhuan_v3": ["Chinese (Mandarin)", "Chinese (Cantonese)", "Chinese (Northeastern dialect)", "Chinese (Henan dialect)", "Chinese (Hunan dialect)", "Chinese (Shaanxi dialect)", "Chinese (Shandong dialect)", "Chinese (Sichuan dialect)", "Chinese (Anhui dialect)", "English"],
+          "longanhuan": ["Chinese (Mandarin)", "English"],
+          "longhuhu_v3": ["Chinese (Mandarin)", "English"],
+          "longpaopao_v3": ["Chinese (Mandarin)", "English"],
+          "longjielidou_v3": ["Chinese (Mandarin)", "English"],
+          "longxian_v3": ["Chinese (Mandarin)", "English"],
+          "longling_v3": ["Chinese (Mandarin)", "English"],
+          "longshanshan_v3": ["Chinese (Mandarin)", "English"],
+          "longniuniu_v3": ["Chinese (Mandarin)", "English"],
+          "longjiaxin_v3": ["Chinese (Cantonese)", "English"],
+          "longjiayi_v3": ["Chinese (Cantonese)", "English"],
+          "longanyue_v3": ["Chinese (Cantonese)", "English"],
+          "longlaotie_v3": ["Chinese (Northeastern dialect)", "English"],
+          "longshange_v3": ["Chinese (Shaanxi dialect)", "English"],
+          "longanmin_v3": ["Chinese (Minnan dialect)", "English"],
+          "longfei_v3": ["Chinese (Mandarin)", "English"],
+          "longyingxiao_v3": ["Chinese (Mandarin)", "English"],
+          "longyingxun_v3": ["Chinese (Mandarin)", "English"],
+          "longyingjing_v3": ["Chinese (Mandarin)", "English"],
+          "longyingling_v3": ["Chinese (Mandarin)", "English"],
+          "longyingtao_v3": ["Chinese (Mandarin)", "English"],
+          "longxiaochun_v3": ["Chinese (Mandarin)", "English"],
+          "longxiaoxia_v3": ["Chinese (Mandarin)", "English"],
+          "longyumi_v3": ["Chinese (Mandarin)", "English"],
+          "longanyun_v3": ["Chinese (Mandarin)", "English"],
+          "longanwen_v3": ["Chinese (Mandarin)", "English"],
+          "longanli_v3": ["Chinese (Mandarin)", "English"],
+          "longanlang_v3": ["Chinese (Mandarin)", "English"],
+          "longyingmu_v3": ["Chinese (Mandarin)", "English"],
+          "longantai_v3": ["Chinese (Mandarin)", "English"],
+          "longhua_v3": ["Chinese (Mandarin)", "English"],
+          "longcheng_v3": ["Chinese (Mandarin)", "English"],
+          "longze_v3": ["Chinese (Mandarin)", "English"],
+          "longzhe_v3": ["Chinese (Mandarin)", "English"],
+          "longyan_v3": ["Chinese (Mandarin)", "English"],
+          "longxing_v3": ["Chinese (Mandarin)", "English"],
+          "longtian_v3": ["Chinese (Mandarin)", "English"],
+          "longwan_v3": ["Chinese (Mandarin)", "English"],
+          "longqiang_v3": ["Chinese (Mandarin)", "English"],
+          "longfeifei_v3": ["Chinese (Mandarin)", "English"],
+          "longhao_v3": ["Chinese (Mandarin)", "English"],
+          "longanrou_v3": ["Chinese (Mandarin)", "English"],
+          "longhan_v3": ["Chinese (Mandarin)", "English"],
+          "longanzhi_v3": ["Chinese (Mandarin)", "English"],
+          "longanling_v3": ["Chinese (Mandarin)", "English"],
+          "longanya_v3": ["Chinese (Mandarin)", "English"],
+          "longanqin_v3": ["Chinese (Mandarin)", "English"],
+          "longmiao_v3": ["Chinese (Mandarin)", "English"],
+          "longsanshu_v3": ["Chinese (Mandarin)", "English"],
+          "longyuan_v3": ["Chinese (Mandarin)", "English"],
+          "longyue_v3": ["Chinese (Mandarin)", "English"],
+          "longxiu_v3": ["Chinese (Mandarin)", "English"],
+          "longnan_v3": ["Chinese (Mandarin)", "English"],
+          "longwanjun_v3": ["Chinese (Mandarin)", "English"],
+          "longyichen_v3": ["Chinese (Mandarin)", "English"],
+          "longlaobo_v3": ["Chinese (Mandarin)", "English"],
+          "longlaoyi_v3": ["Chinese (Mandarin)", "English"],
+          "longjiqi_v3": ["Chinese (Mandarin)", "English"],
+          "longhouge_v3": ["Chinese (Mandarin)", "English"],
+          "longdaiyu_v3": ["Chinese (Mandarin)", "English"],
+          "longanran_v3": ["Chinese (Mandarin)", "English"],
+          "longanxuan_v3": ["Chinese (Mandarin)", "English"],
+          "longshuo_v3": ["Chinese (Mandarin)", "English"],
+          "longshu_v3": ["Chinese (Mandarin)", "English"],
+          "loongbella_v3": ["Chinese (Mandarin)", "English"]
+        }
+      },
+      "sources": [{"ref": "en-model-studio-cosyvoice-voice-list"}]
+    },
+    {
+      "site": "intl",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "audio": {
+        "voices": ["longanyang", "longanhuan", "longhuhu_v3", "longjielidou_v3", "longshanshan_v3", "longniuniu_v3", "longanyue_v3", "longshange_v3", "longanmin_v3", "longyingxiao_v3", "longyingxun_v3", "longyingtao_v3", "longanyun_v3", "longanwen_v3", "longanli_v3", "longanlang_v3", "longyingmu_v3", "longhua_v3", "longwan_v3", "longanzhi_v3", "longanya_v3", "longanqin_v3", "longwanjun_v3", "longyichen_v3", "longlaobo_v3", "longlaoyi_v3", "longjiqi_v3", "longhouge_v3", "longdaiyu_v3", "longanxuan_v3"],
+        "voice_languages": {
+          "longanyang": ["Chinese (Mandarin)", "English"],
+          "longanhuan": ["Chinese (Mandarin)", "English"],
+          "longhuhu_v3": ["Chinese (Mandarin)", "English"],
+          "longjielidou_v3": ["Chinese (Mandarin)", "English"],
+          "longshanshan_v3": ["Chinese (Mandarin)", "English"],
+          "longniuniu_v3": ["Chinese (Mandarin)", "English"],
+          "longanyue_v3": ["Chinese (Cantonese)", "English"],
+          "longshange_v3": ["Chinese (Shaanxi dialect)", "English"],
+          "longanmin_v3": ["Chinese (Minnan dialect)", "English"],
+          "longyingxiao_v3": ["Chinese (Mandarin)", "English"],
+          "longyingxun_v3": ["Chinese (Mandarin)", "English"],
+          "longyingtao_v3": ["Chinese (Mandarin)", "English"],
+          "longanyun_v3": ["Chinese (Mandarin)", "English"],
+          "longanwen_v3": ["Chinese (Mandarin)", "English"],
+          "longanli_v3": ["Chinese (Mandarin)", "English"],
+          "longanlang_v3": ["Chinese (Mandarin)", "English"],
+          "longyingmu_v3": ["Chinese (Mandarin)", "English"],
+          "longhua_v3": ["Chinese (Mandarin)", "English"],
+          "longwan_v3": ["Chinese (Mandarin)", "English"],
+          "longanzhi_v3": ["Chinese (Mandarin)", "English"],
+          "longanya_v3": ["Chinese (Mandarin)", "English"],
+          "longanqin_v3": ["Chinese (Mandarin)", "English"],
+          "longwanjun_v3": ["Chinese (Mandarin)", "English"],
+          "longyichen_v3": ["Chinese (Mandarin)", "English"],
+          "longlaobo_v3": ["Chinese (Mandarin)", "English"],
+          "longlaoyi_v3": ["Chinese (Mandarin)", "English"],
+          "longjiqi_v3": ["Chinese (Mandarin)", "English"],
+          "longhouge_v3": ["Chinese (Mandarin)", "English"],
+          "longdaiyu_v3": ["Chinese (Mandarin)", "English"],
+          "longanxuan_v3": ["Chinese (Mandarin)", "English"]
+        }
+      },
+      "sources": [{"ref": "en-model-studio-cosyvoice-voice-list"}]
+    }
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "lifecycle": "stable",
+  "modalities": {"input": ["text"], "output": ["audio"]},
+  "delivery": {
+    "streaming": true,
+    "websocket": true,
+    "result_url_ttl": "PT24H",
+    "sources": [{"ref": "en-model-studio-cosyvoice-tts-http-api"}, {"ref": "en-model-studio-cosyvoice-v3-flash"}]
+  },
+  "audio": {
+    "output_formats": [
+      {"value": "mp3", "format": "mp3"},
+      {"value": "pcm", "format": "pcm"},
+      {"value": "wav", "format": "wav"},
+      {"value": "opus", "format": "opus"}
+    ],
+    "output_sample_rates": [8000, 12000, 16000, 22050, 24000, 44100, 48000],
+    "when": [
+      {
+        "when": [{"attr": "parameters.format", "op": "is", "string": "opus"}],
+        "output_sample_rates": [8000, 12000, 16000, 24000, 48000],
+        "output_bitrate_range": {"as_published": {"min": "6 kbps", "max": "510 kbps", "default": "32 kbps"}}
+      }
+    ],
+    "custom_voices": {
+      "from_recording": true,
+      "from_prompt": true,
+      "max_per_organization": 1000,
+      "bound_to_model": true,
+      "id_patterns": ["^cosyvoice\\-v3\\-flash-"],
+      "note": "Voice cloning and voice design (model voice-enrollment) share an account quota of 1,000 custom voices; the voice name has the format {target_model}-{prefix}-{unique_id} and must be used with its target model.",
+      "source": {"ref": "en-model-studio-voice-cloning-user-guide"}
+    }
+  },
+  "speech": {
+    "markup": ["ssml", "latex"],
+    "sources": [{"ref": "en-model-studio-cosyvoice-tts-http-api"}, {"ref": "en-model-studio-ssml-latex-user-guide"}],
+    "speed": {"min": "0.5", "max": "2.0", "default": "1.0"},
+    "timestamps": {
+      "granularities": ["word"],
+      "note": "input.word_timestamp_enabled: \"Whether to return word-level timestamps. Streaming output only.\""
+    },
+    "stream_framings": ["events"],
+    "languages": ["zh", "en", "fr", "de", "ja", "ko", "ru", "pt", "th", "id", "vi", "es", "it", "ms", "fil", "ar"],
+    "billed_characters": {
+      "counts": "code_points",
+      "weights": [{"script": "Hani", "weight": 2}],
+      "instructions": "unstated",
+      "ssml": "text_only",
+      "turns": "unstated",
+      "note": "Pricing page, Speech Synthesis: \"A Chinese character (including Simplified Chinese characters, Traditional Chinese characters, Japanese Kanji, and Korean Hanja) counts as 2 characters. Other characters (such as an English letter, a digit, a punctuation mark, a space, a Japanese kana, and a Korean letter) count as 1 character. When SSML is used, the SSML tags themselves are not counted; only the text content to be synthesized is counted.\"",
+      "source": {"ref": "en-model-studio-model-pricing"}
+    },
+    "instructions": {
+      "max_characters": 100,
+      "note": "For CosyVoice, `instruction` must not exceed 100 characters; Chinese characters count as two characters each, other characters as one. System voices: fixed format and content from the voice list (Chinese). Cloned and designed voices: natural-language instructions in Chinese, English, French, German, Japanese, Korean, and Russian."
+    }
+  },
+  "parameters": [
+    {
+      "name": "format",
+      "dialect": "dashscope.speech_synthesizer",
+      "values": ["mp3", "pcm", "wav", "opus"],
+      "default": "mp3",
+      "note": "`input.format`: Audio encoding.",
+      "source": {"ref": "en-model-studio-cosyvoice-tts-http-api"}
+    }
+  ],
+  "constraints": [
+    {
+      "target": "model",
+      "effect": "unavailable",
+      "when": [
+        {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+        {"attr": "dialect", "op": "is", "string": "dashscope.speech_synthesizer"}
+      ],
+      "note": "The CosyVoice HTTP API and the non-real-time speech synthesis model list name China (Beijing) only; in Singapore the model page lists WebSocket and AOQ access.",
+      "sources": [{"ref": "en-model-studio-non-realtime-tts-user-guide"}]
+    },
+    {
+      "target": "request_fields.voice",
+      "effect": "required",
+      "note": "`input.voice` | `string` | Required | — | The voice ID.",
+      "sources": [{"ref": "en-model-studio-cosyvoice-tts-http-api"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in_characters", "per": 10000, "label": "Input unit price (per 10,000 characters)"}
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.13"]}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in_characters", "per": 10000, "label": "Input unit price (per 10,000 characters)"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.14335"]}]
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "text_in_characters",
+          "quantity": 10000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "ap-southeast-1"}],
+          "note": "Free quota for new users: 10,000 characters."
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "text_in_characters", "per": 10000, "label": "输入单价（每万字符）"}],
+          "rows": [{"region": "cn-beijing", "cells": ["1"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "text_in_characters", "per": 10000, "label": "输入单价（每万字符）"}],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.9541"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "audio.voices",
+      "detail": "System voices of cosyvoice-v3-flash: the China site's voice list has 22 voices the International site's list lacks (loongabby_v3, loongandy_v3, loongannie_v3, loongava_v3, loongbeth_v3, loongbetty_v3, loongcally_v3, loongcindy_v3, loongdavid_v3, loongdonna_v3, loongemily_v3, loongeric_v3, loongindah_v3, loongjihun_v3, loongkyong_v3, loongluca_v3, loongluna_v3, loongriko_v3, loongtomoka_v3, loongtomoya_v3, loongyuuma_v3, loongyuuna_v3).",
+      "statements": [
+        {
+          "says": "## cosyvoice-v3-flash: 66 voices (from longanyang to longjielidou_v3)",
+          "source": {"ref": "en-model-studio-cosyvoice-voice-list"}
+        },
+        {
+          "says": "## cosyvoice-v3-flash: 88 voices, the same 66 plus loongabby_v3, loongandy_v3, loongannie_v3, loongava_v3, loongbeth_v3, loongbetty_v3, loongcally_v3, loongcindy_v3, loongdavid_v3, loongdonna_v3, loongemily_v3, loongeric_v3, loongindah_v3, loongjihun_v3, loongkyong_v3, loongluca_v3, loongluna_v3, loongriko_v3, loongtomoka_v3, loongtomoya_v3, loongyuuma_v3, loongyuuna_v3",
+          "source": {"ref": "zh-model-studio-cosyvoice-voice-list"}
+        }
+      ],
+      "written": "Neither page says which governs: each site's listings carry the list its own site's page prints (China site: 88, International site: 66); whether the 22 voices are callable from the International site is not stated."
+    }
+  ]
+}

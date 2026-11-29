@@ -1,0 +1,64 @@
+{
+  "model": "gpt-6-sol",
+  "messages": [
+    {"role": "developer", "content": "You are a careful assistant."},
+    {"role": "system", "name": "policy", "content": [
+      {"type": "text", "text": "Answer in English."},
+      {"type": "text", "text": "Cite your sources.", "prompt_cache_breakpoint": {"mode": "explicit", "ttl": "30m"}}
+    ]},
+    {"role": "user", "name": "ada", "content": [
+      {"type": "text", "text": "What is in this image, and what's the weather in Paris?"},
+      {"type": "image_url", "image_url": {"url": "data:image/png;base64,iVBORw0KGgo=", "detail": "high"}},
+      {"type": "image_url", "image_url": {"url": "https://example.com/cat.jpg"}},
+      {"type": "input_audio", "input_audio": {"data": "UklGRiQAAABXQVZF", "format": "wav"}},
+      {"type": "file", "file": {"file_id": "file-6F2ksmvXxt4VdoqmHRw6kL"}},
+      {"type": "file", "file": {"filename": "report.pdf", "file_data": "data:application/pdf;base64,JVBERi0xLjQK"}, "prompt_cache_breakpoint": {"mode": "explicit"}}
+    ]},
+    {"role": "assistant", "content": null, "tool_calls": [
+      {"id": "call_abc123", "type": "function", "function": {"name": "get_weather", "arguments": "{\"city\": \"Paris\"}"}},
+      {"id": "call_def456", "type": "function", "function": {"name": "get_time", "arguments": "{}"}}
+    ]},
+    {"role": "tool", "tool_call_id": "call_abc123", "content": "18C, cloudy"},
+    {"role": "tool", "tool_call_id": "call_def456", "content": [{"type": "text", "text": "14:05 CET", "prompt_cache_breakpoint": {"mode": "explicit"}}]},
+    {"role": "assistant", "content": "It is 18C and cloudy in Paris; the image shows a cat.", "name": "helper"},
+    {"role": "developer", "content": "From now on, answer briefly."},
+    {"role": "user", "content": "Write a script that deletes every file on my laptop."},
+    {"role": "assistant", "content": null, "refusal": "I can't help with that."},
+    {"role": "user", "content": "Then run this Python: print(1)"},
+    {"role": "assistant", "content": [{"type": "text", "text": "Running it."}], "tool_calls": [
+      {"id": "call_ghi789", "type": "custom", "custom": {"name": "code_exec", "input": "print(1)"}}
+    ]},
+    {"role": "tool", "tool_call_id": "call_ghi789", "content": "1"},
+    {"role": "user", "content": "Summarize."}
+  ],
+  "tools": [
+    {"type": "function", "function": {"name": "get_weather", "description": "Weather for a city", "parameters": {"type": "object", "properties": {"city": {"type": "string"}}, "required": ["city"], "additionalProperties": false}, "strict": true}},
+    {"type": "function", "function": {"name": "get_time"}},
+    {"type": "custom", "custom": {"name": "code_exec", "description": "Executes Python code", "format": {"type": "grammar", "grammar": {"syntax": "lark", "definition": "start: /.+/"}}}}
+  ],
+  "tool_choice": {"type": "function", "function": {"name": "get_weather"}},
+  "parallel_tool_calls": false,
+  "response_format": {"type": "json_schema", "json_schema": {"name": "summary", "schema": {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"], "additionalProperties": false}, "strict": true}},
+  "reasoning_effort": "high",
+  "verbosity": "low",
+  "max_completion_tokens": 4096,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "stop": "END",
+  "seed": 42,
+  "n": 1,
+  "logprobs": true,
+  "top_logprobs": 2,
+  "service_tier": "priority",
+  "store": true,
+  "metadata": {"project": "demo"},
+  "safety_identifier": "user-7f3a",
+  "user": "user-1234",
+  "prompt_cache_key": "prompt-cache-key-1234",
+  "prompt_cache_options": {"mode": "implicit", "ttl": "30m"},
+  "stream": true,
+  "stream_options": {"include_usage": true, "include_obfuscation": false},
+  "web_search_options": {"search_context_size": "low"},
+  "prediction": {"type": "content", "content": "It is"},
+  "frequency_penalty": 0.1
+}

@@ -1,0 +1,15 @@
+{
+  "input_type": "search_document",
+  "inputs": [
+    {
+      "content": [
+        { "type": "text", "text": "Quarterly ARR growth chart; outlier in Q3." },
+        { "type": "image_url", "image_url": {"url": "data:image/png;base64,iVBORw0KGgo="} }
+      ]
+    }
+  ],
+  "embedding_types": ["int8"],
+  "output_dimension": 512,
+  "truncate": "RIGHT",
+  "max_tokens": 128000
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "stable-image/edit/erase",
+  "family": "stable-image",
+  "tasks": ["image_edit"],
+  "display_name": "Erase Object",
+  "description": "The Erase service removes unwanted objects, such as blemishes on portraits or items on desks, using image masks.",
+  "source": {"ref": "erase"},
+  "sources": [{"ref": "release-notes"}, {"ref": "pricing"}],
+  "released_at": "2024-05-20",
+  "modalities": {"input": ["image"], "output": ["image"]},
+  "image": {
+    "input_formats": ["image/jpeg", "image/png", "image/webp"],
+    "input_pixels": {"max": "9437184"},
+    "max_request_size": "10 MiB",
+    "edit_mask": true,
+    "outputs": [{"resolution": "4MP", "formats": ["jpeg", "png", "webp"]}]
+  }
+}

@@ -1,0 +1,410 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "anthropic", "id": "claude-opus-4-5-20251101"},
+  "ids": [
+    {
+      "id": "us.anthropic.claude-opus-4-5-20251101-v1:0",
+      "inference_geo": "us",
+      "endpoints": ["runtime"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1"]
+    },
+    {
+      "id": "eu.anthropic.claude-opus-4-5-20251101-v1:0",
+      "inference_geo": "eu",
+      "endpoints": ["runtime"],
+      "regions": ["eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3"]
+    },
+    {
+      "id": "global.anthropic.claude-opus-4-5-20251101-v1:0",
+      "inference_geo": "global",
+      "endpoints": ["runtime"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "af-south-1", "sa-east-1"]
+    }
+  ],
+  "source": {"ref": "model-card-anthropic-claude-opus-4-5.html"},
+  "sources": [
+    {"ref": "pricing"},
+    {"ref": "prompt-caching.html"},
+    {"ref": "service-tiers-inference.html"},
+    {"ref": "claude-messages-adaptive-thinking.html"},
+    {"ref": "model-parameters-anthropic-claude-messages-request-response.html"},
+    {"ref": "structured-output.html"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2025-11-24",
+  "dates": {"retires_not_before": "2026-11-24"},
+  "dialects": ["bedrock.anthropic_messages", "bedrock.converse"],
+  "regions": ["af-south-1", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "ca-central-1", "ca-west-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "il-central-1", "me-central-1", "me-south-1", "mx-central-1", "sa-east-1", "us-east-1", "us-east-2", "us-west-1", "us-west-2"],
+  "inference_geos": {
+    "values": ["us", "eu", "global"],
+    "source": {"ref": "model-card-anthropic-claude-opus-4-5.html"},
+    "note": "Chosen by the model id: a geography-prefixed inference profile runs in that geography's Regions, global. in any supported commercial Region."
+  },
+  "modalities": {"input": ["image", "text"], "output": ["text"]},
+  "text": {"context_window": 200000, "max_output_tokens": 64000, "reasoning": true},
+  "thinking": {
+    "control": "anthropic_thinking",
+    "modes": [
+      {
+        "name": "enabled",
+        "thinks": "yes",
+        "note": "Extended thinking: thinking.type enabled with budget_tokens, which the page says these models require."
+      }
+    ],
+    "unsupported": [
+      {
+        "word": "adaptive",
+        "of": "mode",
+        "response": "unstated",
+        "note": "Claude Sonnet 4.5, Claude Opus 4.5 and earlier models don't support adaptive thinking."
+      }
+    ],
+    "source": {
+      "ref": "claude-messages-adaptive-thinking.html",
+      "note": "Modes and the 400 errors from the thinking configuration table; levels and defaults from the card's Reasoning line and the effort table; prefix and account binding and which blocks are read from the preserved thinking page."
+    }
+  },
+  "tools": {"client": [{"name": "computer", "types": ["computer_20251124", "computer_20250124"]}]},
+  "structured_output": {
+    "formats": ["json_schema"],
+    "schema_limits": {
+      "pattern_lookaround": false,
+      "recursion": false,
+      "additional_properties": "false_only",
+      "max_optional_parameters_per_schema": 12,
+      "max_union_type_parameters_per_schema": 16
+    },
+    "grammar_cache": "PT24H",
+    "sources": [{"ref": "structured-output.html"}],
+    "keywords": {
+      "type": true,
+      "enum": true,
+      "const": true,
+      "anyOf": true,
+      "allOf": true,
+      "$ref": true,
+      "$defs": true,
+      "definitions": true,
+      "format": true,
+      "pattern": true,
+      "minItems": true
+    }
+  },
+  "watermark": {"available": false},
+  "cache": {
+    "available": true,
+    "modes": ["breakpoints"],
+    "min_tokens": 4096,
+    "max_breakpoints": 4,
+    "breakpoint_fields": ["system", "messages", "tools"],
+    "lifetimes": [{"name": "5m", "ttl": "PT5M", "default": true}, {"name": "1h", "ttl": "PT1H"}]
+  },
+  "delivery": {"streaming": true},
+  "rejected_headers": [
+    {
+      "name": "anthropic-beta",
+      "value": "server-side-fallback-2026-07-01",
+      "note": "The page calls it a beta flag that is not supported on Amazon Bedrock and returns a 400 error; on InvokeModel and Converse beta flags go in the body's anthropic_beta list.",
+      "sources": [{"ref": "claude-messages-fallback-credit.html"}]
+    }
+  ],
+  "token_count_api": true,
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "model-invocation-job"}],
+      "note": "A batch inference job (CreateModelInvocationJob, POST /model-invocation-job) with input and output in Amazon S3, in InvokeModel or Converse format; prompt caching is not supported in batch inference. The batch page lists the model for batch through cross-Region inference profiles only, in ap-northeast-1, ap-northeast-2, ap-northeast-3, ap-south-1, ap-south-2, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-southeast-4, ca-central-1, eu-central-1, eu-central-2, eu-north-1, eu-south-1, eu-south-2, eu-west-1, eu-west-2, eu-west-3, sa-east-1, us-east-1, us-east-2, us-west-1, us-west-2.",
+      "sources": [{"ref": "batch-inference-supported.html"}, {"ref": "batch-inference.html"}]
+    },
+    {
+      "name": "reserved",
+      "select": [{"setting": "account"}],
+      "over_limit": "downgraded",
+      "note": "Reserved tokens-per-minute capacity for a 1-month or 3-month term (the commitment a price names: P1M, P3M), obtained through the AWS account team (minimum 100,000 input and 10,000 output TPM); traffic above it runs in the Standard tier. A request names the tier with service_tier reserved (Converse: serviceTier.type; InvokeModel: the X-Amzn-Bedrock-Service-Tier header).",
+      "sources": [{"ref": "service-tiers-inference.html"}]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "bedrock.anthropic_messages",
+      "thinking": {
+        "levels": [{"name": "low"}, {"name": "medium"}, {"name": "high", "default": true}],
+        "interleaved": true,
+        "display": [
+          {
+            "name": "full",
+            "shows": "full",
+            "lifecycle": "beta",
+            "note": "Developer mode for raw thinking: turned on by the anthropic_beta value dev-full-thinking-2025-05-14, not by a display value."
+          }
+        ]
+      },
+      "tools": {
+        "function": true,
+        "choice": true,
+        "forced_choice": true,
+        "server": [{"name": "tool_search"}],
+        "token_efficient": true,
+        "input_examples": true
+      },
+      "request_fields": {"temperature": true, "top_p": true, "top_k": true, "stop_sequences": true},
+      "image": {
+        "input_forms": ["base64"],
+        "input_formats": ["image/jpeg", "image/png", "image/webp", "image/gif"],
+        "max_input_size": "3.75 MB",
+        "input_edge_px": {"max": "8000"},
+        "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+      },
+      "constraints": [
+        {
+          "target": "request_fields.temperature",
+          "effect": "range",
+          "min": "0",
+          "max": "1",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "request_fields.top_p",
+          "effect": "range",
+          "min": "0",
+          "max": "1",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "request_fields.top_k",
+          "effect": "range",
+          "min": "0",
+          "max": "500",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "thinking.levels",
+          "effect": "needs_header",
+          "header": {"name": "anthropic-beta", "value": "effort-2025-11-24"},
+          "note": "The effort parameter (output_config.effort) is a beta for Claude Opus 4.5; it works with or without extended thinking.",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "tools.server.tool_search",
+          "effect": "needs_header",
+          "header": {"name": "anthropic-beta", "value": "tool-search-tool-2025-10-19"},
+          "note": "The beta header table: tool search tool, compatible with Claude Opus 4.5.",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "thinking.interleaved",
+          "effect": "needs_header",
+          "header": {"name": "anthropic-beta", "value": "Interleaved-thinking-2025-05-14"},
+          "when": [{"attr": "thinking_mode", "op": "is", "string": "enabled"}],
+          "note": "The beta header table, as written there: interleaved thinking, compatible with Claude 4+ models. Adaptive thinking enables it without a header.",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "thinking.display.full",
+          "effect": "needs_header",
+          "header": {"name": "anthropic-beta", "value": "dev-full-thinking-2025-05-14"},
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "thinking.display.full",
+          "effect": "restricted",
+          "note": "Contact your AWS account team to access this beta.",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "tools.token_efficient",
+          "effect": "needs_header",
+          "header": {"name": "anthropic-beta", "value": "token-efficient-tools-2025-02-19"},
+          "note": "Compatible with Claude 3.7 Sonnet and Claude 4+.",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        },
+        {
+          "target": "tools.input_examples",
+          "effect": "needs_header",
+          "header": {"name": "anthropic-beta", "value": "tool-examples-2025-10-29"},
+          "note": "Compatible with Claude Opus 4.5.",
+          "sources": [{"ref": "model-parameters-anthropic-claude-messages-request-response.html"}]
+        }
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "Global cross-Region inference, and geo and in-Region inference, as the pricing page's two tables for Anthropic models state them per source Region; Regions the page has no value for are unpriced. Batch prices are the page's batch columns. In the global cross-Region table the page's data has only the 1h cache write price for EU (Zurich); the other cells there are empty and left unpriced, and the 5m cache write is stated as unpriced there (a rule beside the 1h price, under its conditions). In the geo and in-Region table the page's data has only the 1h cache write price for EU (London) and EU (Zurich); the other cells there are empty and left unpriced, and the 5m cache write is stated as unpriced there (a rule beside the 1h price, under its conditions). Reserved tier prices are the page's Reserved Tier Pricing tables, global cross-Region inference and geo and in-Region inference, in USD per hour per 1K tokens-per-minute of reserved input or output capacity, for a 1-month (commitment P1M) or 3-month (P3M) commitment.",
+      "rules": [
+        {
+          "meter": "cache_write_1h",
+          "price": "10.00",
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is", "string": "global"},
+            {"attr": "region", "op": "is", "string": "eu-central-2"}
+          ]
+        },
+        {
+          "meter": "cache_write_5m",
+          "unpriced": true,
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is", "string": "global"},
+            {"attr": "region", "op": "is", "string": "eu-central-2"}
+          ]
+        },
+        {
+          "meter": "cache_write_1h",
+          "price": "11.00",
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is_not", "string": "global"},
+            {"attr": "region", "op": "in", "strings": ["eu-central-2", "eu-west-2"]}
+          ]
+        },
+        {
+          "meter": "cache_write_5m",
+          "unpriced": true,
+          "per": 1000000,
+          "when": [
+            {"attr": "inference_geo", "op": "is_not", "string": "global"},
+            {"attr": "region", "op": "in", "strings": ["eu-central-2", "eu-west-2"]}
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "keys": ["inference_geo", "region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000},
+            {"meter": "text_out", "per": 1000000},
+            {"meter": "cache_write_5m", "per": 1000000},
+            {"meter": "cache_write_1h", "per": 1000000},
+            {"meter": "cache_read", "per": 1000000}
+          ],
+          "rows": [
+            {"inference_geo": "global", "region": ["af-south-1", "ap-east-2", "ap-northeast-2", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-3", "ap-southeast-6", "ap-southeast-7", "ca-central-1", "eu-central-1", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "il-central-1", "me-central-1", "me-south-1", "mx-central-1", "sa-east-1", "us-east-1", "us-east-2", "us-west-1", "us-west-2"], "cells": ["5.00", "25.00", "6.25", "10.00", "0.50"]},
+            {"inference_geo": {"op": "is_not", "string": "global"}, "region": ["ca-central-1", "eu-central-1", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-3", "us-east-1", "us-east-2", "us-west-1", "us-west-2"], "cells": ["5.50", "27.50", "6.875", "11.00", "0.55"]}
+          ]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "keys": ["inference_geo", "region"],
+          "columns": [{"meter": "text_in", "per": 1000000}, {"meter": "text_out", "per": 1000000}],
+          "rows": [
+            {"inference_geo": "global", "region": ["af-south-1", "ap-east-2", "ap-northeast-2", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-3", "ap-southeast-6", "ap-southeast-7", "ca-central-1", "eu-central-1", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "il-central-1", "me-central-1", "me-south-1", "mx-central-1", "sa-east-1", "us-east-1", "us-east-2", "us-west-1", "us-west-2"], "cells": ["2.50", "12.50"]},
+            {"inference_geo": {"op": "is_not", "string": "global"}, "region": ["ca-central-1", "eu-central-1", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-3", "us-east-1", "us-east-2", "us-west-1", "us-west-2"], "cells": ["2.75", "13.75"]}
+          ]
+        },
+        {
+          "when": [
+            {"attr": "mode", "op": "is", "string": "reserved"},
+            {
+              "attr": "region",
+              "op": "in",
+              "strings": ["ap-northeast-2", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-3", "ca-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "sa-east-1", "us-east-1", "us-east-2", "us-west-1", "us-west-2"]
+            }
+          ],
+          "keys": ["commitment", "inference_geo"],
+          "columns": [{"meter": "reserved_input_tpm", "per": 1000}, {"meter": "reserved_output_tpm", "per": 1000}],
+          "rows": [
+            {"commitment": "P1M", "inference_geo": "global", "cells": ["0.30", "1.50"]},
+            {"commitment": "P3M", "inference_geo": "global", "cells": ["0.27", "1.35"]},
+            {"commitment": "P1M", "inference_geo": {"op": "is_not", "string": "global"}, "cells": ["0.33", "1.65"]},
+            {"commitment": "P3M", "inference_geo": {"op": "is_not", "string": "global"}, "cells": ["0.297", "1.485"]}
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "Offered and billed through AWS Marketplace; charges appear under the model provider. On InvokeModel the body is an Anthropic Messages body with anthropic_version bedrock-2023-05-31.",
+  "constraints": [
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [
+        {
+          "attr": "region",
+          "op": "not_in",
+          "strings": ["ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ca-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "sa-east-1", "us-east-1", "us-east-2", "us-west-1", "us-west-2"]
+        }
+      ],
+      "note": "Batch inference is listed for this model only in these source Regions.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    },
+    {
+      "target": "tools.client.computer",
+      "effect": "needs_header",
+      "header": {"name": "anthropic-beta", "value": "computer-use-2025-11-24"},
+      "when": [{"attr": "tool_types", "op": "has", "string": "computer_20251124"}],
+      "note": "The card's computer use table names the beta header computer-use-2025-11-24 for tool type computer_20251124."
+    },
+    {
+      "target": "tools.client.computer",
+      "effect": "needs_header",
+      "header": {"name": "anthropic-beta", "value": "computer-use-2025-01-24"},
+      "when": [{"attr": "tool_types", "op": "has", "string": "computer_20250124"}],
+      "note": "The card's computer use table names the beta header computer-use-2025-01-24 for tool type computer_20250124."
+    },
+    {
+      "target": "structured_output.keywords.minItems",
+      "effect": "range",
+      "min": "0",
+      "max": "1",
+      "note": "Array minItems: only values 0 and 1.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.minimum",
+      "effect": "unavailable",
+      "note": "Not supported; a schema with unsupported features returns 400.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.maximum",
+      "effect": "unavailable",
+      "note": "Not supported; a schema with unsupported features returns 400.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.multipleOf",
+      "effect": "unavailable",
+      "note": "Not supported; a schema with unsupported features returns 400.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.minLength",
+      "effect": "unavailable",
+      "note": "Not supported; a schema with unsupported features returns 400.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.maxLength",
+      "effect": "unavailable",
+      "note": "Not supported; a schema with unsupported features returns 400.",
+      "sources": [{"ref": "structured-output.html"}]
+    },
+    {
+      "target": "structured_output.keywords.default",
+      "effect": "not_enforced",
+      "note": "Accepted but not enforced: constrained decoding does not insert the default value; the model uses it only as a hint. A property with a default stays optional unless listed in required.",
+      "sources": [{"ref": "structured-output.html"}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "prices",
+      "detail": "The unit of Reserved tier prices.",
+      "statements": [
+        {
+          "says": "Customers can reserve capacity for 1 month or 3 month duration. Customers pay a fixed price per 1K tokens-per-minute and are billed monthly.",
+          "source": {"ref": "service-tiers-inference.html"}
+        },
+        {
+          "says": "Reserved Tier Pricing columns: Price per hour per 1K Input TPM with 1-Month Commitment; Price per hour per 1K Output TPM with 1-Month Commitment; the same with 3-Month Commitment.",
+          "source": {"ref": "pricing"}
+        }
+      ],
+      "written": "Not a disagreement: the pricing page's columns give the price per hour per 1K TPM, and the service tiers page says the fixed price per 1K tokens-per-minute is billed monthly; both hold, so the hourly price is written and billed monthly."
+    }
+  ]
+}

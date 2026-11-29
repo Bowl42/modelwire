@@ -1,0 +1,29 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "ids": [{"id": "mindlab/macaron-v1.1-coding-venti"}],
+  "display_name": "mindlab/macaron-v1.1-coding-venti",
+  "dialects": ["openai.chat_completions"],
+  "sites": [{"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}],
+  "regions": ["ap-southeast-1"],
+  "scopes": ["international"],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {"meter": "text_out", "per": 1000000, "label": "Output unit price (per million tokens)"}
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["1.19", "3.74"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "en-model-studio-model-pricing"},
+  "sources": [{"ref": "zh-model-studio-model-pricing"}]
+}

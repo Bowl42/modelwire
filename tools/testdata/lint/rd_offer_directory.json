@@ -1,0 +1,35 @@
+{
+  "description": "An offer of acme's model filed under _.",
+  "files": {
+    "beta/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "beta",
+      "display_name": "Beta",
+      "url": "https://example.com/beta/",
+      "families": [{"key": "b", "display_name": "B"}],
+      "sites": [
+        {
+          "key": "main",
+          "endpoints": [
+            {"key": "api", "base_url": "https://api.example.com/beta/v1", "dialects": ["openai.chat_completions"]}
+          ],
+          "auth": [{"kind": "bearer"}],
+          "source": {"ref": "docs"}
+        }
+      ]
+    },
+    "beta/sources.json": {
+      "$schema": "../../../schema/sources.schema.json",
+      "sources": {"docs": {"url": "https://example.com/beta", "verified_at": "2026-11-20T00:00:00Z"}}
+    },
+    "beta/offers/_/chat-1.json": {
+      "$schema": "../../../../../schema/offer.schema.json",
+      "model": {"publisher": "acme", "id": "chat-1"},
+      "ids": [{"id": "chat-1"}],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["beta/offers/_/chat-1.json: not in the directory acme"]
+}

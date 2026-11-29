@@ -1,0 +1,125 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen-mt-plus",
+  "family": "qwen-mt",
+  "display_name": "qwen-mt-plus",
+  "tasks": ["chat"],
+  "description": "Qwen-MT-Plus, the flagship translation model from our Qwen series, is now fully upgraded with the Qwen3 architecture. It supports 92 languages and delivers exceptionally accurate and natural-sounding translations. Its advanced capabilities in contextual understanding, terminology control, and format preservation make it a superior choice over traditional models, especially for specialized domains.",
+  "source": {"ref": "en-model-studio-qwen-mt-plus"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen-mt-plus"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions", "dashscope.text_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "cn", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["eu-central-1"], "scopes": ["global"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1"],
+  "scopes": ["global", "international"],
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": false},
+  "structured_output": {"available": false},
+  "cache": {"available": false},
+  "text": {"context_window": 16384, "max_input_tokens": 8192, "max_output_tokens": 8192},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["1.8", "5.4"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"}
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["18.055", "54.09"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["1.8", "5.4"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["1.8", "5.4"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen-mt-plus"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out"]
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.259", "0.775"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["2.46", "7.37"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.259", "0.775"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.259", "0.775"]}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen-mt-plus"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out"]
+        }
+      ]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "machine-translation"}]
+    }
+  ]
+}

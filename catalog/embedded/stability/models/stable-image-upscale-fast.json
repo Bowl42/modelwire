@@ -1,0 +1,40 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "stable-image/upscale/fast",
+  "family": "stable-image",
+  "tasks": ["image_edit"],
+  "display_name": "Fast Upscaler",
+  "description": "Enhances image resolution by 4x using predictive and generative AI. A lightweight and fast service (processing in ~1 second), ideal for enhancing the quality of compressed images.",
+  "source": {"ref": "fast"},
+  "sources": [{"ref": "release-notes"}, {"ref": "pricing"}],
+  "released_at": "2024-09-10",
+  "modalities": {"input": ["image"], "output": ["image"]},
+  "image": {
+    "input_formats": ["image/jpeg", "image/png", "image/webp"],
+    "input_edge_px": {"max": "1536"},
+    "input_pixels": {"max": "1048576"},
+    "max_request_size": "10 MiB",
+    "outputs": [{"formats": ["jpeg", "png", "webp"]}]
+  },
+  "conflicts": [
+    {
+      "about": "image.outputs",
+      "detail": "The largest output.",
+      "statements": [
+        {
+          "says": "The resolution of the generated image is 4 times that of the input image with a maximum size of 16 megapixels.",
+          "source": {"ref": "fast"}
+        },
+        {
+          "says": "Simple, low-cost upscaler to increase image resolution by 4, up to 4 megapixels.",
+          "source": {"ref": "pricing"}
+        },
+        {
+          "says": "Simple, low-cost upscaler used to increase image resolution by 4x, up to 4 megapixels.",
+          "source": {"ref": "release-notes"}
+        }
+      ],
+      "written": "Neither: the file states no output limit."
+    }
+  ]
+}

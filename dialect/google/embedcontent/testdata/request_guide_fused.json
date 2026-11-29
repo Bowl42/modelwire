@@ -1,0 +1,13 @@
+{
+        "content": {
+            "parts": [
+                {"text": "An image of a dog"},
+                {
+                    "inline_data": {
+                        "mime_type": "image/png",
+                        "data": "iVBORw0KGgo="
+                    }
+                }
+            ]
+        }
+    }

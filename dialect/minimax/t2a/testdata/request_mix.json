@@ -1,0 +1,11 @@
+{
+  "model": "speech-2.6-hd",
+  "text": "This is (he2)平, not (huo4)面.",
+  "timbre_weights": [{"voice_id": "female-chengshu", "weight": 30}, {"voice_id": "female-tianmei", "weight": 70}],
+  "voice_setting": {"voice_id": "", "emotion": "calm"},
+  "audio_setting": {"format": "pcmu_wav", "force_cbr": false},
+  "subtitle_enable": true,
+  "subtitle_type": "word",
+  "output_format": "url",
+  "stream_options": {"exclude_aggregated_audio": true}
+}

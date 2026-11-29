@@ -1,0 +1,10 @@
+id:1
+event:result
+:HTTP_STATUS/200
+data:{"output":{"sentence":{"sentence_id":1,"sentence_end":false,"begin_time":0,"text":"café","channel_id":0},"text":"café"},"request_id":"r6"}
+
+id:2
+event:result
+:HTTP_STATUS/200
+data:{"output":{"sentence":{"sentence_id":1,"sentence_end":true,"begin_time":0,"end_time":700,"text":"café.","channel_id":0},"text":"café."},"usage":{"duration":1},"request_id":"r6"}
+

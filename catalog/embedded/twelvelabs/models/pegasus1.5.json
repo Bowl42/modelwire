@@ -1,0 +1,42 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "pegasus1.5",
+  "family": "pegasus",
+  "tasks": ["chat"],
+  "display_name": "Pegasus 1.5",
+  "description": "Pegasus 1.5 is a generative model for video-to-text generation. It analyzes multiple modalities to generate contextually relevant text based on the content of your videos.",
+  "source": {"ref": "pegasus-1-5"},
+  "sources": [
+    {"ref": "20"},
+    {"ref": "27"},
+    {"ref": "28"},
+    {"ref": "analyze"},
+    {"ref": "introducing-pegasus-1-5"},
+    {"ref": "2026-8-18"}
+  ],
+  "released_at": "2026-04-20",
+  "text": {"context_window": 261120, "max_output_tokens": 98304, "shared_context_budget": true},
+  "modalities": {"input": ["video", "image", "text"], "output": ["text"]},
+  "image": {"max_input_images": 4, "sources": [{"ref": "27"}]},
+  "video": {
+    "input_forms": ["url", "file_id", "base64"],
+    "max_input_size": "10 GB",
+    "max_input_video_seconds": {"analysis": "7200"}
+  },
+  "structured_output": {"formats": ["json_schema"], "sources": [{"ref": "analyze"}]},
+  "conflicts": [
+    {
+      "about": "released_at",
+      "statements": [
+        {
+          "says": "Release note of April 20, 2026: Introducing Pegasus 1.5 with video segmentation.",
+          "source": {"ref": "20"}
+        },
+        {"says": "The announcement post is dated Apr 19, 2026.", "source": {"ref": "introducing-pegasus-1-5"}}
+      ],
+      "written": "2026-04-20. Not a disagreement: the release note of April 20, 2026 states the release; the blog post's date (Apr 19, 2026) is when the announcement was posted, not a stated release date."
+    }
+  ],
+  "sites": [],
+  "note": "TwelveLabs' own API serves Pegasus 1.5 through its Analyze API (/analyze, /analyze/tasks), which no catalogued dialect covers; the catalogued TwelveLabs site carries only the Embed API, so no site listing is written here."
+}

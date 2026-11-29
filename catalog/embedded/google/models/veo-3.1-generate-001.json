@@ -1,0 +1,194 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "veo-3.1-generate-001",
+  "family": "veo-3.1",
+  "tasks": ["video_generation"],
+  "display_name": "Veo 3.1 Generate",
+  "description": "Generates videos from text prompts and images with high quality.",
+  "source": {"ref": "ap-veo-3-1"},
+  "sources": [
+    {"ref": "ap-model-versions"},
+    {"ref": "ap-google-models"},
+    {"ref": "ap-text-to-video"},
+    {"ref": "ap-image-to-video"},
+    {"ref": "ap-first-last-frames"},
+    {"ref": "ap-references"},
+    {"ref": "ap-extend"},
+    {"ref": "ap-video-instance"},
+    {"ref": "ap-video-params"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2025-11-17",
+  "dates": {"retires_not_before": "2027-05-04"},
+  "migration": {"suggested": ["gemini-omni-1.2-flash"], "sources": [{"ref": "ap-model-versions"}]},
+  "dialects": ["google.predict_long_running"],
+  "regions": ["us-central1"],
+  "watermark": {"marks": [{"kind": "c2pa", "name": "Content Credentials (C2PA)"}], "sources": [{"ref": "ap-veo-3-1"}]},
+  "modalities": {"input": ["text", "image", "video"], "output": ["video"]},
+  "video": {
+    "output_modes": [
+      {"input_type": "text", "operation": "generate", "resolution": "720p", "seconds": [4, 6, 8], "fps": [24]},
+      {"input_type": "image", "operation": "generate", "resolution": "720p", "seconds": [4, 6, 8], "fps": [24]},
+      {"input_type": "reference", "operation": "generate", "resolution": "720p", "seconds": [8], "fps": [24]},
+      {"input_type": "text", "operation": "generate", "resolution": "1080p", "seconds": [4, 6, 8], "fps": [24]},
+      {"input_type": "image", "operation": "generate", "resolution": "1080p", "seconds": [4, 6, 8], "fps": [24]},
+      {"input_type": "reference", "operation": "generate", "resolution": "1080p", "seconds": [8], "fps": [24]},
+      {"input_type": "text", "operation": "generate", "resolution": "4k", "seconds": [4, 6, 8], "fps": [24]},
+      {"input_type": "image", "operation": "generate", "resolution": "4k", "seconds": [4, 6, 8], "fps": [24]},
+      {"input_type": "reference", "operation": "generate", "resolution": "4k", "seconds": [8], "fps": [24]},
+      {
+        "input_type": "video",
+        "operation": "extend",
+        "follows_input": ["resolution", "aspect_ratio"],
+        "min_source_seconds": "1",
+        "max_source_seconds": "30",
+        "extend_seconds": {"min": "7", "max": "7"}
+      }
+    ],
+    "source_video": false,
+    "frame_images": ["first_frame", "last_frame"],
+    "max_input_references": {"image": 3},
+    "generates_audio": true,
+    "max_input_video_seconds": {"extend": "30"},
+    "input_formats": ["video/mp4"],
+    "input_image": {"formats": ["image/jpeg", "image/png"], "max_size": "20 MB"},
+    "languages": ["en"],
+    "output_encodings": [{"container": "mp4"}],
+    "note": "The model page lists output lengths of 4, 6 or 8 seconds (reference image to video: 8 seconds only), at most 4 output videos per prompt, aspect ratios 9:16 and 16:9, input resolutions 720p and 1080p, 24 FPS, video/mp4. Extension takes an MP4 source of 1 to 30 seconds at 24 FPS (720p, 1080p or 4k, 9:16 or 16:9) and adds 7 seconds.",
+    "sources": [{"ref": "ap-veo-3-1"}, {"ref": "ap-extend"}, {"ref": "ap-references"}]
+  },
+  "parameters": [
+    {"name": "durationSeconds", "key": "duration", "values": ["4", "6", "8"], "default": "8"},
+    {"name": "aspectRatio", "key": "aspect_ratio", "values": ["16:9", "9:16"], "default": "16:9"},
+    {"name": "resolution", "default": "720p", "priced": true, "values": ["720p", "1080p", "4k"]},
+    {"name": "sampleCount", "key": "sample_count", "min": "1", "max": "4", "integer": true, "default": "1"},
+    {"name": "seed", "min": "0", "max": "4294967295", "integer": true},
+    {
+      "name": "generateAudio",
+      "key": "generate_audio",
+      "values": ["true", "false"],
+      "default": "true",
+      "source": {"ref": "ap-video-params"},
+      "priced": true
+    },
+    {"name": "negativePrompt", "key": "negative_prompt", "input": "text"},
+    {
+      "name": "personGeneration",
+      "key": "person_generation",
+      "default": "allow_adult",
+      "note": "The VideoGenerationModelParams reference lists dont_allow, allow_adult and allowAll; the text-to-video page lists allow_adult and disallow. Both give allow_adult as the default; the other values are disputed (unstated constraints, see conflicts).",
+      "source": {"ref": "ap-video-params"},
+      "values": ["allow_adult", "dont_allow", "allowAll", "disallow"]
+    },
+    {
+      "name": "enhancePrompt",
+      "key": "enhance_prompt",
+      "values": ["true", "false"],
+      "default": "true",
+      "source": {"ref": "ap-video-params"}
+    },
+    {
+      "name": "compressionQuality",
+      "key": "compression_quality",
+      "values": ["optimized", "lossless"],
+      "default": "optimized",
+      "source": {"ref": "ap-video-params"}
+    },
+    {
+      "name": "resizeMode",
+      "key": "resize_mode",
+      "values": ["pad", "crop"],
+      "default": "pad",
+      "source": {"ref": "ap-video-params"}
+    },
+    {
+      "name": "storageUri",
+      "key": "storage_uri",
+      "input": "text",
+      "note": "A gs:// bucket or folder the videos are written to; without it the videos come back as base64 bytes in the operation.",
+      "source": {"ref": "ap-video-params"}
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "parameters",
+      "detail": "personGeneration values",
+      "statements": [
+        {
+          "says": "personGeneration takes dont_allow, allow_adult or allowAll; default allow_adult.",
+          "source": {"ref": "ap-video-params"}
+        },
+        {
+          "says": "PERSON_SAFETY_SETTING takes \"allow_adult\" or \"disallow\"; default \"allow_adult\".",
+          "source": {"ref": "ap-text-to-video"}
+        }
+      ],
+      "written": "Neither: allow_adult, the default both pages give, is written; dont_allow, allowAll and disallow are unstated (constraints)."
+    },
+    {
+      "about": "parameters",
+      "detail": "resolution values",
+      "statements": [
+        {"says": "Supported output resolutions: 720p, 1080p, 4K.", "source": {"ref": "ap-veo-3-1"}},
+        {"says": "RESOLUTION \"4k\" (Veo 3.1 Preview models only).", "source": {"ref": "ap-text-to-video"}},
+        {"says": "resolution: Supported values: 720p, 1080p.", "source": {"ref": "ap-video-params"}},
+        {
+          "says": "Veo 3.1 rows: Video + Audio generation 4k $0.60 / 1 count, Video generation 4k $0.40 / 1 count.",
+          "source": {"ref": "ap-pricing"}
+        }
+      ],
+      "written": "Neither: 720p and 1080p are written; 4k is unstated (a constraint)."
+    }
+  ],
+  "note": "Served on the Gemini Enterprise Agent Platform only (the Gemini API shut its Veo models down). The model page lists consumption options Provisioned Throughput and Fixed quota as supported, Pay-as-you-go, Batch inference and the Deferred tier as not supported. Requests start a long-running operation; the operation's response carries the videos as gs:// URIs (with storageUri) or base64 bytes.",
+  "prices": [
+    {
+      "site": "agent_platform",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["parameters.generate_audio", "parameters.resolution"],
+          "columns": [{"meter": "output_count", "per": 1, "label": "Price (USD)"}],
+          "rows": [
+            {"parameters.generate_audio": "true", "parameters.resolution": ["720p", "1080p"], "cells": ["0.40"]},
+            {"parameters.generate_audio": "true", "parameters.resolution": "4k", "cells": ["0.60"]},
+            {"parameters.generate_audio": "false", "parameters.resolution": ["720p", "1080p"], "cells": ["0.20"]},
+            {"parameters.generate_audio": "false", "parameters.resolution": "4k", "cells": ["0.40"]}
+          ]
+        }
+      ],
+      "note": "The Veo table of the pricing page, by feature (Video + Audio generation: generateAudio true; Video generation: false) and output resolution, each cell printed as \"$<price> / 1 count\"; the page does not say what a count is (a video or a second of video), so the meter is output_count.",
+      "source": {"ref": "ap-pricing"}
+    }
+  ],
+  "constraints": [
+    {
+      "target": "parameters.resolution",
+      "effect": "unstated",
+      "value": "4k",
+      "note": "The model page lists 4K and the pricing page prices it; the text-to-video page gives 4k for Veo 3.1 Preview models only and the API reference lists 720p and 1080p.",
+      "sources": [{"ref": "ap-veo-3-1"}, {"ref": "ap-pricing"}, {"ref": "ap-text-to-video"}, {"ref": "ap-video-params"}]
+    },
+    {
+      "target": "parameters.personGeneration",
+      "effect": "unstated",
+      "value": "dont_allow",
+      "note": "Listed by one page only (see conflicts).",
+      "sources": [{"ref": "ap-video-params"}, {"ref": "ap-text-to-video"}]
+    },
+    {
+      "target": "parameters.personGeneration",
+      "effect": "unstated",
+      "value": "allowAll",
+      "note": "Listed by one page only (see conflicts).",
+      "sources": [{"ref": "ap-video-params"}, {"ref": "ap-text-to-video"}]
+    },
+    {
+      "target": "parameters.personGeneration",
+      "effect": "unstated",
+      "value": "disallow",
+      "note": "Listed by one page only (see conflicts).",
+      "sources": [{"ref": "ap-video-params"}, {"ref": "ap-text-to-video"}]
+    }
+  ]
+}

@@ -1,0 +1,991 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Bowl42/modelwire/main/schema/provider.schema.json",
+  "title": "A provider: a publisher of models, a platform that serves models, or both",
+  "description": "catalog/embedded/<key>/provider.json. A provider with families publishes the models in models/; a provider with sites serves an API, its own models and, in offers/, other publishers' models.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["key", "display_name", "url"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "key": {"$ref": "common.schema.json#/$defs/key"},
+    "display_name": {"$ref": "common.schema.json#/$defs/text"},
+    "url": {"$ref": "common.schema.json#/$defs/url"},
+    "families": {
+      "description": "Lines of models, for grouping and display.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "display_name"],
+        "properties": {
+          "key": {"$ref": "common.schema.json#/$defs/key"},
+          "display_name": {"$ref": "common.schema.json#/$defs/text"}
+        }
+      }
+    },
+    "sites": {
+      "description": "Where the provider serves its API. Absent: it serves none of its own (its models reach users only through platforms' offers).",
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/site"}
+    },
+    "lifecycle_policy": {
+      "description": "What the provider's lifecycle stages mean there (what end of sale stops, what LTS promises) and the default offsets between them, as its policy page states them.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["note", "source"],
+      "properties": {
+        "note": {"$ref": "common.schema.json#/$defs/text"},
+        "source": {"$ref": "common.schema.json#/$defs/source"}
+      }
+    },
+    "time_windows": {
+      "description": "Named times of the week price conditions refer to (attr time, op within, window name): peak and off-peak hours.",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "common.schema.json#/$defs/key"},
+      "additionalProperties": {
+        "allOf": [{"$ref": "common.schema.json#/$defs/timeWindows"}, {"required": ["judged_at"]}]
+      }
+    },
+    "calendars": {
+      "description": "Calendars of days time windows exclude (Chinese public holidays), never with invented days.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "name", "source"],
+        "properties": {
+          "key": {"$ref": "common.schema.json#/$defs/key"},
+          "name": {"$ref": "common.schema.json#/$defs/text"},
+          "dates": {
+            "description": "The days the source lists. Absent: the source names the calendar without listing its days.",
+            "type": "array",
+            "minItems": 1,
+            "items": {"$ref": "common.schema.json#/$defs/date"},
+            "uniqueItems": true
+          },
+          "reference": {
+            "description": "The official page that lists the days.",
+            "$ref": "common.schema.json#/$defs/url"
+          },
+          "note": {"$ref": "common.schema.json#/$defs/text"},
+          "source": {"$ref": "common.schema.json#/$defs/source"}
+        }
+      }
+    },
+    "api_versions": {
+      "description": "API versions a request can name (Anthropic's anthropic-version header, Bedrock's anthropic_version body field), oldest first. Conditions refer to one as api_version.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "source"],
+        "properties": {
+          "name": {"type": "string", "pattern": "^[A-Za-z0-9._-]{1,40}$"},
+          "default": {"description": "The version a request that names none gets.", "const": true},
+          "released_at": {"$ref": "common.schema.json#/$defs/instant"},
+          "lifecycle": {"$ref": "common.schema.json#/$defs/lifecycle"},
+          "note": {"$ref": "common.schema.json#/$defs/text"},
+          "source": {"$ref": "common.schema.json#/$defs/source"}
+        }
+      }
+    },
+    "billing_tiers": {
+      "description": "Account billing tiers that change a model's price or gate access to it (the free tier of an API, usage tiers); price conditions and constraints refer to them as billing_tier. A request on an account in no listed tier is on none of them.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name"],
+        "properties": {
+          "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "note": {"$ref": "common.schema.json#/$defs/text"},
+          "source": {"$ref": "common.schema.json#/$defs/source"}
+        }
+      }
+    },
+    "container_memory": {
+      "description": "Memory sizes of the hosted containers tools run in; price conditions refer to one as container_memory.",
+      "$ref": "common.schema.json#/$defs/choices"
+    },
+    "parameters": {
+      "description": "Request fields every dialect of the provider takes for any model beyond the dialect's own vocabulary (a router's provider-routing object); a model's or offer's parameters add to them.",
+      "$ref": "model.schema.json#/$defs/parameters"
+    },
+    "fees": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/fee"}},
+    "packs": {
+      "description": "Prepaid purchases bought ahead of use, outside per-request prices: packs (a quantity of meters) and savings plans (an amount that pays for use at list prices). Each site's deduction_order says which kind is drawn first.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "kind", "price", "currency", "source"],
+        "properties": {
+          "key": {"$ref": "common.schema.json#/$defs/key"},
+          "kind": {
+            "description": "pack: a resource pack, a quantity of its meters (deduction_order packs); savings_plan: a savings plan, its price in currency paying for use billed at list prices (deduction_order savings_plans).",
+            "enum": ["pack", "savings_plan"]
+          },
+          "meters": {
+            "description": "The meters the pack's quantity is drawn by.",
+            "type": "array",
+            "minItems": 1,
+            "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+            "uniqueItems": true
+          },
+          "quantity": {"$ref": "common.schema.json#/$defs/amount"},
+          "price": {"$ref": "common.schema.json#/$defs/decimal"},
+          "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+          "validity": {
+            "description": "How long the pack lasts from purchase.",
+            "$ref": "common.schema.json#/$defs/duration"
+          },
+          "min_purchase": {
+            "description": "The fewest packs one purchase may buy.",
+            "$ref": "common.schema.json#/$defs/count"
+          },
+          "max_purchase": {
+            "description": "The most packs one purchase may buy: the upper bound of a whole-order quantity tier (with min_purchase its lower bound).",
+            "$ref": "common.schema.json#/$defs/count"
+          },
+          "list_price": {
+            "description": "The publisher's list price printed beside the charged price (struck through, 'original'); never charged.",
+            "$ref": "common.schema.json#/$defs/decimal"
+          },
+          "models": {
+            "description": "The models it covers. Absent: every model the meters price.",
+            "type": "array",
+            "minItems": 1,
+            "items": {"$ref": "common.schema.json#/$defs/id"},
+            "uniqueItems": true
+          },
+          "note": {"$ref": "common.schema.json#/$defs/text"},
+          "source": {"$ref": "common.schema.json#/$defs/source"},
+          "site": {
+            "description": "The site (sites, by key) the pack is bought on and used at. Absent: every site.",
+            "$ref": "common.schema.json#/$defs/key"
+          },
+          "draw": {
+            "description": "How use draws on the pack where conditions hold: ratio, as published, is use to pack units drawn (1:1.6667: one unit of use draws 1.6667 units of the pack). Of the entries whose conditions all hold, the one with the most conditions applies.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ratio"],
+              "properties": {
+                "when": {"$ref": "common.schema.json#/$defs/conditions"},
+                "ratio": {"type": "string", "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?:(0|[1-9][0-9]*)(\\.[0-9]+)?$"},
+                "note": {"$ref": "common.schema.json#/$defs/text"}
+              }
+            }
+          },
+          "refund": {
+            "description": "Whether and when a purchase can be refunded.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["available"],
+            "properties": {
+              "available": {"description": "false: the source says packs are not refundable.", "type": "boolean"},
+              "within": {
+                "description": "Refunds are taken within this long of purchase.",
+                "$ref": "common.schema.json#/$defs/duration"
+              },
+              "unused_only": {
+                "description": "true: only a pack nothing was drawn from is refunded (in full).",
+                "type": "boolean"
+              },
+              "note": {"$ref": "common.schema.json#/$defs/text"}
+            }
+          },
+          "use_cap": {
+            "description": "The most of quantity one period may draw (calls a day).",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["quantity", "period"],
+            "properties": {
+              "quantity": {"$ref": "common.schema.json#/$defs/amount"},
+              "period": {"$ref": "common.schema.json#/$defs/duration"},
+              "note": {"$ref": "common.schema.json#/$defs/text"}
+            }
+          },
+          "stackable": {"description": "false: an account holds at most one such pack at a time.", "type": "boolean"},
+          "key_kind": {
+            "description": "The site key kind (sites key_kinds) whose keys draw on the pack, where use needs keys of their own.",
+            "$ref": "common.schema.json#/$defs/key"
+          }
+        },
+        "dependentRequired": {"meters": ["quantity"], "quantity": ["meters"]},
+        "allOf": [
+          {
+            "if": {"properties": {"kind": {"const": "savings_plan"}}, "required": ["kind"]},
+            "then": {"not": {"anyOf": [{"required": ["meters"]}, {"required": ["quantity"]}, {"required": ["draw"]}]}}
+          }
+        ]
+      }
+    },
+    "prices": {
+      "description": "Price books of the provider's API that do not depend on the model (server tools, storage, containers).",
+      "$ref": "model.schema.json#/$defs/prices"
+    },
+    "services": {
+      "description": "Billed APIs that take no model id (document file parsing, token counting).",
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/service"}
+    },
+    "note": {"$ref": "common.schema.json#/$defs/text"},
+    "conflicts": {
+      "description": "Where the provider's own pages disagree about a fact of this file; about names its path (prices, sites.intl.endpoints.<key>, services.<key>.prices).",
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "model.schema.json#/$defs/conflict"}
+    },
+    "operators": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "name"],
+        "properties": {
+          "key": {"$ref": "common.schema.json#/$defs/key"},
+          "name": {"$ref": "common.schema.json#/$defs/text"},
+          "url": {"$ref": "common.schema.json#/$defs/url"},
+          "note": {"$ref": "common.schema.json#/$defs/text"},
+          "source": {"$ref": "common.schema.json#/$defs/source"}
+        }
+      },
+      "description": "Parties that run deployments on the platform and have no provider file (offer operator names one by key)."
+    }
+  },
+  "$defs": {
+    "site": {
+      "description": "One place the provider serves its API: its own hosts, accounts, keys and price books (a China-mainland site and an international site are two sites; data-residency domains of one account system are regions of one site).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "endpoints", "auth", "source"],
+      "properties": {
+        "key": {"$ref": "common.schema.json#/$defs/key"},
+        "display_name": {"$ref": "common.schema.json#/$defs/text"},
+        "docs": {"$ref": "common.schema.json#/$defs/url"},
+        "regions": {
+          "description": "Regions of the site a request can be sent to, in the provider's own names (data-residency domains, cloud regions); models, offers and conditions name them as region.",
+          "$ref": "common.schema.json#/$defs/words"
+        },
+        "scopes": {
+          "description": "Deployment scopes inside a region (where inference may run, chosen per workspace): a request condition names one as scope.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "regions", "source"],
+            "properties": {
+              "key": {"$ref": "common.schema.json#/$defs/key"},
+              "regions": {
+                "$ref": "common.schema.json#/$defs/words",
+                "description": "The site regions where the scope exists."
+              },
+              "select": {"$ref": "model.schema.json#/$defs/select"},
+              "note": {"$ref": "common.schema.json#/$defs/text"},
+              "source": {"$ref": "common.schema.json#/$defs/source"},
+              "default_for": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "released_from": {"$ref": "common.schema.json#/$defs/instant"},
+                  "released_before": {"$ref": "common.schema.json#/$defs/instant"}
+                },
+                "description": "The scope is the default one for the models released in this span (both bounds optional; {}: for every model)."
+              }
+            }
+          }
+        },
+        "key_kinds": {
+          "description": "Kinds of API key the site issues that change what a request gets (pay-as-you-go, a subscription plan's key); conditions name one as key_kind.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "source"],
+            "properties": {
+              "key": {"$ref": "common.schema.json#/$defs/key"},
+              "note": {"$ref": "common.schema.json#/$defs/text"},
+              "source": {"$ref": "common.schema.json#/$defs/source"},
+              "allowed_use": {
+                "description": "What the keys may be used for, where the source limits it: interactive_tools (only interactive AI tools a person drives, not backends or batch jobs).",
+                "enum": ["interactive_tools"]
+              },
+              "billing": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["bills"],
+                  "properties": {
+                    "endpoints": {"$ref": "common.schema.json#/$defs/words"},
+                    "bills": {"enum": ["plan", "balance"]},
+                    "when": {"$ref": "common.schema.json#/$defs/conditions"},
+                    "note": {"$ref": "common.schema.json#/$defs/text"}
+                  }
+                },
+                "description": "How requests with this kind of key are billed, by endpoint: from a plan's quota or from the balance; of the entries that apply (endpoints, when), the most specific wins."
+              }
+            }
+          }
+        },
+        "deployment_ids": {
+          "description": "Ids of the account's own deployments, which the model field also takes; a condition says request has deployment_id (any of them) or request has batch_deployment_id (one whose mode is batch).",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pattern", "source"],
+            "properties": {
+              "pattern": {"description": "A regular expression the ids match (^ep-).", "type": "string", "minLength": 1},
+              "mode": {
+                "description": "The mode requests naming such ids run in, where the ids are for one mode only (batch: Ark's ^ep-bi- batch inference endpoints). Absent: online requests.",
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "note": {"$ref": "common.schema.json#/$defs/text"},
+              "source": {"$ref": "common.schema.json#/$defs/source"}
+            }
+          }
+        },
+        "plans": {
+          "description": "Subscription plans, outside per-request prices.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "source"],
+            "properties": {
+              "key": {"$ref": "common.schema.json#/$defs/key"},
+              "prices": {
+                "description": "What the plan costs, one entry per billing period and currency the source prints (monthly, quarterly, yearly; a first-period offer beside the regular price).",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["price", "currency", "period"],
+                  "properties": {
+                    "price": {"$ref": "common.schema.json#/$defs/decimal"},
+                    "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+                    "period": {
+                      "description": "The span the printed price is for (P1M: per month, as a page prints a yearly plan's price per month).",
+                      "$ref": "common.schema.json#/$defs/duration"
+                    },
+                    "billed_every": {
+                      "description": "How long one payment lasts, where it differs from period (a yearly plan priced per month: period P1M, billed_every P1Y).",
+                      "$ref": "common.schema.json#/$defs/duration"
+                    },
+                    "per_seat": {"type": "boolean", "description": "The price is per seat (a team plan)."},
+                    "source": {"$ref": "common.schema.json#/$defs/source"},
+                    "list_price": {
+                      "$ref": "common.schema.json#/$defs/decimal",
+                      "description": "The list price printed beside price (struck through); never what is charged."
+                    },
+                    "promotional": {
+                      "type": "boolean",
+                      "description": "The source calls the price an offer or a promotion."
+                    },
+                    "first_period_only": {
+                      "type": "boolean",
+                      "description": "The price is for the first period of a new subscription only."
+                    },
+                    "effective_from": {"$ref": "common.schema.json#/$defs/instant"},
+                    "effective_until": {"$ref": "common.schema.json#/$defs/instant"},
+                    "note": {"$ref": "common.schema.json#/$defs/text"}
+                  }
+                }
+              },
+              "models": {
+                "type": "array",
+                "minItems": 1,
+                "items": {"$ref": "common.schema.json#/$defs/id"},
+                "uniqueItems": true
+              },
+              "endpoints": {
+                "$ref": "common.schema.json#/$defs/words",
+                "description": "Site endpoints (by key) the plan's keys call."
+              },
+              "note": {"$ref": "common.schema.json#/$defs/text"},
+              "source": {"$ref": "common.schema.json#/$defs/source"},
+              "quotas": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["period", "credits"],
+                  "properties": {
+                    "period": {"$ref": "common.schema.json#/$defs/duration"},
+                    "credits": {"$ref": "common.schema.json#/$defs/count"},
+                    "note": {"$ref": "common.schema.json#/$defs/text"}
+                  }
+                },
+                "description": "Credits the plan grants per period (PT5H, P1W)."
+              },
+              "credit_rule": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["divisor"],
+                "properties": {
+                  "divisor": {"$ref": "common.schema.json#/$defs/count"},
+                  "multipliers": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["meter", "factor"],
+                      "properties": {
+                        "meter": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+                        "factor": {"$ref": "common.schema.json#/$defs/decimal"},
+                        "models": {
+                          "type": "array",
+                          "minItems": 1,
+                          "uniqueItems": true,
+                          "items": {"$ref": "common.schema.json#/$defs/id"}
+                        },
+                        "note": {"$ref": "common.schema.json#/$defs/text"}
+                      }
+                    }
+                  },
+                  "rates": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["when", "factor"],
+                      "properties": {
+                        "when": {"$ref": "common.schema.json#/$defs/conditions"},
+                        "factor": {"$ref": "common.schema.json#/$defs/decimal"},
+                        "note": {"$ref": "common.schema.json#/$defs/text"}
+                      }
+                    }
+                  },
+                  "note": {"$ref": "common.schema.json#/$defs/text"}
+                },
+                "description": "How use draws credits: credits = (sum over meters of units x the meter's multiplier) / divisor, times the factor of the most specific rate whose conditions hold (off-peak 0.5)."
+              },
+              "overage": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["factor"],
+                "properties": {
+                  "factor": {"$ref": "common.schema.json#/$defs/decimal"},
+                  "promotional": {"type": "boolean"},
+                  "effective_until": {"$ref": "common.schema.json#/$defs/instant"},
+                  "note": {"$ref": "common.schema.json#/$defs/text"}
+                },
+                "description": "Use beyond the quota, billed at factor times the API list price."
+              }
+            }
+          }
+        },
+        "deduction_order": {
+          "description": "What use on this site is paid from first, in order (packs, savings_plans, balance).",
+          "$ref": "common.schema.json#/$defs/words"
+        },
+        "access_conditions": {"$ref": "common.schema.json#/$defs/access_conditions"},
+        "endpoints": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/endpoint"}},
+        "auth": {
+          "description": "Ways a request authenticates; any one of them will do. [{\"kind\": \"none\"}]: the pages say requests take no credentials.",
+          "$ref": "#/$defs/authList"
+        },
+        "note": {"$ref": "common.schema.json#/$defs/text"},
+        "source": {"$ref": "common.schema.json#/$defs/source"},
+        "sources": {"$ref": "common.schema.json#/$defs/sources"},
+        "request_signature": {
+          "description": "Signed responses that prove which model served a request: the header a request sends, the headers the response carries, and the path that verifies them.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["request_header", "response_headers", "verify_path", "source"],
+          "properties": {
+            "request_header": {"type": "string", "pattern": "^[A-Za-z0-9-]+$"},
+            "response_headers": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"type": "string", "pattern": "^[A-Za-z0-9-]+$"}
+            },
+            "verify_path": {"type": "string", "pattern": "^/[A-Za-z0-9/{}._-]*$"},
+            "note": {"$ref": "common.schema.json#/$defs/text"},
+            "source": {"$ref": "common.schema.json#/$defs/source"}
+          }
+        },
+        "conflicts": {
+          "description": "Where the provider's own pages disagree about a fact of this file; about names its path (prices, sites.intl.endpoints.<key>, services.<key>.prices).",
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "model.schema.json#/$defs/conflict"}
+        },
+        "region_features": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["feature", "regions", "available", "source"],
+            "properties": {
+              "feature": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+              "regions": {"$ref": "common.schema.json#/$defs/words"},
+              "available": {"type": "boolean"},
+              "note": {"$ref": "common.schema.json#/$defs/text"},
+              "source": {"$ref": "common.schema.json#/$defs/source"}
+            }
+          },
+          "description": "Platform features (batch_inference, application_development, monitoring_advanced, alerting, playground, as the source names them) and whether each region of the site has them."
+        }
+      }
+    },
+    "endpoint": {
+      "description": "A base URL and the dialects served under it. The dialect's own paths (registry) follow the base URL.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "base_url", "dialects"],
+      "properties": {
+        "key": {
+          "description": "The endpoint's name, unique within its site (api, runtime, mantle, beta): what other facts (ids, plans, model lists, key kinds) and callers name it by, never its base URL, which two endpoints may share.",
+          "$ref": "common.schema.json#/$defs/key"
+        },
+        "base_url": {"$ref": "common.schema.json#/$defs/endpointUrl"},
+        "dialects": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "common.schema.json#/$defs/dialect"}
+        },
+        "regions": {
+          "description": "The site regions this endpoint serves; with {region} in base_url, the region fills it in. Absent: every region of the site no other endpoint of the dialect lists, and requests that name no region.",
+          "$ref": "common.schema.json#/$defs/words"
+        },
+        "auth": {
+          "description": "How requests to this endpoint authenticate, where not as the site's auth says: replaces the site's list for this endpoint (a control-plane API signed with an access key). Any one will do.",
+          "$ref": "#/$defs/authList"
+        },
+        "lifecycle": {"$ref": "common.schema.json#/$defs/lifecycle"},
+        "note": {"$ref": "common.schema.json#/$defs/text"},
+        "sources": {"$ref": "common.schema.json#/$defs/sources"},
+        "id_mapping": {
+          "description": "Model field values the endpoint maps to catalog models, first match first.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["pattern", "model"],
+            "properties": {
+              "pattern": {
+                "description": "A glob on the model field (claude-opus*).",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "model": {
+                "$ref": "common.schema.json#/$defs/id",
+                "description": "The catalog model a matching request is served by."
+              },
+              "billed_as": {
+                "$ref": "common.schema.json#/$defs/id",
+                "description": "The model whose prices bill it, where not model."
+              },
+              "note": {"$ref": "common.schema.json#/$defs/text"},
+              "when": {
+                "$ref": "common.schema.json#/$defs/conditions",
+                "description": "Only requests where these hold are mapped (a key kind)."
+              }
+            }
+          }
+        },
+        "alternates": {
+          "description": "Other base URLs serving the same dialects, with where they are (a location hint).",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["base_url"],
+            "properties": {
+              "base_url": {"$ref": "common.schema.json#/$defs/endpointUrl"},
+              "location": {"$ref": "common.schema.json#/$defs/text"},
+              "note": {"$ref": "common.schema.json#/$defs/text"}
+            }
+          }
+        },
+        "timeout": {
+          "description": "The longest a request may run before the endpoint ends it.",
+          "$ref": "common.schema.json#/$defs/duration"
+        },
+        "bills": {
+          "description": "plan: every request on the endpoint draws on the quota of the site's plans that list it (by plans[].endpoints), whatever the key; it is not billed by price books. Absent: the key kind decides (key_kinds[].billing), else the price books.",
+          "const": "plan"
+        },
+        "frozen_since": {
+          "description": "From this instant the endpoint gets no new features; it is still served.",
+          "$ref": "common.schema.json#/$defs/instant"
+        },
+        "variables": {
+          "description": "Placeholders of base_url other than {region}: values that belong to the caller's account (a workspace id), which the caller fills in.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+              "note": {"$ref": "common.schema.json#/$defs/text"},
+              "source": {"$ref": "common.schema.json#/$defs/source"}
+            }
+          }
+        },
+        "purpose": {
+          "description": "What the endpoint's pages say it is for, beside the provider's general endpoints: kind, a registry endpoint_purposes word (a plan's base, beta features, a trial domain, a regional latency path, batch inference, another edition of a service, capabilities only it has), the page's words in note, and the page.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "source"],
+          "properties": {
+            "kind": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+            "note": {"$ref": "common.schema.json#/$defs/text"},
+            "source": {"$ref": "common.schema.json#/$defs/source"}
+          }
+        },
+        "model_list": {
+          "description": "How the endpoint's models are listed where it serves no dialect of kind models itself, as the provider's pages state it: by dialect (a registry dialect of kind models) at another endpoint of the site (endpoint, its key; absent: the site's endpoint serving that dialect for the region); at url, an API on another host or control plane that no catalogued dialect describes, authenticated as auth says ({region} and the endpoint's variables filled in as in base_url); or available false: the pages say the endpoint has no way to list them. Absent: unknown, unless the endpoint serves a dialect of kind models.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["source"],
+          "properties": {
+            "dialect": {"$ref": "common.schema.json#/$defs/dialect"},
+            "endpoint": {"$ref": "common.schema.json#/$defs/key"},
+            "url": {"$ref": "common.schema.json#/$defs/endpointUrl"},
+            "auth": {"$ref": "#/$defs/authList"},
+            "available": {"const": false},
+            "verifies_credentials": {
+              "description": "With url: true where the provider's pages say the list requires a valid credential (so a successful list proves the credential works), false where they say it is public. Absent: unknown. Only a statement about the list counts: an API-wide security declaration in an OpenAPI document, or an example that sends a key, says nothing about whether the list needs one.",
+              "type": "boolean"
+            },
+            "note": {"$ref": "common.schema.json#/$defs/text"},
+            "source": {"$ref": "common.schema.json#/$defs/source"}
+          },
+          "oneOf": [
+            {
+              "required": ["dialect"],
+              "not": {
+                "anyOf": [
+                  {"required": ["url"]},
+                  {"required": ["auth"]},
+                  {"required": ["available"]},
+                  {"required": ["verifies_credentials"]}
+                ]
+              }
+            },
+            {
+              "required": ["url", "auth"],
+              "not": {"anyOf": [{"required": ["dialect"]}, {"required": ["endpoint"]}, {"required": ["available"]}]}
+            },
+            {
+              "required": ["available"],
+              "not": {
+                "anyOf": [
+                  {"required": ["dialect"]},
+                  {"required": ["endpoint"]},
+                  {"required": ["url"]},
+                  {"required": ["auth"]},
+                  {"required": ["verifies_credentials"]}
+                ]
+              }
+            }
+          ]
+        },
+        "required_headers": {
+          "description": "Headers the provider requires on the requests of some dialects at this endpoint beyond what the dialect's own definition writes (an anthropic-beta header an endpoint's Files API needs).",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "value", "dialects", "source"],
+            "properties": {
+              "name": {"type": "string", "pattern": "^[A-Za-z0-9-]{1,64}$"},
+              "value": {"type": "string", "minLength": 1, "maxLength": 200},
+              "dialects": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {"$ref": "common.schema.json#/$defs/dialect"}
+              },
+              "note": {"$ref": "common.schema.json#/$defs/text"},
+              "source": {"$ref": "common.schema.json#/$defs/source"}
+            }
+          }
+        },
+        "sla": {
+          "description": "The availability the provider commits to for the endpoint (\"99.9%\"), or false: the source says it has none.",
+          "oneOf": [{"type": "string", "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?%$"}, {"const": false}]
+        },
+        "transports": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"enum": ["http", "sse", "websocket"]},
+          "description": "How requests reach the endpoint: http, sse, websocket (as the source names them)."
+        },
+        "key_scope": {
+          "description": "What an API key of the endpoint is issued for: a workspace, or the whole account.",
+          "enum": ["workspace", "account"]
+        },
+        "production": {
+          "description": "false: the source says the endpoint is not for production use (a trial endpoint); note says how.",
+          "const": false
+        },
+        "dialect_behavior": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["dialect"],
+            "properties": {
+              "dialect": {"$ref": "common.schema.json#/$defs/dialect"},
+              "store_default": {"description": "What store is when the request leaves it out.", "type": "boolean"},
+              "stream_done_marker": {
+                "description": "false: a stream ends without the dialect's done marker (data: [DONE]).",
+                "type": "boolean"
+              },
+              "cancel": {"description": "false: responses cannot be cancelled.", "type": "boolean"},
+              "response_retention": {
+                "$ref": "common.schema.json#/$defs/duration",
+                "description": "How long a response id can be retrieved."
+              },
+              "undocumented_operations": {
+                "description": "Operations of the dialect the provider's pages for this endpoint do not document (an Action: ResumeBatchInferenceJob): whether the endpoint serves them is unknown.",
+                "$ref": "common.schema.json#/$defs/words"
+              },
+              "field_defaults": {
+                "description": "Defaults the endpoint applies to request fields a request leaves out, where they differ from or add to the dialect's own (registry field_defaults).",
+                "$ref": "common.schema.json#/$defs/fieldDefaults"
+              },
+              "verifies_credentials": {
+                "description": "For a dialect of kind models (a model list): true where the provider's pages say the list requires a valid credential (so a successful list proves the credential works), false where they say it is public. Absent: unknown. The source is the page that says it. Only a statement about the list counts: an API-wide security declaration in an OpenAPI document, or an example that sends a key, says nothing about whether the list needs one.",
+                "type": "boolean"
+              },
+              "note": {"$ref": "common.schema.json#/$defs/text"},
+              "source": {"$ref": "common.schema.json#/$defs/source"}
+            },
+            "dependentRequired": {"verifies_credentials": ["source"]}
+          },
+          "description": "Where the endpoint serves a dialect differently from the dialect's own definition."
+        }
+      }
+    },
+    "auth": {
+      "description": "bearer: Authorization: Bearer <key or token>; header: the key in the header name (with scheme: the header value is the scheme, separator (a space where absent) and the key, as fal's Authorization: Key <key> or Doubao's synchronous TTS Authorization: Bearer;<token>); query: the key in the query parameter name; aws_sigv4: AWS Signature Version 4 for service; jwt_hs256: Authorization: Bearer <a JSON Web Token (RFC 7519) made per request, signed with HMAC-SHA256 by a secret key, iss the access key, with exp and nbf> (Kling's access key / secret key scheme); volc_signature: Volcano Engine (and BytePlus) OpenAPI signing, HMAC-SHA256 with an access key, for service in region (the credential scope's region). header_pair: two credentials in two headers, name and second_name (an app id in X-Api-App-Id, an access key in X-Api-Access-Key); none: requests take no credentials, where a page (source) says so; alone in its list. An absent auth is never none: it is unknown.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "enum": ["bearer", "header", "query", "aws_sigv4", "volc_signature", "jwt_hs256", "header_pair", "none"]
+        },
+        "source": {
+          "description": "The page that states this way (required for none: the page that says no credentials are needed).",
+          "$ref": "common.schema.json#/$defs/source"
+        },
+        "name": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$"},
+        "scheme": {
+          "description": "header: the scheme word before the key in the header value (Key).",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,32}$"
+        },
+        "separator": {
+          "description": "header, with scheme: the text between the scheme and the key (;). Absent: a single space.",
+          "type": "string",
+          "pattern": "^[!-/:-@\\[-`{-~]{1,4}$"
+        },
+        "service": {"type": "string", "pattern": "^[a-z0-9-]{1,64}$"},
+        "region": {
+          "description": "volc_signature: the region the signature's credential scope names.",
+          "type": "string",
+          "pattern": "^[a-z0-9-]{1,64}$"
+        },
+        "second_name": {
+          "description": "header_pair: the header of the second credential (the access key).",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "lifecycle": {"$ref": "common.schema.json#/$defs/lifecycle"},
+        "note": {"$ref": "common.schema.json#/$defs/text"},
+        "deployment_ids_only": {
+          "description": "true: with this auth the model field takes only the account's deployment ids (site deployment_ids), not model ids.",
+          "const": true
+        },
+        "dialects": {
+          "description": "The only dialects whose requests the pages document this way for (a query key shown on some methods only). Absent: every dialect of the endpoints the auth applies to.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "common.schema.json#/$defs/dialect"}
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"enum": ["header", "query", "header_pair"]}}},
+          "then": {"required": ["name"]},
+          "else": {"not": {"required": ["name"]}}
+        },
+        {"if": {"properties": {"kind": {"const": "header"}}}, "else": {"not": {"required": ["scheme"]}}},
+        {
+          "if": {"properties": {"kind": {"enum": ["aws_sigv4", "volc_signature"]}}},
+          "then": {"required": ["service"]},
+          "else": {"not": {"required": ["service"]}}
+        },
+        {
+          "if": {"properties": {"kind": {"const": "volc_signature"}}},
+          "then": {"required": ["region"]},
+          "else": {"not": {"required": ["region"]}}
+        },
+        {
+          "if": {"properties": {"kind": {"const": "header_pair"}}},
+          "then": {"required": ["second_name"]},
+          "else": {"not": {"required": ["second_name"]}}
+        },
+        {"if": {"required": ["separator"]}, "then": {"required": ["scheme"]}},
+        {
+          "if": {"properties": {"kind": {"const": "none"}}},
+          "then": {
+            "required": ["source"],
+            "not": {"anyOf": [{"required": ["deployment_ids_only"]}, {"required": ["dialects"]}]}
+          }
+        }
+      ]
+    },
+    "authList": {
+      "description": "Ways a request authenticates, any one of which will do; none is the list's only entry.",
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/auth"},
+      "if": {"contains": {"required": ["kind"], "properties": {"kind": {"const": "none"}}}},
+      "then": {"maxItems": 1}
+    },
+    "fee": {
+      "description": "A fee the provider charges on top of list prices, as a percentage: on credit purchases (credit_purchase) or on usage billed with the customer's own upstream key (byok_usage, a percentage of what the same usage costs at the provider's list prices).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "on", "percent", "source"],
+      "properties": {
+        "name": {"$ref": "common.schema.json#/$defs/key"},
+        "on": {"enum": ["credit_purchase", "byok_usage"]},
+        "percent": {"$ref": "common.schema.json#/$defs/decimal"},
+        "minimum": {
+          "description": "The least charged per purchase, in currency.",
+          "$ref": "common.schema.json#/$defs/decimal"
+        },
+        "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+        "payment_methods": {
+          "description": "Only purchases paid this way (card, crypto). Absent: every way, unless except_payment_methods names some.",
+          "$ref": "common.schema.json#/$defs/words"
+        },
+        "except_payment_methods": {
+          "description": "Every purchase except those paid this way, where the source states a general fee and another for these ways (a 5.5% fee on credit purchases, crypto payments charged 5%): the fee that names these ways in payment_methods applies to them instead.",
+          "$ref": "common.schema.json#/$defs/words"
+        },
+        "free_allowance": {
+          "description": "Usage per period, at list prices in currency, on which the fee is not charged.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["amount", "period"],
+          "properties": {"amount": {"$ref": "common.schema.json#/$defs/decimal"}, "period": {"enum": ["day", "month"]}}
+        },
+        "note": {"$ref": "common.schema.json#/$defs/text"},
+        "source": {"$ref": "common.schema.json#/$defs/source"}
+      },
+      "allOf": [
+        {
+          "if": {"anyOf": [{"required": ["minimum"]}, {"required": ["free_allowance"]}]},
+          "then": {"required": ["currency"]}
+        },
+        {"not": {"required": ["payment_methods", "except_payment_methods"]}}
+      ]
+    },
+    "service": {
+      "description": "A billed API that takes no model id. A speech, transcription or embedding service carries the capability blocks a model would (audio, speech, transcription, embedding, modalities, parameters, constraints); a voice_creation service the custom_voices limits of its audio block and the voices_created prices.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "kind", "source"],
+      "if": {"properties": {"kind": {"not": {"const": "voice_creation"}}}},
+      "then": {"required": ["dialect"]},
+      "properties": {
+        "key": {"$ref": "common.schema.json#/$defs/key"},
+        "kind": {
+          "enum": ["file_parsing", "token_count", "speech_synthesis", "transcription", "embedding", "voice_creation", "other"]
+        },
+        "display_name": {"$ref": "common.schema.json#/$defs/text"},
+        "dialect": {
+          "description": "The dialect requests to the service are in; a voice_creation service, which no codec serves, may name none.",
+          "$ref": "common.schema.json#/$defs/dialect"
+        },
+        "endpoints": {
+          "$ref": "common.schema.json#/$defs/words",
+          "description": "Site endpoints (by key) that serve it. Absent: every endpoint serving the dialect."
+        },
+        "sites": {"$ref": "model.schema.json#/properties/sites"},
+        "lifecycle": {"$ref": "common.schema.json#/$defs/lifecycle"},
+        "dates": {"$ref": "common.schema.json#/$defs/lifecycleDates"},
+        "max_request_size": {
+          "description": "Largest request body the service's API takes.",
+          "$ref": "common.schema.json#/$defs/size"
+        },
+        "limits": {
+          "$ref": "common.schema.json#/$defs/text",
+          "description": "Limits the source states (sizes, formats), as text."
+        },
+        "prices": {"$ref": "model.schema.json#/$defs/prices"},
+        "access": {"$ref": "common.schema.json#/$defs/access"},
+        "access_conditions": {"$ref": "common.schema.json#/$defs/access_conditions"},
+        "note": {"$ref": "common.schema.json#/$defs/text"},
+        "source": {"$ref": "common.schema.json#/$defs/source"},
+        "sources": {"$ref": "common.schema.json#/$defs/sources"},
+        "parameters": {
+          "description": "Request fields the service takes that its prices or constraints name (parameters.<name>).",
+          "$ref": "model.schema.json#/$defs/parameters"
+        },
+        "modalities": {"$ref": "model.schema.json#/$defs/modalities"},
+        "audio": {"$ref": "model.schema.json#/$defs/audio"},
+        "speech": {"$ref": "model.schema.json#/$defs/speech"},
+        "transcription": {"$ref": "model.schema.json#/$defs/transcription"},
+        "embedding": {"$ref": "model.schema.json#/$defs/embedding"},
+        "constraints": {"$ref": "common.schema.json#/$defs/constraints"},
+        "conflicts": {
+          "description": "Where the provider's own pages disagree about a fact of this file; about names its path (prices, sites.intl.endpoints.<key>, services.<key>.prices).",
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "model.schema.json#/$defs/conflict"}
+        },
+        "models": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "common.schema.json#/$defs/id"},
+          "description": "The models the service accepts (a tokenizer's), where the source lists them."
+        }
+      }
+    }
+  }
+}

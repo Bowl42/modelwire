@@ -1,0 +1,103 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3.8-omni-flash",
+  "family": "qwen3.8-omni",
+  "display_name": "qwen3.8-omni-flash",
+  "tasks": ["chat"],
+  "description": "A model for audio and video understanding and content analysis, with text, image, audio, and video input and text output.",
+  "source": {"ref": "en-model-studio-qwen3-8-omni-flash"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-8-omni-flash"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions", "openai.responses"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"], "scopes": ["chinese_mainland"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "cn", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["cn-hongkong"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-beijing"], "scopes": ["chinese_mainland"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-hongkong"], "scopes": ["global"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1", "ap-northeast-1", "cn-hongkong"],
+  "scopes": ["chinese_mainland", "global", "international"],
+  "modalities": {"input": ["text", "image", "audio", "video"], "output": ["text"]},
+  "tools": {"function": true, "server": [{"name": "web_search", "types": ["web_search"]}]},
+  "cache": {"available": true},
+  "text": {"max_output_tokens": 131072, "reasoning": true},
+  "thinking": {
+    "control": "dashscope_thinking",
+    "source": {"ref": "deep-thinking"},
+    "modes": [{"name": "thinking", "thinks": "yes", "default": true}, {"name": "non_thinking", "thinks": "no"}],
+    "can_turn_off": true,
+    "levels": [
+      {"name": "none", "thinks": "no", "note": "reasoning_effort none turns thinking off (enable_thinking false)."},
+      {"name": "low", "anchor": "low", "aliases": [{"word": "minimal"}]},
+      {"name": "medium", "anchor": "medium"},
+      {"name": "xhigh", "anchor": "xhigh", "default": true, "aliases": [{"word": "high"}, {"word": "max"}]}
+    ]
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"},
+            {"meter": "cache_read", "per": 1000000, "label": "缓存命中输入单价（每百万Token）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（每百万Token）"}
+          ],
+          "rows": [
+            {"region": "cn-beijing", "scope": "chinese_mainland", "cells": ["0.8", "0.1", "2.7"]},
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["1.094", "0.117", "3.427"]},
+            {"region": "cn-hongkong", "scope": "global", "cells": ["0.8", "0.1", "2.7"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["0.8", "0.1", "2.7"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.8", "0.1", "2.7"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.8", "0.1", "2.7"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {"meter": "cache_read", "per": 1000000, "label": "Cache-hit input unit price (per million tokens)"},
+            {"meter": "text_out", "per": 1000000, "label": "Output unit price (per million tokens)"}
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.15", "0.016", "0.47"]},
+            {"region": "cn-beijing", "scope": "chinese_mainland", "cells": ["0.113", "0.014", "0.382"]},
+            {"region": "cn-hongkong", "scope": "global", "cells": ["0.113", "0.014", "0.382"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["0.113", "0.014", "0.382"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.113", "0.014", "0.382"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.113", "0.014", "0.382"]}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "qwen-api-via-openai-chat-completions"}]
+    }
+  ]
+}

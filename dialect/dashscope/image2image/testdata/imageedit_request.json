@@ -1,0 +1,1 @@
+{ "model": "wanx2.1-imageedit", "input": { "function": "description_edit_with_mask", "prompt": "陶瓷兔子拿着陶瓷小花。", "base_image_url": "http://wanx.alicdn.com/material/20250318/description_edit_with_mask_3.jpeg", "mask_image_url": "http://wanx.alicdn.com/material/20250318/description_edit_with_mask_3_mask.png" }, "parameters": { "n": 1 } }

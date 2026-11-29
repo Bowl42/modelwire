@@ -1,0 +1,61 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wan2.5-t2i-preview",
+  "family": "wan2.5",
+  "display_name": "wan2.5-t2i-preview",
+  "tasks": ["image_generation"],
+  "description": "The upgraded Wan2.5 Preview text to image model, newly upgraded model architecture significantly enhances visual aesthetics, design sensibility, and realistic texture. It excels in precise instruction adherence, generates text proficiently in English, Chinese, and less common languages, and supports the generation of complex structured long texts, charts, and architectural diagrams.",
+  "source": {"ref": "en-model-studio-wan2-5-t2i"},
+  "sources": [
+    {"ref": "zh-model-studio-wan2-5-t2i"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "preview",
+  "dialects": ["dashscope.image_synthesis"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["text"], "output": ["image"]},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "图片生成"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.2"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "图片生成"}],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.220177"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wan2-5-t2i"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "Image Generation"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.028671"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "Image Generation"}],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.03"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-wan2-5-t2i"}
+    }
+  ]
+}

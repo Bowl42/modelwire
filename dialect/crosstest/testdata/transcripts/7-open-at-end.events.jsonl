@@ -1,0 +1,5 @@
+{"type":"start","model":"m","text_source":"text"}
+{"type":"delta","text":"Yes. No"}
+{"type":"segment","segment":{"id":"s0","text":"Yes.","start":0,"end":0.4,"final":true}}
+{"type":"segment","segment":{"id":"s1","text":" No","start":0.5,"end":0.8}}
+{"type":"end","response":{"text":"Yes. No"}}

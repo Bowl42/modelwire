@@ -1,0 +1,41 @@
+{
+  "description": "A price book with a time zone but only date-time instants.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [
+            {
+              "meter": "text_in",
+              "price": "1",
+              "per": 1000000
+            }
+          ],
+          "source": {
+            "ref": "docs"
+          },
+          "time_zone": "Asia/Shanghai",
+          "effective_from": "2026-01-01T00:00:00Z"
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: book has a time zone but no date-only instants"
+  ]
+}

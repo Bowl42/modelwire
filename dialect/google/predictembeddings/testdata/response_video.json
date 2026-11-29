@@ -1,0 +1,29 @@
+{
+  "predictions": [
+    {
+      "videoEmbeddings": [
+        {
+          "endOffsetSec": 10,
+          "startOffsetSec": 0,
+          "embedding": [
+            -0.00683252793,
+            0.0390476175,
+            0.00657121744,
+            0.013023301
+          ]
+        },
+        {
+          "embedding": [
+            -0.00458270218,
+            0.0368121453,
+            -0.00317760976,
+            0.00595594104
+          ],
+          "endOffsetSec": 59,
+          "startOffsetSec": 50
+        }
+      ]
+    }
+  ],
+  "deployedModelId": "DEPLOYED_MODEL_ID"
+}

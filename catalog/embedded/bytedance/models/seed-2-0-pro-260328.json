@@ -1,0 +1,475 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "seed-2-0-pro-260328",
+  "family": "seed-2.0",
+  "display_name": "Seed 2.0 Pro",
+  "description": "Built for the agent era: complex reasoning and long-horizon tasks, including multi-step planning, visual-text reasoning, video understanding and advanced analysis.",
+  "tasks": ["chat"],
+  "versioning": "snapshot",
+  "source": {"ref": "model-list"},
+  "sources": [
+    {"ref": "region-availability"},
+    {"ref": "deep-thinking"},
+    {"ref": "responses-api-deep-thinking"},
+    {"ref": "agent-model-invocation-practice"},
+    {"ref": "chat-api"},
+    {"ref": "create-model-responses-api"},
+    {"ref": "messages-api"},
+    {"ref": "context-cache"},
+    {"ref": "image-understanding"},
+    {"ref": "video-understanding"},
+    {"ref": "structured-output-beta"},
+    {"ref": "model-release-announcement"},
+    {"ref": "upload-files-api"}
+  ],
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages"],
+  "regions": ["ap-southeast-1", "eu-west-1"],
+  "sites": [
+    {
+      "site": "modelark",
+      "regions": ["ap-southeast-1", "eu-west-1"],
+      "released_at": "2026-02",
+      "sources": [{"ref": "model-release-announcement"}]
+    }
+  ],
+  "text": {
+    "context_window": 262144,
+    "max_input_tokens": 229376,
+    "max_output_tokens": 131072,
+    "max_reasoning_tokens": 131072,
+    "default_output_tokens": 4096,
+    "reasoning": true,
+    "reasoning_counts_toward_output": true,
+    "sources": [{"ref": "model-list"}, {"ref": "chat-api"}, {"ref": "create-model-responses-api"}],
+    "output_fields": [
+      {
+        "dialect": "openai.chat_completions",
+        "field": "max_tokens",
+        "counts": "answer",
+        "default": 4096,
+        "note": "The answer only; the total output is also limited by the context length."
+      },
+      {
+        "dialect": "openai.chat_completions",
+        "field": "max_completion_tokens",
+        "counts": "answer_and_reasoning",
+        "max": 65536,
+        "note": "Range [1, 65536]; cannot be set with max_tokens; when set, the max_tokens default no longer applies."
+      },
+      {
+        "dialect": "openai.responses",
+        "field": "max_output_tokens",
+        "counts": "answer_and_reasoning",
+        "note": "Also limited by the context length; the actual upper limit is the model list's."
+      }
+    ]
+  },
+  "modalities": {
+    "input": ["text", "image", "video"],
+    "output": ["text"],
+    "sources": [{"ref": "model-list"}, {"ref": "image-understanding"}, {"ref": "video-understanding"}]
+  },
+  "image": {
+    "max_input_size": "10 MB",
+    "max_request_size": "64 MB",
+    "input_forms": ["base64", "url", "file_id"],
+    "input_formats": ["image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/tiff", "image/x-icon", "image/x-icns", "image/sgi", "image/jp2", "image/heic"],
+    "detail_default": "high",
+    "detail_levels": [
+      {
+        "name": "low",
+        "note": "Images outside the pixel range are scaled proportionally into it.",
+        "tokens": {"min": "1", "max": "1280"},
+        "pixels": {"min": "1764", "max": "2257920"}
+      },
+      {
+        "name": "high",
+        "note": "Images are scaled proportionally to the pixel count.",
+        "tokens": {"min": "1280", "max": "1280"},
+        "pixels": {"min": "2257920", "max": "2257920"}
+      },
+      {
+        "name": "xhigh",
+        "note": "Images outside the pixel range are scaled proportionally into it.",
+        "tokens": {"min": "1280", "max": "5120"},
+        "pixels": {"min": "2257920", "max": "9031680"}
+      }
+    ],
+    "note": "image_pixel_limit takes precedence over detail. HEIC and HEIF (both sent as image/heic) are listed as supported by bytedance-1.5-vision-pro and later models. Format names must be lower case; TIFF, SGI, ICNS and JPEG2000 need matching file metadata.",
+    "sources": [{"ref": "image-understanding"}],
+    "input_pixels": {"min": "196", "max": "36000000"},
+    "input_out_of_range": "rejected",
+    "max_input_sizes": {"file_id": "512 MB"}
+  },
+  "video": {
+    "input_forms": ["base64", "url", "file_id"],
+    "max_input_sizes": {"base64": "50 MB", "url": "50 MB", "file_id": "512 MB", "object_storage": "2 GB"},
+    "input_fps": {"min": "0.2", "max": "5", "default": "1.0"},
+    "input_frames": {"min": "16", "max": "1280", "default": "16"},
+    "input_tokens_per_frame": {"min": "64", "max": "384", "default": "384"},
+    "note": "Seed 2.0 and later: frames = duration x fps. max pixels per frame are max tokens per frame x 42 x 42. The 2 GB limit applies to Files API uploads stored in the user's TOS bucket (512 MB in ModelArk's managed storage). The request body is at most 64 MB.",
+    "sources": [{"ref": "video-understanding"}, {"ref": "chat-api"}],
+    "input_pixels_per_frame": {"min": "110000", "max": "670000", "formula": "Maximum tokens per frame * 42 * 42"},
+    "frame_resampling": {
+      "above": {"frames": 1280, "tokens_per_frame": 64},
+      "below": {"frames": 16},
+      "note": "Fewer than 16 sampled frames: 16 sampled evenly when the video has at least 16 frames, else all of its frames."
+    }
+  },
+  "tools": {
+    "function": true,
+    "choice": true,
+    "forced_choice": true,
+    "parallel": true,
+    "sources": [{"ref": "model-list"}, {"ref": "chat-api"}, {"ref": "messages-api"}]
+  },
+  "delivery": {
+    "streaming": true,
+    "sources": [{"ref": "chat-api"}, {"ref": "create-model-responses-api"}, {"ref": "messages-api"}]
+  },
+  "request_fields": {
+    "frequency_penalty": false,
+    "presence_penalty": false,
+    "logit_bias": false,
+    "logprobs": false,
+    "top_logprobs": false,
+    "stop": false
+  },
+  "recommended_sampling": {"temperature": "1", "top_p": "0.95"},
+  "structured_output": {"available": false, "sources": [{"ref": "model-list"}]},
+  "thinking": {
+    "control": "ark_thinking",
+    "modes": [{"name": "enabled", "thinks": "yes", "default": true}, {"name": "disabled", "thinks": "no"}],
+    "can_turn_off": true,
+    "carrier": "field",
+    "unlisted": {
+      "gets": "accepted",
+      "of": "level",
+      "source": {
+        "ref": "deep-thinking",
+        "note": "All models that support this parameter accept all seven values. Some values are automatically mapped to equivalent levels according to the table."
+      }
+    },
+    "source": {"ref": "deep-thinking"},
+    "note": "The deep-reasoning pages give the default reasoning_effort and the compatibility mapping in a table that is malformed (an empty row for dola-seed-2-1-turbo-260628, then one row, which includes this model, for the Seed 2.0 models, seed-1-8, seed-1-6-250915 and GLM with two defaults, medium and max, and two mapping lists); the default level and how levels map are therefore not stated. All seven values are accepted."
+  },
+  "cache": {
+    "available": true,
+    "modes": ["explicit"],
+    "lifetimes": [
+      {
+        "name": "expire_at",
+        "max": "P7D",
+        "expiry": "absolute",
+        "field": "expire_at",
+        "note": "Explicit cache: expire_at is in (creation time, creation time + 604800]; use does not extend it. Implicit cache lifetime changes dynamically and cannot be set.",
+        "default_ttl": "PT259200S",
+        "field_unit": "unix_seconds"
+      }
+    ],
+    "note": "No implicit caching on any API (model list). Explicit cache works on the Responses API only; to write a turn into the cache, every earlier turn must have had caching enabled.",
+    "sources": [{"ref": "model-list"}, {"ref": "context-cache"}, {"ref": "create-model-responses-api"}],
+    "by_mode": [
+      {
+        "mode": "explicit",
+        "variant": "prefix",
+        "min_tokens": 256,
+        "note": "Creating a prefix cache with fewer input tokens returns an error.",
+        "select": [{"fields": {"caching.type": "enabled", "caching.prefix": true}}],
+        "requires": ["cache_pricing_activated"]
+      },
+      {
+        "mode": "explicit",
+        "variant": "session",
+        "no_minimum": true,
+        "select": [{"fields": {"caching.type": "enabled"}}],
+        "requires": ["cache_pricing_activated"]
+      }
+    ]
+  },
+  "modes": [
+    {
+      "name": "flex",
+      "select": [{"fields": {"service_tier": "flex"}}, {"setting": "deployment"}],
+      "over_limit": "rejected",
+      "billed_by": {"response_field": "response_service_tier"},
+      "max_wait": {
+        "header": "X-Ark-Max-Wait-Timeout-Ms",
+        "max": "PT20M",
+        "note": "Milliseconds; the server waits for resources for up to 20 minutes.",
+        "on_timeout": "error"
+      },
+      "note": "Online inference (Flex): best effort, an independent Flex TPM quota per account and model.",
+      "sources": [
+        {"ref": "online-inference-flex"},
+        {"ref": "model-pricing"},
+        {"ref": "chat-api"},
+        {"ref": "messages-api"}
+      ]
+    }
+  ],
+  "constraints": [
+    {
+      "target": "request_fields.temperature",
+      "effect": "ignored",
+      "note": "Fixed at 1.0; values sent are ignored.",
+      "sources": [{"ref": "chat-api"}]
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "ignored",
+      "note": "Fixed at 0.95; values sent are ignored.",
+      "sources": [{"ref": "chat-api"}]
+    },
+    {
+      "target": "cache.modes.explicit",
+      "effect": "unavailable",
+      "when": [{"attr": "mode", "op": "is", "string": "flex"}],
+      "note": "Flex supports implicit caching only.",
+      "sources": [{"ref": "online-inference-flex"}]
+    },
+    {
+      "target": "modes.flex",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "batch_deployment_id"}],
+      "note": "Batch inference endpoints (ep-bi-*) are not supported; service_tier flex there has no effect.",
+      "sources": [{"ref": "online-inference-flex"}]
+    },
+    {
+      "target": "modes.flex",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "custom_model"}],
+      "note": "Fine-tuned and branched models are not supported.",
+      "sources": [{"ref": "online-inference-flex"}]
+    },
+    {
+      "target": "request_fields.store",
+      "effect": "required",
+      "value": true,
+      "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}],
+      "note": "Writing to the cache needs store true (the default).",
+      "sources": [{"ref": "context-cache"}]
+    },
+    {
+      "target": "cache.modes.automatic",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}],
+      "note": "When a request uses explicit cache, implicit cache does not take effect.",
+      "sources": [{"ref": "context-cache"}]
+    },
+    {
+      "target": "request_fields.instructions",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}],
+      "note": "With instructions set a turn neither reads nor writes the cache.",
+      "sources": [{"ref": "context-cache"}]
+    },
+    {
+      "target": "structured_output.formats.json_schema",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}],
+      "note": "Once caching was enabled in an earlier turn json_schema is not supported; json_object is.",
+      "sources": [{"ref": "context-cache"}]
+    },
+    {
+      "target": "request_fields.thinking",
+      "effect": "unchanged",
+      "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}],
+      "note": "thinking must match the earlier turn to use or write the cache.",
+      "sources": [{"ref": "context-cache"}]
+    },
+    {
+      "target": "tools",
+      "effect": "unavailable",
+      "when": [
+        {"attr": "request", "op": "has", "string": "explicit_cache"},
+        {"attr": "request", "op": "has", "string": "previous_response"}
+      ],
+      "note": "tools can be set only in the first turn; later turns carry the cached tools.",
+      "sources": [{"ref": "context-cache"}]
+    },
+    {
+      "target": "request_fields.stream",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "cache_creation"}],
+      "note": "A prefix cache cannot be created with stream true.",
+      "sources": [{"ref": "context-cache"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "modelark",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["mode", "input_tokens"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "Input"},
+            {"meter": ["cache_read", "cache_read_image", "cache_read_video"], "per": 1000000, "label": "Cached input"},
+            {"meter": "cache_storage_token_hours", "per": 1000000, "label": "Cache storage"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"}
+          ],
+          "rows": [
+            {"mode": null, "input_tokens": {"op": "<=", "number": "131072"}, "cells": ["0.50", "0.10", "0.0083", "3.00"]},
+            {"mode": null, "input_tokens": {"op": ">", "number": "131072"}, "cells": ["1.00", "0.20", "0.0083", "6.00"]},
+            {"mode": "flex", "input_tokens": {"op": "<=", "number": "131072"}, "cells": ["0.25", "0.10", null, "1.50"]},
+            {"mode": "flex", "input_tokens": {"op": ">", "number": "131072"}, "cells": ["0.50", "0.20", null, "3.00"]}
+          ]
+        }
+      ],
+      "storage_billing": [
+        {"meter": "cache_storage_token_hours", "period": "clock_hour", "partial": "round_up", "basis": "unstated"}
+      ],
+      "source": {"ref": "model-pricing"},
+      "unbilled": [
+        {
+          "when": [
+            {"attr": "mode", "op": "is", "string": "flex"},
+            {"attr": "outcome", "op": "is", "string": "timed_out"}
+          ],
+          "note": "A Flex request that times out waiting for resources returns an error and is not charged."
+        }
+      ],
+      "sources": [{"ref": "online-inference-flex"}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "modes.flex",
+      "detail": "Whether the model offers Online inference (Flex).",
+      "statements": [
+        {
+          "says": "Online inference (Flex): \"The supported model versions are listed below\": deepseek-v4-pro-ga-260813 and deepseek-v4-flash-ga-260731 only.",
+          "source": {"ref": "online-inference-flex"}
+        },
+        {"says": "The Flex price table has a row for this model id.", "source": {"ref": "model-pricing"}}
+      ],
+      "written": "Neither: the flex mode and its prices stay in the file only as the disputed value. The Flex page lists the supported model versions without this model; the price page prices it under Flex; no page says which governs.",
+      "undecided": true
+    },
+    {
+      "about": "sites",
+      "detail": "Whether eu-west-1 serves this model.",
+      "statements": [
+        {
+          "says": "The EU region currently supports the following models: seed-2-0-lite. For the full supported model list, see Model list.",
+          "source": {"ref": "region-availability"}
+        },
+        {
+          "says": "All listed models are supported in ap-southeast-1; the seed-2-0 and seedream-5-0-lite models are also supported in eu-west-1.",
+          "source": {"ref": "model-list"}
+        }
+      ],
+      "written": "ap-southeast-1 and eu-west-1: the region page defers to the model list (\"For the full supported model list, see Model list\"), which says the seed-2-0 models are also supported in eu-west-1."
+    },
+    {
+      "about": "prices",
+      "detail": "What quantity an hour of cache storage bills.",
+      "statements": [
+        {
+          "says": "Storage is calculated by natural hour (a part of an hour counts as 1 hour), accumulating the number of newly added cache tokens of each turn in that hour; hourly storage fee = newly added cached content tokens x storage unit price.",
+          "source": {"ref": "context-cache"}
+        },
+        {
+          "says": "Standard cost includes cache-storage unit price x cache-storage tokens x duration.",
+          "source": {"ref": "model-pricing"}
+        },
+        {
+          "says": "Cache storage time is billed by calendar hour: each calendar hour spanned by the cache lifecycle is billed as 1 hour, a partial calendar hour as 1 hour.",
+          "source": {"ref": "create-model-responses-api"}
+        }
+      ],
+      "written": "Neither: storage_billing basis is unstated; the pages disagree on whether the tokens newly added in an hour or all tokens stored are billed, and none says which governs."
+    },
+    {
+      "about": "video.max_input_sizes",
+      "detail": "Largest video passed as base64.",
+      "statements": [
+        {
+          "says": "Pass Base64 string: suitable for documents smaller than 10 MB, and the request body cannot exceed 64 MB (input methods list).",
+          "source": {"ref": "video-understanding"}
+        },
+        {
+          "says": "Pass Base64 string: suitable for videos smaller than 50 MB, and the request body cannot exceed 64 MB (Base64 section).",
+          "source": {"ref": "video-understanding"}
+        }
+      ],
+      "written": "50 MB. The statements do not disagree about videos: the input-methods list entry speaks of \"documents smaller than 10 MB\"; the Base64 section says \"suitable for videos smaller than 50 MB\" and the limits section \"a single video cannot exceed 50 MB\"."
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "cache": {"available": false},
+      "thinking": {
+        "replay": {
+          "field": "reasoning_content",
+          "rules": [
+            {
+              "send": "used",
+              "note": "Append the original reasoning content to the next request; recommended in multi-turn tool calling."
+            }
+          ],
+          "source": {"ref": "agent-model-invocation-practice"}
+        }
+      },
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "chat-api"}]
+    },
+    {
+      "dialect": "openai.responses",
+      "thinking": {
+        "replay": {
+          "rules": [
+            {
+              "send": "used",
+              "note": "Pass output[reasoning].summary[].text back by hand, or use previous_response_id with store true."
+            }
+          ],
+          "source": {"ref": "agent-model-invocation-practice"}
+        }
+      },
+      "tools": {"server": [{"name": "mcp", "types": ["mcp"]}]}
+    },
+    {
+      "dialect": "anthropic.messages",
+      "cache": {"available": false},
+      "thinking": {
+        "replay": {
+          "rules": [{"send": "used", "note": "content[thinking].thinking."}],
+          "source": {"ref": "agent-model-invocation-practice"}
+        },
+        "modes": [
+          {"name": "enabled", "thinks": "yes"},
+          {"name": "disabled", "thinks": "no"},
+          {"name": "adaptive", "thinks": "dynamic", "note": "The model decides whether to reason."}
+        ]
+      }
+    }
+  ],
+  "parameters": [
+    {
+      "name": "image_pixel_limit.min_pixels",
+      "min": "1764",
+      "overrides": ["detail"],
+      "note": "Smaller images are scaled up proportionally; unset: the detail level's minimum.",
+      "source": {"ref": "chat-api"}
+    },
+    {
+      "name": "image_pixel_limit.max_pixels",
+      "max": "9031680",
+      "overrides": ["detail"],
+      "note": "Larger images are scaled down proportionally; unset: the detail level's maximum.",
+      "source": {"ref": "chat-api"}
+    },
+    {
+      "name": "preprocess_configs.video.max_video_tokens",
+      "dialect": "ark.files",
+      "min": "10240",
+      "max": "204800",
+      "default": "81920",
+      "note": "Upper limit on the tokens of all sampled frames of one video, set on Files API upload.",
+      "sources": [{"ref": "upload-files-api"}, {"ref": "video-understanding"}]
+    }
+  ]
+}

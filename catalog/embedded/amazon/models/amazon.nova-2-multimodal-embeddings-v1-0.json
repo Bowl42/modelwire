@@ -1,0 +1,217 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "amazon.nova-2-multimodal-embeddings-v1:0",
+  "family": "nova-2",
+  "tasks": ["embedding"],
+  "display_name": "Amazon Nova Multimodal Embeddings",
+  "description": "Amazon Nova Multimodal Embeddings is Amazon's embedding model that converts text, images, and video into vector representations for search and retrieval use cases.",
+  "source": {"ref": "model-card-amazon-amazon-nova-multimodal-embeddings.html"},
+  "sources": [
+    {"ref": "embeddings-schema.html"},
+    {"ref": "embeddings.html"},
+    {"ref": "models-region-compatibility.html"},
+    {"ref": "batch-inference-supported.html"},
+    {"ref": "us-east-1-index.json"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2025-10-28",
+  "dates": {"retires_not_before": "2026-10-28"},
+  "dialects": ["bedrock.nova_embeddings"],
+  "sites": [
+    {
+      "site": "bedrock",
+      "ids": [
+        {
+          "id": "amazon.nova-2-multimodal-embeddings-v1:0",
+          "inference_geo": "in_region",
+          "endpoints": ["runtime"],
+          "dialects": ["bedrock.nova_embeddings"],
+          "regions": ["us-east-1", "us-gov-west-1"]
+        }
+      ]
+    }
+  ],
+  "regions": ["us-east-1", "us-gov-west-1"],
+  "inference_geos": {
+    "values": ["in_region"],
+    "source": {"ref": "model-card-amazon-amazon-nova-multimodal-embeddings.html"},
+    "note": "The card: Geo inference ID \"Not supported\", Global inference ID \"Not supported\"; the in-Region id only."
+  },
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "model-invocation-job"}],
+      "note": "A batch inference job (CreateModelInvocationJob, POST /model-invocation-job) with input and output in Amazon S3. The batch page lists the model for batch in-Region in us-east-1.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    }
+  ],
+  "modalities": {"input": ["text", "image", "audio", "video"], "sources": [{"ref": "embeddings-schema.html"}]},
+  "audio": {
+    "input_formats": [
+      {"value": "mp3", "format": "mp3"},
+      {"value": "wav", "format": "wav"},
+      {"value": "ogg", "format": "ogg"}
+    ],
+    "max_input_duration": "PT30S",
+    "max_input_size": "100 MB",
+    "when": [
+      {
+        "when": [{"attr": "operation", "op": "is", "string": "async_invoke"}],
+        "max_input_duration": "PT2H",
+        "max_input_size": "1 GB"
+      }
+    ],
+    "note": "Synchronous input size limits: (S3) Audio 30 seconds; 100 MB; asynchronous: (S3) Audio 1 GB; 2 hours, segmented by segmentationConfig.durationSeconds (1-30, default 5). The async API \"must be used if you want to use Nova Embeddings to segment long content such as long passage of text or video and audio longer than 30 seconds.\" Inline (synchronous only) all file types 25 MB after Base64 encoding.",
+    "sources": [{"ref": "embeddings-schema.html"}]
+  },
+  "embedding": {
+    "dimensions": {"values": [256, 384, 1024, 3072], "default": 3072},
+    "vector_types": ["float"],
+    "max_input_characters": 8192,
+    "purposes": [
+      {
+        "word": "document",
+        "value": "GENERIC_INDEX",
+        "note": "\"Creates embeddings optimized for use as indexes in a vector data store. This value should be used irrespective of the modality you are indexing.\""
+      },
+      {
+        "word": "query",
+        "value": "GENERIC_RETRIEVAL",
+        "note": "\"Creates embeddings optimized for searching a repository containing mixed modality embeddings.\""
+      },
+      {"word": "text_retrieval", "value": "TEXT_RETRIEVAL"},
+      {"word": "image_retrieval", "value": "IMAGE_RETRIEVAL"},
+      {"word": "video_retrieval", "value": "VIDEO_RETRIEVAL"},
+      {"word": "document_retrieval", "value": "DOCUMENT_RETRIEVAL"},
+      {"word": "audio_retrieval", "value": "AUDIO_RETRIEVAL"},
+      {"word": "classification", "value": "CLASSIFICATION"},
+      {"word": "clustering", "value": "CLUSTERING"}
+    ],
+    "truncation": {
+      "values": ["none", "start", "end"],
+      "note": "text.truncationMode is required: \"START\" omits characters from the start, \"END\" from the end, \"NONE\" fails if the text exceeds the model's maximum token limit. No default."
+    },
+    "note": "embeddingPurpose is required. Synchronous (InvokeModel) requests have taskType SINGLE_EMBEDDING and exactly one of text, image, audio, video; the response embeddings array holds one embedding, or two for a video with embeddingMode AUDIO_VIDEO_SEPARATE (one audio, one visual). Asynchronous requests (StartAsyncInvoke, S3 input and output) have taskType SEGMENTED_EMBEDDING and give one embedding per segment (text segmentationConfig.maxLengthChars 800-50,000, default 32,000; at most 1900 text segments, 1434 audio or video segments). text.value max length 8192 characters; S3 text 1 MB and 50,000 characters synchronous, 634 MB asynchronous. Image formats png, jpeg, gif, webp with detailLevel STANDARD_IMAGE (default) or DOCUMENT_IMAGE; S3 image 50 MB. Video formats mp4, mov, mkv, webm, flv, mpeg, mpg, wmv, 3gp; S3 video 30 seconds and 100 MB synchronous, 2 GB and 2 hours asynchronous. Inline content up to 25 MB after Base64 encoding (synchronous only). \"Maximum context length is 8K tokens or 30s of video and 30s of audio.\" The InvokeModel response body schema has only embeddings (embeddingType, embedding, truncatedCharLength): it reports no usage.",
+    "sources": [{"ref": "embeddings-schema.html"}, {"ref": "embeddings.html"}]
+  },
+  "parameters": [
+    {
+      "name": "image.detailLevel",
+      "values": ["STANDARD_IMAGE", "DOCUMENT_IMAGE"],
+      "default": "STANDARD_IMAGE",
+      "in": "body",
+      "priced": true,
+      "note": "singleEmbeddingParams.image.detailLevel (segmentedEmbeddingParams.image.detailLevel asynchronously): \"STANDARD_IMAGE\" processes the image at a lower resolution, \"DOCUMENT_IMAGE\" at a higher resolution to better interpret text. The pricing page prices standard and document image input apart.",
+      "source": {"ref": "embeddings-schema.html"}
+    }
+  ],
+  "delivery": {"streaming": false},
+  "token_count_api": false,
+  "constraints": [
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "us-east-1"}],
+      "note": "In-Region batch inference is listed for this model only in these Regions.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    },
+    {
+      "target": "request_fields.singleEmbeddingParams.text.truncationMode",
+      "effect": "required",
+      "when": [{"attr": "input_modalities", "op": "has", "string": "text"}],
+      "note": "text.truncationMode (Required) whenever text is present (segmentedEmbeddingParams.text.truncationMode asynchronously).",
+      "sources": [{"ref": "embeddings-schema.html"}]
+    },
+    {
+      "target": "request_fields.singleEmbeddingParams.embeddingPurpose",
+      "effect": "required",
+      "note": "embeddingPurpose (Required) (segmentedEmbeddingParams.embeddingPurpose asynchronously).",
+      "sources": [{"ref": "embeddings-schema.html"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "sources": [
+        {
+          "ref": "us-east-1-index.json",
+          "note": "The AWS Price List names the rows' usage types NovaMultiModalEmbeddings-input-tokens, -input-standard-image, -input-document-image, -input-video-second, -input-audio-second (and -batch)."
+        }
+      ],
+      "note": "The \"Amazon Nova Multimodal Embeddings (On-demand)\" and \"(Batch)\" rows of the pricing page, per source Region. Regions the page gives no value for are not priced. The page prints no separate price for asynchronous (StartAsyncInvoke) requests.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Price per 1M token text input"},
+            {
+              "meter": "images_in",
+              "per": 1,
+              "label": "Price per standard image input",
+              "when": [{"attr": "parameters.image.detailLevel", "op": "is", "string": "STANDARD_IMAGE"}]
+            },
+            {
+              "meter": "images_in",
+              "per": 1,
+              "label": "Price per document image input",
+              "when": [{"attr": "parameters.image.detailLevel", "op": "is", "string": "DOCUMENT_IMAGE"}]
+            },
+            {"meter": "video_in_seconds", "per": 1, "label": "Price per second of video input"},
+            {"meter": "audio_in_duration", "per": "PT1S", "label": "Price per second of audio input"}
+          ],
+          "rows": [
+            {"region": "us-east-1", "cells": ["0.135", "0.00006", "0.0006", "0.0007", "0.00014"]},
+            {"region": "us-gov-west-1", "cells": ["0.162", "0.000072", "0.00072", "0.00084", "0.000168"]}
+          ]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Price per 1M token text input"},
+            {
+              "meter": "images_in",
+              "per": 1,
+              "label": "Price per standard image input",
+              "when": [{"attr": "parameters.image.detailLevel", "op": "is", "string": "STANDARD_IMAGE"}]
+            },
+            {
+              "meter": "images_in",
+              "per": 1,
+              "label": "Price per document image input",
+              "when": [{"attr": "parameters.image.detailLevel", "op": "is", "string": "DOCUMENT_IMAGE"}]
+            },
+            {"meter": "video_in_seconds", "per": 1, "label": "Price per second of video input"},
+            {"meter": "audio_in_duration", "per": "PT1S", "label": "Price per second of audio input"}
+          ],
+          "rows": [
+            {"region": "us-east-1", "cells": ["0.0675", "0.00003", "0.00048", "0.00056", "0.000112"]},
+            {"region": "us-gov-west-1", "cells": ["0.081", "0.000036", "0.000576", "0.000672", "0.0001344"]}
+          ]
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "dialects",
+      "detail": "Whether the synchronous InvokeModel operation serves the model (bedrock.nova_embeddings carries both InvokeModel and StartAsyncInvoke).",
+      "statements": [
+        {
+          "says": "APIs supported: Invoke not supported, StartAsyncInvoke supported; the sample code says \"This model uses StartAsyncInvoke\".",
+          "source": {"ref": "model-card-amazon-amazon-nova-multimodal-embeddings.html"}
+        },
+        {
+          "says": "\"Complete synchronous schema\": taskType \"Must be SINGLE_EMBEDDING for synchronous calls\", with the InvokeModel response body.",
+          "source": {"ref": "embeddings-schema.html"}
+        },
+        {
+          "says": "\"Synchronous and asynchronous APIs: The API supports both synchronous and asynchronous use\", with an invoke_model example.",
+          "source": {"ref": "embeddings.html"}
+        }
+      ],
+      "written": "Neither on the synchronous InvokeModel operation: no page says which governs. bedrock.nova_embeddings is written because every page states StartAsyncInvoke serves the model."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "voxtral-mini-2507",
+  "family": "voxtral",
+  "tasks": ["chat", "speech_to_text", "speech_translation"],
+  "display_name": "Voxtral Mini",
+  "description": "A mini version of our first audio input model.",
+  "source": {"ref": "voxtral-mini-25-07.md"},
+  "sources": [{"ref": "voxtral-mini-3b-2507"}, {"ref": "voxtral"}, {"ref": "changelogs.md"}, {"ref": "models.md"}],
+  "released_at": "2025-07-15",
+  "open_weights": true,
+  "license": "Apache 2.0",
+  "text": {"context_window": 32000},
+  "modalities": {"input": ["audio", "text"], "output": ["text"]},
+  "tools": {"function": true, "sources": [{"ref": "voxtral-mini-3b-2507"}, {"ref": "voxtral"}]},
+  "structured_output": {
+    "formats": ["json_object", "json_schema"],
+    "sources": [{"ref": "voxtral-mini-25-07.md"}, {"ref": "structured-output.md"}]
+  },
+  "conflicts": [
+    {
+      "about": "parameter_count",
+      "statements": [
+        {"says": "Open weights: Voxtral-Mini-3B-2507, 4B parameters.", "source": {"ref": "voxtral-mini-25-07.md"}},
+        {"says": "Voxtral Mini 1.0 (3B) - 2507.", "source": {"ref": "voxtral-mini-3b-2507"}},
+        {
+          "says": "Two sizes: a 24B variant and a 3B variant for local and edge deployments.",
+          "source": {"ref": "voxtral"}
+        }
+      ],
+      "written": "Neither: the model page says 4B parameters, the model card and the release post call it the 3B model; parameter_count is not written."
+    },
+    {
+      "about": "tools.function",
+      "statements": [
+        {
+          "says": "Features: structured-outputs, document-qna, prefix, chat-completions, batching (function-calling not listed; Voxtral Small's page lists it).",
+          "source": {"ref": "voxtral-mini-25-07.md"}
+        },
+        {
+          "says": "Function-calling straight from voice: enables direct triggering of backend functions, workflows, or API calls based on spoken user intents.",
+          "source": {"ref": "voxtral-mini-3b-2507"}
+        }
+      ],
+      "written": "true, as the model card and the release post state it for both Voxtral models."
+    }
+  ],
+  "note": "Built on Ministral 3B. The model card and release post: a dedicated transcription mode; with a 32k token context length it handles audio up to 30 minutes for transcription or 40 minutes for understanding; system prompts are not yet supported. The API id voxtral-mini-2507 also names Voxtral Mini Transcribe, a transcribe-optimized version, on the audio/transcriptions endpoint."
+}

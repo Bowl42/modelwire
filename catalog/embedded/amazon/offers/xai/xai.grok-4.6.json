@@ -1,0 +1,156 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "xai", "id": "grok-4.6"},
+  "ids": [
+    {
+      "id": "xai.grok-4.6",
+      "inference_geo": "in_region",
+      "endpoints": ["mantle_openai"],
+      "regions": ["us-west-2", "us-gov-east-1"]
+    },
+    {
+      "id": "us.xai.grok-4.6",
+      "inference_geo": "us",
+      "endpoints": ["runtime_openai", "runtime"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1"]
+    },
+    {
+      "id": "global.xai.grok-4.6",
+      "inference_geo": "global",
+      "endpoints": ["runtime_openai", "runtime"],
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "sa-east-1"],
+      "undecided_regions": ["af-south-1", "ap-southeast-6", "ca-west-1"]
+    }
+  ],
+  "source": {"ref": "model-card-xai-grok-4-6.html"},
+  "sources": [
+    {"ref": "service-tiers-inference.html"},
+    {"ref": "models-region-compatibility.html"},
+    {"ref": "structured-output.html"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2026-08-18",
+  "dates": {"retires_not_before": "2027-08-18"},
+  "sites": [
+    {
+      "site": "bedrock",
+      "endpoints": ["mantle_openai"],
+      "tools": {"function": true},
+      "note": "The card lists client-side tool calling on bedrock-mantle; its bedrock-runtime list does not mention it."
+    }
+  ],
+  "dialects": ["openai.chat_completions", "openai.responses", "bedrock.converse"],
+  "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "af-south-1", "sa-east-1", "us-gov-east-1", "us-gov-west-1"],
+  "inference_geos": {
+    "values": ["in_region", "us", "global"],
+    "source": {"ref": "model-card-xai-grok-4-6.html"},
+    "note": "Chosen by the model id: the bare id runs in the Region the request is sent to (bedrock-mantle), us. in the US geography, global. in any supported commercial Region. The card also lists us-gov-west-1 and us-gov-east-1 under Geo on bedrock-runtime but names no inference profile for them."
+  },
+  "modes": [
+    {
+      "name": "priority",
+      "select": [{"fields": {"service_tier": "priority"}}, {"fields": {"serviceTier.type": "priority"}}],
+      "note": "Faster, prioritized processing for a price premium. The card: Standard (service_tier default or omitted), Priority (service_tier priority) and Flex (service_tier flex). Converse takes serviceTier.type (service tiers page).",
+      "sources": [{"ref": "model-card-xai-grok-4-6.html"}, {"ref": "service-tiers-inference.html"}]
+    },
+    {
+      "name": "flex",
+      "select": [{"fields": {"service_tier": "flex"}}, {"fields": {"serviceTier.type": "flex"}}],
+      "note": "Lower-cost access for flexible, non-time-sensitive workloads. The card: Standard (service_tier default or omitted), Priority (service_tier priority) and Flex (service_tier flex). Converse takes serviceTier.type (service tiers page).",
+      "sources": [{"ref": "model-card-xai-grok-4-6.html"}, {"ref": "service-tiers-inference.html"}]
+    }
+  ],
+  "modalities": {"input": ["image", "text"], "output": ["text"]},
+  "text": {"context_window": 500000, "reasoning": true},
+  "structured_output": {"formats": ["json_schema"], "sources": [{"ref": "structured-output.html"}]},
+  "watermark": {"available": false},
+  "cache": {"available": true, "modes": ["automatic"], "note": "Implicit prompt caching on both endpoints."},
+  "delivery": {"streaming": true},
+  "constraints": [
+    {
+      "target": "structured_output",
+      "effect": "unavailable",
+      "when": [{"attr": "endpoint", "op": "in", "strings": ["runtime", "runtime_openai"]}],
+      "note": "Structured outputs are supported on bedrock-mantle, not on bedrock-runtime."
+    },
+    {
+      "target": "tools.server",
+      "effect": "unavailable",
+      "when": [{"attr": "endpoint", "op": "in", "strings": ["runtime", "runtime_openai"]}],
+      "note": "The card's bedrock-runtime list: no server-side tool use."
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "model-card-xai-grok-4-6.html"},
+      "note": "Standard tier per 1M tokens, as the card's table states it: In-Region and Geo CRIS, and Global CRIS; the card has no AWS GovCloud (US) prices, so us-gov-east-1 (In-Region on bedrock-mantle) is unpriced. Priority and Flex as the card states them: multipliers on the Standard rates (adjustments). The card prices no cache write.",
+      "tables": [
+        {
+          "when": [
+            {
+              "attr": "region",
+              "op": "in",
+              "strings": ["af-south-1", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "ca-central-1", "ca-west-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "il-central-1", "me-central-1", "me-south-1", "sa-east-1", "us-east-1", "us-east-2", "us-west-1", "us-west-2"]
+            }
+          ],
+          "keys": ["inference_geo"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000},
+            {"meter": "text_out", "per": 1000000},
+            {"meter": "cache_read", "per": 1000000}
+          ],
+          "rows": [
+            {"inference_geo": ["in_region", "us"], "cells": ["2.20", "6.60", "0.55"]},
+            {"inference_geo": "global", "cells": ["2.00", "6.00", "0.50"]}
+          ]
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "1.75",
+          "when": [{"attr": "mode", "op": "is", "string": "priority"}],
+          "note": "Priority is billed at 1.75x the Standard per-token rate (a 75% premium)."
+        },
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "flex"}],
+          "note": "Flex is billed at 0.5x the Standard rate (a 50% discount)."
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "ids",
+      "detail": "The source Regions of the model's ids, per endpoint and inference option.",
+      "statements": [
+        {
+          "says": "The Regional availability table(s) list In-Region on bedrock-runtime: none; Global on bedrock-runtime: us-east-1, us-east-2, us-west-1, us-west-2, ca-central-1, ca-west-1, eu-central-1, eu-central-2, eu-north-1, eu-south-1, eu-south-2, eu-west-1, eu-west-2, eu-west-3, ap-east-2, ap-northeast-1, ap-northeast-2, ap-northeast-3, ap-south-1, ap-south-2, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-southeast-4, ap-southeast-5, ap-southeast-6, ap-southeast-7, il-central-1, me-central-1, me-south-1, af-south-1, sa-east-1.",
+          "source": {"ref": "model-card-xai-grok-4-6.html"}
+        },
+        {
+          "says": "Lists In-Region (bedrock-runtime): us-gov-east-1; Global (bedrock-runtime): us-east-1, us-east-2, us-west-1, us-west-2, ca-central-1, eu-central-1, eu-central-2, eu-north-1, eu-south-1, eu-south-2, eu-west-1, eu-west-2, eu-west-3, ap-east-2, ap-northeast-1, ap-northeast-2, ap-northeast-3, ap-south-1, ap-south-2, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-southeast-4, ap-southeast-5, ap-southeast-7, il-central-1, me-central-1, me-south-1, sa-east-1.",
+          "source": {"ref": "models-region-compatibility.html"}
+        }
+      ],
+      "written": "Neither: each id's regions are the source Regions both pages list for its endpoint and inference option; the Regions only one page lists are its undecided_regions. In-Region on bedrock-runtime, the Regional availability page lists us-gov-east-1 and the card lists none, so no in-Region id is written for bedrock-runtime."
+    },
+    {
+      "about": "ids",
+      "detail": "The US geographic inference profile from the AWS GovCloud (US) Regions.",
+      "statements": [
+        {
+          "says": "The bedrock-runtime availability table marks Geo in us-gov-west-1 and us-gov-east-1; the Geo inference details table for us.xai.grok-4.6 lists only us-east-1, us-east-2, us-west-1, us-west-2, ca-central-1 and ca-west-1 as source Regions, and the Programmatic Access table names no other Geo inference ID.",
+          "source": {"ref": "model-card-xai-grok-4-6.html"}
+        },
+        {
+          "says": "Lists Geo (bedrock-runtime) in us-gov-east-1 and us-gov-west-1.",
+          "source": {"ref": "models-region-compatibility.html"}
+        }
+      ],
+      "written": "Not a disagreement about the Regions: both pages mark Geo in us-gov-east-1 and us-gov-west-1. No page names the inference ID requests use from them, so none is written; us.xai.grok-4.6 takes the source Regions of the card's Geo inference details table, the only page that names it."
+    }
+  ],
+  "note": "On bedrock-mantle the model is served under /openai/v1. The card marks InvokeModel (bedrock-runtime /model/{modelId}/invoke) as supported, but Amazon documents no InvokeModel body format for xAI models (there is no xAI model-parameters page), so no dialect is written for it. Count tokens is not supported on bedrock-runtime; the card's bedrock-mantle feature list does not mention it."
+}

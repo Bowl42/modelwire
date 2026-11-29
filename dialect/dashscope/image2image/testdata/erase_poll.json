@@ -1,0 +1,1 @@
+{ "request_id": "b67df059-ca6a-9d51-afcd-9b3c4456b1e2", "output": { "task_id": "53950fb7-281a-4e60-b543-xxxxxxxxxxxx", "task_status": "SUCCEEDED", "submit_time": "2024-05-16 13:50:01.247", "scheduled_time": "2024-05-16 13:50:01.354", "end_time": "2024-05-16 13:50:27.795", "output_image_url": "http://xxx/result.png" }, "usage": { "image_count": 1 } }

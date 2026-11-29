@@ -1,0 +1,271 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gpt-6-cyber",
+  "family": "gpt-6",
+  "display_name": "GPT-6 Cyber",
+  "description": "Investigate a vulnerability, reproduce it in an authorized test environment, or verify a fix.",
+  "source": {"ref": "gpt-6-cyber"},
+  "access": "restricted",
+  "dialects": ["openai.responses", "openai.chat_completions"],
+  "text": {
+    "context_window": 1050000,
+    "max_input_tokens": 922000,
+    "max_output_tokens": 128000,
+    "reasoning": true,
+    "reasoning_counts_toward_output": true,
+    "sources": [{"ref": "reasoning"}]
+  },
+  "modalities": {"input": ["text", "image"], "output": ["text"], "sources": [{"ref": "file-inputs"}]},
+  "pdf": {"input_forms": ["base64", "file_id", "url"], "sources": [{"ref": "file-inputs"}]},
+  "image": {
+    "input_forms": ["base64", "url", "file_id"],
+    "input_formats": ["image/png", "image/jpeg", "image/webp", "image/gif"],
+    "max_input_images": 1500,
+    "max_request_size": "512 MB",
+    "detail_default": "auto",
+    "note": "GIF only when not animated.",
+    "sources": [{"ref": "images-vision"}]
+  },
+  "tools": {
+    "function": true,
+    "server": [
+      {
+        "name": "web_search",
+        "types": ["web_search_preview", "web_search"],
+        "note": "web_search_preview: the legacy tool the Responses API still accepts; the pricing page prices it for reasoning models."
+      },
+      {"name": "file_search", "types": ["file_search"]},
+      {"name": "image_generation", "types": ["image_generation"]},
+      {"name": "code_interpreter", "types": ["code_interpreter"]},
+      {"name": "shell", "types": ["shell"], "note": "Hosted container environment. Takes skills."},
+      {"name": "mcp", "types": ["mcp"]},
+      {
+        "name": "tool_search",
+        "types": ["tool_search"],
+        "note": "Hosted search over the request's deferred tools; the same tool type also runs client-side."
+      }
+    ],
+    "client": [
+      {"name": "computer", "types": ["computer"]},
+      {"name": "apply_patch", "types": ["apply_patch"]},
+      {"name": "tool_search", "types": ["tool_search"], "note": "Client-executed tool search."}
+    ],
+    "strict_default": "when_compatible",
+    "sources": [
+      {"ref": "gpt-6-cyber"},
+      {"ref": "tools-web-search"},
+      {"ref": "function-calling"},
+      {"ref": "responses-methods-create"}
+    ]
+  },
+  "conversation": {"system": true, "sources": [{"ref": "compaction"}, {"ref": "latest-model-gpt-6-astra"}]},
+  "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "websocket-mode"}]},
+  "structured_output": {
+    "formats": ["json_object", "json_schema"],
+    "keywords": {
+      "type": true,
+      "enum": true,
+      "anyOf": true,
+      "required": true,
+      "additionalProperties": true,
+      "$defs": true,
+      "$ref": true,
+      "pattern": true,
+      "format": true,
+      "multipleOf": true,
+      "maximum": true,
+      "exclusiveMaximum": true,
+      "minimum": true,
+      "exclusiveMinimum": true,
+      "minItems": true,
+      "maxItems": true
+    },
+    "strict_default": false,
+    "schema_limits": {
+      "max_properties": 5000,
+      "max_nesting_depth": 10,
+      "max_enum_values": 1000,
+      "max_string_characters": 120000,
+      "recursion": true,
+      "optional_fields": false,
+      "additional_properties": "false_only",
+      "root_object_only": true,
+      "max_enum_string_characters": {"count": 15000, "above_values": 250}
+    },
+    "key_order": "schema",
+    "string_formats": ["date-time", "time", "date", "duration", "email", "hostname", "ipv4", "ipv6", "uuid"],
+    "sources": [
+      {"ref": "structured-outputs"},
+      {"ref": "responses-methods-create"},
+      {"ref": "completions-methods-create"}
+    ]
+  },
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "lifetimes": [
+      {
+        "name": "30m",
+        "min": "PT30M",
+        "default": true,
+        "note": "A minimum; a read refreshes it to at least 30 minutes after the read."
+      },
+      {"name": "12h", "min": "PT12H"}
+    ],
+    "min_tokens": 1024,
+    "sources": [{"ref": "prompt-caching"}]
+  },
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {"meter": "text_in", "per": 1000000, "price": "20.00"},
+        {"meter": "text_out", "per": 1000000, "price": "100.00"},
+        {"meter": "cache_read", "per": 1000000, "price": "2.00"},
+        {"meter": "cache_write_30m", "per": 1000000, "price": "25.00"},
+        {"meter": "cache_write_12h", "per": 1000000, "price": "50.00"},
+        {
+          "meter": "text_in",
+          "per": 1000000,
+          "price": "40.00",
+          "when": [{"attr": "input_tokens", "op": ">", "number": "272000"}]
+        },
+        {
+          "meter": "text_out",
+          "per": 1000000,
+          "price": "150.00",
+          "when": [{"attr": "input_tokens", "op": ">", "number": "272000"}]
+        },
+        {
+          "meter": "cache_read",
+          "per": 1000000,
+          "price": "4.00",
+          "when": [{"attr": "input_tokens", "op": ">", "number": "272000"}]
+        },
+        {
+          "meter": "cache_write_30m",
+          "per": 1000000,
+          "unpriced": true,
+          "when": [{"attr": "input_tokens", "op": ">", "number": "272000"}]
+        },
+        {
+          "meter": "cache_write_12h",
+          "per": 1000000,
+          "unpriced": true,
+          "when": [{"attr": "input_tokens", "op": ">", "number": "272000"}]
+        }
+      ],
+      "source": {"ref": "pricing"}
+    }
+  ],
+  "note": "Needs Daybreak Red access, approved for the organization and enabled for the project.",
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "tools": {"server": [], "client": [], "strict_default": false},
+      "delivery": {"websocket": false, "sources": [{"ref": "websocket-mode"}]},
+      "cache": {
+        "available": true,
+        "modes": ["automatic", "breakpoints"],
+        "lifetimes": [
+          {
+            "name": "30m",
+            "min": "PT30M",
+            "default": true,
+            "note": "A minimum; a read refreshes it to at least 30 minutes after the read."
+          }
+        ],
+        "min_tokens": 1024,
+        "sources": [{"ref": "prompt-caching"}]
+      },
+      "request_fields": {"stream_options.include_usage": true},
+      "pdf": {"input_forms": ["base64", "file_id"], "sources": [{"ref": "file-inputs"}]},
+      "sources": [
+        {"ref": "gpt-6-cyber"},
+        {"ref": "tools"},
+        {"ref": "function-calling"},
+        {"ref": "completions-methods-create"}
+      ]
+    },
+    {
+      "dialect": "openai.responses",
+      "thinking": {"encrypted_returned": "when_not_stored"},
+      "sources": [{"ref": "reasoning"}]
+    }
+  ],
+  "constraints": [
+    {
+      "target": "structured_output.keywords.allOf",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.not",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.dependentRequired",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.dependentSchemas",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.if",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.then",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.keywords.else",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "strict_schema"}],
+      "note": "Not yet supported: an unsupported schema with strict: true returns an error.",
+      "sources": [{"ref": "structured-outputs"}]
+    },
+    {
+      "target": "structured_output.formats.json_object",
+      "effect": "needs_text",
+      "value": "JSON",
+      "note": "The API returns an error if the string JSON does not appear somewhere in the context.",
+      "sources": [{"ref": "structured-outputs"}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "structured_output.keywords",
+      "detail": "Whether minLength and maxLength are supported.",
+      "statements": [
+        {
+          "says": "Supported string properties: pattern and format; minLength and maxLength are not listed.",
+          "source": {"ref": "structured-outputs"}
+        },
+        {
+          "says": "For fine-tuned models, we additionally do not support minLength, maxLength, pattern, format.",
+          "source": {"ref": "structured-outputs"}
+        }
+      ],
+      "written": "Neither: keywords does not list minLength or maxLength, so they stay unknown."
+    }
+  ]
+}

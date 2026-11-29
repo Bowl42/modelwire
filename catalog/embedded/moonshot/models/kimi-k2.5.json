@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "kimi-k2.5",
+  "family": "kimi-k2.5",
+  "display_name": "Kimi K2.5",
+  "description": "An open-source, native multimodal agentic model built through continual pretraining on approximately 15 trillion mixed visual and text tokens atop Kimi-K2-Base, with instant and thinking modes.",
+  "source": {"ref": "kimi-k2.5"},
+  "sources": [
+    {"ref": "master-license"},
+    {"ref": "platform-changelog"},
+    {"ref": "use-kimi-in-openclaw"},
+    {"ref": "platform.kimi.ai-docs-models"}
+  ],
+  "lifecycle": "retired",
+  "released_at": "2026-01",
+  "dates": {"retires_at": "2026-08-31"},
+  "migration": {
+    "suggested": ["kimi-k3"],
+    "automatic": [{"outcome": "shut_down"}],
+    "note": "Calls now return a 404 \"model not found\" error; migrate to Kimi K3. From July 2026 it was no longer offered to newly registered users.",
+    "sources": [{"ref": "platform-changelog"}]
+  },
+  "open_weights": true,
+  "license": "Modified MIT License",
+  "parameter_count": {"total": "1T", "active": "32B"},
+  "sites": [],
+  "text": {"as_published": {"context_window": "256K"}, "sources": [{"ref": "kimi-k2.5"}]},
+  "modalities": {"input": ["text", "image", "video"], "output": ["text"], "sources": [{"ref": "kimi-k2.5"}]},
+  "thinking": {
+    "modes": [{"name": "thinking", "thinks": "yes", "default": true}, {"name": "instant", "thinks": "no"}],
+    "can_turn_off": true,
+    "carrier": "field",
+    "note": "Thinking mode returns reasoning_content. Instant mode is chosen with {\"thinking\": {\"type\": \"disabled\"}} on Moonshot's API, or {\"chat_template_kwargs\": {\"thinking\": false}} on vLLM and SGLang.",
+    "source": {"ref": "kimi-k2.5"}
+  },
+  "recommended_sampling": {"top_p": "0.95"},
+  "note": "Mixture-of-Experts: 61 layers (1 dense), 384 experts with 8 selected per token and 1 shared, MLA attention, vocabulary 160K, vision encoder MoonViT (400M). Native INT4 quantization, the same method as Kimi K2 Thinking. Recommended temperature 1.0 in thinking mode and 0.6 in instant mode, top_p 0.95. Chat with video content is experimental and was only supported on Moonshot's own API. Released on the Open Platform API in January 2026 and retired across the platform on August 31, 2026; Moonshot's sites no longer serve it."
+}

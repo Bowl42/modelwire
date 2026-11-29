@@ -1,0 +1,5 @@
+{
+      "model": "models/gemini-3.5-transcribe",
+      "input": [{"type": "file", "file_uri": "YOUR_FILE_URI"}],
+      "generation_config": {"transcription_config": {"language_codes": []}}
+    }

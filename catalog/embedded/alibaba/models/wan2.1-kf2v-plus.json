@@ -1,0 +1,99 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wan2.1-kf2v-plus",
+  "family": "wan2.1",
+  "display_name": "wan2.1-kf2v-plus",
+  "tasks": ["video_generation"],
+  "description": "Wan2.1 start and end frames to video Plus version, generate a smooth transition video for two images. Support for large and complex movements, adherence to physical laws, rich artistic styles, and visual quality at the film and television level. The ability to follow instructions is further enhanced, resulting in richer details in the generated video.",
+  "source": {"ref": "en-model-studio-wan2-1-kf2v-plus"},
+  "sources": [
+    {"ref": "zh-model-studio-wan2-1-kf2v-plus"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "en-model-studio-legacy-image-to-video-by-first-and-last-frame-api-reference"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image2video"],
+  "sites": [
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["text", "image"], "output": ["video"]},
+  "request_fields": {
+    "input.prompt": true,
+    "input.first_frame_url": true,
+    "input.last_frame_url": true,
+    "parameters.resolution": true,
+    "parameters.duration": true,
+    "parameters.prompt_extend": true,
+    "parameters.watermark": true,
+    "parameters.seed": true
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（std）",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-std"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.733924"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wan2-1-kf2v-plus"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(std)",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-std"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.1"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-wan2-1-kf2v-plus"},
+      "allowances": [
+        {
+          "quantity": 50,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users.",
+          "meter": "video_out_seconds"
+        }
+      ]
+    }
+  ],
+  "parameters": [
+    {
+      "name": "mode",
+      "values": ["wan-std", "wan-pro"],
+      "in": "body",
+      "priced": true,
+      "note": "parameters.mode: wan-std (standard mode) or wan-pro (professional mode)."
+    }
+  ]
+}

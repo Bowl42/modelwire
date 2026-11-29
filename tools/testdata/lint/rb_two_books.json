@@ -1,0 +1,20 @@
+{
+  "description": "Two price books for the same site and currency.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "chat-1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "prices": [
+        {"currency": "USD", "rules": [{"meter": "text_in", "price": "1", "per": 1000000}], "source": {"ref": "docs"}},
+        {"currency": "USD", "rules": [{"meter": "text_in", "price": "1", "per": 1000000}], "source": {"ref": "docs"}}
+      ],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["chat-1.json: two price books for site None in USD"]
+}

@@ -1,0 +1,134 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-4-flashx-250414",
+  "family": "glm-4",
+  "display_name": "GLM-4-FlashX-250414",
+  "description": "高速低价, GLM-4-Flash 的增强版本.",
+  "tasks": ["chat"],
+  "source": {"ref": "glm-4"},
+  "sources": [
+    {"ref": "start-concept-param"},
+    {"ref": "start-pricing"},
+    {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"},
+    {"ref": "e6-96-87-e6-9c-ac-e5-88-86-e8-af-8d-e5-99-a8"},
+    {"ref": "batch"}
+  ],
+  "dialects": ["openai.chat_completions", "zhipu.chat_async"],
+  "sites": [{"site": "cn"}],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "batches"}],
+      "requires": ["real_name_verified"],
+      "result_retention": "P30D",
+      "cancel_after": "P7D",
+      "note": "Batch API: a .jsonl file of /v4/chat/completions requests (file purpose batch); cancelled if not done in 7 days; results kept 30 days.",
+      "sources": [
+        {"ref": "batch"},
+        {"ref": "batch-api-issues"},
+        {"ref": "e5-88-9b-e5-bb-ba-e6-89-b9-e5-a4-84-e7-90-86-e4-bb-bb-e5-8a-a1"}
+      ],
+      "limits": {
+        "max_requests": 50000,
+        "max_file_size": "100 MB",
+        "single_model": true,
+        "required_fields": ["custom_id"],
+        "expected_completion": "PT24H"
+      }
+    }
+  ],
+  "text": {
+    "sources": [{"ref": "glm-4"}, {"ref": "start-concept-param"}],
+    "as_published": {"context_window": "128K", "max_output_tokens": "16K"}
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {
+    "function": true,
+    "choice": false,
+    "forced_choice": false,
+    "server": [
+      {
+        "name": "web_search",
+        "types": ["web_search"],
+        "options": ["search_std", "search_pro", "search_pro_sogou", "search_pro_quark", "search_pro_jina"],
+        "note": "Web search in chat (tools type web_search): engines search_std, search_pro, search_pro_sogou, search_pro_quark on the China site, search_pro_jina on z.ai; count, search_domain_filter, search_recency_filter, content_size, result_sequence, search_result, require_search, search_prompt.",
+        "results_billed_as": "text_in"
+      },
+      {
+        "name": "knowledge_retrieval",
+        "types": ["retrieval"],
+        "note": "A knowledge base of the account (retrieval.knowledge_id, prompt_template)."
+      },
+      {"name": "mcp", "types": ["mcp"]}
+    ],
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "function-calling"}, {"ref": "api-issues"}]
+  },
+  "conversation": {"system": true},
+  "delivery": {"streaming": true, "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]},
+  "request_fields": {"temperature": true, "top_p": true, "do_sample": true, "stop": true, "max_tokens": true},
+  "recommended_sampling": {"temperature": "0.75", "top_p": "0.9"},
+  "structured_output": {
+    "formats": ["json_object"],
+    "sources": [
+      {"ref": "guide-capabilities-struct-output"},
+      {"ref": "guides-capabilities-struct-output"},
+      {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}
+    ]
+  },
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "note": "Implicit caching of repeated prefixes; retention is not published.",
+    "sources": [{"ref": "guide-capabilities-cache"}, {"ref": "guides-capabilities-cache"}, {"ref": "faq"}],
+    "recommended_min_tokens": 500
+  },
+  "constraints": [
+    {
+      "target": "request_fields.temperature",
+      "effect": "range",
+      "min": "0",
+      "max": "1",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "range",
+      "min": "0.01",
+      "max": "1",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+    },
+    {
+      "target": "request_fields.tool_choice",
+      "effect": "max_items",
+      "number": "1",
+      "note": "Default and only value auto.",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "function-calling"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "rules": [
+        {"meter": "text_in", "price": "0.1", "per": 1000000},
+        {"meter": "text_out", "price": "0.1", "per": 1000000},
+        {"meter": "cache_read", "price": "0.05", "per": 1000000},
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "缓存存储（元/百万 Tokens/小时）: 限时免费. The page does not show the standard price after the free period."
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "note": "支持 Batch API 的模型可享受标准调用价格的 5 折."
+        }
+      ]
+    }
+  ]
+}

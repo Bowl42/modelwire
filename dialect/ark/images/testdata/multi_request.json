@@ -1,0 +1,11 @@
+{
+  "model": "doubao-seedream-5-5-261028",
+  "prompt": "将图1的服装换为图2的服装",
+  "image": [
+    "https://arkdocs.tos-cn-beijing.volces.com/images/image-generation/seedream4_imagesToimage_1.png",
+    "https://arkdocs.tos-cn-beijing.volces.com/images/image-generation/seedream4_5_imagesToimage_2.png"
+  ],
+  "size": "2K",
+  "output_format": "png",
+  "watermark": true
+}

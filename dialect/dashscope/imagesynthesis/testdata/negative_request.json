@@ -1,0 +1,1 @@
+{ "model": "wan2.2-t2i-flash", "input": { "prompt": "雪地，白色小教堂，极光，冬日场景，柔和的光线。", "negative_prompt": "人物" }, "parameters": { "size": "1024*1024", "n": 1 } }

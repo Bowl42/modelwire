@@ -1,0 +1,66 @@
+{
+  "systemInstruction": {"parts": [{"text": "You are a careful travel assistant."}]},
+  "contents": [
+    {"role": "user", "parts": [
+      {"text": "What is in this image and this clip, and what's the weather in Paris?"},
+      {"inline_data": {"mime_type": "image/jpeg", "data": "/9j/4AAQSkZJRg=="}},
+      {"fileData": {"mimeType": "video/mp4", "fileUri": "https://generativelanguage.googleapis.com/v1beta/files/abc123"},
+       "videoMetadata": {"startOffset": "10s", "endOffset": "40s", "fps": 2},
+       "mediaResolution": {"level": "MEDIA_RESOLUTION_HIGH"}},
+      {"fileData": {"mimeType": "application/pdf", "fileUri": "gs://bucket/report.pdf", "displayName": "report.pdf"}}
+    ]},
+    {"role": "model", "parts": [
+      {"text": "The user wants an image description and the weather.", "thought": true, "thoughtSignature": "CtEBAdHtim9a"},
+      {"functionCall": {"id": "f1a2", "name": "get_weather", "args": {"city": "Paris"}}, "thoughtSignature": "EpoCCpcCAdHt"},
+      {"functionCall": {"id": "f1a3", "name": "get_image", "args": {"name": "eiffel"}}}
+    ]},
+    {"role": "user", "parts": [
+      {"functionResponse": {"id": "f1a2", "name": "get_weather", "response": {"temperature": 18, "sky": "cloudy"}}},
+      {"functionResponse": {"id": "f1a3", "name": "get_image", "response": {"image_ref": {"$ref": "eiffel.png"}},
+        "parts": [{"inlineData": {"displayName": "eiffel.png", "mimeType": "image/png", "data": "iVBORw0KGgo="}}]}}
+    ]},
+    {"role": "model", "parts": [
+      {"executableCode": {"language": "PYTHON", "code": "print(18 * 9 / 5 + 32)"}},
+      {"codeExecutionResult": {"outcome": "OUTCOME_OK", "output": "64.4\n"}},
+      {"text": "It is 18C (64.4F) and cloudy in Paris.", "thoughtSignature": "Ep4BCpsBAdHt"}
+    ]},
+    {"parts": [{"text": "Thanks. Now plan a day there."}, {"text": "Keep it short.", "partMetadata": {"source": "ui"}}]}
+  ],
+  "tools": [
+    {"functionDeclarations": [
+      {"name": "get_weather", "description": "Weather for a city",
+       "parametersJsonSchema": {"type": "object", "properties": {"city": {"type": "string"}}, "required": ["city"]}},
+      {"name": "get_image", "description": "Fetch an image by name",
+       "parameters": {"type": "OBJECT", "properties": {"name": {"type": "STRING"}}},
+       "response": {"type": "OBJECT"}}
+    ]},
+    {"googleSearch": {}},
+    {"codeExecution": {}},
+    {"fileSearch": {"fileSearchStoreNames": ["fileSearchStores/travel-docs"], "topK": 4}},
+    {"googleSearchRetrieval": {"dynamicRetrievalConfig": {"mode": "MODE_DYNAMIC", "dynamicThreshold": 0.3}}}
+  ],
+  "toolConfig": {
+    "functionCallingConfig": {"mode": "ANY", "allowedFunctionNames": ["get_weather"]},
+    "retrievalConfig": {"latLng": {"latitude": 48.85, "longitude": 2.35}, "languageCode": "fr"}
+  },
+  "safetySettings": [{"category": "HARM_CATEGORY_HARASSMENT", "threshold": "BLOCK_ONLY_HIGH"}],
+  "generationConfig": {
+    "temperature": 0.7,
+    "topP": 0.95,
+    "topK": 40,
+    "maxOutputTokens": 8192,
+    "stopSequences": ["END"],
+    "seed": 42,
+    "candidateCount": 1,
+    "presencePenalty": 0.1,
+    "responseMimeType": "application/json",
+    "responseJsonSchema": {"type": "object", "properties": {"plan": {"type": "string"}}, "required": ["plan"]},
+    "thinkingConfig": {"thinkingLevel": "high", "includeThoughts": true},
+    "mediaResolution": "MEDIA_RESOLUTION_MEDIUM"
+  },
+  "cachedContent": "cachedContents/trip-123",
+  "service_tier": "flex",
+  "store": false,
+  "labels": {"safety_identifier": "user-123", "team": "travel"},
+  "continuationToken": "Cg0IARIJ"
+}

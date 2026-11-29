@@ -1,0 +1,8 @@
+{
+  "outputs": [
+    {
+      "text": " Use find: find . -maxdepth 1 -name '*.txt' -mtime -30",
+      "stop_reason": "stop"
+    }
+  ]
+}

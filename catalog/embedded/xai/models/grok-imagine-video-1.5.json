@@ -1,0 +1,199 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "grok-imagine-video-1.5",
+  "family": "grok-imagine-video",
+  "display_name": "Grok Imagine Video 1.5",
+  "description": "Native 1080p from text or an image, lip-synced speech, up to 14 reference images and 3 voice references, and pinned frames.",
+  "tasks": ["video_generation"],
+  "aliases": ["grok-imagine-video-1.5-preview", "grok-imagine-video-1.5-2026-05-30"],
+  "source": {"ref": "grok-imagine-video-1.5"},
+  "sources": [
+    {"ref": "pricing"},
+    {"ref": "imagine"},
+    {"ref": "video-overview"},
+    {"ref": "video-generation"},
+    {"ref": "image-to-video"},
+    {"ref": "reference-to-video"},
+    {"ref": "inputs"},
+    {"ref": "videos"},
+    {"ref": "release-notes"}
+  ],
+  "dialects": ["xai.videos"],
+  "regions": ["global"],
+  "clusters": {
+    "names": ["us-east-1", "us-west-2", "us-saltlake-2"],
+    "note": "As the model data embedded in the model page lists them; the page's Details section shows Region us-east-1.",
+    "source": {"ref": "grok-imagine-video-1.5"}
+  },
+  "modes": [
+    {
+      "name": "batch",
+      "note": "Image and video generation are supported in the Batch API but billed at standard rates (the batch discount applies to text and language models only); the model page shows batch pricing N/A.",
+      "select": [{"endpoint": "v1/batches"}],
+      "sources": [{"ref": "batch-api"}, {"ref": "pricing"}]
+    },
+    {
+      "name": "priority",
+      "available": false,
+      "note": "Priority Processing is available for Chat Completions and Responses only; not for image generation, video generation or Batch API requests.",
+      "sources": [{"ref": "pricing"}]
+    }
+  ],
+  "modalities": {"input": ["text", "image", "audio"], "output": ["video"]},
+  "video": {
+    "output_modes": [
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "480p",
+        "seconds_range": {"min": "1", "max": "15", "default": "8"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "720p",
+        "seconds_range": {"min": "1", "max": "15", "default": "8"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "1080p",
+        "seconds_range": {"min": "1", "max": "15", "default": "8"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "480p",
+        "follows_input": ["aspect_ratio"],
+        "seconds_range": {"min": "1", "max": "15", "default": "8"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "720p",
+        "follows_input": ["aspect_ratio"],
+        "seconds_range": {"min": "1", "max": "15", "default": "8"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "1080p",
+        "follows_input": ["aspect_ratio"],
+        "seconds_range": {"min": "1", "max": "15", "default": "8"}
+      },
+      {
+        "input_type": "reference",
+        "operation": "generate",
+        "resolution": "480p",
+        "seconds_range": {"min": "1", "max": "15", "default": "8"}
+      },
+      {
+        "input_type": "reference",
+        "operation": "generate",
+        "resolution": "720p",
+        "seconds_range": {"min": "1", "max": "15", "default": "8"}
+      }
+    ],
+    "prompt_optional": true,
+    "frame_images": ["first_frame", "last_frame"],
+    "max_input_references": {"image": 14, "audio": 3},
+    "keyframes": {"max": 4, "per_second": 3},
+    "generates_audio": true,
+    "lip_sync": true
+  },
+  "parameters": [
+    {"name": "resolution", "values": ["480p", "720p", "1080p"], "default": "480p", "priced": true},
+    {
+      "name": "aspect_ratio",
+      "values": ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "5:2"],
+      "default": "16:9",
+      "note": "Ignored on image-to-video: the output matches the input image's aspect ratio."
+    },
+    {
+      "name": "duration",
+      "min": "1",
+      "max": "15",
+      "default": "8",
+      "note": "Seconds; also accepted as seconds, as a number or a string."
+    },
+    {
+      "name": "generate_audio",
+      "values": ["true", "false"],
+      "default": "true",
+      "note": "Videos include an audio track by default; false asks for a silent video."
+    }
+  ],
+  "constraints": [
+    {
+      "target": "video.reference_audio",
+      "effect": "restricted",
+      "note": "Voice references from the caller's own audio files are available to trusted partners on request; otherwise reference_audios takes up to 3 preset voices by voice_id from the Text to Speech roster.",
+      "sources": [{"ref": "video-overview"}, {"ref": "reference-to-video"}],
+      "when": [{"attr": "request", "op": "has", "string": "caller_audio_reference"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {
+          "meter": "video_out_seconds",
+          "price": "0.08",
+          "per": 1,
+          "when": [{"attr": "parameters.resolution", "op": "is", "string": "480p"}]
+        },
+        {
+          "meter": "video_out_seconds",
+          "price": "0.14",
+          "per": 1,
+          "when": [{"attr": "parameters.resolution", "op": "is", "string": "720p"}]
+        },
+        {
+          "meter": "video_out_seconds",
+          "price": "0.25",
+          "per": 1,
+          "when": [{"attr": "parameters.resolution", "op": "is", "string": "1080p"}]
+        },
+        {"meter": "images_in", "price": "0.01", "per": 1},
+        {
+          "meter": "audio_references",
+          "price": "0",
+          "per": 1,
+          "when": [{"attr": "request", "op": "lacks", "string": "caller_audio_reference"}]
+        },
+        {"meter": "audio_references", "unpriced": true, "per": 1}
+      ],
+      "source": {"ref": "pricing"},
+      "note": "Per second of video generated, by resolution; per input image. Audio input with preset voices is free; the pages state no price for voice references from the caller's own audio files (trusted partners only). Batch requests are billed at these standard rates."
+    }
+  ],
+  "note": "Requests are asynchronous: POST /v1/videos/generations returns a request_id; poll GET /v1/videos/{request_id} until done (the SDKs poll for you). Image, reference image and video inputs take a public URL, a base64 data URI or a Files API file_id (images JPEG, PNG or WebP; videos MP4). The output is a temporary URL. Text-to-video renders a first frame from the prompt, then animates it (the frame is not returned). image sets the first frame; with reference_images, reference_audios, last_frame or keyframes it is reference-to-video with a pinned first frame (it then takes <IMAGE_0> and the references start at <IMAGE_1>). Keyframes ({image, timestamp_s}) must lie strictly inside the clip and at least 1/3 s apart. Reference-to-video needs at least one reference image, voice, last_frame or keyframes entry and reaches 720p; text- and image-to-video reach 1080p natively. On image-to-video aspect_ratio is ignored and the output follows the image.",
+  "conflicts": [
+    {
+      "about": "video.frame_images",
+      "detail": "last_frame",
+      "statements": [
+        {
+          "says": "last_frame pins the exact last frame on grok-imagine-video-1.5 (REST body field last_frame).",
+          "source": {"ref": "reference-to-video"}
+        },
+        {
+          "says": "The /v1/videos/generations request schema has no last_frame field (it has image, keyframes, reference_images and reference_audios).",
+          "source": {"ref": "openapi.json"}
+        }
+      ],
+      "written": "Both hold: the reference-to-video guide describes last_frame for grok-imagine-video-1.5; the API schema omits the field without saying it is rejected."
+    },
+    {
+      "about": "parameters.generate_audio",
+      "statements": [
+        {"says": "Pass generate_audio=False to request a silent video.", "source": {"ref": "video-generation"}},
+        {
+          "says": "The /v1/videos/generations request schema has no generate_audio field.",
+          "source": {"ref": "openapi.json"}
+        }
+      ],
+      "written": "Both hold: the video guide describes generate_audio; the API schema omits the field without saying it is rejected."
+    }
+  ]
+}

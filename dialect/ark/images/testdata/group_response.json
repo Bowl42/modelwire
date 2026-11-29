@@ -1,0 +1,23 @@
+{
+  "model": "doubao-seedream-5-0-260128",
+  "created": 1757388756,
+  "data": [
+    {
+      "url": "https://...",
+      "size": "2720x1536"
+    },
+    {
+      "url": "https://...",
+      "size": "2720x1536"
+    },
+    {
+      "url": "https://...",
+      "size": "2720x1536"
+    }
+  ],
+  "usage": {
+    "generated_images": 3,
+    "output_tokens": 48960,
+    "total_tokens": 48960
+  }
+}

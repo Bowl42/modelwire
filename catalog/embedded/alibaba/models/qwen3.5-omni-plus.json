@@ -1,0 +1,355 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3.5-omni-plus",
+  "family": "qwen3.5-omni",
+  "display_name": "qwen3.5-omni-plus",
+  "tasks": ["chat"],
+  "description": "Qwen 3.5-Omni is a Qwen multimodal large model, supporting text, image, audio, and audio-visual understanding and interaction. As a comprehensive evolution of Qwen 3-Omni, it supports over 10 hours of audio understanding and over 400 seconds of 720P (1 FPS) audio-visual understanding and dialogue. It further expands the language range, supporting audio input in 60+ languages and speech output in 30+ languages. It also possesses powerful structured audio-visual understanding capabilities and is widely used in text creation, voice assistants, multimedia analysis, and other scenarios, providing a natural and fluent multimodal understanding and interactive experience.This model version is functionally equivalent to the snapshot model qwen3.5-omni-plus-2026-03-15.",
+  "source": {"ref": "en-model-studio-qwen3-5-omni-plus"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-5-omni-plus"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "qwen-api-via-openai-chat-completions"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {
+      "site": "cn",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "structured_output", "effect": "unavailable"}
+      ]
+    },
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {
+      "site": "intl",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "constraints": [
+        {"target": "tools.function", "effect": "unavailable"},
+        {"target": "structured_output", "effect": "unavailable"}
+      ]
+    }
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["text", "image", "video", "audio"], "output": ["text", "audio"]},
+  "tools": {"function": true, "server": [{"name": "web_search", "types": ["web_search"]}]},
+  "request_fields": {"stream_options.include_usage": true},
+  "structured_output": {"available": true, "formats": ["json_object"]},
+  "cache": {"available": false},
+  "text": {
+    "context_window": 262144,
+    "max_input_tokens": 196608,
+    "max_output_tokens": 65536,
+    "when": [
+      {
+        "when": [{"attr": "mode", "op": "in", "strings": ["batch_file", "batch_chat"]}],
+        "as_published": {"context_window": "256K"},
+        "note": "In batch, at most 256K context tokens per request."
+      }
+    ]
+  },
+  "modes": [
+    {
+      "name": "batch_file",
+      "select": [{"endpoint": "/compatible-mode/v1/batches"}],
+      "window": {"field": "completion_window", "min": "PT24H", "max": "PT336H"},
+      "limits": {"max_requests": 50000, "max_file_size": "500 MB", "max_line_size": "6 MB", "single_model": true},
+      "note": "OpenAI-compatible Batch (file input): JSONL files; the batch and context-cache discounts never apply together.",
+      "sources": [{"ref": "batch-interfaces-compatible-with-openai"}]
+    },
+    {
+      "name": "batch_chat",
+      "select": [{"endpoint": "batch_chat"}],
+      "note": "Batch Chat (China (Beijing)): synchronous; the server holds the connection up to 3600 s.",
+      "sources": [{"ref": "openai-compatible-batch-chat"}]
+    }
+  ],
+  "constraints": [
+    {
+      "target": "modes.batch_file",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "cn-beijing"}]
+    },
+    {
+      "target": "modes.batch_chat",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "cn-beijing"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "audio_in", "per": 1000000, "label": "输入：音频"},
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "输出：文本+音频（输出的文本不计费）",
+              "when": [{"attr": "output_modalities", "op": "has", "string": "audio"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出：文本+音频（输出的文本不计费） (text not billed)",
+              "when": [{"attr": "output_modalities", "op": "has", "string": "audio"}]
+            },
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "输入：文本/图片/视频"},
+            {"meter": "text_out", "per": 1000000, "label": "输出：文本"},
+            {
+              "meter": "audio_in",
+              "per": 1000000,
+              "label": "输入：音频（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": ["text_in", "image_in", "video_in"],
+              "per": 1000000,
+              "label": "输入：文本/图片/视频（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出：文本（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "audio_in",
+              "per": 1000000,
+              "label": "输入：音频（Batch Chat）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            },
+            {
+              "meter": ["text_in", "image_in", "video_in"],
+              "per": 1000000,
+              "label": "输入：文本/图片/视频（Batch Chat）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出：文本（Batch Chat）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["53", "213", "0", "7", "40", "26.5", "3.5", "20", "53", "7", "40"]}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "audio_in", "per": 1000000, "label": "输入：音频"},
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "输出：文本+音频（输出的文本不计费）",
+              "when": [{"attr": "output_modalities", "op": "has", "string": "audio"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出：文本+音频（输出的文本不计费） (text not billed)",
+              "when": [{"attr": "output_modalities", "op": "has", "string": "audio"}]
+            },
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "输入：文本/图片/视频"},
+            {"meter": "text_out", "per": 1000000, "label": "输出：文本"}
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["82.44", "329.74", "0", "10.49", "62.2"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen3-5-omni-plus"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out", "image_in", "video_in", "audio_in", "audio_out"]
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}],
+          "note": "Batch Chat: limited-time 50% off the real-time price on the official website."
+        }
+      ],
+      "rules": [
+        {
+          "meter": "text_out",
+          "per": 1000000,
+          "unpriced": true,
+          "when": [
+            {"attr": "output_modalities", "op": "has", "string": "audio"},
+            {"attr": "mode", "op": "is", "string": "batch_file"},
+            {"attr": "region", "op": "is", "string": "cn-beijing"}
+          ],
+          "note": "The page prices this mode without audio output."
+        },
+        {
+          "meter": "text_out",
+          "per": 1000000,
+          "unpriced": true,
+          "when": [
+            {"attr": "output_modalities", "op": "has", "string": "audio"},
+            {"attr": "mode", "op": "is", "string": "batch_chat"},
+            {"attr": "region", "op": "is", "string": "cn-beijing"}
+          ],
+          "note": "The page prices this mode without audio output."
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "audio_in", "per": 1000000, "label": "Input: Audio"},
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "Output: Text&Audio (Output text is not charged)",
+              "when": [{"attr": "output_modalities", "op": "has", "string": "audio"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output: Text&Audio (Output text is not charged) (text not billed)",
+              "when": [{"attr": "output_modalities", "op": "has", "string": "audio"}]
+            },
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "input:Text/Image/Video"},
+            {"meter": "text_out", "per": 1000000, "label": "Output: Text"},
+            {
+              "meter": "audio_in",
+              "per": 1000000,
+              "label": "Input:Audio(Batch File)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": ["text_in", "image_in", "video_in"],
+              "per": 1000000,
+              "label": "Input:Text/Image/Video(Batch File)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output:Text(Batch File)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "audio_in",
+              "per": 1000000,
+              "label": "Input:Audio(Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            },
+            {
+              "meter": ["text_in", "image_in", "video_in"],
+              "per": 1000000,
+              "label": "Input:Text/Image/Video(Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output:Text(Batch Chat)",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["7.29", "29.29", "0", "0.96", "5.5", "3.645", "0.48", "2.75", "7.29", "0.96", "5.5"]}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "audio_in", "per": 1000000, "label": "Input: Audio"},
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "Output: Text&Audio (Output text is not charged)",
+              "when": [{"attr": "output_modalities", "op": "has", "string": "audio"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output: Text&Audio (Output text is not charged) (text not billed)",
+              "when": [{"attr": "output_modalities", "op": "has", "string": "audio"}]
+            },
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "input:Text/Image/Video"},
+            {"meter": "text_out", "per": 1000000, "label": "Output: Text"}
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["11", "44", "0", "1.4", "8.3"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen3-5-omni-plus"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out", "image_in", "video_in", "audio_in", "audio_out"]
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}],
+          "note": "Batch Chat: limited-time 50% off the real-time price on the official website."
+        }
+      ],
+      "rules": [
+        {
+          "meter": "text_out",
+          "per": 1000000,
+          "unpriced": true,
+          "when": [
+            {"attr": "output_modalities", "op": "has", "string": "audio"},
+            {"attr": "mode", "op": "is", "string": "batch_file"},
+            {"attr": "region", "op": "is", "string": "cn-beijing"}
+          ],
+          "note": "The page prices this mode without audio output."
+        },
+        {
+          "meter": "text_out",
+          "per": 1000000,
+          "unpriced": true,
+          "when": [
+            {"attr": "output_modalities", "op": "has", "string": "audio"},
+            {"attr": "mode", "op": "is", "string": "batch_chat"},
+            {"attr": "region", "op": "is", "string": "cn-beijing"}
+          ],
+          "note": "The page prices this mode without audio output."
+        }
+      ]
+    }
+  ]
+}

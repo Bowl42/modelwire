@@ -1,0 +1,56 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "videoretalk",
+  "family": "vision-tools",
+  "display_name": "videoretalk",
+  "tasks": ["video_edit"],
+  "source": {"ref": "acoustic-portraits-videoretalk"},
+  "sources": [{"ref": "en-model-studio-model-pricing"}, {"ref": "zh-model-studio-model-pricing"}],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image2video"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "modalities": {"input": ["video", "audio"], "output": ["video"]},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（std）",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-std"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.08"]}]
+        }
+      ],
+      "source": {"ref": "acoustic-portraits-videoretalk"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "video_out_seconds", "per": "PT1S", "label": "Output unit price"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.011469"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ],
+  "parameters": [
+    {
+      "name": "mode",
+      "values": ["wan-std", "wan-pro"],
+      "in": "body",
+      "priced": true,
+      "note": "parameters.mode: wan-std (standard mode) or wan-pro (professional mode)."
+    }
+  ]
+}

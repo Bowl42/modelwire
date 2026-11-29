@@ -1,0 +1,17 @@
+{
+  "description": "A cache routing entry naming both a field and a header (maxProperties 1).",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "cache": {"available": true, "routing": [{"field": "user", "header": "X-Route"}]},
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["model: /cache/routing/* must NOT have more than 1 properties"]
+}

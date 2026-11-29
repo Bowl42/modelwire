@@ -1,0 +1,14 @@
+{
+  "error": null,
+  "format": "mp4",
+  "metadata": {
+    "duration": 5,
+    "fps": 30,
+    "height": 512,
+    "seed": 20231234,
+    "width": 512
+  },
+  "status": "succeeded",
+  "task_id": "abcd1234efgh",
+  "url": "https://example.com/video.mp4"
+}

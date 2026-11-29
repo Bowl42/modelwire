@@ -1,0 +1,32 @@
+{
+  "description": "Each embedding rule broken once.",
+  "files": {
+    "acme/models/embed-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "embed-1",
+      "family": "f",
+      "display_name": "embed-1",
+      "tasks": ["embedding"],
+      "dialects": ["test.embeddings"],
+      "embedding": {
+        "dimensions": {"values": [256, 512], "default": 300},
+        "recommended_dimensions": [2048],
+        "purposes": [{"word": "query", "value": "Q"}, {"word": "query", "value": "QQ"}],
+        "purpose_prefixes": [{"word": "summary", "template": "{content}"}]
+      },
+      "source": {"ref": "docs"}
+    },
+    "acme/models/embed-2.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "embed-2",
+      "family": "f",
+      "display_name": "embed-2",
+      "tasks": ["embedding"],
+      "dialects": ["test.embeddings"],
+      "embedding": {"dimensions_range": {"min": "128", "max": "3072"}, "recommended_dimensions": [4096]},
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["embed-1.json: embedding dimensions default 300 is not one of its values", "embed-1.json: recommended embedding dimensions 2048 outside", "embed-1.json: embedding purpose query twice", "embed-1.json: purpose prefix for summary", "embed-2.json: recommended embedding dimensions 4096 outside"]
+}

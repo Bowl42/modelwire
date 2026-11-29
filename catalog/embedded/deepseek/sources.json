@@ -1,0 +1,75 @@
+{
+  "$schema": "../../../schema/sources.schema.json",
+  "sources": {
+    "anthropic_api": {
+      "url": "https://api-docs.deepseek.com/guides/anthropic_api",
+      "verified_at": "2026-11-18T14:36:00Z"
+    },
+    "api-docs.deepseek.com": {"url": "https://api-docs.deepseek.com/", "verified_at": "2026-11-18T14:36:00Z"},
+    "api-docs.deepseek.com-quick_start-pricing": {
+      "url": "https://api-docs.deepseek.com/quick_start/pricing",
+      "verified_at": "2026-11-20T03:07:13Z"
+    },
+    "asr": {"url": "https://api-docs.deepseek.com/guides/asr", "verified_at": "2026-11-20T03:07:13Z"},
+    "chat_prefix_completion": {
+      "url": "https://api-docs.deepseek.com/guides/chat_prefix_completion",
+      "verified_at": "2026-11-18T14:36:00Z"
+    },
+    "create-chat-completion": {
+      "url": "https://api-docs.deepseek.com/api/create-chat-completion",
+      "verified_at": "2026-11-19T00:00:00Z"
+    },
+    "create-message": {"url": "https://api-docs.deepseek.com/api/create-message", "verified_at": "2026-11-18T14:36:00Z"},
+    "document_parsing": {
+      "url": "https://api-docs.deepseek.com/guides/document_parsing",
+      "verified_at": "2026-11-18T14:36:00Z"
+    },
+    "files_api": {"url": "https://api-docs.deepseek.com/guides/files_api", "verified_at": "2026-11-20T12:00:00Z"},
+    "fim_completion": {
+      "url": "https://api-docs.deepseek.com/guides/fim_completion",
+      "verified_at": "2026-11-18T14:36:00Z"
+    },
+    "get-user-balance": {
+      "url": "https://api-docs.deepseek.com/api/get-user-balance",
+      "verified_at": "2026-11-18T14:36:00Z"
+    },
+    "json_mode": {"url": "https://api-docs.deepseek.com/guides/json_mode", "verified_at": "2026-11-18T14:36:00Z"},
+    "kv_cache": {"url": "https://api-docs.deepseek.com/guides/kv_cache", "verified_at": "2026-11-18T14:36:00Z"},
+    "list-models": {"url": "https://api-docs.deepseek.com/api/list-models", "verified_at": "2026-11-20T12:00:00Z"},
+    "news250528": {"url": "https://api-docs.deepseek.com/news/news250528", "verified_at": "2026-11-18T14:36:00Z"},
+    "news250821": {"url": "https://api-docs.deepseek.com/news/news250821", "verified_at": "2026-11-18T14:36:00Z"},
+    "news250922": {"url": "https://api-docs.deepseek.com/news/news250922", "verified_at": "2026-11-18T14:36:00Z"},
+    "news251201": {"url": "https://api-docs.deepseek.com/news/news251201", "verified_at": "2026-11-18T14:36:00Z"},
+    "news260424": {"url": "https://api-docs.deepseek.com/news/news260424", "verified_at": "2026-11-18T14:36:00Z"},
+    "news260813": {"url": "https://api-docs.deepseek.com/news/news260813", "verified_at": "2026-11-18T14:36:00Z"},
+    "news260821": {"url": "https://api-docs.deepseek.com/news/news260821", "verified_at": "2026-11-18T14:36:00Z"},
+    "news260910": {"url": "https://api-docs.deepseek.com/news/news260910", "verified_at": "2026-11-19T12:30:00Z"},
+    "news261017": {"url": "https://api-docs.deepseek.com/news/news261017", "verified_at": "2026-11-18T14:36:00Z"},
+    "rate_limit": {"url": "https://api-docs.deepseek.com/quick_start/rate_limit", "verified_at": "2026-11-18T14:36:00Z"},
+    "responses_api": {
+      "url": "https://api-docs.deepseek.com/guides/responses_api",
+      "verified_at": "2026-11-18T14:36:00Z"
+    },
+    "safety": {"url": "https://api-docs.deepseek.com/guides/safety", "verified_at": "2026-11-18T14:36:00Z"},
+    "search": {"url": "https://api-docs.deepseek.com/guides/search", "verified_at": "2026-11-18T14:36:00Z"},
+    "thinking_mode": {
+      "url": "https://api-docs.deepseek.com/guides/thinking_mode",
+      "verified_at": "2026-11-18T14:36:00Z"
+    },
+    "tool_calls": {"url": "https://api-docs.deepseek.com/guides/tool_calls", "verified_at": "2026-11-19T12:30:00Z"},
+    "tts": {"url": "https://api-docs.deepseek.com/guides/tts", "verified_at": "2026-11-20T03:07:12Z"},
+    "updates": {"url": "https://api-docs.deepseek.com/updates", "verified_at": "2026-11-19T12:30:00Z"},
+    "vision": {"url": "https://api-docs.deepseek.com/guides/vision", "verified_at": "2026-11-18T14:36:00Z"},
+    "web_tools": {"url": "https://api-docs.deepseek.com/guides/web_tools", "verified_at": "2026-11-18T14:36:00Z"},
+    "workbuddy": {
+      "url": "https://api-docs.deepseek.com/quick_start/agent_integrations/workbuddy",
+      "verified_at": "2026-11-18T14:36:00Z"
+    },
+    "zh-cn-guides-asr": {"url": "https://api-docs.deepseek.com/zh-cn/guides/asr", "verified_at": "2026-11-20T03:07:20Z"},
+    "zh-cn-guides-tts": {"url": "https://api-docs.deepseek.com/zh-cn/guides/tts", "verified_at": "2026-11-20T03:07:20Z"},
+    "zh-cn-quick_start-pricing": {
+      "url": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing",
+      "verified_at": "2026-11-20T03:07:20Z"
+    }
+  }
+}

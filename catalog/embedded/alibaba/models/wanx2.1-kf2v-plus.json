@@ -1,0 +1,80 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wanx2.1-kf2v-plus",
+  "family": "wan2.1",
+  "display_name": "wanx2.1-kf2v-plus",
+  "tasks": ["video_generation"],
+  "description": "Wanxiang 2.1 - Keyframe-to-Video - Plus. Generates smooth transition videos from two input images. Supports complex large-scale motion, physics adherence, diverse artistic styles, and cinematic-grade visual quality. Enhanced instruction-following capability and richer visual details.",
+  "source": {"ref": "en-model-studio-wanx2-1-kf2v-plus"},
+  "sources": [
+    {"ref": "zh-model-studio-wanx2-1-kf2v-plus"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-legacy-image-to-video-by-first-and-last-frame-api-reference"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image2video"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}, {"site": "intl", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "modalities": {"input": ["image"], "output": ["video"]},
+  "request_fields": {
+    "input.prompt": true,
+    "input.first_frame_url": true,
+    "input.last_frame_url": true,
+    "parameters.resolution": true,
+    "parameters.duration": true,
+    "parameters.prompt_extend": true,
+    "parameters.watermark": true,
+    "parameters.seed": true
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（std）",
+              "when": [{"attr": "parameters.mode", "op": "is", "string": "wan-std"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.7"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wanx2-1-kf2v-plus"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Output unit price",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.100347"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ],
+  "parameters": [
+    {
+      "name": "mode",
+      "values": ["wan-std", "wan-pro"],
+      "in": "body",
+      "priced": true,
+      "note": "parameters.mode: wan-std (standard mode) or wan-pro (professional mode)."
+    }
+  ],
+  "video": {"output_modes": [{"input_type": "image", "resolution": "720P"}]}
+}

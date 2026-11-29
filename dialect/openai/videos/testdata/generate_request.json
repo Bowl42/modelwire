@@ -1,0 +1,9 @@
+{
+  "model": "sora-2",
+  "prompt": "A cinematic tracking shot of Mossy, a moss-covered teapot mascot, weaving through a lantern-lit market at dusk.",
+  "size": "1280x720",
+  "seconds": "8",
+  "characters": [
+    { "id": "char_123" }
+  ]
+}

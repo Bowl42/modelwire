@@ -1,0 +1,62 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen-image-2.0-pro-2026-06-22",
+  "family": "qwen-image",
+  "display_name": "qwen-image-2.0-pro-2026-06-22",
+  "tasks": ["image_generation", "image_edit"],
+  "description": "The Qwen-Image-2.0 series full-fledged model integrates image generation and editing; it boasts more professional text rendering capabilities with 1k token command support, more delicate and realistic textures, meticulous depiction of realistic scenes, and stronger semantic adherence. The full-fledged version possesses the strongest text rendering capabilities and realistic textures in the 2.0 series.",
+  "source": {"ref": "en-model-studio-qwen-image-2-0-pro"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen-image-2-0-pro"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "versioning": "snapshot",
+  "lifecycle": "stable",
+  "dialects": ["dashscope.multimodal_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["global", "international"],
+  "modalities": {"input": ["text", "image"], "output": ["image"]},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "图片生成"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.5"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "图片生成"}],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.550443"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen-image-2-0-pro"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "Image Generation"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.071676"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "Image Generation"}],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.075"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen-image-2-0-pro"}
+    }
+  ]
+}

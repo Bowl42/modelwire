@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "Llama-3.1-8B-Instruct",
+  "family": "llama-3.1",
+  "tasks": ["chat"],
+  "display_name": "Llama 3.1 8B Instruct",
+  "description": "The Llama 3.1 instruction tuned text only models (8B, 70B, 405B) are optimized for multilingual dialogue use cases and outperform many of the available open source and closed chat models on common industry benchmarks.",
+  "source": {"ref": "llama3_1-model_card.md"},
+  "released_at": "2024-07-23",
+  "knowledge_cutoff": "2023-12",
+  "open_weights": true,
+  "license": "Llama 3.1 Community License",
+  "parameter_count": {"total": "8B"},
+  "text": {"context_window": 128000},
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {
+    "function": true,
+    "parallel": false,
+    "client": [
+      {
+        "name": "web_search",
+        "types": ["brave_search"],
+        "note": "Built-in tool turned on in the system prompt (Environment: ipython, Tools: brave_search); the model emits brave_search.call(query=...) and the executor runs it."
+      }
+    ],
+    "sources": [{"ref": "llama3_1-prompt_format.md"}]
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "$schema": "../../../schema/sources.schema.json",
+  "sources": {
+    "authentication": {
+      "url": "https://kling.ai/document-api/api/get-started/authentication",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "authentication-cn": {
+      "url": "https://klingai.com/document-api/api/get-started/authentication",
+      "verified_at": "2026-11-18T20:28:09Z"
+    },
+    "capability-image": {
+      "url": "https://kling.ai/document-api/guides/capability-map/image",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "capability-image-cn": {
+      "url": "https://klingai.com/document-api/guides/capability-map/image",
+      "verified_at": "2026-11-18T20:28:09Z"
+    },
+    "capability-video": {
+      "url": "https://kling.ai/document-api/guides/capability-map/video",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "capability-video-cn": {
+      "url": "https://klingai.com/document-api/guides/capability-map/video",
+      "verified_at": "2026-11-18T20:28:09Z"
+    },
+    "error-codes": {
+      "url": "https://kling.ai/document-api/api/get-started/error-codes",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "image-4-0": {
+      "url": "https://kling.ai/document-api/api/image/4-0/image-generation",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "image-4-0-long": {
+      "url": "https://kling.ai/document-api/api/image/4-0/long-image-generation",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "image-generations": {
+      "url": "https://kling.ai/document-api/api/image/3-0-omni/image-generation",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "image-generations-2-1": {
+      "url": "https://kling.ai/document-api/api/image/2-1/image-generation",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "image-multi-2-1": {
+      "url": "https://kling.ai/document-api/api/image/2-1/multi-image-to-image",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "image-o1": {
+      "url": "https://kling.ai/document-api/api/image/o1/image-generation",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "image-omni": {
+      "url": "https://kling.ai/document-api/api/image/3-0-omni/image-omni",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "pricing-image": {"url": "https://kling.ai/document-api/pricing/base/image", "verified_at": "2026-11-18T20:14:28Z"},
+    "pricing-image-cn": {
+      "url": "https://klingai.com/document-api/pricing/base/image",
+      "verified_at": "2026-11-18T20:28:09Z"
+    },
+    "pricing-video": {"url": "https://kling.ai/document-api/pricing/base/video", "verified_at": "2026-11-18T20:14:28Z"},
+    "pricing-video-cn": {
+      "url": "https://klingai.com/document-api/pricing/base/video",
+      "verified_at": "2026-11-18T20:28:09Z"
+    },
+    "quick-start": {
+      "url": "https://kling.ai/document-api/guides/get-started/quick-start",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "updates": {"url": "https://kling.ai/document-api/updates/api", "verified_at": "2026-11-18T20:14:28Z"},
+    "video-2-5-turbo-i2v": {
+      "url": "https://kling.ai/document-api/api/video/2-5-turbo/image-to-video",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "video-2-5-turbo-t2v": {
+      "url": "https://kling.ai/document-api/api/video/2-5-turbo/text-to-video",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "video-2-6-i2v": {
+      "url": "https://kling.ai/document-api/api/video/2-6/image-to-video",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "video-2-6-motion": {
+      "url": "https://kling.ai/document-api/api/video/2-6/motion-control",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "video-2-6-t2v": {
+      "url": "https://kling.ai/document-api/api/video/2-6/text-to-video",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "video-3-0-i2v": {
+      "url": "https://kling.ai/document-api/api/video/3-0-omni/image-to-video",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "video-3-0-motion": {
+      "url": "https://kling.ai/document-api/api/video/3-0-omni/motion-control",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "video-3-0-omni": {
+      "url": "https://kling.ai/document-api/api/video/3-0-omni/video-omni",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "video-3-0-t2v": {
+      "url": "https://kling.ai/document-api/api/video/3-0-omni/text-to-video",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "video-3-0-turbo-i2v": {
+      "url": "https://kling.ai/document-api/api/video/3-0-turbo/image-to-video",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "video-3-0-turbo-t2v": {
+      "url": "https://kling.ai/document-api/api/video/3-0-turbo/text-to-video",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "video-4-0-flash-i2v": {
+      "url": "https://kling.ai/document-api/api/video/4-0-flash/image-to-video",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "video-4-0-flash-omni": {
+      "url": "https://kling.ai/document-api/api/video/4-0-flash/video-omni",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "video-4-0-flash-t2v": {
+      "url": "https://kling.ai/document-api/api/video/4-0-flash/text-to-video",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "video-4-0-i2v": {
+      "url": "https://kling.ai/document-api/api/video/4-0/image-to-video",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "video-4-0-omni": {
+      "url": "https://kling.ai/document-api/api/video/4-0/video-omni",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "video-4-0-t2v": {
+      "url": "https://kling.ai/document-api/api/video/4-0/text-to-video",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "video-o1-omni": {
+      "url": "https://kling.ai/document-api/api/video/o1/video-omni",
+      "verified_at": "2026-11-18T20:14:28Z"
+    },
+    "tts": {
+      "url": "https://kling.ai/document-api/api/video/avatar/text-to-speech",
+      "verified_at": "2026-11-20T03:48:08Z"
+    },
+    "tts-cn": {
+      "url": "https://klingai.com/document-api/api/video/avatar/text-to-speech",
+      "verified_at": "2026-11-20T04:42:37Z"
+    }
+  }
+}

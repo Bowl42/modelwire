@@ -1,0 +1,642 @@
+// Package attempt sends one request to one target, reads its answer, and records what happened: the
+// outcome, a classification of any failure with what it rests on, the times, the usage, the upstream's
+// request id and model, and what the request patch changed (Record).
+//
+// It records facts and decides nothing: whether to send again, switch targets, mark a line unhealthy,
+// bill or deliver is the caller's. It sends with the caller's http.Client (refusing redirects) and reads
+// with the dialect's raw readers (dialect.RawStream, dialect.RawResponse), so that what is forwarded is
+// the upstream's bytes, patched.
+//
+//	a := attempt.Send(ctx, target, req, attempt.Limits{FirstContent: 2 * time.Minute, Idle: time.Minute})
+//	defer a.Close()
+//	rw := chat.Completions.NewRawWriter(w) // the dialect's writer of raw events
+//	for a.Next() {
+//		raw := a.Stream()
+//		rw.Write(raw.Event()) // and flush where !raw.Ready()
+//	}
+//	rec := a.Close() // Outcome, Class, Usage, ...
+package attempt
+
+import (
+	"context"
+	"errors"
+	"io"
+	"net/http"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/Bowl42/modelwire/auth"
+	"github.com/Bowl42/modelwire/dialect"
+	"github.com/Bowl42/modelwire/neutral"
+	"github.com/Bowl42/modelwire/patch"
+	"github.com/Bowl42/modelwire/upstream"
+)
+
+// API is a dialect's API, whatever its types: every dialect API value (anthropic.Messages,
+// chat.Completions, ...) is one. Send finds it by the target's dialect name; the dialect's package must
+// be linked in (imported, or dialect/all).
+type API interface {
+	dialect.Dialect
+	patch.Bodies
+	CheckForward(stream bool, opts ...dialect.ReadOption) error
+	ReadRaw(resp *http.Response, opts ...dialect.ReadOption) *dialect.RawStream
+	ReadRawResponse(resp *http.Response, opts ...dialect.ReadOption) (*dialect.RawResponse, error)
+}
+
+// Target is where an attempt goes.
+type Target struct {
+	// Client sends the request; nil is http.DefaultClient. It is not changed: the attempt sends with a
+	// shallow copy that refuses redirects (its Transport, and so its connections, shared).
+	Client *http.Client
+	// Dialect is the upstream's dialect there: its name, base URL and headers (upstream.Resolve).
+	Dialect *upstream.Dialect
+	// Signer signs the request (upstream.Dialect.Signer); nil sends it unsigned.
+	Signer auth.Signer
+	// Header is the caller's headers for a request given as bytes (the client's own, forwarded); they
+	// win over the dialect's headers of the same name (upstream.Dialect.Headers and CallerHeaders), which
+	// fill in the rest. Not forwarded: the headers of the connection (hop-by-hop headers and those
+	// Connection names, Host, Content-Length, Content-Encoding: the body sent is the one given, as it is;
+	// Accept-Encoding, which the transport negotiates so that the answer is read decoded) and the
+	// caller's credentials (Authorization, Cookie, X-Api-Key, Api-Key, X-Goog-Api-Key, and AWS
+	// signature headers): the Signer signs for the upstream. A request given as an *http.Request
+	// carries its own.
+	Header http.Header
+	// RequestIDHeaders are the response headers read, in order, for the request id where the dialect's
+	// own header (dialect.API.Meta) has none: those of the router or relay in front of the upstream. Nil
+	// is RouterRequestIDHeaders; an empty list reads none.
+	RequestIDHeaders []string
+}
+
+// RouterRequestIDHeaders are the request-id headers of routers and relays that speak other publishers'
+// dialects: OpenRouter's X-Generation-Id (https://openrouter.ai/docs/api_reference/streaming: "The
+// generation ID is returned in the X-Generation-Id response header for all endpoints") and new-api's
+// and one-api's X-Oneapi-Request-Id (github.com/QuantumNous/new-api common/constants.go and
+// middleware/request-id.go; github.com/songquanpeng/one-api common/helper/key.go and
+// middleware/request-id.go), checked 2026-11-27.
+func RouterRequestIDHeaders() []string { return slices.Clone(routerRequestIDs) }
+
+var routerRequestIDs = []string{"X-Generation-Id", "X-Oneapi-Request-Id"}
+
+// Request is what an attempt sends: an *http.Request made by the dialect (dialect.API.NewRequest), or a
+// body as bytes (a client's request forwarded in its own dialect), with the patch applied to it.
+type Request struct {
+	// HTTP is a request the dialect made; the attempt sends a copy of it with its own context, signed.
+	// Patch must be nil with it.
+	HTTP *http.Request
+
+	// Method (POST where empty) and Path, relative to the dialect's base URL (query included), of a
+	// request given as bytes; ContentType is its body's (the caller's Content-Type header where empty,
+	// else application/json).
+	Method, Path, ContentType string
+	// Body is the body; or BodyAt, its Size bytes from offset 0, a body the caller keeps elsewhere (read
+	// while the request is sent, and again where the transport retries it).
+	Body   []byte
+	BodyAt io.ReaderAt
+	Size   int64
+	// Patch is applied to the body before it is sent (patch.Patch.Request); what it changed is
+	// Record.Changes.
+	Patch *patch.Patch
+
+	// Stream reads the answer as a stream (the caller asked for one); else as a whole answer.
+	Stream bool
+}
+
+// Limits bound an attempt's waits; zero is no bound. Each runs apart from the others. FirstContent and
+// Idle count only the attempt's own waits: they stand still while the caller holds an event (between
+// Next returning it and the next call to Next), so a slow client is not counted against the upstream.
+//
+// A limit runs out by cancelling the attempt's requests; one that runs out at the very moment it is met
+// still ends the attempt, and the times then show both.
+type Limits struct {
+	// FirstByte runs from the start to the response headers (connecting, TLS, sending the body, the
+	// upstream's queue).
+	FirstByte time.Duration
+	// FirstContent runs from the start to the first content: a stream's first content event (see
+	// ContentArgs), a whole answer's body read in full. It may run out before the headers come;
+	// heartbeats do not count. An error status's headers stop it.
+	FirstContent time.Duration
+	// Idle runs between a stream's events (IdleOn says which count), from the headers; for a whole
+	// answer or an error status's body, between the reads of the body that bring bytes.
+	Idle   time.Duration
+	IdleOn IdleBasis
+	// ContentArgs makes a tool call content only once its arguments begin (its name alone is not), for
+	// FirstContent and IdleOn Content. Record.Visible counts the name all the same.
+	ContentArgs bool
+	// MaxErrorBody is how much of an error response's body is read (16 KiB where zero); a longer one is
+	// kept as its head, Error.RawTruncated set.
+	MaxErrorBody int64
+}
+
+// IdleBasis is what renews Limits.Idle.
+type IdleBasis uint8
+
+const (
+	// AnyEvent: every event, heartbeats too.
+	AnyEvent IdleBasis = iota
+	// Content: only content events (dialect.Facts.Visible, narrowed by ContentArgs): an upstream that
+	// only keeps the connection alive runs out.
+	Content
+)
+
+const defaultMaxErrorBody = 16 << 10
+
+// The causes of the attempt's own endings (Record.Cause).
+var (
+	ErrFirstByteTimeout    = errors.New("attempt: no response headers within the first-byte limit")
+	ErrFirstContentTimeout = errors.New("attempt: no content within the first-content limit")
+	ErrIdleTimeout         = errors.New("attempt: idle past the limit")
+	// ErrClosed: the caller closed a stream before its end.
+	ErrClosed = errors.New("attempt: closed before the answer's end")
+	// errDone cancels an attempt's context once it is over.
+	errDone = errors.New("attempt: over")
+)
+
+// Attempt is one request sent and its answer being read.
+type Attempt struct {
+	rec    Record
+	lim    Limits
+	parent context.Context
+	ctx    context.Context
+	cancel context.CancelCauseFunc
+	// the limits' clocks, nil where the limit is zero or done with
+	firstByte, firstContent, idle *clock
+	body                          *watched
+	raw                           *dialect.RawStream
+	whole                         *dialect.RawResponse
+	failed                        *neutral.Error // a stream's error event
+	terminal                      bool           // the stream's last event was its terminal one
+	over                          bool
+}
+
+// Send sends the request to the target and reads the answer's start: a whole answer in full, a stream
+// up to its headers (Next reads its events). It returns no error: whatever happened is the Record's.
+// opts are the dialect's read options (WithPatch for the answer, WithMaxEvent, WithMaxBody,
+// WithLargeEvents, ...). Close the attempt when done with it.
+func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.ReadOption) *Attempt {
+	a := &Attempt{lim: l, parent: ctx}
+	a.rec.Start = time.Now()
+	a.ctx, a.cancel = context.WithCancelCause(ctx)
+	a.firstByte = a.clock(l.FirstByte, ErrFirstByteTimeout)
+	a.firstContent = a.clock(l.FirstContent, ErrFirstContentTimeout)
+	api, req, err := a.request(t, r, opts)
+	if err != nil {
+		a.end(RequestError, notBuilt, err)
+		return a
+	}
+	resp, err := client(t.Client).Do(req)
+	a.firstByte.stop()
+	a.firstByte = nil
+	if err != nil {
+		a.endInterrupted(err, ConnectError, network)
+		return a
+	}
+	a.rec.Headers = time.Now()
+	a.rec.Status = resp.StatusCode
+	a.rec.Meta = api.Meta(resp.Header)
+	if a.rec.Meta.RequestID == "" {
+		hs := t.RequestIDHeaders
+		if hs == nil {
+			hs = routerRequestIDs
+		}
+		for _, h := range hs {
+			if a.rec.Meta.RequestID = resp.Header.Get(h); a.rec.Meta.RequestID != "" {
+				break
+			}
+		}
+	}
+	a.body = &watched{r: resp.Body}
+	resp.Body = a.body
+	switch s := resp.StatusCode; {
+	case s == 301 || s == 302 || s == 303 || s == 307 || s == 308:
+		resp.Body.Close()
+		a.end(RequestError, redirected, nil)
+	case s < 200 || s > 299:
+		a.firstContent.stop()
+		a.firstContent = nil
+		a.watchBody()
+		max := l.MaxErrorBody
+		if max <= 0 {
+			max = defaultMaxErrorBody
+		}
+		e := api.ReadError(resp, append(opts[:len(opts):len(opts)], dialect.WithMaxBody(max))...)
+		if e.Meta.RequestID == "" {
+			e.Meta.RequestID = a.rec.Meta.RequestID
+		}
+		a.rec.Error = e
+		if a.body.err != nil {
+			a.endInterrupted(a.body.err, HTTPError, Classify(e))
+			return a
+		}
+		a.end(HTTPError, Classify(e), nil)
+	case r.Stream:
+		a.idle = a.clock(l.Idle, ErrIdleTimeout)
+		a.raw = api.ReadRaw(resp, opts...)
+		a.hold() // until Next
+	default:
+		a.watchBody()
+		a.readWhole(api, resp, opts)
+	}
+	return a
+}
+
+// watchBody runs the idle limit over the reads of a body read whole.
+func (a *Attempt) watchBody() {
+	if a.idle = a.clock(a.lim.Idle, ErrIdleTimeout); a.idle != nil {
+		a.body.idle = a.idle
+	}
+}
+
+// request makes the request to send: the dialect's API, the body patched, the headers, the signature.
+func (a *Attempt) request(t Target, r Request, opts []dialect.ReadOption) (API, *http.Request, error) {
+	if t.Dialect == nil {
+		return nil, nil, errors.New("attempt: the target has no dialect")
+	}
+	api, err := dialect.Lookup[API](t.Dialect.Name)
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := api.CheckForward(r.Stream, opts...); err != nil {
+		return nil, nil, err
+	}
+	var req *http.Request
+	if r.HTTP != nil {
+		if r.Patch != nil {
+			return nil, nil, errors.New("attempt: a patch applies to a body given as bytes, not to an *http.Request")
+		}
+		req = r.HTTP.Clone(a.ctx)
+	} else if req, err = a.fromBytes(api, t, r); err != nil {
+		return nil, nil, err
+	}
+	if t.Signer != nil {
+		if err := t.Signer.Sign(req); err != nil {
+			return nil, nil, err
+		}
+	}
+	return api, req, nil
+}
+
+// fromBytes makes the request of a body given as bytes, patched.
+func (a *Attempt) fromBytes(api API, t Target, r Request) (*http.Request, error) {
+	ct := r.ContentType
+	if ct == "" {
+		ct = t.Header.Get("Content-Type")
+	}
+	if ct == "" {
+		ct = "application/json"
+	}
+	p := r.Patch
+	if p == nil {
+		p = noPatch
+	}
+	var body *patch.Spliced
+	var err error
+	if r.BodyAt != nil {
+		body, err = p.RequestAt(api, ct, r.BodyAt, r.Size)
+	} else {
+		body, err = p.Request(api, ct, r.Body)
+	}
+	if err != nil {
+		return nil, err
+	}
+	a.rec.Changes = body.Changes()
+	method := r.Method
+	if method == "" {
+		method = http.MethodPost
+	}
+	req, err := http.NewRequestWithContext(a.ctx, method, dialect.JoinURL(t.Dialect.BaseURL, r.Path), nil)
+	if err != nil {
+		return nil, err
+	}
+	body.SetBody(req)
+	// the caller's first, then the dialect's where the caller's has none; copies, so that a signer
+	// adding to a header writes into none of the caller's
+	named := connectionNamed(t.Header)
+	for k, v := range t.Header {
+		if k = http.CanonicalHeaderKey(k); !notForwarded[k] && !named[k] {
+			req.Header[k] = append(req.Header[k], v...)
+		}
+	}
+	for _, h := range []http.Header{t.Dialect.Headers, t.Dialect.CallerHeaders} {
+		for k, v := range h {
+			if k = http.CanonicalHeaderKey(k); len(req.Header[k]) == 0 {
+				req.Header[k] = append([]string(nil), v...)
+			}
+		}
+	}
+	req.Header.Set("Content-Type", ct)
+	return req, nil
+}
+
+// notForwarded are the caller's headers a forwarded request does not carry: the hop-by-hop headers (RFC
+// 9110 section 7.6.1); Host, Content-Length and Content-Encoding (the transport writes the first two, and
+// the body sent is the one given); Accept-Encoding (the transport negotiates it, and decodes what it
+// asked for); and the caller's credentials, which are not the upstream's (the Signer signs).
+var notForwarded = map[string]bool{
+	"Connection": true, "Keep-Alive": true, "Proxy-Connection": true, "Proxy-Authenticate": true,
+	"Proxy-Authorization": true, "Te": true, "Trailer": true, "Transfer-Encoding": true, "Upgrade": true,
+	"Host": true, "Content-Length": true, "Content-Encoding": true, "Accept-Encoding": true,
+	"Authorization": true, "Cookie": true, "X-Api-Key": true, "Api-Key": true, "X-Goog-Api-Key": true,
+	"X-Amz-Date": true, "X-Amz-Security-Token": true, "X-Amz-Content-Sha256": true,
+}
+
+// connectionNamed are the headers a Connection header names, hop-by-hop too; nil where it names none.
+func connectionNamed(h http.Header) map[string]bool {
+	var named map[string]bool
+	for k, vs := range h {
+		if http.CanonicalHeaderKey(k) != "Connection" {
+			continue
+		}
+		for _, v := range vs {
+			for _, name := range strings.Split(v, ",") {
+				if name = strings.TrimSpace(name); name != "" {
+					if named == nil {
+						named = map[string]bool{}
+					}
+					named[http.CanonicalHeaderKey(name)] = true
+				}
+			}
+		}
+	}
+	return named
+}
+
+var noPatch = patch.New()
+
+// client is c, or http.DefaultClient, refusing redirects: a 3xx is the attempt's answer.
+func client(c *http.Client) *http.Client {
+	if c == nil {
+		c = http.DefaultClient
+	}
+	cc := *c
+	cc.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+	return &cc
+}
+
+// readWhole reads a whole answer.
+func (a *Attempt) readWhole(api API, resp *http.Response, opts []dialect.ReadOption) {
+	r, err := api.ReadRawResponse(resp, opts...)
+	if err == nil {
+		a.rec.FirstContent = time.Now()
+		a.whole = r
+		a.rec.Usage, a.rec.UsageStatus = r.Usage(), r.UsageStatus()
+		a.rec.Stop, a.rec.Model = r.Stop(), r.Model()
+		a.end(Completed, Verdict{}, nil)
+		return
+	}
+	if a.body.err != nil {
+		a.endInterrupted(a.body.err, Cut, network)
+		return
+	}
+	var be *dialect.BodyError
+	if errors.As(err, &be) {
+		if e := errorObject(api, resp.Header, be); e != nil {
+			a.rec.Error = e
+			a.end(ResponseError, Classify(e), err)
+			return
+		}
+	}
+	a.end(BadResponse, badAnswer, err)
+}
+
+// errorObject is the dialect's error a 2xx body that is not its answer holds: nil where the dialect's
+// error reading finds no error object in it (no type, code or message of its own).
+func errorObject(api API, h http.Header, be *dialect.BodyError) *neutral.Error {
+	e := api.DecodeError(be.Status, h, be.Body)
+	if e.Type == "" && e.Code == "" && (e.Message == "" || e.Message == string(be.Body)) {
+		return nil
+	}
+	return e
+}
+
+// Next reads the next event of a streamed answer (Stream's Event, Facts, Original, AddUsage), timing it;
+// false at the end, the Record's Outcome then set. An error event is yielded, and nothing is read after
+// it.
+func (a *Attempt) Next() bool {
+	if a.raw == nil || a.over {
+		return false
+	}
+	if a.failed == nil {
+		a.resume()
+		if a.raw.Next() {
+			a.saw()
+			return true
+		}
+	}
+	a.finish()
+	return false
+}
+
+// saw records the event Next read, and holds the clocks while the caller has it.
+//
+//go:noinline
+func (a *Attempt) saw() {
+	f := a.raw.Facts()
+	a.rec.Events++
+	now := time.Now()
+	if a.rec.Events == 1 {
+		a.rec.FirstEvent = now
+	}
+	content := f.Visible && !(a.lim.ContentArgs && f.NameOnly)
+	if f.Visible {
+		a.rec.Visible = true
+	}
+	if content && a.rec.FirstContent.IsZero() {
+		a.rec.FirstContent = now
+		a.firstContent.stop()
+		a.firstContent = nil
+	}
+	a.firstContent.pause(now)
+	a.idle.pause(now)
+	if a.lim.IdleOn == AnyEvent || content {
+		a.idle.full()
+	}
+	if f.Stop != "" {
+		a.rec.Stop = f.Stop
+	}
+	if f.Model != nil {
+		a.rec.Model = append(a.rec.Model[:0], f.Model...)
+	}
+	a.terminal = f.Terminal
+	if f.Error != nil {
+		a.failed = f.Error
+	}
+}
+
+// hold stops the clocks while the caller has the attempt; resume starts them again.
+func (a *Attempt) hold() {
+	if a.firstContent != nil || a.idle != nil {
+		now := time.Now()
+		a.firstContent.pause(now)
+		a.idle.pause(now)
+	}
+}
+
+func (a *Attempt) resume() {
+	if a.firstContent != nil || a.idle != nil {
+		now := time.Now()
+		a.firstContent.resume(now)
+		a.idle.resume(now)
+	}
+}
+
+// finish ends a stream once Next has nothing more.
+func (a *Attempt) finish() {
+	if a.over {
+		return
+	}
+	s := a.raw
+	a.rec.Usage, a.rec.UsageStatus = s.Usage(), s.UsageStatus()
+	err := s.Err()
+	switch {
+	case a.failed != nil:
+		a.rec.Error = a.failed
+		a.end(StreamError, Classify(a.failed), nil)
+	case err == nil:
+		a.end(Completed, Verdict{}, nil)
+	case a.body.err != nil:
+		a.endInterrupted(a.body.err, Cut, network)
+	case errors.Is(err, dialect.ErrTruncated) && a.rec.Events > 0:
+		a.end(Cut, cutShort, err)
+	default:
+		a.end(BadResponse, badAnswer, err)
+	}
+	s.Close()
+}
+
+// Stream is the streamed answer's reader, for the current event (Event, Facts, Original, AddUsage) and
+// Ready; nil where the answer is not a 2xx stream. Its Next is the attempt's to call (Attempt.Next),
+// which times it.
+func (a *Attempt) Stream() *dialect.RawStream { return a.raw }
+
+// Response is the whole answer, read; nil where the answer is not a 2xx whole answer of the dialect.
+func (a *Attempt) Response() *dialect.RawResponse { return a.whole }
+
+// Record is the attempt's record so far: final once Next returned false, or Close was called.
+func (a *Attempt) Record() *Record { return &a.rec }
+
+// Close ends the attempt and gives its final record: a stream not read to its end is aborted (Cause
+// ErrClosed), unless its terminal event was read.
+func (a *Attempt) Close() *Record {
+	if a.over {
+		return &a.rec
+	}
+	if a.raw != nil {
+		if a.terminal || a.failed != nil {
+			a.finish()
+			return &a.rec
+		}
+		a.rec.Usage, a.rec.UsageStatus = a.raw.Usage(), a.raw.UsageStatus()
+		a.end(Aborted, aborted, ErrClosed)
+		a.raw.Close()
+	}
+	return &a.rec
+}
+
+// end sets the outcome and stops the clocks.
+func (a *Attempt) end(o Outcome, v Verdict, cause error) {
+	a.over = true
+	a.rec.End = time.Now()
+	a.rec.Outcome, a.rec.Verdict, a.rec.Cause = o, v, cause
+	for _, c := range []**clock{&a.firstByte, &a.firstContent, &a.idle} {
+		(*c).stop()
+		*c = nil
+	}
+	if a.body != nil {
+		a.body.idle = nil
+	}
+	a.cancel(errDone)
+}
+
+// endInterrupted ends an attempt whose sending or reading failed with err: aborted where the caller's
+// context ended, a timeout where a limit ran out, else o (with v).
+func (a *Attempt) endInterrupted(err error, o Outcome, v Verdict) {
+	switch cause := context.Cause(a.ctx); {
+	case a.parent.Err() != nil:
+		a.end(Aborted, aborted, context.Cause(a.parent))
+	case a.ctx.Err() == nil:
+		a.end(o, v, err)
+	case errors.Is(cause, ErrFirstByteTimeout):
+		a.end(FirstByteTimeout, timedOut, cause)
+	case errors.Is(cause, ErrFirstContentTimeout):
+		a.end(FirstContentTimeout, timedOut, cause)
+	case errors.Is(cause, ErrIdleTimeout):
+		a.end(IdleTimeout, timedOut, cause)
+	default:
+		a.end(o, v, err)
+	}
+}
+
+// clock is a limit's timer, which cancels the attempt when it runs out; it can be held (pause) and
+// started again with what was left (resume). Its methods take a nil clock (no limit) as doing nothing.
+type clock struct {
+	t       *time.Timer
+	d, left time.Duration
+	due     time.Time
+	running bool
+}
+
+// clock starts a limit of d that cancels the attempt with cause; nil where d is zero.
+func (a *Attempt) clock(d time.Duration, cause error) *clock {
+	if d <= 0 {
+		return nil
+	}
+	cancel := a.cancel
+	return &clock{t: time.AfterFunc(d, func() { cancel(cause) }), d: d, due: time.Now().Add(d), running: true}
+}
+
+func (c *clock) stop() {
+	if c != nil {
+		c.t.Stop()
+	}
+}
+
+func (c *clock) pause(now time.Time) {
+	if c != nil && c.running {
+		c.t.Stop()
+		c.left, c.running = c.due.Sub(now), false
+	}
+}
+
+// full makes a held clock's whole limit left again.
+func (c *clock) full() {
+	if c != nil {
+		c.left = c.d
+	}
+}
+
+func (c *clock) resume(now time.Time) {
+	if c != nil && !c.running {
+		c.t.Reset(max(c.left, 0))
+		c.due, c.running = now.Add(c.left), true
+	}
+}
+
+// renew starts a running clock's whole limit again.
+func (c *clock) renew() {
+	if c != nil {
+		c.t.Reset(c.d)
+		c.due = time.Now().Add(c.d)
+	}
+}
+
+// watched is a response body that remembers the first error reading it (other than its end), and renews
+// the idle clock after each read that brings bytes.
+type watched struct {
+	r    io.ReadCloser
+	err  error
+	idle *clock
+}
+
+func (w *watched) Read(p []byte) (int, error) {
+	n, err := w.r.Read(p)
+	if n > 0 {
+		w.idle.renew()
+	}
+	if err != nil && err != io.EOF && w.err == nil {
+		w.err = err
+	}
+	return n, err
+}
+
+func (w *watched) Close() error { return w.r.Close() }

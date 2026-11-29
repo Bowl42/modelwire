@@ -1,0 +1,13 @@
+{
+  "model": "doubao-seedream-5-0-260128",
+  "prompt": "参考图1，生成四图片，图中人物分别带着墨镜，骑着摩托，带着帽子，拿着棒棒糖",
+  "image": "https://arkdocs.tos-cn-beijing.volces.com/images/image-generation/seedream4_imageToimages_1.png",
+  "sequential_image_generation": "auto",
+  "sequential_image_generation_options": {
+    "max_images": 4
+  },
+  "size": "2K",
+  "stream": true,
+  "output_format": "png",
+  "watermark": true
+}

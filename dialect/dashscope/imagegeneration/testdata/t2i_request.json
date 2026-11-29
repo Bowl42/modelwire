@@ -1,0 +1,1 @@
+{ "model": "wan2.7-image-pro", "input": { "messages": [ { "role": "user", "content": [ {"text": "一间有着精致窗户的花店，漂亮的木质门，摆放着花朵"} ] } ] }, "parameters": { "size": "2K", "n": 1, "watermark": false, "thinking_mode": true } }

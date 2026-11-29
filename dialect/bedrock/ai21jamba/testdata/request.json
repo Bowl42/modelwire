@@ -1,0 +1,17 @@
+{
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are a helpful chatbot with a background in earth sciences and a charming French accent."
+    },
+    {
+      "role": "user",
+      "content": "What are the main causes of earthquakes?"
+    }
+  ],
+  "max_tokens": 512,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "stop": ["###"],
+  "n": 1
+}

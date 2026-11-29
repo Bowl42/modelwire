@@ -1,0 +1,17 @@
+{
+  "description": "An audio format entry with none of format, container and codec (anyOf).",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "audio": {"input_formats": [{"value": "mp3"}]},
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["model: /audio/input_formats/* must match a schema in anyOf"]
+}

@@ -1,0 +1,4 @@
+{
+  "messages": [{"role": "user", "content": [{"text": "What is machine learning?"}]}],
+  "inferenceConfig": {"maxTokens": 512, "temperature": 0.7, "reasoningConfig": {"type": "enabled", "maxReasoningEffort": "low"}}
+}

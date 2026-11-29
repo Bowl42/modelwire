@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "Mistral-7B-Instruct-v0.2",
+  "family": "mistral-7b",
+  "tasks": ["chat"],
+  "display_name": "Mistral 7B Instruct v0.2",
+  "description": "An update to our first open model with better context.",
+  "source": {"ref": "mistral-7b-0-2.md"},
+  "sources": [{"ref": "mistral-7b-instruct-v0.2"}, {"ref": "la-plateforme"}, {"ref": "models.md"}],
+  "released_at": "2023-12-11",
+  "open_weights": true,
+  "license": "Apache 2.0",
+  "parameter_count": {"total": "7B"},
+  "text": {"context_window": 32000},
+  "modalities": {"input": ["text"], "output": ["text"]}
+}

@@ -1,0 +1,49 @@
+{
+  "model": "qwen4-max",
+  "input": {
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "text": "Weather in Hangzhou"
+          }
+        ]
+      }
+    ]
+  },
+  "parameters": {
+    "enable_thinking": true,
+    "incremental_output": true,
+    "result_format": "message",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_current_time",
+          "description": "Useful for when you want to know the current time.",
+          "parameters": {}
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "get_current_weather",
+          "description": "Useful for when you want to query the weather in a specific city.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string",
+                "description": "A city or district, such as Singapore, Hangzhou, or Yuhang."
+              }
+            },
+            "required": [
+              "location"
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

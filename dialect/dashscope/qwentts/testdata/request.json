@@ -1,0 +1,8 @@
+{
+    "model": "qwen3-tts-flash",
+    "input": {
+        "text": "Let me recommend a T-shirt to everyone. This one is really super nice. The color is very elegant, and it's also a perfect item to match. Everyone can buy it without hesitation. It's truly beautiful and very forgiving on the figure. No matter what body type you have, it will look great. I recommend everyone to place an order.",
+        "voice": "Cherry",
+        "language_type": "English"
+    }
+}

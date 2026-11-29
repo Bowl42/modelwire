@@ -1,0 +1,6 @@
+{
+  "description": "A file in a provider directory that is not one the catalog defines.",
+  "files": {"acme/notes.txt": "stray"},
+  "schema_valid": true,
+  "lint": ["acme/notes.txt: unexpected file"]
+}

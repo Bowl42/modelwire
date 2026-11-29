@@ -1,0 +1,24 @@
+{
+  "model": "qwen3-vl-plus",
+  "input": {
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "image": "https://dashscope.oss-cn-beijing.aliyuncs.com/images/dog_and_girl.jpeg"
+          },
+          {
+            "image": "https://dashscope.oss-cn-beijing.aliyuncs.com/images/tiger.png"
+          },
+          {
+            "image": "https://dashscope.oss-cn-beijing.aliyuncs.com/images/rabbit.png"
+          },
+          {
+            "text": "这些是什么?"
+          }
+        ]
+      }
+    ]
+  }
+}

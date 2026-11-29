@@ -1,0 +1,14 @@
+{
+  "description": "A registry base_path on a dialect whose publisher's endpoints serve it (and so show its base).",
+  "registry": {
+    "dialects": {
+      "openai.chat_completions": {
+        "publisher": "acme",
+        "base_path": {"path": "/v1", "source": {"ref": "openai-files-create"}}
+      }
+    }
+  },
+  "files": {},
+  "schema_valid": true,
+  "lint": ["registry.json: dialect openai.chat_completions has a base_path though its publisher's endpoints show its base"]
+}

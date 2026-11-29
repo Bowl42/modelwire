@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "minimax", "id": "MiniMax-M3.1-Flash"},
+  "operator": "minimax",
+  "ids": [{"id": "MiniMax/MiniMax-M3.1-Flash"}],
+  "dialects": ["openai.chat_completions"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "text": {"context_window": 1000000},
+  "modalities": {"input": ["image", "text", "video"], "output": ["text"]},
+  "tools": {"function": true},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1024,
+    "max_breakpoints": 4,
+    "lookback_blocks": 20,
+    "breakpoint_fields": ["cache_control"],
+    "sources": [{"ref": "context-cache"}],
+    "lifetimes": [{"name": "ephemeral", "ttl": "PT5M", "default": true, "expiry": "sliding"}]
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["1", "4", "0.1"]}]
+        }
+      ],
+      "source": {"ref": "minimax-m3-1-flash"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "zh-model-studio-model-pricing"},
+  "sources": [{"ref": "en-model-studio-model-pricing"}]
+}

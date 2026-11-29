@@ -1,0 +1,17 @@
+{
+  "description": "Thinking reads blocks from a family the provider does not have.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "thinking": {"reads_blocks_from": [{"families": ["g"]}], "source": {"ref": "docs"}}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: reads blocks from unknown family g"]
+}

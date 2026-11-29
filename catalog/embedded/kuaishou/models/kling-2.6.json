@@ -1,0 +1,115 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "kling-2.6",
+  "family": "kling-2.6",
+  "display_name": "Kling 2.6",
+  "description": "See the sound, hear the visual.",
+  "tasks": ["video_generation"],
+  "source": {"ref": "capability-video"},
+  "sources": [
+    {"ref": "video-2-6-t2v"},
+    {"ref": "video-2-6-i2v"},
+    {"ref": "video-2-6-motion"},
+    {"ref": "updates"},
+    {"ref": "capability-video-cn"},
+    {"ref": "pricing-video"},
+    {"ref": "pricing-video-cn"}
+  ],
+  "versioning": "moving",
+  "released_at": "2025-12-15",
+  "dialects": ["kling.videos"],
+  "modalities": {"input": ["text", "image", "video"], "output": ["video"]},
+  "video": {
+    "output_modes": [
+      {"input_type": "text", "resolution": "720p", "seconds": [5, 10]},
+      {"input_type": "text", "resolution": "1080p", "seconds": [5, 10]},
+      {"input_type": "image", "resolution": "720p", "seconds": [5, 10]},
+      {"input_type": "image", "resolution": "1080p", "seconds": [5, 10]},
+      {"input_type": "reference", "resolution": "720p", "follows_input": ["duration"]},
+      {"input_type": "reference", "resolution": "1080p", "follows_input": ["duration"]}
+    ],
+    "frame_images": ["first_frame", "last_frame"],
+    "generates_audio": true,
+    "input_image": {"max_size": "50 MB", "edge_px": {"min": "300"}, "aspect_ratio": {"min": "1:2.5", "max": "2.5:1"}},
+    "note": "Image-to-video: a first frame, or a first and a last frame (then 1080p only, and no native audio); up to 2 voices, which need audio native; native audio is 1080p only. Motion control (motion-control/kling-2.6) takes an appearance image and a motion video (3 s and up: up to 30 s with character_orientation video, 10 s with image; up to 100 MB, 340 to 3850 px).",
+    "sources": [{"ref": "video-2-6-i2v"}, {"ref": "video-2-6-motion"}]
+  },
+  "parameters": [
+    {"name": "settings.resolution", "key": "resolution", "values": ["720p", "1080p"], "default": "720p", "priced": true},
+    {
+      "name": "settings.aspect_ratio",
+      "key": "aspect_ratio",
+      "values": ["16:9", "9:16", "1:1"],
+      "default": "16:9",
+      "note": "text-to-video only."
+    },
+    {
+      "name": "settings.duration",
+      "key": "duration",
+      "values": ["5", "10"],
+      "default": "5",
+      "note": "Not taken by motion-control."
+    },
+    {
+      "name": "settings.audio",
+      "key": "audio",
+      "values": ["native", "off", "original"],
+      "default": "off",
+      "priced": true,
+      "note": "text-to-video and image-to-video: native or off (default off); motion-control: original or off (default original)."
+    },
+    {
+      "name": "settings.character_orientation",
+      "key": "character_orientation",
+      "values": ["image", "video"],
+      "note": "motion-control only, required."
+    }
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["operation", "parameters.audio", "request", "parameters.resolution"],
+          "columns": [{"meter": "video_out_seconds", "per": 1}],
+          "rows": [
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "off", "request": null, "parameters.resolution": "720p", "cells": [{"price": "0.042", "note": "0.3 Units"}]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "off", "request": null, "parameters.resolution": "1080p", "cells": [{"price": "0.07", "note": "0.5 Units"}]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "native", "request": {"op": "lacks", "string": "voice_reference"}, "parameters.resolution": "720p", "cells": [null]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "native", "request": {"op": "lacks", "string": "voice_reference"}, "parameters.resolution": "1080p", "cells": [{"price": "0.14", "note": "1.0 Unit"}]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "native", "request": {"op": "has", "string": "voice_reference"}, "parameters.resolution": "720p", "cells": [null]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "native", "request": {"op": "has", "string": "voice_reference"}, "parameters.resolution": "1080p", "cells": [{"price": "0.168", "note": "1.2 Units"}]},
+            {"operation": "motion-control", "parameters.audio": null, "request": null, "parameters.resolution": "720p", "cells": [{"price": "0.07", "note": "0.5 Units"}]},
+            {"operation": "motion-control", "parameters.audio": null, "request": null, "parameters.resolution": "1080p", "cells": [{"price": "0.112", "note": "0.8 Units"}]}
+          ]
+        }
+      ],
+      "source": {"ref": "pricing-video"},
+      "note": "No native audio; native audio without and with a voice reference; motion control. Cells are the balance price per second as printed; each cell note is the resource-pack units the same second draws, as printed beside it (\"1.0 Unit ($0.157) /s\")."
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["operation", "parameters.audio", "request", "parameters.resolution"],
+          "columns": [{"meter": "video_out_seconds", "per": 1}],
+          "rows": [
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "off", "request": null, "parameters.resolution": "720p", "cells": [{"price": "0.3", "note": "0.3积分"}]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "off", "request": null, "parameters.resolution": "1080p", "cells": [{"price": "0.5", "note": "0.5积分"}]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "native", "request": {"op": "lacks", "string": "voice_reference"}, "parameters.resolution": "720p", "cells": [null]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "native", "request": {"op": "lacks", "string": "voice_reference"}, "parameters.resolution": "1080p", "cells": [{"price": "1.0", "note": "1.0积分"}]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "native", "request": {"op": "has", "string": "voice_reference"}, "parameters.resolution": "720p", "cells": [null]},
+            {"operation": ["text-to-video", "image-to-video"], "parameters.audio": "native", "request": {"op": "has", "string": "voice_reference"}, "parameters.resolution": "1080p", "cells": [{"price": "1.2", "note": "1.2积分"}]},
+            {"operation": "motion-control", "parameters.audio": null, "request": null, "parameters.resolution": "720p", "cells": [{"price": "0.5", "note": "0.5积分"}]},
+            {"operation": "motion-control", "parameters.audio": null, "request": null, "parameters.resolution": "1080p", "cells": [{"price": "0.8", "note": "0.8积分"}]}
+          ]
+        }
+      ],
+      "source": {"ref": "pricing-video-cn"},
+      "note": "无声；有声未指定音色与有指定音色；动作控制. Cells are the balance price per second as printed; each cell note is the resource-pack units (积分) the same second draws, as printed beside it (\"1.0积分（¥1.0）/秒\")."
+    }
+  ],
+  "note": "Asynchronous: POST {operation}/{model} under the base URL starts a task; GET /tasks?task_ids={id} polls it and POST /tasks lists tasks. Generated videos are kept for 30 days. options.callback_url, options.external_task_id and options.watermark_info (a second, watermarked output) are taken by every operation; custom watermarks are not supported."
+}

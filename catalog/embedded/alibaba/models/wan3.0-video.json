@@ -1,0 +1,277 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wan3.0-video",
+  "family": "wan3",
+  "display_name": "wan3.0-video",
+  "tasks": ["video_generation"],
+  "description": "Wan3.0-Video is an All-in-One video generation model that supports multi-modal inputs including text, image, video, and audio, enabling text-to-video, image-to-video (first frame/first-last frame), and reference-based video generation within a single model. It supports 480P, 720P, and 1080P resolution output, with a maximum video duration of 30 seconds.",
+  "source": {"ref": "en-model-studio-wan3-0-video"},
+  "sources": [
+    {"ref": "zh-model-studio-wan3-0-video"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "wan3-video-generation-api-reference"},
+    {"ref": "text-to-video-guide"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.video_synthesis"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "cn", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["cn-hongkong"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-hongkong"], "scopes": ["global"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1", "ap-northeast-1", "cn-hongkong"],
+  "scopes": ["global", "international"],
+  "modalities": {"input": ["text", "image", "video", "audio"], "output": ["video"]},
+  "request_fields": {"input.prompt": true, "input.media": true, "input.audio_url": true},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（480P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.3", "0.6", "1.2"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（480P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.37471", "0.74942", "1.49884"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["0.3", "0.6", "1.2"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.3", "0.6", "1.2"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.3", "0.6", "1.2"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wan3-0-video"},
+      "adjustments": [
+        {
+          "factor": "0.7",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.7",
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.7",
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-northeast-1"},
+            {"attr": "scope", "op": "is", "string": "global"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.7",
+          "when": [
+            {"attr": "region", "op": "is", "string": "eu-central-1"},
+            {"attr": "scope", "op": "is", "string": "global"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.7",
+          "when": [
+            {"attr": "region", "op": "is", "string": "us-east-1"},
+            {"attr": "scope", "op": "is", "string": "global"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.7",
+          "when": [
+            {"attr": "region", "op": "is", "string": "cn-hongkong"},
+            {"attr": "scope", "op": "is", "string": "global"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video generation (480P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video generation (720P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video generation (1080P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.041256", "0.082513", "0.165025"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video generation (480P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "480P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video generation (720P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video generation (1080P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.05", "0.1", "0.2"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["0.041256", "0.082513", "0.165025"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.041256", "0.082513", "0.165025"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.041256", "0.082513", "0.165025"]},
+            {"region": "cn-hongkong", "scope": "global", "cells": ["0.041256", "0.082513", "0.165025"]}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-wan3-0-video"},
+      "allowances": [
+        {
+          "quantity": 30,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users.",
+          "meter": "video_out_seconds"
+        }
+      ],
+      "adjustments": [
+        {
+          "factor": "0.7",
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.7",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.7",
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-northeast-1"},
+            {"attr": "scope", "op": "is", "string": "global"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.7",
+          "when": [
+            {"attr": "region", "op": "is", "string": "eu-central-1"},
+            {"attr": "scope", "op": "is", "string": "global"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.7",
+          "when": [
+            {"attr": "region", "op": "is", "string": "us-east-1"},
+            {"attr": "scope", "op": "is", "string": "global"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        },
+        {
+          "factor": "0.7",
+          "when": [
+            {"attr": "region", "op": "is", "string": "cn-hongkong"},
+            {"attr": "scope", "op": "is", "string": "global"}
+          ],
+          "note": "Limited-time discount printed beside the original price on the pricing page."
+        }
+      ]
+    }
+  ],
+  "video": {
+    "output_modes": [
+      {"input_type": "text", "resolution": "1080P", "seconds_range": {"min": "2", "max": "30"}, "fps": [30]},
+      {"input_type": "text", "resolution": "480P", "seconds_range": {"min": "2", "max": "30"}, "fps": [30]},
+      {"input_type": "text", "resolution": "720P", "seconds_range": {"min": "2", "max": "30"}, "fps": [30]}
+    ],
+    "note": "Output specification from the video generation model list."
+  }
+}

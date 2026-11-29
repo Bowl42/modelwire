@@ -1,0 +1,147 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-4.5v",
+  "family": "glm-4.5v",
+  "display_name": "GLM-4.5V",
+  "description": "Visual reasoning model on the MoE architecture, based on GLM-4.5-Air.",
+  "tasks": ["chat"],
+  "source": {"ref": "glm-4.5v"},
+  "sources": [
+    {"ref": "start-concept-param"},
+    {"ref": "guide-capabilities-thinking"},
+    {"ref": "new-releases"},
+    {"ref": "start-pricing"},
+    {"ref": "models-vlm-glm-4.5v"}
+  ],
+  "released_at": "2025-08-11",
+  "parameter_count": {"total": "106B", "active": "12B"},
+  "dialects": ["openai.chat_completions"],
+  "sites": [
+    {"site": "cn"},
+    {
+      "site": "intl",
+      "text": {"sources": [{"ref": "glm-4.5v"}], "as_published": {"max_output_tokens": "16K"}},
+      "thinking": {
+        "modes": [
+          {
+            "name": "enabled",
+            "note": "A Thinking Mode switch between quick response and deep reasoning; z.ai does not say whether the model always thinks when it is on."
+          },
+          {"name": "disabled", "thinks": "no"}
+        ],
+        "source": {
+          "ref": "glm-4.5v",
+          "note": "GLM-4.5V introduces a new \"Thinking Mode\" switch, allowing users to freely switch between quick response and deep reasoning."
+        }
+      },
+      "unknown": ["text.max_output_tokens", "text.default_output_tokens", "image"],
+      "note": "z.ai's thinking pages and core parameters page do not name GLM-4.5V; its model page states the maximum output only as 16K.",
+      "sources": [{"ref": "glm-4.5v"}]
+    }
+  ],
+  "text": {
+    "max_output_tokens": 16384,
+    "default_output_tokens": 16384,
+    "sources": [{"ref": "glm-4.5v"}, {"ref": "start-concept-param"}],
+    "reasoning": true
+  },
+  "thinking": {
+    "control": "zhipu_thinking",
+    "can_turn_off": true,
+    "modes": [
+      {"name": "enabled", "thinks": "yes", "default": true, "note": "Forced thinking when enabled (为强制思考)."},
+      {"name": "disabled", "thinks": "no"}
+    ],
+    "carrier": "field",
+    "replay": {
+      "field": "reasoning_content",
+      "rules": [
+        {
+          "send": "used",
+          "note": "Preserved thinking: with thinking.clear_thinking false, earlier turns' reasoning_content is kept; it must be sent back complete, unmodified and in its original order, or results degrade and cache hits drop."
+        },
+        {
+          "send": "required",
+          "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+          "note": "Interleaved thinking with tools: reasoning content must be kept explicitly and returned together with the tool results (必须显式保留 Reasoning content，并在返回工具结果时一并返回)."
+        }
+      ],
+      "server_retention": "none",
+      "selected_by": {
+        "field": "thinking.clear_thinking",
+        "default": true,
+        "note": "true (default): the system ignores or removes reasoning_content of previous turns; false: keeps it (Preserved Thinking). On by default (false) on the Coding Plan endpoint, off by default on the standard API endpoint."
+      },
+      "source": {"ref": "guide-capabilities-thinking-mode"}
+    },
+    "source": {
+      "ref": "guide-capabilities-thinking",
+      "note": "GLM-4.7 GLM-4.5V 为强制思考; the China model page: 新增“思考模式”开关，用户可在快速响应与深度推理之间自由切换."
+    }
+  },
+  "modalities": {"input": ["text", "image", "video"], "output": ["text"]},
+  "conversation": {"system": true},
+  "delivery": {"streaming": true, "sources": [{"ref": "models-vlm-glm-4.5v"}, {"ref": "glm-4.5v"}]},
+  "request_fields": {"temperature": true, "top_p": true, "do_sample": true, "stop": true, "max_tokens": true},
+  "recommended_sampling": {"temperature": "0.8", "top_p": "0.6"},
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "note": "Implicit caching of repeated prefixes; retention is not published.",
+    "sources": [{"ref": "guide-capabilities-cache"}, {"ref": "guides-capabilities-cache"}, {"ref": "faq"}],
+    "recommended_min_tokens": 500
+  },
+  "image": {
+    "max_input_images": 50,
+    "note": "The API reference's vision request body names GLM4.5V 系列 (限制50张); its model enum does not include glm-4.5v, so the body's size, form and format rules are not stated for it.",
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}]
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "tables": [
+        {
+          "keys": ["input_tokens"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "输入单价（元/百万 Tokens）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（元/百万 Tokens）"},
+            {"meter": "cache_read", "per": 1000000, "label": "缓存命中（元/百万 Tokens）"}
+          ],
+          "rows": [
+            {"input_tokens": {"op": "<", "number": "32000"}, "cells": ["2", "6", "0.4"]},
+            {"input_tokens": {"op": ">=", "number": "32000"}, "cells": ["4", "12", "0.8"]}
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "缓存存储（元/百万 Tokens/小时）: 限时免费. The page does not show the standard price after the free period."
+        }
+      ],
+      "note": "Bands as printed: 输入长度 [0, 32K) and [32K, 64K)."
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "rules": [
+        {"meter": ["text_in", "image_in", "video_in"], "price": "0.6", "per": 1000000},
+        {"meter": "cache_read", "price": "0.11", "per": 1000000},
+        {"meter": "text_out", "price": "1.8", "per": 1000000},
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "Cached Input Storage: Limited-time Free (no unit or later price printed)."
+        }
+      ],
+      "source": {"ref": "overview-pricing"}
+    }
+  ]
+}

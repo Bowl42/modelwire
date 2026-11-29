@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "stable-image/control/sketch",
+  "family": "stable-image",
+  "tasks": ["image_generation"],
+  "display_name": "Control Sketch",
+  "description": "Upgrades rough hand-drawn sketches to refined outputs with precise control. For non-sketch images, it allows detailed manipulation of the final appearance by leveraging the contour lines and edges within the image.",
+  "source": {"ref": "sketch"},
+  "sources": [{"ref": "release-notes"}, {"ref": "pricing"}],
+  "released_at": "2024-04-30",
+  "modalities": {"input": ["image", "text"], "output": ["image"]},
+  "image": {
+    "max_prompt_characters": 10000,
+    "input_formats": ["image/jpeg", "image/png", "image/webp"],
+    "input_pixels": {"max": "9437184"},
+    "max_request_size": "10 MiB",
+    "outputs": [{"formats": ["png", "jpeg", "webp"]}]
+  }
+}

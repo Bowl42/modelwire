@@ -1,0 +1,22 @@
+{
+  "description": "8-bit samples have no byte order.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "chat-1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "audio": {
+        "input_formats": [
+          {"value": "x", "codec": "pcm", "pcm": {"encoding": "unsigned_int", "bit_depth": 8, "endian": "little"}}
+        ]
+      },
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["/audio/input_formats/*/pcm must NOT be valid"],
+  "lint": []
+}

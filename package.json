@@ -1,0 +1,19 @@
+{
+  "name": "modelwire",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node tools/validate.mjs schema catalog",
+    "lint": "python3 tools/lint.py .",
+    "lint-test": "python3 tools/lint_test.py",
+    "types": "node tools/types.mjs",
+    "types-check": "node tools/types.mjs --check && tsc --noEmit --strict types/catalog.d.ts",
+    "bundle-check": "node tools/bundle_check.mjs",
+    "check": "npm run validate && npm run lint && npm run lint-test && npm run types-check && npm run bundle-check"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "typescript": "7.0.2"
+  }
+}

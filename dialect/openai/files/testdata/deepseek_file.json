@@ -1,0 +1,9 @@
+{
+  "id": "file-api-xxxxxxxxxxxxxxxx",
+  "object": "file",
+  "bytes": 102400,
+  "created_at": 1700000000,
+  "filename": "image.jpg",
+  "purpose": "user_data",
+  "expires_at": 1700003600
+}

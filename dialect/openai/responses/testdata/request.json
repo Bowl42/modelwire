@@ -1,0 +1,59 @@
+{
+  "model": "gpt-6-sol",
+  "instructions": "You are a careful assistant.",
+  "input": [
+    {"role": "developer", "content": "Answer in English."},
+    {"role": "user", "content": [
+      {"type": "input_text", "text": "What is in this image and this report, and what's the weather in Paris?", "prompt_cache_breakpoint": {"ttl": "12h"}},
+      {"type": "input_image", "image_url": "data:image/png;base64,iVBORw0KGgo=", "detail": "high"},
+      {"type": "input_image", "image_url": "https://example.com/cat.jpg", "detail": "original"},
+      {"type": "input_file", "filename": "report.pdf", "file_data": "data:application/pdf;base64,JVBERi0xLjQK", "detail": "low"},
+      {"type": "input_file", "file_id": "file-6F2ksmvXxt4VdoqmHRw6kL"}
+    ]},
+    {"type": "reasoning", "id": "rs_68af4030592c81938ec0a5fbab4a3e9f", "summary": [
+      {"type": "summary_text", "text": "**Planning the answer**\n\nTwo questions: the attachments, then the weather."}
+    ], "encrypted_content": "gAAAAABor0A3vJ0q"},
+    {"type": "message", "id": "msg_68af4033f7b48193a0e9e6c38d3e5f1b", "status": "completed", "role": "assistant", "phase": "commentary", "content": [
+      {"type": "output_text", "text": "The image is a tiny PNG; the report covers 2025. Checking the weather.", "annotations": [
+        {"type": "url_citation", "start_index": 0, "end_index": 9, "url": "https://example.com/n", "title": "News"}
+      ], "logprobs": []}
+    ]},
+    {"type": "function_call", "id": "fc_68af4035c9cc8193b8f1a8c0f8e6e2d3", "call_id": "call_8Hc7mQ", "name": "get_weather", "arguments": "{\"city\":\"Paris\"}", "status": "completed"},
+    {"type": "function_call_output", "call_id": "call_8Hc7mQ", "output": "18C, cloudy"},
+    {"type": "web_search_call", "id": "ws_68af4037a6d48193", "status": "completed", "action": {"type": "search", "query": "Paris news today", "sources": [{"type": "url", "url": "https://example.com/n"}]}},
+    {"type": "computer_call", "id": "cu_68af40393b", "call_id": "call_cu1", "action": {"type": "click", "button": "left", "x": 156, "y": 432}, "pending_safety_checks": [], "status": "completed"},
+    {"type": "computer_call_output", "call_id": "call_cu1", "output": {"type": "computer_screenshot", "image_url": "data:image/png;base64,iVBORw0KGgo="}, "acknowledged_safety_checks": []},
+    {"type": "custom_tool_call", "id": "ctc_68af403b", "call_id": "call_ct1", "name": "run_sql", "input": "SELECT 1;"},
+    {"type": "custom_tool_call_output", "call_id": "call_ct1", "output": [{"type": "input_text", "text": "1 row"}, {"type": "input_image", "file_id": "file-plot", "detail": "auto"}]},
+    {"type": "item_reference", "id": "msg_older"},
+    {"role": "assistant", "content": "Anything else?"},
+    {"role": "system", "content": "Be brief from now on."},
+    {"role": "user", "content": "Summarize it all."}
+  ],
+  "tools": [
+    {"type": "function", "name": "get_weather", "description": "Weather for a city", "parameters": {"type": "object", "properties": {"city": {"type": "string"}}, "required": ["city"], "additionalProperties": false}, "strict": true, "defer_loading": false},
+    {"type": "web_search", "filters": {"allowed_domains": ["example.com"]}, "search_context_size": "low"},
+    {"type": "file_search", "vector_store_ids": ["vs_1234"], "max_num_results": 5},
+    {"type": "code_interpreter", "container": {"type": "auto"}},
+    {"type": "computer"},
+    {"type": "custom", "name": "run_sql", "description": "Runs one SQL query", "format": {"type": "grammar", "syntax": "lark", "definition": "start: /.+/"}},
+    {"type": "mcp", "server_label": "deepwiki", "server_url": "https://mcp.deepwiki.com/mcp", "require_approval": "never"}
+  ],
+  "tool_choice": "auto",
+  "parallel_tool_calls": false,
+  "reasoning": {"effort": "high", "summary": "auto", "mode": "pro", "context": "all_turns"},
+  "text": {"format": {"type": "json_schema", "name": "answer", "description": "The final answer", "schema": {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"], "additionalProperties": false}, "strict": true}, "verbosity": "low"},
+  "max_output_tokens": 4096,
+  "temperature": 1,
+  "top_p": 0.9,
+  "store": false,
+  "include": ["reasoning.encrypted_content", "web_search_call.action.sources"],
+  "service_tier": "priority",
+  "metadata": {"ticket": "T-1"},
+  "safety_identifier": "u-123",
+  "prompt_cache_key": "weather-bot",
+  "prompt_cache_options": {"ttl": "12h"},
+  "max_tool_calls": 8,
+  "truncation": "auto",
+  "stream": true
+}

@@ -1,0 +1,18 @@
+{
+  "input_type": "document",
+  "model_name": "marengo3.5",
+  "document": {
+    "media_source": {
+      "asset_id": "68f4ddaf8aaa60d33df0e802"
+    },
+    "embedding_option": [
+      "visual"
+    ],
+    "embedding_type": [
+      "separate_embedding"
+    ],
+    "embedding_scope": [
+      "local"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "resp_67c9fa0502748190b7dd390736892e100be649c1a5ff9609",
+  "object": "response",
+  "created_at": 1741289989,
+  "status": "completed",
+  "incomplete_details": null,
+  "model": "gpt-5",
+  "output": [
+    {
+      "type": "web_search_call",
+      "id": "ws_67c9fa0502748190b7dd390736892e100be649c1a5ff9609",
+      "status": "completed"
+    },
+    {
+      "id": "msg_67c9fa077e288190af08fdffda2e34f20be649c1a5ff9609",
+      "type": "message",
+      "status": "completed",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "On March 6, 2025, several news outlets reported a positive story.",
+          "annotations": [
+            {
+              "type": "url_citation",
+              "start_index": 0,
+              "end_index": 64,
+              "url": "https://www.example.com/story",
+              "title": "Positive story"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "usage": {
+    "input_tokens": 328,
+    "input_tokens_details": {"cached_tokens": 0},
+    "output_tokens": 356,
+    "output_tokens_details": {"reasoning_tokens": 0},
+    "total_tokens": 684
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wan2.6-i2v-flash",
+  "family": "wan2.6",
+  "display_name": "wan2.6-i2v-flash",
+  "tasks": ["video_generation"],
+  "description": "Wan2.6 image to video flash, faster and more cost-effective generation. Intelligent shot scheduling enables multi‑camera storytelling, supports stable multi‑speaker dialogue with more natural and realistic vocal timbres, and supports generation of clips up to 15 seconds in length.",
+  "source": {"ref": "en-model-studio-wan2-6-i2v-flash"},
+  "sources": [
+    {"ref": "zh-model-studio-wan2-6-i2v-flash"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-legacy-image-to-video-api-reference"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.video_synthesis"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "modalities": {"input": ["image", "audio", "text"], "output": ["video", "audio"]},
+  "request_fields": {"input.prompt": true, "input.img_url": true, "input.audio_url": true},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P 无声）",
+              "when": [
+                {"attr": "output_resolution", "op": "is", "string": "720P"},
+                {"attr": "parameters.audio", "op": "is", "string": "false"}
+              ]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P 无声）",
+              "when": [
+                {"attr": "output_resolution", "op": "is", "string": "1080P"},
+                {"attr": "parameters.audio", "op": "is", "string": "false"}
+              ]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.3", "0.5", "0.15", "0.25"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P 无声）",
+              "when": [
+                {"attr": "output_resolution", "op": "is", "string": "720P"},
+                {"attr": "parameters.audio", "op": "is", "string": "false"}
+              ]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P 无声）",
+              "when": [
+                {"attr": "output_resolution", "op": "is", "string": "1080P"},
+                {"attr": "parameters.audio", "op": "is", "string": "false"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.366962", "0.550443", "0.183481", "0.275221"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wan2-6-i2v-flash"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(720P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(1080P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(720P no audio)",
+              "when": [
+                {"attr": "output_resolution", "op": "is", "string": "720P"},
+                {"attr": "parameters.audio", "op": "is", "string": "false"}
+              ]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(1080P no audio)",
+              "when": [
+                {"attr": "output_resolution", "op": "is", "string": "1080P"},
+                {"attr": "parameters.audio", "op": "is", "string": "false"}
+              ]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.043006", "0.071676", "0.021503", "0.035838"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(720P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(1080P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(720P no audio)",
+              "when": [
+                {"attr": "output_resolution", "op": "is", "string": "720P"},
+                {"attr": "parameters.audio", "op": "is", "string": "false"}
+              ]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(1080P no audio)",
+              "when": [
+                {"attr": "output_resolution", "op": "is", "string": "1080P"},
+                {"attr": "parameters.audio", "op": "is", "string": "false"}
+              ]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.05", "0.075", "0.025", "0.0375"]}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-wan2-6-i2v-flash"}
+    }
+  ],
+  "parameters": [
+    {
+      "name": "audio",
+      "values": ["true", "false"],
+      "in": "body",
+      "priced": true,
+      "note": "Whether the video has audio (audio=true) or is silent (audio=false)."
+    }
+  ],
+  "video": {
+    "output_modes": [
+      {"input_type": "image", "resolution": "1080P", "seconds_range": {"min": "2", "max": "15"}, "fps": [30]},
+      {"input_type": "image", "resolution": "720P", "seconds_range": {"min": "2", "max": "15"}, "fps": [30]}
+    ],
+    "note": "Output specification from the video generation model list."
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "description": "An undecided conflict whose written does not start with Neither.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "conflicts": [
+        {
+          "about": "display_name",
+          "statements": [{"says": "A", "source": {"ref": "docs"}}, {"says": "B", "source": {"ref": "docs"}}],
+          "undecided": true,
+          "written": "Follows the first page."
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: undecided conflict about display_name needs a written that starts with Neither"]
+}

@@ -1,0 +1,77 @@
+{
+  "total": 30,
+  "items": [
+    {
+      "id": "cgt-2026****-****",
+      "model": "doubao-seedance-2-0-260128",
+      "status": "succeeded",
+      "content": {
+        "video_url": "https://ark-acg-cn-beijing.tos-cn-beijing.volces.com/xxx"
+      },
+      "usage": {
+        "completion_tokens": 109586,
+        "total_tokens": 109586
+      },
+      "created_at": 1779354227,
+      "updated_at": 1779354426,
+      "seed": 70172,
+      "resolution": "720p",
+      "ratio": "4:3",
+      "duration": 5,
+      "framespersecond": 24,
+      "service_tier": "default",
+      "execution_expires_after": 172800,
+      "generate_audio": true,
+      "draft": false,
+      "priority": 0
+    },
+    {
+      "id": "cgt-2026****-****",
+      "model": "doubao-seedance-2-0-260128",
+      "status": "succeeded",
+      "content": {
+        "video_url": "https://ark-acg-cn-beijing.tos-cn-beijing.volces.com/xxx"
+      },
+      "usage": {
+        "completion_tokens": 49761,
+        "total_tokens": 49761
+      },
+      "created_at": 1779353985,
+      "updated_at": 1779354268,
+      "seed": 68292,
+      "resolution": "480p",
+      "ratio": "3:4",
+      "duration": 5,
+      "framespersecond": 24,
+      "service_tier": "default",
+      "execution_expires_after": 172800,
+      "generate_audio": true,
+      "draft": false,
+      "priority": 0
+    },
+    {
+      "id": "cgt-2026****-****",
+      "model": "doubao-seedance-2-0-260128",
+      "status": "succeeded",
+      "content": {
+        "video_url": "https://ark-acg-cn-beijing.tos-cn-beijing.volces.com/doubao-seedance-2-0/xxx"
+      },
+      "usage": {
+        "completion_tokens": 109586,
+        "total_tokens": 109586
+      },
+      "created_at": 1779353885,
+      "updated_at": 1779354215,
+      "seed": 39832,
+      "resolution": "720p",
+      "ratio": "3:4",
+      "duration": 5,
+      "framespersecond": 24,
+      "service_tier": "default",
+      "execution_expires_after": 172800,
+      "generate_audio": true,
+      "draft": false,
+      "priority": 0
+    }
+  ]
+}

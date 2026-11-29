@@ -1,0 +1,21 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "NVIDIA-Nemotron-Nano-9B-v2",
+  "family": "nemotron-nano-2",
+  "tasks": ["chat"],
+  "display_name": "NVIDIA Nemotron Nano 9B v2",
+  "description": "High‑efficiency LLM with hybrid Transformer‑Mamba design, excelling in reasoning and agentic tasks.",
+  "source": {"ref": "nvidia-nemotron-nano-9b-v2.md"},
+  "released_at": "2025-08-18",
+  "open_weights": true,
+  "license": "NVIDIA Open Model License Agreement",
+  "text": {"context_window": 131072, "max_output_tokens": 128000, "reasoning": true},
+  "thinking": {
+    "modes": [{"name": "think", "thinks": "yes", "default": true}, {"name": "no_think", "thinks": "no"}],
+    "can_turn_off": true,
+    "source": {"ref": "nvidia-nemotron-nano-9b-v2.md"},
+    "note": "Set in the prompt, not by a request field: /think, or no reasoning signal, in the system prompt turns reasoning on; /no_think turns it off; either keyword in a user message sets it for that turn. max_thinking_tokens attempts to end the reasoning trace at the next newline; if none comes within 500 tokens, it ends the trace at max_thinking_tokens + 500."
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": true}
+}

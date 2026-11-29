@@ -1,0 +1,24 @@
+{
+  "description": "One URL under two source keys.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "sources": [{"ref": "pricing"}]
+    },
+    "acme/sources.json": {
+      "$schema": "../../../schema/sources.schema.json",
+      "sources": {
+        "docs": {"url": "https://example.com/docs", "verified_at": "2026-11-20T00:00:00Z"},
+        "pricing": {"url": "https://example.com/docs", "verified_at": "2026-11-20T00:00:00Z"}
+      }
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/sources.json: https://example.com/docs is both docs and pricing"]
+}

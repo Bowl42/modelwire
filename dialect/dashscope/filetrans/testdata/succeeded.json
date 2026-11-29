@@ -1,0 +1,16 @@
+{
+    "request_id": "1dca6c0a-0ed1-4662-aa39-************",
+    "output": {
+        "task_id": "8fab76d0-0eed-4d20-929f-************",
+        "task_status": "SUCCEEDED",
+        "submit_time": "2025-10-27 13:57:45.948",
+        "scheduled_time": "2025-10-27 13:57:46.018",
+        "end_time": "2025-10-27 13:57:47.079",
+        "result": {
+            "transcription_url": "http://dashscope-result-bj.oss-cn-beijing.aliyuncs.com/pre/pre-funasr-mlt-v1/20251027/13%3A57/7a3a8236-ffd1-4099-a280-0299686ac7da.json?Expires=1761631066&OSSAccessKeyId=YOUR_ACCESS_KEY_ID&Signature=YOUR_SIGNATURE&response-content-disposition=attachment%3Bfilename%3D7a3a8236-ffd1-4099-a280-0299686ac7da.json"
+        }
+    },
+    "usage": {
+        "seconds": 3
+    }
+}

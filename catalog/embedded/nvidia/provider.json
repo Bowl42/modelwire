@@ -1,0 +1,10 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "nvidia",
+  "display_name": "NVIDIA",
+  "url": "https://build.nvidia.com/",
+  "families": [
+    {"key": "nemotron-nano-2", "display_name": "Nemotron Nano 2"},
+    {"key": "nemotron-3", "display_name": "Nemotron 3"}
+  ]
+}

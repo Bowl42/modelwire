@@ -1,0 +1,77 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "zhipu", "id": "glm-5"},
+  "ids": [{"id": "glm-5"}],
+  "dialects": ["openai.chat_completions", "anthropic.messages"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}, {"site": "intl", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（每百万Token） 思维链和回答"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["4", "18"]}],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "32000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（每百万Token） 思维链和回答"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["6", "22"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "32000"},
+            {"attr": "input_tokens", "op": "<=", "number": "198000"}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output unit price (per million tokens) Chain-of-thought and response"
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.573", "2.580"]}],
+          "when": [{"attr": "input_tokens", "op": "<=", "number": "32000"}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output unit price (per million tokens) Chain-of-thought and response"
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.860", "3.154"]}],
+          "when": [
+            {"attr": "input_tokens", "op": ">", "number": "32000"},
+            {"attr": "input_tokens", "op": "<=", "number": "166000"}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "en-model-studio-model-pricing"},
+  "sources": [{"ref": "zh-model-studio-model-pricing"}]
+}

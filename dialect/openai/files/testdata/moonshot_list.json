@@ -1,0 +1,14 @@
+{
+  "object": "list",
+  "data": [
+    {
+      "id": "cqcf1d5k6s2d8ntq3abc",
+      "object": "file",
+      "bytes": 102400,
+      "created_at": 1721289600,
+      "filename": "report.pdf",
+      "purpose": "file-extract",
+      "status": "ready"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "ids": [{"id": "glm-5.3-prime"}],
+  "display_name": "glm-5.3-prime",
+  "dialects": ["openai.chat_completions"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（每百万Token） 思维链和回答"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["16", "56"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens)"},
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output unit price (per million tokens) Chain-of-thought and response"
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["2.800", "8.800"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "en-model-studio-model-pricing"},
+  "sources": [{"ref": "zh-model-studio-model-pricing"}]
+}

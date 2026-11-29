@@ -1,0 +1,54 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "doubao-embedding-vision-250328",
+  "family": "doubao-embedding-vision",
+  "display_name": "Doubao Embedding Vision (250328)",
+  "description": "Doubao-embedding-vision 多模态向量化模型: text, images and video in one unified vector representation, for text-to-image, image-to-image and mixed search.",
+  "tasks": ["embedding"],
+  "source": {"ref": "1330310"},
+  "sources": [
+    {"ref": "multimodal-vectorization-api.md"},
+    {"ref": "vectorization.md"},
+    {"ref": "1544106"},
+    {"ref": "1350667"}
+  ],
+  "dialects": ["ark.multimodal_embeddings"],
+  "sites": [{"site": "ark"}],
+  "regions": ["cn-beijing"],
+  "lifecycle": "deprecated",
+  "dates": {"announced_at": "2025-12-19T10:00:00+08:00", "end_of_sale_at": "2025-12-26T10:00:00+08:00"},
+  "migration": {
+    "suggested": ["doubao-embedding-vision-251215"],
+    "automatic": [
+      {"outcome": "not_forced", "note": "不强制切换. embedding 模型仅有 EOM 阶段，不涉及 EOS 阶段: existing endpoints keep working."}
+    ],
+    "sources": [{"ref": "1350667"}]
+  },
+  "modalities": {"input": ["text", "image"]},
+  "image": {
+    "input_tokens_rule": {
+      "pixels_per_token": 784,
+      "max": 1312,
+      "rounding": "unstated",
+      "usage_field": "usage.prompt_tokens_details.image_tokens",
+      "sources": [{"ref": "vectorization.md"}, {"ref": "1544106"}]
+    }
+  },
+  "embedding": {
+    "vector_types": ["float"],
+    "note": "Dense vectors only: sparse vectors from 250615, multi-vectors from 251215; video input and dimensions from 250615 (稠密向量所有版本均默认支持).",
+    "sources": [{"ref": "vectorization.md"}]
+  },
+  "prices": [
+    {
+      "site": "ark",
+      "currency": "CNY",
+      "source": {"ref": "1544106"},
+      "rules": [
+        {"meter": "text_in", "per": 1000000, "unpriced": true},
+        {"meter": "image_in", "per": 1000000, "unpriced": true}
+      ],
+      "note": "No page ties the id doubao-embedding-vision-250328 to the price row doubao-embedding-vision: the current model list does not name it and the price list has no versioned row, so it stays unpriced."
+    }
+  ]
+}

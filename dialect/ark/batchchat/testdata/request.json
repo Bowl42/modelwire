@@ -1,0 +1,13 @@
+{
+    "messages": [
+        {
+            "content": "You are a helpful assistant.",
+            "role": "system"
+        },
+        {
+            "content": "Hello!",
+            "role": "user"
+        }
+    ],
+    "model": "ep-bi-20250327******-*****"
+}

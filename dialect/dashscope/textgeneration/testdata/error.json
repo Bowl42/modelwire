@@ -1,0 +1,5 @@
+{
+  "request_id": "902fee3b-f7f0-9a8c-96a1-6b4ea25af114",
+  "code": "InvalidParameter",
+  "message": "parameter.enable_thinking must be set to false for non-streaming calls"
+}

@@ -1,0 +1,17 @@
+{
+  "description": "A tool type the registry gives to another tool.",
+  "files": {
+    "acme/models/chat-2.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-2",
+      "family": "f",
+      "display_name": "chat-2",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "tools": {"server": [{"name": "web_search", "types": ["apply_patch"]}]}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-2.json: tool type apply_patch is apply_patch in registry tool_types for openai.chat_completions, not web_search"]
+}

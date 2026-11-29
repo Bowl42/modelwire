@@ -1,0 +1,123 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "kling-3.0-omni",
+  "family": "kling-3.0",
+  "display_name": "Kling 3.0 Omni",
+  "description": "All-in-one multimodal input, voice-driven characters, and native audio output with storyboards.",
+  "tasks": ["video_generation", "video_edit"],
+  "source": {"ref": "capability-video"},
+  "sources": [
+    {"ref": "video-3-0-omni"},
+    {"ref": "updates"},
+    {"ref": "capability-video-cn"},
+    {"ref": "pricing-video"},
+    {"ref": "pricing-video-cn"}
+  ],
+  "versioning": "moving",
+  "released_at": "2026-02-25",
+  "dialects": ["kling.videos"],
+  "modalities": {"input": ["text", "image", "video"], "output": ["video"]},
+  "video": {
+    "output_modes": [
+      {"input_type": "text", "resolution": "720p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
+      {"input_type": "text", "resolution": "1080p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
+      {"input_type": "text", "resolution": "4k", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
+      {"input_type": "image", "resolution": "720p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
+      {"input_type": "image", "resolution": "1080p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
+      {"input_type": "image", "resolution": "4k", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
+      {"input_type": "reference", "resolution": "720p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
+      {"input_type": "reference", "resolution": "1080p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
+      {"input_type": "reference", "resolution": "4k", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
+      {"input_type": "video", "resolution": "720p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
+      {"input_type": "video", "resolution": "1080p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]},
+      {"input_type": "video", "resolution": "4k", "seconds": [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]}
+    ],
+    "frame_images": ["first_frame", "last_frame"],
+    "max_input_references": {"image": 7, "video": 1},
+    "source_video": true,
+    "generates_audio": true,
+    "input_image": {"max_size": "50 MB", "edge_px": {"min": "300"}, "aspect_ratio": {"min": "1:2.5", "max": "2.5:1"}},
+    "reference_video": {
+      "fps": {"min": "24", "max": "60"},
+      "pixels": {"max": "8294400"},
+      "edge_px": {"min": "700", "max": "4553"},
+      "aspect_ratio": {"min": "0.4", "max": "2"},
+      "clip_seconds": {"min": "3", "max": "15.5"}
+    },
+    "note": "Served by omni-video/kling-3.0-omni only. Up to 1 reference video (feature_video or base_video, up to 200MB; generated videos are 24 fps); reference images plus multi-image elements: at most 7 without a reference video, 4 with one or with video character elements; video character elements at most 3 (1 with a reference video, and then no reference images). A first frame, or a first and a last frame; not a last frame alone. With a reference video native audio is not taken.",
+    "sources": [{"ref": "video-3-0-omni"}]
+  },
+  "parameters": [
+    {
+      "name": "settings.resolution",
+      "key": "resolution",
+      "values": ["720p", "1080p", "4k"],
+      "default": "720p",
+      "priced": true
+    },
+    {"name": "settings.aspect_ratio", "key": "aspect_ratio", "values": ["16:9", "9:16", "1:1"], "default": "16:9"},
+    {
+      "name": "settings.duration",
+      "key": "duration",
+      "values": ["3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"],
+      "default": "5"
+    },
+    {
+      "name": "settings.audio",
+      "key": "audio",
+      "values": ["native", "original", "off"],
+      "default": "off",
+      "priced": true
+    },
+    {"name": "settings.multi_shot", "key": "multi_shot", "values": ["true", "false"], "default": "true"}
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["input_modalities", "parameters.audio", "parameters.resolution"],
+          "columns": [{"meter": "video_out_seconds", "per": 1}],
+          "rows": [
+            {"input_modalities": {"op": "lacks", "string": "video"}, "parameters.audio": ["off", "original"], "parameters.resolution": "720p", "cells": [{"price": "0.084", "note": "0.6 Units"}]},
+            {"input_modalities": {"op": "lacks", "string": "video"}, "parameters.audio": ["off", "original"], "parameters.resolution": "1080p", "cells": [{"price": "0.112", "note": "0.8 Units"}]},
+            {"input_modalities": {"op": "lacks", "string": "video"}, "parameters.audio": ["off", "original"], "parameters.resolution": "4k", "cells": [{"price": "0.42", "note": "3.0 Units"}]},
+            {"input_modalities": {"op": "lacks", "string": "video"}, "parameters.audio": "native", "parameters.resolution": "720p", "cells": [{"price": "0.112", "note": "0.8 Units"}]},
+            {"input_modalities": {"op": "lacks", "string": "video"}, "parameters.audio": "native", "parameters.resolution": "1080p", "cells": [{"price": "0.14", "note": "1.0 Unit"}]},
+            {"input_modalities": {"op": "lacks", "string": "video"}, "parameters.audio": "native", "parameters.resolution": "4k", "cells": [{"price": "0.42", "note": "3.0 Units"}]},
+            {"input_modalities": {"op": "has", "string": "video"}, "parameters.audio": ["off", "original"], "parameters.resolution": "720p", "cells": [{"price": "0.126", "note": "0.9 Units"}]},
+            {"input_modalities": {"op": "has", "string": "video"}, "parameters.audio": ["off", "original"], "parameters.resolution": "1080p", "cells": [{"price": "0.168", "note": "1.2 Units"}]},
+            {"input_modalities": {"op": "has", "string": "video"}, "parameters.audio": ["off", "original"], "parameters.resolution": "4k", "cells": [{"price": "0.42", "note": "3.0 Units"}]}
+          ]
+        }
+      ],
+      "source": {"ref": "pricing-video"},
+      "note": "Reference videos are feature_video and base_video. The page prices original audio with no native audio. Cells are the balance price per second as printed; each cell note is the resource-pack units the same second draws, as printed beside it (\"1.0 Unit ($0.157) /s\")."
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["input_modalities", "parameters.audio", "parameters.resolution"],
+          "columns": [{"meter": "video_out_seconds", "per": 1}],
+          "rows": [
+            {"input_modalities": {"op": "lacks", "string": "video"}, "parameters.audio": ["off", "original"], "parameters.resolution": "720p", "cells": [{"price": "0.6", "note": "0.6积分"}]},
+            {"input_modalities": {"op": "lacks", "string": "video"}, "parameters.audio": ["off", "original"], "parameters.resolution": "1080p", "cells": [{"price": "0.8", "note": "0.8积分"}]},
+            {"input_modalities": {"op": "lacks", "string": "video"}, "parameters.audio": ["off", "original"], "parameters.resolution": "4k", "cells": [{"price": "3.0", "note": "3.0积分"}]},
+            {"input_modalities": {"op": "lacks", "string": "video"}, "parameters.audio": "native", "parameters.resolution": "720p", "cells": [{"price": "0.8", "note": "0.8积分"}]},
+            {"input_modalities": {"op": "lacks", "string": "video"}, "parameters.audio": "native", "parameters.resolution": "1080p", "cells": [{"price": "1.0", "note": "1.0积分"}]},
+            {"input_modalities": {"op": "lacks", "string": "video"}, "parameters.audio": "native", "parameters.resolution": "4k", "cells": [{"price": "3.0", "note": "3.0积分"}]},
+            {"input_modalities": {"op": "has", "string": "video"}, "parameters.audio": ["off", "original"], "parameters.resolution": "720p", "cells": [{"price": "0.9", "note": "0.9积分"}]},
+            {"input_modalities": {"op": "has", "string": "video"}, "parameters.audio": ["off", "original"], "parameters.resolution": "1080p", "cells": [{"price": "1.2", "note": "1.2积分"}]},
+            {"input_modalities": {"op": "has", "string": "video"}, "parameters.audio": ["off", "original"], "parameters.resolution": "4k", "cells": [{"price": "3.0", "note": "3.0积分"}]}
+          ]
+        }
+      ],
+      "source": {"ref": "pricing-video-cn"},
+      "note": "参考视频包含特征参考视频和待编辑视频. Cells are the balance price per second as printed; each cell note is the resource-pack units (积分) the same second draws, as printed beside it (\"1.0积分（¥1.0）/秒\")."
+    }
+  ],
+  "note": "Asynchronous: POST {operation}/{model} under the base URL starts a task; GET /tasks?task_ids={id} polls it and POST /tasks lists tasks. Generated videos are kept for 30 days. options.callback_url, options.external_task_id and options.watermark_info (a second, watermarked output) are taken by every operation; custom watermarks are not supported."
+}

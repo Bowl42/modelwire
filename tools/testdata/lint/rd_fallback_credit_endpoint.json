@@ -1,0 +1,17 @@
+{
+  "description": "Fallback credit issued by an endpoint the provider does not have.",
+  "files": {
+    "acme/models/chat-2.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-2",
+      "family": "f",
+      "display_name": "chat-2",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "fallback_credit": {"issues": true, "endpoints": ["nope"]}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-2.json: fallback credit names unknown endpoint nope"]
+}

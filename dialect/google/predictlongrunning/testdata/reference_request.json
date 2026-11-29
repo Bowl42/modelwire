@@ -1,0 +1,23 @@
+{
+  "instances": [
+    {
+      "prompt": "TEXT_PROMPT",
+      "referenceImages": [
+        {
+          "image": {
+            "bytesBase64Encoded": "iVBORw0KGgo=",
+            "mimeType": "image/png"
+          },
+          "referenceType": "asset"
+        }
+      ]
+    }
+  ],
+  "parameters": {
+    "aspectRatio": "16:9",
+    "durationSeconds": 8,
+    "storageUri": "gs://video-bucket/output/",
+    "sampleCount": 1,
+    "resolution": "720p"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "text": "María, ¿qué cenamos hoy? No sé, ¿qué cenamos? ¿Cenamos pollo frito o pollo asado o algo? Mejor a la plancha, quiero una salada. A la plancha, vale. Y hacemos una ensalada con tomate y esas cosas. Vale. Pues eso lo hacemos, ¿vale? Venga, vale.",
+  "chunks": [
+    {
+      "text": ""
+    }
+  ],
+  "diarization_segments": [
+    {
+      "speaker": ""
+    }
+  ]
+}

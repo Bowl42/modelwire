@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3-235b-a22b-instruct-2507",
+  "family": "qwen3",
+  "display_name": "Qwen3-235B-A22B-Instruct-2507",
+  "tasks": ["chat"],
+  "description": "Updated Qwen3 non-thinking mode (Qwen3-Instruct-2507): supports only non-thinking mode, with 256K-token long-context understanding extendable up to 1 million tokens.",
+  "source": {"ref": "qwen3-blob-main-readme.md"},
+  "sites": [],
+  "lifecycle": "retired",
+  "released_at": "2025-07-22",
+  "dates": {"announced_at": "2026-06-08", "retires_at": "2026-10-10"},
+  "migration": {"suggested": ["qwen3.7-plus"], "sources": [{"ref": "118345"}]},
+  "sources": [{"ref": "newly-released-models"}, {"ref": "118345"}],
+  "open_weights": true,
+  "license": "Apache 2.0",
+  "parameter_count": {"total": "235B", "active": "22B"},
+  "text": {"context_window": 262144, "sources": [{"ref": "qwen3-blob-main-readme.md"}]}
+}

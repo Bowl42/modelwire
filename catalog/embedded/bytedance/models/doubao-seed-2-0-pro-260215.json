@@ -1,0 +1,751 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "doubao-seed-2-0-pro-260215",
+  "family": "doubao-seed-2.0",
+  "display_name": "Doubao Seed 2.0 Pro (260215)",
+  "description": "Flagship general model for complex reasoning and long-chain task execution.",
+  "tasks": ["chat"],
+  "versioning": "snapshot",
+  "source": {"ref": "1330310"},
+  "sources": [{"ref": "1159178"}, {"ref": "2765131"}, {"ref": "2763175"}, {"ref": "1350667"}, {"ref": "2696457"}],
+  "support_class": "standard",
+  "lifecycle": "deprecated",
+  "dates": {
+    "announced_at": "2026-09-22T10:00:00+08:00",
+    "end_of_sale_at": "2026-09-24T10:00:00+08:00",
+    "retires_at": "2026-11-24T14:00+08:00"
+  },
+  "migration": {
+    "suggested": ["doubao-seed-2-1-lite-260915"],
+    "automatic": [
+      {
+        "outcome": "shut_down",
+        "note": "Preset endpoints (requests naming the Model ID) are shut down at EOS, not switched, and cannot be switched by hand in the console."
+      },
+      {
+        "when": [{"attr": "request", "op": "has", "string": "deployment_id"}],
+        "outcome": "undecided",
+        "note": "Custom endpoints (ep-) are switched at EOS as the batch table states."
+      }
+    ],
+    "carried_settings": ["thinking"],
+    "sources": [{"ref": "1350667"}, {"ref": "2696457"}]
+  },
+  "released_at": "2026-02",
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages"],
+  "sites": [{"site": "ark"}],
+  "regions": ["cn-beijing"],
+  "modes": [
+    {
+      "name": "fast",
+      "note": "Online inference (low latency): a TPM quota of its own, reclaimed when little used.",
+      "select": [{"fields": {"service_tier": "fast"}}, {"setting": "deployment"}],
+      "over_limit": "downgraded",
+      "fallback_to": "standard",
+      "requires": ["low_latency_activated"],
+      "sources": [{"ref": "2335857"}],
+      "fallback_when": ["rate_limit", "traffic_surge", "capacity"]
+    },
+    {
+      "name": "batch",
+      "note": "Batch inference: at least 10B tokens a day per model, shared across the account and apart from online limits; batch results report cached_tokens 0. Supported models are those the console offers; for this model the model list names the Batch API among this model's implicit-cache APIs and the price page prices it under batch inference (doubao-seed-2.0-pro).",
+      "select": [{"endpoint": "batches"}],
+      "sources": [{"ref": "1399517"}, {"ref": "1330310"}, {"ref": "1544106"}, {"ref": "1544681"}]
+    }
+  ],
+  "text": {
+    "context_window": 262144,
+    "max_input_tokens": 229376,
+    "max_output_tokens": 131072,
+    "default_output_tokens": 4096,
+    "max_reasoning_tokens": 131072,
+    "reasoning": true,
+    "sources": [{"ref": "1330310"}, {"ref": "1494384"}, {"ref": "1569618"}],
+    "output_fields": [
+      {"dialect": "openai.chat_completions", "field": "max_tokens", "counts": "answer", "default": 4096},
+      {
+        "dialect": "openai.chat_completions",
+        "field": "max_completion_tokens",
+        "counts": "answer_and_reasoning",
+        "max": 65536,
+        "note": "Not together with max_tokens; once set, max_tokens' default no longer applies."
+      },
+      {"dialect": "openai.responses", "field": "max_output_tokens", "counts": "answer_and_reasoning"}
+    ],
+    "reasoning_counts_toward_output": false
+  },
+  "thinking": {
+    "control": "ark_thinking",
+    "modes": [
+      {
+        "name": "enabled",
+        "thinks": "yes",
+        "default": true,
+        "note": "thinking.type enabled; a request without thinking thinks (Responses: absent thinking means on)."
+      },
+      {"name": "disabled", "thinks": "no", "levels": ["minimal"]}
+    ],
+    "levels": [
+      {"name": "none", "thinks": "no", "treated_as": "minimal", "note": "Mapped to minimal."},
+      {"name": "minimal", "thinks": "no", "note": "Turns thinking off; the model answers directly."},
+      {"name": "medium", "anchor": "medium", "default": true},
+      {"name": "high", "anchor": "high"},
+      {"name": "xhigh", "treated_as": "high", "note": "Mapped to high."},
+      {"name": "max", "treated_as": "high", "note": "Mapped to high."}
+    ],
+    "can_turn_off": true,
+    "carrier": "field",
+    "display": [
+      {
+        "name": "raw",
+        "shows": "full",
+        "default": true,
+        "note": "The model returns its raw reasoning when thinking is on."
+      }
+    ],
+    "unlisted": {
+      "gets": "accepted",
+      "of": "level",
+      "source": {
+        "ref": "1449737",
+        "note": "所有支持该字段的模型均接受全部 7 档取值，部分取值将按表中规则自动映射至等效档位 (BytePlus deep-thinking: all models that support this parameter accept all seven values)."
+      }
+    },
+    "source": {
+      "ref": "1449737",
+      "note": "Modes from the per-model thinking.type list; levels from the per-model reasoning_effort default and mapping table (the same on 1956279 for reasoning.effort)."
+    },
+    "note": "All models that take the effort field accept all seven words. The row maps none, xhigh and max, turns thinking off at minimal and gives the default; what low does is not stated."
+  },
+  "modalities": {"input": ["text", "image", "video"], "output": ["text"], "sources": [{"ref": "1330310"}]},
+  "image": {
+    "max_input_size": "10 MB",
+    "max_request_size": "64 MB",
+    "input_pixels": {"min": "196", "max": "36000000"},
+    "input_forms": ["base64", "url", "file_id"],
+    "input_formats": ["image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp", "image/tiff", "image/x-icon", "image/x-icns", "image/sgi", "image/jp2", "image/heic"],
+    "note": "URL or Base64: each image under 10 MB.",
+    "sources": [{"ref": "1362931"}, {"ref": "1494384"}],
+    "detail_default": "high",
+    "detail_levels": [
+      {"name": "low", "tokens": {"min": "1", "max": "1280"}, "pixels": {"min": "1764", "max": "2257920"}},
+      {"name": "high", "fixed_tokens": 1280, "pixels": {"min": "2257920", "max": "2257920"}},
+      {"name": "xhigh", "tokens": {"min": "1280", "max": "5120"}, "pixels": {"min": "2257920", "max": "9031680"}}
+    ],
+    "input_edge_px": {"min": "14", "min_exclusive": true},
+    "input_aspect_ratio": {"min": "1:150", "max": "150:1"},
+    "max_input_sizes": {"file_id": "512 MB"},
+    "input_tokens_rule": {"pixels_per_token": 1764, "rounding": "unstated", "sources": [{"ref": "1362931"}]}
+  },
+  "pdf": {
+    "available": true,
+    "input_forms": ["base64", "url", "file_id"],
+    "sources": [{"ref": "1902647"}, {"ref": "1330310"}]
+  },
+  "tools": {
+    "function": true,
+    "choice": true,
+    "forced_choice": true,
+    "parallel": true,
+    "server": [
+      {
+        "name": "web_search",
+        "types": ["web_search"],
+        "note": "Doubao Search Custom (sources doubao) or the web content plugin (search_engine and further sources), each activated in the console and billed by its own pricing.",
+        "option_limits": {"allowed_domains": {"max_items": 20}, "blocked_domains": {"max_items": 5}}
+      },
+      {
+        "name": "knowledge_retrieval",
+        "types": ["knowledge_search"],
+        "note": "Searches a VikingDB knowledge base of the account."
+      },
+      {"name": "mcp", "types": ["mcp"], "note": "Cloud-deployed and remote MCP servers."},
+      {
+        "name": "image_process",
+        "types": ["image_process"],
+        "note": "Zoom, point, grounding and rotate on input images; free during the beta.",
+        "lifecycle": "beta",
+        "forced_choice": false,
+        "max_input_size": "10 MB",
+        "max_input_pixels": 36000000
+      },
+      {
+        "name": "assistant",
+        "types": ["doubao_app"],
+        "note": "Doubao Assistant: features chat, deep_chat, ai_search, reasoning_search, one at a time; billed per call.",
+        "lifecycle": "beta",
+        "exclusive": true,
+        "input_modalities": ["text"],
+        "requires": ["managed_agents_activated"]
+      }
+    ],
+    "sources": [
+      {"ref": "1330310"},
+      {"ref": "1494384"},
+      {"ref": "1569618"},
+      {"ref": "1262342"},
+      {"ref": "1827538"},
+      {"ref": "1756990"},
+      {"ref": "1798161"},
+      {"ref": "1978533"},
+      {"ref": "1827534"}
+    ]
+  },
+  "conversation": {
+    "system": true,
+    "sources": [{"ref": "1359497"}, {"ref": "1494384"}, {"ref": "1569618"}],
+    "assistant_prefill": true
+  },
+  "delivery": {"streaming": true, "sources": [{"ref": "1494384"}, {"ref": "1569618"}, {"ref": "2655179"}]},
+  "structured_output": {
+    "formats": ["json_object", "json_schema"],
+    "sources": [{"ref": "1330310"}, {"ref": "1568221"}, {"ref": "1958523"}, {"ref": "2655179"}]
+  },
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "min_tokens": 1024,
+    "routing": [{"field": "prompt_cache_key"}, {"header": "X-Prompt-Cache-Id"}],
+    "note": "A prefix shorter than the minimum is not written. Keep requests with one routing value under 15 a minute.",
+    "sources": [{"ref": "1330310"}, {"ref": "1398933"}, {"ref": "2615186"}],
+    "can_turn_off": false
+  },
+  "constraints": [
+    {
+      "target": "request_fields.temperature",
+      "effect": "range",
+      "min": "0",
+      "max": "2",
+      "sources": [{"ref": "1494384"}, {"ref": "1569618"}]
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "range",
+      "min": "0",
+      "max": "1",
+      "sources": [{"ref": "1494384"}, {"ref": "1569618"}]
+    },
+    {
+      "target": "modes.fast",
+      "effect": "unavailable",
+      "when": [{"attr": "request", "op": "has", "string": "custom_model"}],
+      "note": "Not for fine-tuned models.",
+      "sources": [{"ref": "2335857"}]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "thinking": {
+        "replay": {
+          "field": "reasoning_content",
+          "rules": [
+            {"send": "ignored", "note": "Plain multi-turn: earlier turns' reasoning is not put into the context."},
+            {
+              "send": "used",
+              "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+              "note": "In tool calls the platform keeps the reasoning within the current question's tool loop and itself drops earlier reasoning when a new user question starts; reasoning not fed to the model is not billed."
+            }
+          ],
+          "source": {"ref": "1449737"}
+        }
+      },
+      "request_fields": {
+        "logit_bias": false,
+        "logprobs": false,
+        "top_logprobs": false,
+        "stop": false,
+        "frequency_penalty": false,
+        "presence_penalty": false,
+        "stream_options.include_usage": true
+      },
+      "constraints": [
+        {
+          "target": "request_fields.max_completion_tokens",
+          "effect": "not_with",
+          "with": "request_fields.max_tokens",
+          "sources": [{"ref": "1494384"}, {"ref": "2123288"}]
+        },
+        {
+          "target": "request_fields.max_completion_tokens",
+          "effect": "range",
+          "min": "1",
+          "max": "65536",
+          "note": "Covers the answer and the reasoning; max_tokens (default 4096) covers the answer only.",
+          "sources": [{"ref": "1494384"}]
+        },
+        {
+          "target": "request_fields.temperature",
+          "effect": "ignored",
+          "note": "Fixed at 1.0.",
+          "sources": [{"ref": "1494384"}]
+        },
+        {
+          "target": "request_fields.top_p",
+          "effect": "ignored",
+          "note": "Fixed at 0.95.",
+          "sources": [{"ref": "1494384"}]
+        }
+      ],
+      "tools": {
+        "server": [
+          {
+            "name": "web_search",
+            "note": "Doubao Search Custom through the request field web_search_options (an object, {} will do); with tools in the request the custom tools win and search is off; search_context_size and user_location have no effect."
+          }
+        ]
+      },
+      "sources": [{"ref": "1494384"}, {"ref": "chat-api"}]
+    },
+    {
+      "dialect": "openai.responses",
+      "thinking": {
+        "replay": {
+          "rules": [
+            {"send": "ignored", "note": "Plain multi-turn: earlier turns' reasoning is not put into the context."},
+            {
+              "send": "used",
+              "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+              "note": "In tool calls the platform keeps the reasoning within the current question's tool loop and itself drops earlier reasoning when a new user question starts; reasoning not fed to the model is not billed."
+            }
+          ],
+          "note": "Sent back as output[reasoning].summary[].text, or by previous_response_id with store true.",
+          "source": {"ref": "2636748"}
+        }
+      },
+      "image": {
+        "detail_levels": [
+          {"name": "auto"},
+          {"name": "low", "tokens": {"min": "1", "max": "1280"}, "pixels": {"min": "1764", "max": "2257920"}},
+          {"name": "high", "fixed_tokens": 1280, "pixels": {"min": "2257920", "max": "2257920"}},
+          {"name": "xhigh", "tokens": {"min": "1280", "max": "5120"}, "pixels": {"min": "2257920", "max": "9031680"}}
+        ],
+        "sources": [{"ref": "1569618"}, {"ref": "1362931"}]
+      },
+      "request_fields": {"context_management": true},
+      "cache": {
+        "modes": ["automatic", "explicit"],
+        "lifetimes": [
+          {
+            "name": "expire_at",
+            "max": "PT604800S",
+            "expiry": "absolute",
+            "field": "expire_at",
+            "note": "Later than creation and at most creation + 604800 s; applies to stored responses and the cache.",
+            "default_ttl": "PT259200S",
+            "field_unit": "unix_seconds"
+          }
+        ],
+        "note": "Session cache is chained by previous_response_id; prefix cache (caching.prefix true) writes the prefix without output.",
+        "sources": [{"ref": "1398933"}, {"ref": "1569618"}, {"ref": "1330310"}],
+        "by_mode": [
+          {
+            "mode": "explicit",
+            "select": [{"fields": {"caching.type": "enabled"}}],
+            "requires": ["cache_pricing_activated"]
+          },
+          {"mode": "explicit", "variant": "prefix", "min_tokens": 256},
+          {"mode": "explicit", "variant": "session", "no_minimum": true}
+        ]
+      },
+      "constraints": [
+        {
+          "target": "request_fields.reasoning.summary",
+          "effect": "ignored",
+          "note": "auto, concise and detailed are accepted outside Codex but have no effect.",
+          "sources": [{"ref": "2678892"}]
+        },
+        {
+          "target": "request_fields.text.verbosity",
+          "effect": "ignored",
+          "note": "low, medium and high are accepted outside Codex but have no effect.",
+          "sources": [{"ref": "2678892"}]
+        },
+        {
+          "target": "request_fields.instructions",
+          "effect": "not_with",
+          "with": "request_fields.caching",
+          "note": "caching enabled with instructions is an error.",
+          "sources": [{"ref": "1569618"}, {"ref": "1398933"}]
+        },
+        {
+          "target": "cache.modes.explicit",
+          "effect": "unavailable",
+          "when": [{"attr": "request", "op": "has", "string": "server_tools"}],
+          "note": "caching does not go with tools other than functions.",
+          "sources": [{"ref": "1569618"}]
+        },
+        {
+          "target": "tools.server",
+          "effect": "unavailable",
+          "when": [{"attr": "mode", "op": "is", "string": "fast"}],
+          "note": "Only function tools in low-latency mode.",
+          "sources": [{"ref": "2335857"}]
+        },
+        {
+          "target": "cache.modes.explicit",
+          "effect": "unavailable",
+          "when": [{"attr": "mode", "op": "is", "string": "fast"}],
+          "sources": [{"ref": "2335857"}]
+        },
+        {
+          "target": "request_fields.temperature",
+          "effect": "ignored",
+          "note": "Fixed at 1.0.",
+          "sources": [{"ref": "1569618"}]
+        },
+        {
+          "target": "request_fields.top_p",
+          "effect": "ignored",
+          "note": "Fixed at 0.95.",
+          "sources": [{"ref": "1569618"}]
+        },
+        {
+          "target": "tools.server.image_process",
+          "effect": "needs_header",
+          "header": {"name": "ark-beta-image-process", "value": "true"},
+          "sources": [{"ref": "1798161"}]
+        },
+        {
+          "target": "tools.server.mcp",
+          "effect": "needs_header",
+          "header": {"name": "ark-beta-mcp", "value": "true"},
+          "sources": [{"ref": "1827534"}]
+        },
+        {
+          "target": "tools.server.assistant",
+          "effect": "needs_header",
+          "header": {"name": "ark-beta-doubao-app", "value": "true"},
+          "sources": [{"ref": "1978533"}]
+        },
+        {
+          "target": "request_fields.store",
+          "effect": "required",
+          "value": true,
+          "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}],
+          "sources": [{"ref": "1398933"}]
+        },
+        {
+          "target": "cache.modes.automatic",
+          "effect": "unavailable",
+          "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}],
+          "sources": [{"ref": "1398933"}]
+        },
+        {
+          "target": "request_fields.thinking",
+          "effect": "unchanged",
+          "when": [
+            {"attr": "request", "op": "has", "string": "explicit_cache"},
+            {"attr": "request", "op": "has", "string": "previous_response"}
+          ],
+          "note": "thinking as in the first turn.",
+          "sources": [{"ref": "1398933"}]
+        },
+        {
+          "target": "request_fields.tools",
+          "effect": "unavailable",
+          "when": [
+            {"attr": "request", "op": "has", "string": "explicit_cache"},
+            {"attr": "request", "op": "has", "string": "previous_response"}
+          ],
+          "note": "Tools only in the first turn.",
+          "sources": [{"ref": "1398933"}]
+        },
+        {
+          "target": "structured_output.formats.json_schema",
+          "effect": "unavailable",
+          "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}],
+          "note": "Not on earlier turns written to the cache; json_object works.",
+          "sources": [{"ref": "1398933"}]
+        },
+        {
+          "target": "request_fields.stream",
+          "effect": "unavailable",
+          "when": [{"attr": "request", "op": "has", "string": "cache_creation"}],
+          "note": "A prefix-cache creation request cannot stream.",
+          "sources": [{"ref": "1398933"}]
+        },
+        {
+          "target": "tools.server.image_process",
+          "effect": "unavailable",
+          "when": [{"attr": "search_source", "op": "in", "strings": ["search_engine", "toutiao", "douyin", "moji"]}],
+          "note": "Not together with the web content plugin.",
+          "sources": [{"ref": "1798161"}]
+        },
+        {
+          "target": "tools.server.image_process",
+          "effect": "unavailable",
+          "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}],
+          "sources": [{"ref": "1798161"}]
+        },
+        {
+          "target": "tools.server.mcp",
+          "effect": "unavailable",
+          "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}],
+          "sources": [{"ref": "1827534"}]
+        }
+      ],
+      "sources": [{"ref": "1569618"}]
+    },
+    {
+      "dialect": "anthropic.messages",
+      "thinking": {
+        "replay": {
+          "rules": [
+            {"send": "ignored", "note": "Plain multi-turn: earlier turns' reasoning is not put into the context."},
+            {
+              "send": "used",
+              "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+              "note": "In tool calls the platform keeps the reasoning within the current question's tool loop and itself drops earlier reasoning when a new user question starts; reasoning not fed to the model is not billed."
+            }
+          ],
+          "note": "Sent back as content[thinking].thinking.",
+          "source": {"ref": "2636748"}
+        },
+        "modes": [
+          {
+            "name": "enabled",
+            "thinks": "yes",
+            "default": true,
+            "note": "thinking.type enabled; a request without thinking thinks (Responses: absent thinking means on)."
+          },
+          {"name": "disabled", "thinks": "no", "note": "thinking.type disabled."},
+          {
+            "name": "adaptive",
+            "thinks": "dynamic",
+            "note": "The Messages API reference lists adaptive (the model decides whether to think) for thinking.type; the per-model lists on the deep-thinking pages name only enabled and disabled."
+          }
+        ]
+      },
+      "cache": {
+        "routing": [{"field": "metadata.user_id.session_id"}],
+        "note": "usage.cache_creation_input_tokens is 0.",
+        "sources": [{"ref": "1398933"}]
+      },
+      "request_fields": {"stop_sequences": false},
+      "token_count_api": true,
+      "tools": {
+        "server": [
+          {"name": "web_search", "types": ["web_search_20250305"], "note": "Doubao Search; user_location is ignored."}
+        ]
+      },
+      "modalities": {
+        "input": ["text", "image"],
+        "output": ["text"],
+        "sources": [{"ref": "1362931"}, {"ref": "1895586"}, {"ref": "2377589"}, {"ref": "1902647"}]
+      },
+      "note": "The image understanding page names the Messages API; the video, audio and document pages name only the Chat and Responses APIs.",
+      "modes": [
+        {
+          "name": "fast",
+          "available": false,
+          "note": "Messages takes service_tier default and flex only.",
+          "sources": [{"ref": "2655179"}]
+        }
+      ],
+      "sources": [{"ref": "2655179"}, {"ref": "2655180"}, {"ref": "1359497"}],
+      "unknown": ["pdf"]
+    }
+  ],
+  "prices": [
+    {
+      "site": "ark",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["input_tokens"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "输入(非音频) 元/M token"},
+            {"meter": "audio_in", "per": 1000000, "label": "输入(音频) 元/M token"},
+            {"meter": "cache_storage_token_hours", "per": 1000000, "label": "缓存存储 元/M token/小时"},
+            {
+              "meter": ["cache_read", "cache_read_image", "cache_read_video"],
+              "per": 1000000,
+              "label": "缓存命中(非音频) 元/M token"
+            },
+            {"meter": "cache_read_audio", "per": 1000000, "label": "缓存命中(音频) 元/M token"},
+            {"meter": "text_out", "per": 1000000, "label": "输出 元/M token"}
+          ],
+          "rows": [
+            {"input_tokens": null, "cells": ["3.2", null, "0.017", "0.64", null, "16.0"]},
+            {"input_tokens": {"op": ">", "number": "32768"}, "cells": ["4.8", null, "0.017", "0.96", null, "24.0"]}
+          ]
+        },
+        {
+          "when": [{"attr": "input_tokens", "op": ">", "number": "32768"}],
+          "keys": ["input_tokens"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "输入(非音频) 元/M token"},
+            {"meter": "audio_in", "per": 1000000, "label": "输入(音频) 元/M token"},
+            {"meter": "cache_storage_token_hours", "per": 1000000, "label": "缓存存储 元/M token/小时"},
+            {
+              "meter": ["cache_read", "cache_read_image", "cache_read_video"],
+              "per": 1000000,
+              "label": "缓存命中(非音频) 元/M token"
+            },
+            {"meter": "cache_read_audio", "per": 1000000, "label": "缓存命中(音频) 元/M token"},
+            {"meter": "text_out", "per": 1000000, "label": "输出 元/M token"}
+          ],
+          "rows": [
+            {"input_tokens": {"op": ">", "number": "131072"}, "cells": ["9.6", null, "0.017", "1.92", null, "48.0"]}
+          ]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "fast"}],
+          "keys": ["input_tokens"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "输入(非音频) 元/M token"},
+            {"meter": "audio_in", "per": 1000000, "label": "输入(音频) 元/M token"},
+            {
+              "meter": ["cache_read", "cache_read_image", "cache_read_video"],
+              "per": 1000000,
+              "label": "缓存命中(非音频) 元/M token"
+            },
+            {"meter": "cache_read_audio", "per": 1000000, "label": "缓存命中(音频) 元/M token"},
+            {"meter": "text_out", "per": 1000000, "label": "输出 元/M token"}
+          ],
+          "rows": [
+            {"input_tokens": null, "cells": ["9.6", null, "1.92", null, "48.0"]},
+            {"input_tokens": {"op": ">", "number": "32768"}, "cells": ["14.4", null, "2.88", null, "72.0"]}
+          ]
+        },
+        {
+          "when": [
+            {"attr": "mode", "op": "is", "string": "fast"},
+            {"attr": "input_tokens", "op": ">", "number": "32768"}
+          ],
+          "keys": ["input_tokens"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "输入(非音频) 元/M token"},
+            {"meter": "audio_in", "per": 1000000, "label": "输入(音频) 元/M token"},
+            {
+              "meter": ["cache_read", "cache_read_image", "cache_read_video"],
+              "per": 1000000,
+              "label": "缓存命中(非音频) 元/M token"
+            },
+            {"meter": "cache_read_audio", "per": 1000000, "label": "缓存命中(音频) 元/M token"},
+            {"meter": "text_out", "per": 1000000, "label": "输出 元/M token"}
+          ],
+          "rows": [{"input_tokens": {"op": ">", "number": "131072"}, "cells": ["28.8", null, "5.76", null, "144.0"]}]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "keys": ["input_tokens"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "输入(非音频) 元/M token"},
+            {"meter": "audio_in", "per": 1000000, "label": "输入(音频) 元/M token"},
+            {
+              "meter": ["cache_read", "cache_read_image", "cache_read_video"],
+              "per": 1000000,
+              "label": "缓存命中(非音频) 元/M token"
+            },
+            {"meter": "cache_read_audio", "per": 1000000, "label": "缓存命中(音频) 元/M token"},
+            {"meter": "text_out", "per": 1000000, "label": "输出 元/M token"}
+          ],
+          "rows": [
+            {"input_tokens": null, "cells": ["1.6", null, "0.64", null, "8.0"]},
+            {"input_tokens": {"op": ">", "number": "32768"}, "cells": ["2.4", null, "0.96", null, "12.0"]}
+          ]
+        },
+        {
+          "when": [
+            {"attr": "mode", "op": "is", "string": "batch"},
+            {"attr": "input_tokens", "op": ">", "number": "32768"}
+          ],
+          "keys": ["input_tokens"],
+          "columns": [
+            {"meter": ["text_in", "image_in", "video_in"], "per": 1000000, "label": "输入(非音频) 元/M token"},
+            {"meter": "audio_in", "per": 1000000, "label": "输入(音频) 元/M token"},
+            {
+              "meter": ["cache_read", "cache_read_image", "cache_read_video"],
+              "per": 1000000,
+              "label": "缓存命中(非音频) 元/M token"
+            },
+            {"meter": "cache_read_audio", "per": 1000000, "label": "缓存命中(音频) 元/M token"},
+            {"meter": "text_out", "per": 1000000, "label": "输出 元/M token"}
+          ],
+          "rows": [{"input_tokens": {"op": ">", "number": "131072"}, "cells": ["4.8", null, "1.92", null, "24.0"]}]
+        }
+      ],
+      "storage_billing": [
+        {"meter": "cache_storage_token_hours", "period": "clock_hour", "partial": "round_up", "basis": "unstated"}
+      ],
+      "note": "Rows of the price page for doubao-seed-2.0-pro. Input-length bands (K tokens: [0, 32], (32, 128], (128, 256]) apply to the whole request; K read as 1024 tokens, as the model list's limits are.",
+      "source": {"ref": "1544106"},
+      "sources": [{"ref": "1544681"}, {"ref": "1398933"}, {"ref": "1399514"}],
+      "allowances": [
+        {
+          "meters": ["text_in", "image_in", "video_in", "audio_in", "cache_read", "cache_read_image", "cache_read_video", "cache_read_audio", "text_out"],
+          "quantity_unknown": true,
+          "period": "once",
+          "per": "model_id",
+          "excludes": ["batch"],
+          "note": "Free inference quota for new accounts, per model, shown in the console; also covers cache hits but not cache storage; base and fine-tuned models share it."
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "prices",
+      "detail": "What an hour of explicit-cache storage bills.",
+      "statements": [
+        {
+          "says": "Cache storage is billed per hour on the most tokens stored in each natural clock hour.",
+          "source": {"ref": "1544681"}
+        },
+        {
+          "says": "Storage fee = the sum over natural clock hours of the cache tokens newly added in that hour x the storage price; a part hour counts as a whole one.",
+          "source": {"ref": "1398933"}
+        }
+      ],
+      "written": "Neither: storage_billing basis is unstated; the pages disagree on whether the tokens newly added in an hour or all tokens stored are billed, and none says which governs."
+    },
+    {
+      "about": "modes",
+      "detail": "Whether the model offers flex.",
+      "statements": [
+        {"says": "The flex price table has a row for doubao-seed-2.0-pro.", "source": {"ref": "1544106"}},
+        {
+          "says": "The flex page's list of supported models does not name doubao-seed-2-0-pro-260215.",
+          "source": {"ref": "2665244"}
+        }
+      ],
+      "written": "Neither: no flex mode or flex price is written. The price page has a flex row for the doubao-seed-2.0-pro family, but the flex page, \"支持以下模型版本\", lists no version of that family; no page says which governs."
+    }
+  ],
+  "video": {
+    "input_forms": ["base64", "url", "file_id"],
+    "input_formats": ["video/mp4", "video/x-msvideo", "video/quicktime"],
+    "max_input_sizes": {"base64": "50 MB", "url": "50 MB", "file_id": "512 MB", "object_storage": "2 GB"},
+    "input_fps": {"min": "0.2", "max": "5", "default": "1"},
+    "note": "Base64 requests at most 64 MB in all.",
+    "sources": [{"ref": "1895586"}, {"ref": "1494384"}, {"ref": "1870405"}, {"ref": "2377589"}],
+    "input_frames": {"min": "16", "max": "1280", "default": "16"},
+    "input_tokens_per_frame": {"min": "64", "max": "384", "default": "384"},
+    "input_tokens_per_video": {"default": "81920"}
+  },
+  "parameters": [
+    {
+      "name": "image_pixel_limit.min_pixels",
+      "min": "1764",
+      "overrides": ["detail"],
+      "note": "Inside an image content item (Chat image_url, Responses input_image)."
+    },
+    {
+      "name": "image_pixel_limit.max_pixels",
+      "max": "9031680",
+      "overrides": ["detail"],
+      "note": "Inside an image content item (Chat image_url, Responses input_image)."
+    },
+    {
+      "name": "preprocess_configs.video.max_video_tokens",
+      "dialect": "ark.files",
+      "min": "10240",
+      "max": "204800",
+      "default": "81920",
+      "note": "Files API upload preprocessing; the default follows the model named in preprocess_configs.video.model.",
+      "source": {"ref": "1870405"}
+    }
+  ]
+}

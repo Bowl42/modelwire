@@ -1,0 +1,23 @@
+{
+  "description": "A duration meter's minimum written as a count.",
+  "files": {
+    "acme/models/stt-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "stt-1",
+      "family": "f",
+      "display_name": "stt-1",
+      "tasks": ["speech_to_text"],
+      "dialects": ["test.transcriptions"],
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [{"meter": "audio_in_duration", "price": "0.006", "per": "PT1M", "minimum": 1}],
+          "source": {"ref": "docs"}
+        }
+      ],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["stt-1.json: audio_in_duration minimum 1 is not an ISO 8601 duration"]
+}

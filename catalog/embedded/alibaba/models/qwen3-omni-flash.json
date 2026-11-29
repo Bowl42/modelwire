@@ -1,0 +1,588 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3-omni-flash",
+  "family": "qwen3-omni",
+  "display_name": "qwen3-omni-flash",
+  "tasks": ["chat"],
+  "description": "Qwen3-Omni-Flash multimodal large-scale model, based on the Thinker–Talker Mixed Expert (MoE) architecture, supports efficient understanding and speech generation of text, images, audio, and video. It can interact with text in 119 languages ​​and speech in 20 languages, generating human-like speech for precise cross-lingual communication. The model boasts powerful command-following and system prompt customization capabilities, flexibly adapting to conversational styles and character settings. It is widely used in scenarios such as text creation, voice assistants, and multimedia analysis, providing a natural and smooth multimodal interaction experience.",
+  "source": {"ref": "en-model-studio-qwen3-omni-flash"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-omni-flash"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "qwen-api-via-openai-chat-completions"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {
+      "site": "cn",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "constraints": [{"target": "tools.function", "effect": "unavailable"}]
+    },
+    {"site": "intl", "regions": ["cn-beijing"], "scopes": ["chinese_mainland"]},
+    {
+      "site": "intl",
+      "regions": ["ap-southeast-1"],
+      "scopes": ["international"],
+      "constraints": [{"target": "tools.function", "effect": "unavailable"}]
+    }
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["chinese_mainland", "international"],
+  "modalities": {"input": ["text", "image", "video", "audio"], "output": ["text", "audio"]},
+  "tools": {"function": true},
+  "request_fields": {"stream_options.include_usage": true},
+  "structured_output": {"available": false},
+  "cache": {"available": false},
+  "text": {
+    "context_window": 65536,
+    "max_input_tokens": 49152,
+    "max_output_tokens": 16384,
+    "max_reasoning_tokens": 32768,
+    "reasoning": true
+  },
+  "text_modes": [
+    {
+      "mode": "thinking",
+      "limits": {"max_input_tokens": 16384, "max_output_tokens": 16384},
+      "note": "Limits in thinking mode."
+    }
+  ],
+  "thinking": {
+    "control": "dashscope_thinking",
+    "source": {"ref": "deep-thinking"},
+    "modes": [{"name": "thinking", "thinks": "yes"}, {"name": "non_thinking", "thinks": "no"}],
+    "can_turn_off": true
+  },
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入：文本",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "audio_in",
+              "per": 1000000,
+              "label": "输入：音频",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": ["image_in", "video_in"],
+              "per": 1000000,
+              "label": "输入：图片/视频",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出：文本（输入仅包含文本时）",
+              "when": [
+                {"attr": "input_modalities", "op": "lacks", "string": "audio"},
+                {"attr": "input_modalities", "op": "lacks", "string": "image"},
+                {"attr": "input_modalities", "op": "lacks", "string": "video"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "输出：文本（输入包含图片/音频/视频时）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "输出：文本+音频（输出的文本不计费）",
+              "when": [
+                {"attr": "output_modalities", "op": "has", "string": "audio"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出：文本+音频（输出的文本不计费） (text not billed)",
+              "when": [
+                {"attr": "output_modalities", "op": "has", "string": "audio"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入：文本（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "audio_in",
+              "per": 1000000,
+              "label": "输入：音频（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": ["image_in", "video_in"],
+              "per": 1000000,
+              "label": "输入：图片/视频（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出：文本（思考模式下，输入仅包含文本时）",
+              "when": [
+                {"attr": "input_modalities", "op": "lacks", "string": "audio"},
+                {"attr": "input_modalities", "op": "lacks", "string": "image"},
+                {"attr": "input_modalities", "op": "lacks", "string": "video"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "输出：文本（思考模式下，输入包含图片/音频/视频时）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["1.8", "15.8", "3.3", "6.9", "12.7", "62.6", "0", "1.8", "15.8", "3.3", "6.9", "12.7"]}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入：文本",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "audio_in",
+              "per": 1000000,
+              "label": "输入：音频",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": ["image_in", "video_in"],
+              "per": 1000000,
+              "label": "输入：图片/视频",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出：文本（输入仅包含文本时）",
+              "when": [
+                {"attr": "input_modalities", "op": "lacks", "string": "audio"},
+                {"attr": "input_modalities", "op": "lacks", "string": "image"},
+                {"attr": "input_modalities", "op": "lacks", "string": "video"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "输出：文本（输入包含图片/音频/视频时）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "输出：文本+音频（输出的文本不计费）",
+              "when": [
+                {"attr": "output_modalities", "op": "has", "string": "audio"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出：文本+音频（输出的文本不计费） (text not billed)",
+              "when": [
+                {"attr": "output_modalities", "op": "has", "string": "audio"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入：文本（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "audio_in",
+              "per": 1000000,
+              "label": "输入：音频（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": ["image_in", "video_in"],
+              "per": 1000000,
+              "label": "输入：图片/视频（思考）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出：文本（思考模式下，输入仅包含文本时）",
+              "when": [
+                {"attr": "input_modalities", "op": "lacks", "string": "audio"},
+                {"attr": "input_modalities", "op": "lacks", "string": "image"},
+                {"attr": "input_modalities", "op": "lacks", "string": "video"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "输出：文本（思考模式下，输入包含图片/音频/视频时）",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["3.156", "27.962", "5.725", "12.183", "22.458", "110.896", "0", "3.156", "27.962", "5.725", "12.183", "22.458"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen3-omni-flash"},
+      "rules": [
+        {
+          "meter": "text_out",
+          "per": 1000000,
+          "unpriced": true,
+          "when": [
+            {"attr": "output_modalities", "op": "has", "string": "audio"},
+            {"attr": "thinking_mode", "op": "is", "string": "non_thinking"},
+            {"attr": "input_modalities", "op": "lacks", "string": "audio"},
+            {"attr": "input_modalities", "op": "lacks", "string": "image"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"},
+            {"attr": "thinking_mode", "op": "is", "string": "non_thinking"},
+            {"attr": "region", "op": "is", "string": "cn-beijing"}
+          ],
+          "note": "The page prices this mode without audio output."
+        },
+        {
+          "meter": "text_out",
+          "per": 1000000,
+          "unpriced": true,
+          "when": [
+            {"attr": "output_modalities", "op": "has", "string": "audio"},
+            {"attr": "thinking_mode", "op": "is", "string": "non_thinking"},
+            {"attr": "input_modalities", "op": "lacks", "string": "audio"},
+            {"attr": "input_modalities", "op": "lacks", "string": "image"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"},
+            {"attr": "thinking_mode", "op": "is", "string": "thinking"},
+            {"attr": "region", "op": "is", "string": "cn-beijing"}
+          ],
+          "note": "The page prices this mode without audio output."
+        },
+        {
+          "meter": "text_out",
+          "per": 1000000,
+          "unpriced": true,
+          "when": [
+            {"attr": "output_modalities", "op": "has", "string": "audio"},
+            {"attr": "thinking_mode", "op": "is", "string": "non_thinking"},
+            {"attr": "input_modalities", "op": "lacks", "string": "audio"},
+            {"attr": "input_modalities", "op": "lacks", "string": "image"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"},
+            {"attr": "thinking_mode", "op": "is", "string": "non_thinking"},
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "The page prices this mode without audio output."
+        },
+        {
+          "meter": "text_out",
+          "per": 1000000,
+          "unpriced": true,
+          "when": [
+            {"attr": "output_modalities", "op": "has", "string": "audio"},
+            {"attr": "thinking_mode", "op": "is", "string": "non_thinking"},
+            {"attr": "input_modalities", "op": "lacks", "string": "audio"},
+            {"attr": "input_modalities", "op": "lacks", "string": "image"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"},
+            {"attr": "thinking_mode", "op": "is", "string": "thinking"},
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "The page prices this mode without audio output."
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input: Text",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "audio_in",
+              "per": 1000000,
+              "label": "Input: Audio",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": ["image_in", "video_in"],
+              "per": 1000000,
+              "label": "Input: Vision",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output: Text (When input contains only text)",
+              "when": [
+                {"attr": "input_modalities", "op": "lacks", "string": "audio"},
+                {"attr": "input_modalities", "op": "lacks", "string": "image"},
+                {"attr": "input_modalities", "op": "lacks", "string": "video"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "Output: Text (When input contains images/audio/video)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "Output: Text&Audio (Output text is not charged)",
+              "when": [
+                {"attr": "output_modalities", "op": "has", "string": "audio"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output: Text&Audio (Output text is not charged) (text not billed)",
+              "when": [
+                {"attr": "output_modalities", "op": "has", "string": "audio"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input: Text(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "audio_in",
+              "per": 1000000,
+              "label": "Input: Audio(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": ["image_in", "video_in"],
+              "per": 1000000,
+              "label": "Input: Vision(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output: Text (in thinking mode, when input contains only text)",
+              "when": [
+                {"attr": "input_modalities", "op": "lacks", "string": "audio"},
+                {"attr": "input_modalities", "op": "lacks", "string": "image"},
+                {"attr": "input_modalities", "op": "lacks", "string": "video"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "Output: Text (in thinking mode, when the input contains images/audio/video)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            }
+          ],
+          "rows": [
+            {"region": "cn-beijing", "cells": ["0.258", "2.265", "0.473", "0.989", "1.821", "8.974", "0", "0.258", "2.265", "0.473", "0.989", "1.821"]}
+          ]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input: Text",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "audio_in",
+              "per": 1000000,
+              "label": "Input: Audio",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": ["image_in", "video_in"],
+              "per": 1000000,
+              "label": "Input: Vision",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output: Text (When input contains only text)",
+              "when": [
+                {"attr": "input_modalities", "op": "lacks", "string": "audio"},
+                {"attr": "input_modalities", "op": "lacks", "string": "image"},
+                {"attr": "input_modalities", "op": "lacks", "string": "video"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "Output: Text (When input contains images/audio/video)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "non_thinking"}]
+            },
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "Output: Text&Audio (Output text is not charged)",
+              "when": [
+                {"attr": "output_modalities", "op": "has", "string": "audio"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output: Text&Audio (Output text is not charged) (text not billed)",
+              "when": [
+                {"attr": "output_modalities", "op": "has", "string": "audio"},
+                {"attr": "thinking_mode", "op": "is", "string": "non_thinking"}
+              ]
+            },
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "Input: Text(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "audio_in",
+              "per": 1000000,
+              "label": "Input: Audio(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": ["image_in", "video_in"],
+              "per": 1000000,
+              "label": "Input: Vision(Thinking)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "Output: Text (in thinking mode, when input contains only text)",
+              "when": [
+                {"attr": "input_modalities", "op": "lacks", "string": "audio"},
+                {"attr": "input_modalities", "op": "lacks", "string": "image"},
+                {"attr": "input_modalities", "op": "lacks", "string": "video"},
+                {"attr": "thinking_mode", "op": "is", "string": "thinking"}
+              ]
+            },
+            {
+              "meter": "audio_out",
+              "per": 1000000,
+              "label": "Output: Text (in thinking mode, when the input contains images/audio/video)",
+              "when": [{"attr": "thinking_mode", "op": "is", "string": "thinking"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.43", "3.81", "0.78", "1.66", "3.06", "15.11", "0", "0.43", "3.81", "0.78", "1.66", "3.06"]}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen3-omni-flash"},
+      "rules": [
+        {
+          "meter": "text_out",
+          "per": 1000000,
+          "unpriced": true,
+          "when": [
+            {"attr": "output_modalities", "op": "has", "string": "audio"},
+            {"attr": "thinking_mode", "op": "is", "string": "non_thinking"},
+            {"attr": "input_modalities", "op": "lacks", "string": "audio"},
+            {"attr": "input_modalities", "op": "lacks", "string": "image"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"},
+            {"attr": "thinking_mode", "op": "is", "string": "non_thinking"},
+            {"attr": "region", "op": "is", "string": "cn-beijing"}
+          ],
+          "note": "The page prices this mode without audio output."
+        },
+        {
+          "meter": "text_out",
+          "per": 1000000,
+          "unpriced": true,
+          "when": [
+            {"attr": "output_modalities", "op": "has", "string": "audio"},
+            {"attr": "thinking_mode", "op": "is", "string": "non_thinking"},
+            {"attr": "input_modalities", "op": "lacks", "string": "audio"},
+            {"attr": "input_modalities", "op": "lacks", "string": "image"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"},
+            {"attr": "thinking_mode", "op": "is", "string": "thinking"},
+            {"attr": "region", "op": "is", "string": "cn-beijing"}
+          ],
+          "note": "The page prices this mode without audio output."
+        },
+        {
+          "meter": "text_out",
+          "per": 1000000,
+          "unpriced": true,
+          "when": [
+            {"attr": "output_modalities", "op": "has", "string": "audio"},
+            {"attr": "thinking_mode", "op": "is", "string": "non_thinking"},
+            {"attr": "input_modalities", "op": "lacks", "string": "audio"},
+            {"attr": "input_modalities", "op": "lacks", "string": "image"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"},
+            {"attr": "thinking_mode", "op": "is", "string": "non_thinking"},
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "The page prices this mode without audio output."
+        },
+        {
+          "meter": "text_out",
+          "per": 1000000,
+          "unpriced": true,
+          "when": [
+            {"attr": "output_modalities", "op": "has", "string": "audio"},
+            {"attr": "thinking_mode", "op": "is", "string": "non_thinking"},
+            {"attr": "input_modalities", "op": "lacks", "string": "audio"},
+            {"attr": "input_modalities", "op": "lacks", "string": "image"},
+            {"attr": "input_modalities", "op": "lacks", "string": "video"},
+            {"attr": "thinking_mode", "op": "is", "string": "thinking"},
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "The page prices this mode without audio output."
+        }
+      ]
+    }
+  ]
+}

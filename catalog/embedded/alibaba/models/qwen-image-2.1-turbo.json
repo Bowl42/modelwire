@@ -1,0 +1,110 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen-image-2.1-turbo",
+  "family": "qwen-image",
+  "display_name": "qwen-image-2.1-turbo",
+  "tasks": ["image_generation", "image_edit"],
+  "description": "Qwen-Image-2.1-Turbo is the most balanced and cost-effective open-source image generation model currently available in the Qwen-Image series. Qwen-Image-2.1 offers four key strengths: Compact Model, Strong Performance, Exceptional Value. Native Transparency, Unified Generation and Editing. Versatile Editing: Multiple References, Local Control, Fidelity, and Comprehensive Capabilities. Realistic Textures, Elegant Typography, and Beautiful Portraits.",
+  "source": {"ref": "en-model-studio-qwen-image-2-1-turbo"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen-image-2-1-turbo"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.multimodal_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "cn", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["cn-hongkong"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-beijing"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["ap-northeast-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-hongkong"], "scopes": ["global"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1", "ap-northeast-1", "cn-hongkong"],
+  "scopes": ["global", "international"],
+  "modalities": {"input": ["text", "image"], "output": ["image"]},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "图片生成"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.1"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "图片生成"}],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.113362"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.1"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.1"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["0.1"]},
+            {"region": "cn-hongkong", "scope": "global", "cells": ["0.1"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen-image-2-1-turbo"},
+      "allowances": [
+        {
+          "quantity": 10,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users.",
+          "meter": "images_out"
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "Image Generation"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.014133"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "Image Generation"}],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.016"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.014133"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.014133"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["0.014133"]},
+            {"region": "cn-hongkong", "scope": "global", "cells": ["0.014133"]}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen-image-2-1-turbo"},
+      "allowances": [
+        {
+          "quantity": 10,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users.",
+          "meter": "images_out"
+        }
+      ]
+    }
+  ]
+}

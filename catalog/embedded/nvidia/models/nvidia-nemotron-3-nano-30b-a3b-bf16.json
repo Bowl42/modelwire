@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+  "family": "nemotron-3",
+  "tasks": ["chat"],
+  "display_name": "Nemotron 3 Nano 30B-A3B",
+  "description": "Open, efficient MoE model with 1M context, excelling in coding, reasoning, instruction following, tool calling, and more",
+  "source": {"ref": "nemotron-3-nano-30b-a3b.md"},
+  "released_at": "2025-12-15",
+  "open_weights": true,
+  "license": "NVIDIA Nemotron Open Model License Agreement",
+  "parameter_count": {"active": "3.5B"},
+  "text": {"max_output_tokens": 128000, "reasoning": true},
+  "thinking": {
+    "modes": [{"name": "reasoning", "thinks": "yes", "default": true}, {"name": "non-reasoning", "thinks": "no"}],
+    "can_turn_off": true,
+    "source": {"ref": "nemotron-3-nano-30b-a3b.md"},
+    "note": "Set by the chat template flag enable_thinking (default True); enable_thinking=False in apply_chat_template() turns reasoning off."
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": true},
+  "structured_output": {"available": false},
+  "conflicts": [
+    {
+      "about": "text.context_window",
+      "statements": [
+        {
+          "says": "The model supports up to a 1M context size; the Hugging Face configuration defaults to 256k because of higher VRAM requirements.",
+          "source": {"ref": "nemotron-3-nano-30b-a3b.md"}
+        },
+        {"says": "Specifications: Context Length: 262,144 tokens", "source": {"ref": "nemotron-3-nano-30b-a3b.md"}},
+        {"says": "Input: Maximum input size: 128K tokens", "source": {"ref": "nemotron-3-nano-30b-a3b.md"}}
+      ],
+      "written": "Neither: the card says the model supports up to 1M context (the 262,144 specification being the Hugging Face default), but its Input section gives a maximum input size of 128K tokens; the context window is not written."
+    },
+    {
+      "about": "parameter_count.total",
+      "statements": [
+        {
+          "says": "The model has 3.5B active parameters and 30B parameters in total.",
+          "source": {"ref": "nemotron-3-nano-30b-a3b.md"}
+        },
+        {"says": "Specifications: Parameters: 33,015,632,214", "source": {"ref": "nemotron-3-nano-30b-a3b.md"}}
+      ],
+      "written": "Neither: 30B total and the specification's 33,015,632,214 parameters do not agree; the total is not written."
+    }
+  ]
+}

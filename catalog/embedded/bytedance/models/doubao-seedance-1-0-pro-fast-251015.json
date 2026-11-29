@@ -1,0 +1,526 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "doubao-seedance-1-0-pro-fast-251015",
+  "family": "seedance",
+  "display_name": "Doubao Seedance 1.0 pro fast",
+  "description": "Text-to-video and image-to-video from a first frame, up to 1080p, balancing quality, speed and cost.",
+  "tasks": ["video_generation"],
+  "source": {"ref": "1330310"},
+  "sources": [
+    {"ref": "1520757"},
+    {"ref": "1521309"},
+    {"ref": "1521675"},
+    {"ref": "1521720"},
+    {"ref": "2298881"},
+    {"ref": "1350667"},
+    {"ref": "2763175"},
+    {"ref": "2696457"},
+    {"ref": "2172655"},
+    {"ref": "1159177"}
+  ],
+  "lifecycle": "deprecated",
+  "support_class": "standard",
+  "migration": {
+    "suggested": ["doubao-seedance-2-0-mini-260615"],
+    "automatic": [{"when": [{"attr": "request", "op": "has", "string": "deployment_id"}], "outcome": "shut_down"}],
+    "sources": [{"ref": "1350667"}]
+  },
+  "released_at": "2025-10",
+  "dates": {
+    "announced_at": "2026-09-22T10:00:00+08:00",
+    "end_of_sale_at": "2026-09-24T10:00:00+08:00",
+    "retires_at": "2026-11-24T14:00+08:00"
+  },
+  "dialects": ["ark.tasks"],
+  "sites": [{"site": "ark"}],
+  "regions": ["cn-beijing"],
+  "modes": [
+    {
+      "name": "flex",
+      "select": [{"fields": {"service_tier": "flex"}}],
+      "sources": [{"ref": "1520757"}, {"ref": "1330310"}],
+      "changeable_after_submit": false
+    }
+  ],
+  "max_request_size": "64 MB",
+  "modalities": {"input": ["text", "image"], "output": ["video"]},
+  "watermark": {
+    "marks": [
+      {
+        "kind": "visible_label",
+        "name": "AI 生成",
+        "default": false,
+        "opt_out": "request_field",
+        "field": "watermark",
+        "position": "bottom_right"
+      }
+    ],
+    "sources": [{"ref": "1520757"}]
+  },
+  "image": {
+    "max_input_size": "30 MB",
+    "max_input_size_of": "file",
+    "max_request_size": "64 MB",
+    "input_edge_px": {"min": "300", "max": "6000"},
+    "input_forms": ["url", "base64", "asset_id"],
+    "input_formats": ["jpeg", "png", "webp", "bmp", "tiff", "gif"],
+    "input_aspect_ratio": {"min": "0.4", "max": "2.5"}
+  },
+  "video": {
+    "output_modes": [
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "480p",
+        "aspect_ratio": "16:9",
+        "size": "864x480",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "480p",
+        "aspect_ratio": "4:3",
+        "size": "736x544",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "480p",
+        "aspect_ratio": "1:1",
+        "size": "640x640",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "480p",
+        "aspect_ratio": "3:4",
+        "size": "544x736",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "480p",
+        "aspect_ratio": "9:16",
+        "size": "480x864",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "480p",
+        "aspect_ratio": "21:9",
+        "size": "960x416",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "720p",
+        "aspect_ratio": "16:9",
+        "size": "1248x704",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "720p",
+        "aspect_ratio": "4:3",
+        "size": "1120x832",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "size": "960x960",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "720p",
+        "aspect_ratio": "3:4",
+        "size": "832x1120",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "720p",
+        "aspect_ratio": "9:16",
+        "size": "704x1248",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "720p",
+        "aspect_ratio": "21:9",
+        "size": "1504x640",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "1080p",
+        "aspect_ratio": "16:9",
+        "size": "1920x1088",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "1080p",
+        "aspect_ratio": "4:3",
+        "size": "1664x1248",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "1080p",
+        "aspect_ratio": "1:1",
+        "size": "1440x1440",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "1080p",
+        "aspect_ratio": "3:4",
+        "size": "1248x1664",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "1080p",
+        "aspect_ratio": "9:16",
+        "size": "1088x1920",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "1080p",
+        "aspect_ratio": "21:9",
+        "size": "2176x928",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "480p",
+        "aspect_ratio": "16:9",
+        "size": "864x480",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "480p",
+        "aspect_ratio": "4:3",
+        "size": "736x544",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "480p",
+        "aspect_ratio": "1:1",
+        "size": "640x640",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "480p",
+        "aspect_ratio": "3:4",
+        "size": "544x736",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "480p",
+        "aspect_ratio": "9:16",
+        "size": "480x864",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "480p",
+        "aspect_ratio": "21:9",
+        "size": "960x416",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "720p",
+        "aspect_ratio": "16:9",
+        "size": "1248x704",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "720p",
+        "aspect_ratio": "4:3",
+        "size": "1120x832",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "720p",
+        "aspect_ratio": "1:1",
+        "size": "960x960",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "720p",
+        "aspect_ratio": "3:4",
+        "size": "832x1120",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "720p",
+        "aspect_ratio": "9:16",
+        "size": "704x1248",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "720p",
+        "aspect_ratio": "21:9",
+        "size": "1504x640",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "1080p",
+        "aspect_ratio": "16:9",
+        "size": "1920x1088",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "1080p",
+        "aspect_ratio": "4:3",
+        "size": "1664x1248",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "1080p",
+        "aspect_ratio": "1:1",
+        "size": "1440x1440",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "1080p",
+        "aspect_ratio": "3:4",
+        "size": "1248x1664",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "1080p",
+        "aspect_ratio": "9:16",
+        "size": "1088x1920",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "1080p",
+        "aspect_ratio": "21:9",
+        "size": "2176x928",
+        "fps": [24],
+        "seconds_range": {"min": "2", "max": "12"}
+      }
+    ],
+    "prompt_optional": true,
+    "source_video": false,
+    "images_as_reference": false,
+    "frame_images": ["first_frame"],
+    "generates_audio": false,
+    "output_tokens_rule": {
+      "pixels_per_token": 1024,
+      "seconds": ["input_video", "output_video"],
+      "rounding": "unstated",
+      "usage_field": "usage.completion_tokens",
+      "note": "An estimate; the billed count is usage.completion_tokens.",
+      "sources": [{"ref": "1544106"}]
+    },
+    "languages": ["zh", "en"],
+    "output_encodings": [{"container": "mp4"}],
+    "last_frame": {"formats": ["jpeg"], "size": "as_output", "field": "content.last_frame_url", "watermarked": true}
+  },
+  "delivery": {
+    "result_url_ttl": "PT24H",
+    "max_downloads": 100,
+    "async_task": {
+      "retention": [
+        {"of": "task", "duration": "P7D", "from": "creation"},
+        {"of": "cancelled_task", "duration": "PT24H"}
+      ],
+      "callback": {
+        "field": "callback_url",
+        "sent_on": "status_change",
+        "body": "task",
+        "retries": 3,
+        "retry_states": ["succeeded", "failed"],
+        "ack_timeout": "PT5S"
+      },
+      "states": ["queued", "running", "cancelled", "succeeded", "failed", "expired"],
+      "cancel_states": ["queued"],
+      "delete_states": ["succeeded", "failed", "cancelled", "expired"],
+      "expiry": {"field": "execution_expires_after", "from": "creation", "state": "expired"},
+      "sources": [{"ref": "1520757"}, {"ref": "1521309"}, {"ref": "1521720"}]
+    },
+    "sources": [{"ref": "1521309"}, {"ref": "2298881"}]
+  },
+  "parameters": [
+    {"name": "resolution", "values": ["480p", "720p", "1080p"], "default": "1080p", "priced": true},
+    {
+      "name": "ratio",
+      "values": ["16:9", "4:3", "1:1", "3:4", "9:16", "21:9", "adaptive"],
+      "default": "16:9",
+      "defaults": [{"when": [{"attr": "input_modalities", "op": "has", "string": "image"}], "value": "adaptive"}],
+      "note": "adaptive: the model chooses the aspect ratio from the task and the inputs."
+    },
+    {"name": "duration", "min": "2", "max": "12", "integer": true},
+    {
+      "name": "frames",
+      "min": "29",
+      "max": "289",
+      "integer": true,
+      "step": "4",
+      "overrides": ["duration"],
+      "note": "Frame count at 24 fps."
+    },
+    {
+      "name": "seed",
+      "min": "-1",
+      "max": "2147483647",
+      "default": "-1",
+      "note": "The same seed gives similar, not identical, results.",
+      "integer": true,
+      "value_meanings": [{"value": "-1", "means": "random"}]
+    },
+    {
+      "name": "camera_fixed",
+      "values": ["true", "false"],
+      "default": "false",
+      "note": "true: the platform appends a fixed-camera instruction to the prompt; the effect is not guaranteed."
+    },
+    {"name": "watermark", "values": ["true", "false"], "default": "false"},
+    {"name": "return_last_frame", "values": ["true", "false"], "default": "false"},
+    {"name": "execution_expires_after", "min": "3600", "max": "259200", "default": "172800", "integer": true},
+    {"name": "callback_url", "input": "text"},
+    {
+      "name": "safety_identifier",
+      "input": "text",
+      "max_characters": 64,
+      "note": "A fixed, unique string per end user (a hash of a user name, id or email is recommended)."
+    }
+  ],
+  "constraints": [
+    {
+      "target": "parameters.ratio",
+      "effect": "not_value",
+      "value": "adaptive",
+      "when": [{"attr": "input_modalities", "op": "lacks", "string": "image"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "ark",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [{"meter": "video_tokens", "per": 1000000, "label": "在线推理（元/M token） / 离线推理（元/M token）"}],
+          "rows": [{"mode": null, "cells": ["4.20"]}, {"mode": "flex", "cells": ["2.10"]}]
+        }
+      ],
+      "source": {"ref": "1544106"},
+      "unbilled": [{"when": [{"attr": "outcome", "op": "is_not", "string": "succeeded"}]}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "delivery.max_downloads",
+      "detail": "Which videos the 100-download cap of a result URL applies to.",
+      "statements": [
+        {
+          "says": "视频 URL：保存 24 小时，下载次数上限为 100 次 (video URLs: 24 hours, at most 100 downloads), stated for every video.",
+          "source": {"ref": "2298881"}
+        },
+        {
+          "says": "Seedance 2.5 系列模型生成的视频 URL 下载次数上限为 100 次 (the 100-download cap applies to URLs of Seedance 2.5 series videos).",
+          "source": {"ref": "1521309"}
+        },
+        {
+          "says": "Seedance 2.5 系列模型生成的视频 URL 下载次数上限为 100 次 (the 100-download cap applies to URLs of Seedance 2.5 series videos).",
+          "source": {"ref": "1521675"}
+        }
+      ],
+      "written": "100. The statements can both hold: the video generation tutorial gives the 100-download cap for every video URL; the API pages state it for the Seedance 2.5 series without saying other models differ."
+    }
+  ]
+}

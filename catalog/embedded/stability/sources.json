@@ -1,0 +1,61 @@
+{
+  "$schema": "../../../schema/sources.schema.json",
+  "sources": {
+    "conservative": {
+      "url": "https://docs.stability.ai/api-reference/upscale/conservative",
+      "verified_at": "2026-11-19T12:30:00Z"
+    },
+    "creative-upscale-async": {
+      "url": "https://docs.stability.ai/api-reference/upscale/creative-upscale-async",
+      "verified_at": "2026-11-18T14:42:04Z"
+    },
+    "erase": {"url": "https://docs.stability.ai/api-reference/edit/erase", "verified_at": "2026-11-18T14:42:05Z"},
+    "fast": {"url": "https://docs.stability.ai/api-reference/upscale/fast", "verified_at": "2026-11-18T14:42:03Z"},
+    "inpaint": {"url": "https://docs.stability.ai/api-reference/edit/inpaint", "verified_at": "2026-11-18T14:42:05Z"},
+    "introducing-stable-diffusion-3-5": {
+      "url": "https://stability.ai/news/introducing-stable-diffusion-3-5",
+      "verified_at": "2026-11-19T12:30:00Z"
+    },
+    "outpaint": {"url": "https://docs.stability.ai/api-reference/edit/outpaint", "verified_at": "2026-11-18T14:42:06Z"},
+    "pricing": {"url": "https://docs.stability.ai/pricing", "verified_at": "2026-11-19T12:30:00Z"},
+    "release-notes": {"url": "https://docs.stability.ai/release-notes", "verified_at": "2026-11-19T12:30:00Z"},
+    "remove-background": {
+      "url": "https://docs.stability.ai/api-reference/edit/remove-background",
+      "verified_at": "2026-11-18T14:42:07Z"
+    },
+    "search-and-recolor": {
+      "url": "https://docs.stability.ai/api-reference/edit/search-and-recolor",
+      "verified_at": "2026-11-18T14:42:07Z"
+    },
+    "search-and-replace": {
+      "url": "https://docs.stability.ai/api-reference/edit/search-and-replace",
+      "verified_at": "2026-11-18T14:42:06Z"
+    },
+    "sketch": {"url": "https://docs.stability.ai/api-reference/control/sketch", "verified_at": "2026-11-18T14:42:08Z"},
+    "stable-diffusion-35": {
+      "url": "https://docs.stability.ai/api-reference/generate/stable-diffusion-35",
+      "verified_at": "2026-11-19T12:30:00Z"
+    },
+    "stable-image": {"url": "https://stability.ai/stable-image", "verified_at": "2026-11-18T14:45:28Z"},
+    "stable-image-core": {
+      "url": "https://docs.stability.ai/api-reference/generate/stable-image-core",
+      "verified_at": "2026-11-18T14:42:03Z"
+    },
+    "stable-image-ultra": {
+      "url": "https://docs.stability.ai/api-reference/generate/stable-image-ultra",
+      "verified_at": "2026-11-18T14:42:02Z"
+    },
+    "structure": {
+      "url": "https://docs.stability.ai/api-reference/control/structure",
+      "verified_at": "2026-11-18T14:42:09Z"
+    },
+    "style-guide": {
+      "url": "https://docs.stability.ai/api-reference/control/style-guide",
+      "verified_at": "2026-11-18T14:42:09Z"
+    },
+    "style-transfer": {
+      "url": "https://docs.stability.ai/api-reference/control/style-transfer",
+      "verified_at": "2026-11-18T14:42:10Z"
+    }
+  }
+}

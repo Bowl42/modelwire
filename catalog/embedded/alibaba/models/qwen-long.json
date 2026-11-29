@@ -1,0 +1,67 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen-long",
+  "family": "qwen-long",
+  "display_name": "qwen-long",
+  "tasks": ["chat"],
+  "description": "Qwen-Long is a large language model designed for ultra-long context processing, supporting Chinese, English, and other languages. It handles up to 10 million tokens (approximately 15 million characters or 15,000 document pages) in dialogues. Integrated with document services, it supports parsing and dialogue for text files (TXT, DOCX, PDF, XLSX, EPUB, MOBI, MD, CSV) and image files (BMP, PNG, JPG/JPEG, GIF, PDF scans). Notes: HTTP requests support up to 1M tokens; file submission is recommended for longer content.",
+  "source": {"ref": "en-model-studio-qwen-long"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen-long"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions", "dashscope.text_generation"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": false},
+  "structured_output": {"available": true, "formats": ["json_object"]},
+  "cache": {"available": false},
+  "text": {"context_window": 10000000, "max_input_tokens": 10000000, "max_output_tokens": 8192},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "text_in",
+              "per": 1000000,
+              "label": "输入（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            },
+            {
+              "meter": "text_out",
+              "per": 1000000,
+              "label": "输出（Batch File）",
+              "when": [{"attr": "mode", "op": "is", "string": "batch_file"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.5", "2", "0.25", "1"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen-long"}
+    }
+  ],
+  "modes": [
+    {
+      "name": "batch_file",
+      "select": [{"endpoint": "/compatible-mode/v1/batches"}],
+      "note": "OpenAI-compatible Batch (file input), at the batch prices below.",
+      "sources": [{"ref": "batch-interfaces-compatible-with-openai"}]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "qwen-api-via-openai-chat-completions"}]
+    }
+  ]
+}

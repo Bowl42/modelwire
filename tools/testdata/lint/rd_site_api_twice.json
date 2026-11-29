@@ -1,0 +1,25 @@
+{
+  "description": "A site listing with two apis blocks for one dialect.",
+  "files": {
+    "acme/models/chat-2.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-2",
+      "family": "f",
+      "display_name": "chat-2",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "sites": [
+        {
+          "site": "main",
+          "apis": [
+            {"dialect": "openai.chat_completions", "tools": {"function": true}},
+            {"dialect": "openai.chat_completions", "tools": {"choice": true}}
+          ]
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["api openai.chat_completions: twice"]
+}

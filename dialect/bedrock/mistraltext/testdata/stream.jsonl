@@ -1,0 +1,3 @@
+{"outputs":[{"text":" Use find:","stop_reason":null}]}
+{"outputs":[{"text":" find . -maxdepth 1 -name '*.txt'","stop_reason":null}]}
+{"outputs":[{"text":" -mtime -30","stop_reason":"stop"}],"amazon-bedrock-invocationMetrics":{"inputTokenCount":38,"outputTokenCount":21,"invocationLatency":611,"firstByteLatency":240}}

@@ -1,0 +1,178 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "display_name": "Embed Multilingual",
+  "ids": [
+    {
+      "id": "cohere.embed-multilingual-v3",
+      "inference_geo": "in_region",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.cohere_embed"],
+      "regions": ["us-east-1", "us-west-2", "ca-central-1", "eu-central-1", "eu-west-1", "eu-west-2", "eu-west-3", "ap-northeast-1", "ap-south-1", "ap-southeast-1", "ap-southeast-2", "sa-east-1"]
+    }
+  ],
+  "source": {"ref": "model-card-cohere-embed-multilingual.html"},
+  "sources": [
+    {"ref": "model-parameters-embed-v3.html"},
+    {"ref": "models-region-compatibility.html"},
+    {"ref": "prov-thru-supported.html"},
+    {"ref": "amazonbedrockfoundationmodels-us-east-1-index.json"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2023-11-02",
+  "dialects": ["bedrock.cohere_embed"],
+  "regions": ["us-east-1", "us-west-2", "ca-central-1", "eu-central-1", "eu-west-1", "eu-west-2", "eu-west-3", "ap-northeast-1", "ap-south-1", "ap-southeast-1", "ap-southeast-2", "sa-east-1"],
+  "inference_geos": {
+    "values": ["in_region"],
+    "source": {"ref": "model-card-cohere-embed-multilingual.html"},
+    "note": "The card: Geo inference ID \"Not supported\", Global inference ID \"Not supported\"; the in-Region id only."
+  },
+  "modes": [
+    {
+      "name": "provisioned",
+      "select": [{"setting": "account"}],
+      "note": "Provisioned Throughput: model units bought for the account, billed hourly with no commitment, a 1-month or a 6-month commitment (the commitment a price names: P1M, P6M); the request names the Provisioned Throughput's ARN as modelId. No new Provisioned Throughput can be created for a model in the Legacy state; inference profiles do not support Provisioned Throughput. To buy one through the API, name the contextual variant cohere.embed-multilingual-v3:0:512 (Provisioned Throughput supported Regions page). The pricing page: \"Please reach out to your AWS account or sales team for more details on model units.\"",
+      "sources": [{"ref": "prov-throughput.html"}, {"ref": "pricing"}, {"ref": "prov-thru-supported.html"}]
+    }
+  ],
+  "modalities": {"input": ["text"]},
+  "embedding": {
+    "dimensions": {
+      "values": [1024],
+      "note": "The response: \"each embedding is an array of floats with 1024 elements\"; the request has no dimension field."
+    },
+    "max_inputs": 96,
+    "max_input_tokens": 512,
+    "max_input_characters": 2048,
+    "purposes": [
+      {
+        "word": "document",
+        "value": "search_document",
+        "note": "\"In search use-cases, use search_document when you encode documents for embeddings that you store in a vector database.\""
+      },
+      {
+        "word": "query",
+        "value": "search_query",
+        "note": "\"Use search_query when querying your vector DB to find relevant documents.\""
+      },
+      {"word": "classification", "value": "classification"},
+      {"word": "clustering", "value": "clustering"},
+      {
+        "word": "image",
+        "value": "image",
+        "note": "The request schema lists input_type \"search_document|search_query|classification|clustering|image\"; the parameter list describes no image purpose."
+      }
+    ],
+    "truncation": {
+      "values": ["none", "start", "end"],
+      "default": "end",
+      "note": "truncate: NONE returns an error when the input exceeds the maximum input token length; START discards the start; END (default) discards the end."
+    },
+    "note": "texts (0-96 texts per call; each at most 512 tokens, approximately 2,048 characters) and input_type are required. images: an array of image data URIs (image/jpeg or image/png, at most 5MB), at most 1 image per call; only one of images or texts. embedding_types: float, int8, uint8, binary, ubinary; default None, \"which returns the Embed Floats response type\". The response carries id, response_type, embeddings, texts and, for images, images (width, height, format, bit_depth); usage is not in the body.",
+    "sources": [{"ref": "model-parameters-embed-v3.html"}]
+  },
+  "constraints": [
+    {
+      "target": "modes.provisioned",
+      "effect": "unavailable",
+      "when": [
+        {
+          "attr": "region",
+          "op": "not_in",
+          "strings": ["ca-central-1", "eu-west-2", "eu-west-3", "sa-east-1", "us-east-1", "us-west-2"]
+        }
+      ],
+      "note": "The Provisioned Throughput page lists single-Region support for this model only in these Regions.",
+      "sources": [{"ref": "prov-thru-supported.html"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "sources": [
+        {
+          "ref": "amazonbedrockfoundationmodels-us-east-1-index.json",
+          "note": "The AWS Price List names the rows' model \"Embed Multilingual\", provider Cohere."
+        }
+      ],
+      "note": "The \"Embed 3 Multilingual\" rows of the Cohere tables on the pricing page: on-demand price per 1M input tokens and per image (output printed N/A), per source Region; Provisioned Throughput prices are printed as static text with no Region named, so they carry no Region condition. Regions the page gives no value for are not priced.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "images_in", "per": 1, "label": "Price per image"}
+          ],
+          "rows": [
+            {"region": ["us-east-1", "us-west-2", "ca-central-1", "eu-central-1", "eu-west-1", "eu-west-2", "eu-west-3", "ap-northeast-1", "ap-south-1", "ap-southeast-1", "ap-southeast-2", "sa-east-1"], "cells": ["0.10", "0.0001"]}
+          ]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "provisioned"}],
+          "keys": ["commitment"],
+          "columns": [{"meter": "model_unit_hours", "per": 1, "label": "Price per hour per model unit"}],
+          "rows": [
+            {"commitment": null, "cells": ["7.12"]},
+            {"commitment": "P1M", "cells": ["6.76"]},
+            {"commitment": "P6M", "cells": ["6.41"]}
+          ]
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "dates.retires_not_before",
+      "statements": [
+        {
+          "says": "Model details: \"EOL no sooner than: Nov 2, 2024\".",
+          "source": {"ref": "model-card-cohere-embed-multilingual.html"}
+        },
+        {
+          "says": "Model details, same card: \"Model EOL date: No sooner than 11/13/2024\".",
+          "source": {"ref": "model-card-cohere-embed-multilingual.html"}
+        }
+      ],
+      "written": "Neither: the card gives two earliest-EOL dates and no page says which governs; dates.retires_not_before is left out."
+    },
+    {
+      "about": "embedding.vector_types",
+      "detail": "Which vector types the response returns.",
+      "statements": [
+        {
+          "says": "embedding_types can be one or more of float, int8, uint8, binary, ubinary.",
+          "source": {"ref": "model-parameters-embed-v3.html"}
+        },
+        {
+          "says": "Response: \"response_type – The response type. This value is always embeddings_floats.\" and \"embeddings – An array of embeddings, where each embedding is an array of floats with 1024 elements.\"",
+          "source": {"ref": "model-parameters-embed-v3.html"}
+        },
+        {
+          "says": "The code example sends embedding_types [\"int8\", \"float\"] and reads embeddings as a dictionary keyed by embedding type (embeddings[embedding_type]).",
+          "source": {"ref": "model-parameters-embed-v3.html"}
+        }
+      ],
+      "written": "Neither: the page states both an always-float response and a by-type response, and no page says which governs; embedding.vector_types is left out."
+    },
+    {
+      "about": "modalities.input",
+      "detail": "Whether the model takes image input.",
+      "statements": [
+        {
+          "says": "Input Modalities: Image not supported; Text supported.",
+          "source": {"ref": "model-card-cohere-embed-multilingual.html"}
+        },
+        {
+          "says": "images – \"An array of image data URIs for the model to embed. Maximum number of images per call is 1\"; the code example \"Image Input\" generates image embeddings with Cohere Embed English.",
+          "source": {"ref": "model-parameters-embed-v3.html"}
+        },
+        {
+          "says": "The Cohere table prints a \"Price per image\" for Embed 3 Multilingual.",
+          "source": {"ref": "pricing"}
+        }
+      ],
+      "written": "Neither: no page says which governs; image is left out of modalities.input, and the per-image price is copied as printed."
+    }
+  ],
+  "note": "A third-party model offered and billed through AWS Marketplace; charges appear under the model provider, not under Amazon Bedrock (Marketplace product id 38e55671-c3fe-4a44-9783-3584906e7cad)."
+}

@@ -1,0 +1,329 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3.8-flash",
+  "family": "qwen3.8",
+  "display_name": "qwen3.8-flash",
+  "tasks": ["chat"],
+  "description": "Qwen3.8-Flash is the multimodal model from the Qwen family, combining powerful reasoning and generation with remarkable speed. It natively supports a million-token context window, allowing it to process lengthy documents, entire codebases, and complex conversations in a single pass. It shines in coding assistance, agentic workflows, and visual understanding — whether it's fixing code autonomously, operating desktop applications, or analyzing charts and long videos. Fully compatible with both OpenAI and Anthropic API protocols, it integrates seamlessly with popular developer tools like Claude Code and Codex, making it easy to build high-concurrency applications and intelligent workflows. With strong performance and highly competitive inference costs, Qwen3.8-Flash is an ideal choice for developers and businesses seeking the best of both worlds in AI applications.",
+  "source": {"ref": "en-model-studio-qwen3-8-flash"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-8-flash"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["openai.chat_completions", "openai.responses", "anthropic.messages", "dashscope.multimodal_generation"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {
+      "site": "cn",
+      "regions": ["us-east-1"],
+      "scopes": ["global", "us"],
+      "constraints": [{"target": "tools.server", "effect": "unavailable"}]
+    },
+    {
+      "site": "cn",
+      "regions": ["eu-central-1"],
+      "scopes": ["eu", "global"],
+      "constraints": [{"target": "tools.server", "effect": "unavailable"}]
+    },
+    {
+      "site": "cn",
+      "regions": ["ap-northeast-1"],
+      "scopes": ["global"],
+      "constraints": [{"target": "tools.server", "effect": "unavailable"}]
+    },
+    {
+      "site": "cn",
+      "regions": ["cn-hongkong"],
+      "scopes": ["global", "hong_kong"],
+      "constraints": [{"target": "tools.server", "effect": "unavailable"}]
+    },
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {
+      "site": "intl",
+      "regions": ["us-east-1"],
+      "scopes": ["global", "us"],
+      "constraints": [{"target": "tools.server", "effect": "unavailable"}]
+    },
+    {
+      "site": "intl",
+      "regions": ["eu-central-1"],
+      "scopes": ["eu", "global"],
+      "constraints": [{"target": "tools.server", "effect": "unavailable"}]
+    },
+    {
+      "site": "intl",
+      "regions": ["ap-northeast-1"],
+      "scopes": ["global"],
+      "constraints": [{"target": "tools.server", "effect": "unavailable"}]
+    },
+    {
+      "site": "intl",
+      "regions": ["cn-hongkong"],
+      "scopes": ["global", "hong_kong"],
+      "constraints": [{"target": "tools.server", "effect": "unavailable"}]
+    }
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1", "ap-northeast-1", "cn-hongkong"],
+  "scopes": ["eu", "global", "hong_kong", "international", "us"],
+  "modalities": {"input": ["image", "text", "video"], "output": ["text"]},
+  "tools": {"function": true, "server": [{"name": "web_search", "types": ["web_search"]}]},
+  "structured_output": {"available": true},
+  "conversation": {"assistant_prefill": true},
+  "cache": {
+    "available": true,
+    "modes": ["automatic", "breakpoints"],
+    "min_tokens": 1024,
+    "max_breakpoints": 4,
+    "lookback_blocks": 20,
+    "breakpoint_fields": ["cache_control"],
+    "sources": [{"ref": "context-cache"}],
+    "lifetimes": [{"name": "ephemeral", "ttl": "PT5M", "default": true, "expiry": "sliding"}]
+  },
+  "text": {
+    "context_window": 1000000,
+    "max_input_tokens": 991808,
+    "max_output_tokens": 131072,
+    "max_reasoning_tokens": 262144,
+    "reasoning": true,
+    "when": [
+      {
+        "when": [{"attr": "mode", "op": "in", "strings": ["batch_file", "batch_chat"]}],
+        "as_published": {"context_window": "256K"},
+        "note": "In batch, at most 256K context tokens per request."
+      }
+    ]
+  },
+  "text_modes": [
+    {
+      "mode": "thinking",
+      "limits": {"max_input_tokens": 983616, "max_output_tokens": 131072},
+      "note": "Limits in thinking mode."
+    }
+  ],
+  "thinking": {
+    "control": "dashscope_thinking",
+    "source": {"ref": "deep-thinking"},
+    "modes": [{"name": "thinking", "thinks": "yes", "default": true}, {"name": "non_thinking", "thinks": "no"}],
+    "can_turn_off": true,
+    "levels": [
+      {"name": "none", "thinks": "no", "note": "reasoning_effort none turns thinking off (enable_thinking false)."},
+      {"name": "low", "anchor": "low", "aliases": [{"word": "minimal"}]},
+      {"name": "medium", "anchor": "medium"},
+      {"name": "xhigh", "anchor": "xhigh", "default": true, "aliases": [{"word": "high"}, {"word": "max"}]}
+    ],
+    "budget_to_level": true,
+    "unlisted": {
+      "gets": "rejected",
+      "source": {
+        "ref": "qwen-api-via-openai-chat-completions",
+        "note": "Setting a value other than the optional values and mapped values above will cause an error."
+      }
+    }
+  },
+  "modes": [
+    {
+      "name": "batch_file",
+      "select": [{"endpoint": "/compatible-mode/v1/batches"}],
+      "window": {"field": "completion_window", "min": "PT24H", "max": "PT336H"},
+      "limits": {"max_requests": 50000, "max_file_size": "500 MB", "max_line_size": "6 MB", "single_model": true},
+      "note": "OpenAI-compatible Batch (file input): JSONL files; the batch and context-cache discounts never apply together.",
+      "sources": [{"ref": "batch-interfaces-compatible-with-openai"}]
+    },
+    {
+      "name": "batch_chat",
+      "select": [{"endpoint": "batch_chat"}],
+      "note": "Batch Chat (China (Beijing)): synchronous; the server holds the connection up to 3600 s.",
+      "sources": [{"ref": "openai-compatible-batch-chat"}]
+    }
+  ],
+  "constraints": [
+    {
+      "target": "modes.batch_file",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "cn-beijing"}]
+    },
+    {
+      "target": "modes.batch_chat",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "cn-beijing"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.8", "2.7", "0.1", "1.25", "0.1"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入"},
+            {"meter": "text_out", "per": 1000000, "label": "输出"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "输入（缓存命中）",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "显式缓存创建",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "显式缓存命中",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["1.094", "3.427", "0.117", "1.458", "0.117"]},
+            {"region": "eu-central-1", "scope": "eu", "cells": ["1.094", "3.427", "0.117", "1.458", "0.117"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.8", "2.7", "0.1", "1.25", "0.1"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["0.8", "2.7", "0.1", "1.25", "0.1"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.8", "2.7", "0.1", "1.25", "0.1"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["1.094", "3.427", "0.117", "1.458", "0.117"]},
+            {"region": "cn-hongkong", "scope": "hong_kong", "cells": ["1.094", "3.427", "0.117", "1.458", "0.117"]},
+            {"region": "cn-hongkong", "scope": "global", "cells": ["0.8", "2.7", "0.1", "1.25", "0.1"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-qwen3-8-flash"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out", "cache_read", "cache_write_5m"]
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.113", "0.382", "0.014", "0.177", "0.014"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input"},
+            {"meter": "text_out", "per": 1000000, "label": "Output"},
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Input(Implicit Cache)",
+              "when": [{"attr": "request", "op": "lacks", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_write_5m",
+              "per": 1000000,
+              "label": "Explicit Cache Creation",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            },
+            {
+              "meter": "cache_read",
+              "per": 1000000,
+              "label": "Explicit Cache Read",
+              "when": [{"attr": "request", "op": "has", "string": "explicit_cache"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.15", "0.47", "0.016", "0.2", "0.016"]},
+            {"region": "cn-hongkong", "scope": "hong_kong", "cells": ["0.15", "0.47", "0.016", "0.2", "0.016"]},
+            {"region": "cn-hongkong", "scope": "global", "cells": ["0.113", "0.382", "0.014", "0.177", "0.014"]},
+            {"region": "eu-central-1", "scope": "eu", "cells": ["0.15", "0.47", "0.016", "0.2", "0.016"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.113", "0.382", "0.014", "0.177", "0.014"]},
+            {"region": "ap-northeast-1", "scope": "global", "cells": ["0.113", "0.382", "0.014", "0.177", "0.014"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.113", "0.382", "0.014", "0.177", "0.014"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["0.15", "0.47", "0.016", "0.2", "0.016"]}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-qwen3-8-flash"},
+      "allowances": [
+        {
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "excludes": ["batch_file", "batch_chat"],
+          "when": [
+            {"attr": "region", "op": "is", "string": "ap-southeast-1"},
+            {"attr": "scope", "op": "is", "string": "international"}
+          ],
+          "note": "Free quota for new users; input and output draw on one total.",
+          "meters": ["text_in", "text_out", "cache_read", "cache_write_5m"]
+        }
+      ]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.chat_completions",
+      "request_fields": {"stream_options.include_usage": true},
+      "sources": [{"ref": "qwen-api-via-openai-chat-completions"}]
+    }
+  ]
+}

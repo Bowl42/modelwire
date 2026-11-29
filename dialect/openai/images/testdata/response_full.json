@@ -1,0 +1,35 @@
+{
+  "created": 0,
+  "background": "transparent",
+  "data": [
+    {
+      "b64_json": "iVBORw0KGgo=",
+      "revised_prompt": "revised_prompt",
+      "url": "https://example.com"
+    }
+  ],
+  "output_format": "png",
+  "quality": "low",
+  "safety_identifier": "safety_identifier",
+  "size": "1024x1024",
+  "svg_usage": {
+    "input_tokens": 0,
+    "model": "model",
+    "output_tokens": 0,
+    "reasoning_tokens": 0,
+    "total_tokens": 0
+  },
+  "usage": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+      "image_tokens": 0,
+      "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "total_tokens": 0,
+    "output_tokens_details": {
+      "image_tokens": 0,
+      "text_tokens": 0
+    }
+  }
+}

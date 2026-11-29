@@ -1,0 +1,32 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "NVIDIA-Nemotron-Nano-12B-v2-VL-BF16",
+  "family": "nemotron-nano-2",
+  "tasks": ["chat"],
+  "display_name": "NVIDIA Nemotron Nano 12B v2 VL",
+  "description": "Nemotron Nano 12B v2 VL enables multi-image and video understanding, along with visual Q&A and summarization capabilities.",
+  "source": {"ref": "nemotron-nano-12b-v2-vl.md"},
+  "released_at": "2025-10-28",
+  "open_weights": true,
+  "license": "NVIDIA Open Model License Agreement",
+  "text": {"context_window": 131072, "shared_context_budget": true, "reasoning": true},
+  "thinking": {
+    "modes": [{"name": "think", "thinks": "yes"}, {"name": "no_think", "thinks": "no", "default": true}],
+    "can_turn_off": true,
+    "source": {"ref": "nemotron-nano-12b-v2-vl.md"},
+    "note": "Set in the prompt, not by a request field: by default reasoning is off; /think in the system prompt enables it (text and images only), /no_think disables it. For video inputs, reasoning is not supported."
+  },
+  "modalities": {"input": ["text", "image", "video"], "output": ["text"]},
+  "tools": {"function": true},
+  "structured_output": {"available": false},
+  "conflicts": [
+    {
+      "about": "parameter_count.total",
+      "statements": [
+        {"says": "Number of model parameters: 12.6B", "source": {"ref": "nemotron-nano-12b-v2-vl.md"}},
+        {"says": "Specifications: Parameters: 13,181,860,358", "source": {"ref": "nemotron-nano-12b-v2-vl.md"}}
+      ],
+      "written": "Neither: 12.6B and the specification's 13,181,860,358 parameters do not agree; the total is not written."
+    }
+  ]
+}

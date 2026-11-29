@@ -1,0 +1,42 @@
+{
+  "description": "Two offers of one platform with one id.",
+  "files": {
+    "beta/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "beta",
+      "display_name": "Beta",
+      "url": "https://example.com/beta/",
+      "families": [{"key": "b", "display_name": "B"}],
+      "sites": [
+        {
+          "key": "main",
+          "endpoints": [
+            {"key": "api", "base_url": "https://api.example.com/beta/v1", "dialects": ["openai.chat_completions"]}
+          ],
+          "auth": [{"kind": "bearer"}],
+          "source": {"ref": "docs"}
+        }
+      ]
+    },
+    "beta/sources.json": {
+      "$schema": "../../../schema/sources.schema.json",
+      "sources": {"docs": {"url": "https://example.com/beta", "verified_at": "2026-11-20T00:00:00Z"}}
+    },
+    "beta/offers/_/b-2.json": {
+      "$schema": "../../../../../schema/offer.schema.json",
+      "display_name": "B 2",
+      "ids": [{"id": "b-2"}, {"id": "dup"}],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"}
+    },
+    "beta/offers/_/dup.json": {
+      "$schema": "../../../../../schema/offer.schema.json",
+      "display_name": "Dup",
+      "ids": [{"id": "dup"}],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["dup also names"]
+}

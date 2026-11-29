@@ -1,0 +1,26 @@
+{
+    "Name": "批量推理任务",
+    "Description": "这是一个批量推理任务",
+    "ModelReference": {
+      "FoundationModel": {
+        "Name": "doubao-seed-2-1-pro",
+        "ModelVersion": "260915"
+      }
+    },
+    "InputFileTosLocation": {
+      "BucketName": "my-bucket-name",
+      "ObjectKey": "batch-inference-job/dataset/my-job.jsonl"
+    },
+    "OutputDirTosLocation": {
+      "BucketName": "my-bucket-name",
+      "ObjectKey": "batch-inference-job/output/"
+    },
+    "ProjectName": "default",
+    "CompletionWindow": "1d",
+    "Tags": [
+      {
+        "Key": "test_key",
+        "Value": "test_value"
+      }
+    ]
+  }

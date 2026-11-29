@@ -1,0 +1,134 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "happyhorse-1.0-t2v",
+  "family": "happyhorse",
+  "display_name": "happyhorse-1.0-t2v",
+  "tasks": ["video_generation"],
+  "description": "HappyHorse-1.0-T2V supports text-to-video generation, featuring highly realistic dynamic rendering. It accurately comprehends text semantics to produce high-quality videos that are fluid, natural, and rich in detail.",
+  "source": {"ref": "en-model-studio-happyhorse-1-0-t2v"},
+  "sources": [
+    {"ref": "zh-model-studio-happyhorse-1-0-t2v"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "happyhorse-text-to-video-api-reference"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.video_synthesis"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "cn", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "cn", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["eu-central-1"], "scopes": ["global"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1"],
+  "scopes": ["global", "international"],
+  "modalities": {"input": ["text"], "output": ["video"]},
+  "request_fields": {"input.prompt": true},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.9", "1.6"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["1.049188", "1.798608"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.9", "1.6"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.9", "1.6"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-happyhorse-1-0-t2v"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(720P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(1080P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.123769", "0.220034"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(720P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(1080P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.14", "0.24"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.123769", "0.220034"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.123769", "0.220034"]}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-happyhorse-1-0-t2v"}
+    }
+  ],
+  "video": {
+    "output_modes": [
+      {"input_type": "text", "resolution": "1080P", "seconds_range": {"min": "3", "max": "15"}, "fps": [24]},
+      {"input_type": "text", "resolution": "720P", "seconds_range": {"min": "3", "max": "15"}, "fps": [24]}
+    ],
+    "note": "Output specification from the video generation model list."
+  }
+}

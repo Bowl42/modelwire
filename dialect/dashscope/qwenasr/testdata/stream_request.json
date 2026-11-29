@@ -1,0 +1,21 @@
+{
+    "model": "qwen3-asr-flash",
+    "input": {
+        "messages": [
+            {
+                "content": [
+                    {
+                        "audio": "{YOUR_AUDIO_URL}"
+                    }
+                ],
+                "role": "user"
+            }
+        ]
+    },
+    "parameters": {
+        "incremental_output": true,
+        "asr_options": {
+            "enable_itn": false
+        }
+    }
+}

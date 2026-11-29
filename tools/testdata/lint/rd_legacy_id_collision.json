@@ -1,0 +1,17 @@
+{
+  "description": "A legacy id that is another model's id.",
+  "files": {
+    "acme/models/chat-2.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-2",
+      "family": "f",
+      "display_name": "chat-2",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "legacy_ids": [{"id": "chat-1", "source": {"ref": "docs"}}]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["chat-1 also names chat-1"]
+}

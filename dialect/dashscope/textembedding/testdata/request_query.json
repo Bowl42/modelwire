@@ -1,0 +1,14 @@
+{
+    "model": "text-embedding-v4",
+    "input": {
+        "texts": [
+        "A swift wind, a high sky, and the gibbons cry mournfully."
+        ]
+    },
+    "parameters": {
+        "text_type": "query",
+        "dimension": 1024,
+        "output_type": "dense&sparse",
+        "instruct": "Given a web search query, retrieve relevant passages that answer the query"
+    }
+}

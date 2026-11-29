@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "stable-image/edit/search-and-replace",
+  "family": "stable-image",
+  "tasks": ["image_edit"],
+  "display_name": "Search and Replace",
+  "description": "A specific version of inpainting that does not require a mask: a search_prompt identifies, in simple language, an object to replace; the service segments it and replaces it with the object requested in the prompt.",
+  "source": {"ref": "search-and-replace"},
+  "sources": [{"ref": "release-notes"}, {"ref": "pricing"}],
+  "released_at": "2024-03-21",
+  "modalities": {"input": ["image", "text"], "output": ["image"]},
+  "image": {
+    "max_prompt_characters": 10000,
+    "input_formats": ["image/jpeg", "image/png", "image/webp"],
+    "input_pixels": {"max": "9437184"},
+    "max_request_size": "10 MiB",
+    "outputs": [{"resolution": "4MP", "formats": ["jpeg", "png", "webp"]}]
+  }
+}

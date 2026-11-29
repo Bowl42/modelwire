@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "meta",
+  "display_name": "Meta",
+  "url": "https://www.llama.com/",
+  "families": [
+    {"key": "llama-3", "display_name": "Llama 3"},
+    {"key": "llama-3.1", "display_name": "Llama 3.1"},
+    {"key": "llama-3.3", "display_name": "Llama 3.3"},
+    {"key": "llama-4", "display_name": "Llama 4"}
+  ]
+}

@@ -1,0 +1,40 @@
+{
+    "model": "qwen-audio-3.1-asr-flash",
+    "input": {
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "input_text",
+                        "text": "Hello"
+                    }
+                ]
+            },
+            {
+                "role": "assistant",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": "Hello, I'm Qwen. How can I help you?"
+                    }
+                ]
+            },
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "input_audio",
+                        "input_audio": {
+                            "data": "{YOUR_AUDIO_URL}"
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "parameters": {
+        "format": "wav",
+        "sample_rate": "16000"
+    }
+}

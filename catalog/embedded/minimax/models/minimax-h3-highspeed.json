@@ -1,0 +1,121 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "MiniMax-H3-Highspeed",
+  "family": "minimax-h3",
+  "display_name": "MiniMax-H3-Highspeed",
+  "description": "Balances generation quality and speed, for everyday content creation; 480P / 768P, 4 to 15 seconds.",
+  "tasks": ["video_generation"],
+  "variant_of": {"id": "MiniMax-H3", "differs_in": ["resolution", "duration", "speed", "price"]},
+  "source": {"ref": "video-generation-v2-create.md"},
+  "sources": [
+    {"ref": "video-generation-v2-create.md"},
+    {"ref": "platform.minimax.io-docs-api-reference-api-overview.md"},
+    {"ref": "platform.minimax.io-docs-pricing-overview.md"},
+    {"ref": "platform.minimax.cn-docs-pricing-overview.md"},
+    {"ref": "models-intro.md"},
+    {"ref": "platform.minimax.io-docs-faq-models.md"},
+    {"ref": "video-generation.md"}
+  ],
+  "dialects": ["minimax.video_v2"],
+  "modalities": {"input": ["text", "image", "video", "audio"], "output": ["video"]},
+  "video": {
+    "output_modes": [
+      {"input_type": "text", "operation": "generate", "resolution": "480P", "seconds_range": {"min": "4", "max": "15"}},
+      {"input_type": "text", "operation": "generate", "resolution": "768P", "seconds_range": {"min": "4", "max": "15"}},
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "480P",
+        "seconds_range": {"min": "4", "max": "15"},
+        "follows_input": ["aspect_ratio"]
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "768P",
+        "seconds_range": {"min": "4", "max": "15"},
+        "follows_input": ["aspect_ratio"]
+      },
+      {
+        "input_type": "reference",
+        "operation": "generate",
+        "resolution": "480P",
+        "seconds_range": {"min": "4", "max": "15"}
+      },
+      {
+        "input_type": "reference",
+        "operation": "generate",
+        "resolution": "768P",
+        "seconds_range": {"min": "4", "max": "15"}
+      }
+    ],
+    "frame_images": ["first_frame", "last_frame"],
+    "max_input_references": {"image": 9, "video": 3, "audio": 3},
+    "generates_audio": true,
+    "reference_audio": {"max_total_seconds": "15"},
+    "note": "Asynchronous tasks: POST /v2/video_generation returns a task_id; query, list (7 days), cancel or delete through the shared v2 endpoints. Every request needs one non-empty text item (at most 7000 characters). 24 fps. Images JPG, JPEG, PNG, WEBP, HEIC, HEIF up to 30 MB, [256, 5760] px, aspect 0.4 to 2.5; reference videos MP4 or MOV (H.264/H.265, AAC/MP3) up to 50 MB, at most 3, 2 to 15 s each and 15 s in total, 23.976 to 60 fps; reference audio WAV or MP3 up to 15 MB, at most 3, 2 to 15 s each and 15 s in total. Media by public URL, mm_file://{file_id} or data URI; request body at most 64 MB. Image-to-video and reference-to-video cannot be mixed."
+  },
+  "parameters": [
+    {"name": "resolution", "values": ["480P", "768P"], "priced": true},
+    {"name": "duration", "min": "4", "max": "15", "note": "Required, integer seconds."},
+    {
+      "name": "ratio",
+      "values": ["adaptive", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
+      "default": "adaptive",
+      "note": "Text-to-video requires a concrete ratio; image-to-video is always adaptive (other values ignored); reference-to-video defaults to adaptive."
+    },
+    {"name": "generate_audio", "values": ["true", "false"], "default": "true"},
+    {"name": "callback_url", "input": "text"}
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "rules": [
+        {"meter": "images_in", "price": "0", "per": 1, "note": "The first 5 images per task are free."},
+        {"meter": "audio_in", "price": "0", "per": 1, "note": "Audio input is free."}
+      ],
+      "note": "Same unit price for every task type of a model and resolution. The image price does not vary with image or output resolution. Input video is billed by input duration at the output resolution.",
+      "source": {"ref": "platform.minimax.io-docs-pricing-overview.md"},
+      "tables": [
+        {
+          "keys": ["parameters.resolution"],
+          "columns": [
+            {"meter": "video_out_seconds", "per": 1, "label": "Output video per second"},
+            {"meter": "video_in_seconds", "per": 1, "label": "Input video per second"},
+            {"meter": "images_in", "per": 1, "above": 5, "label": "Input image per image beyond free quota"}
+          ],
+          "rows": [
+            {"parameters.resolution": "768P", "cells": ["0.06", "0.06", "0.03"]},
+            {"parameters.resolution": "480P", "cells": ["0.04", "0.04", "0.03"]}
+          ]
+        }
+      ]
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "rules": [
+        {"meter": "images_in", "price": "0", "per": 1, "note": "The first 5 images per task are free."},
+        {"meter": "audio_in", "price": "0", "per": 1, "note": "Audio input is free."}
+      ],
+      "note": "按输入时长及所选模型的输出分辨率计费; 音频输入免费.",
+      "source": {"ref": "platform.minimax.cn-docs-pricing-overview.md"},
+      "tables": [
+        {
+          "keys": ["parameters.resolution"],
+          "columns": [
+            {"meter": "video_out_seconds", "per": 1, "label": "输出视频每秒"},
+            {"meter": "video_in_seconds", "per": 1, "label": "输入视频每秒"},
+            {"meter": "images_in", "per": 1, "above": 5, "label": "输入图片每张超出免费额度后"}
+          ],
+          "rows": [
+            {"parameters.resolution": "768P", "cells": ["0.40", "0.40", "0.20"]},
+            {"parameters.resolution": "480P", "cells": ["0.26", "0.26", "0.20"]}
+          ]
+        }
+      ]
+    }
+  ],
+  "note": "Only the Create Video Generation Task endpoint; not Context-IR or regeneration."
+}

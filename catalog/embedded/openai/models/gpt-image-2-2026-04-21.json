@@ -1,0 +1,278 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gpt-image-2-2026-04-21",
+  "family": "gpt-image",
+  "tasks": ["image_generation", "image_edit"],
+  "display_name": "GPT-Image-2",
+  "description": "State-of-the-art image generation model",
+  "aliases": ["gpt-image-2"],
+  "source": {"ref": "gpt-image-2"},
+  "sources": [
+    {"ref": "image-generation"},
+    {"ref": "tools-image-generation"},
+    {"ref": "pricing"},
+    {"ref": "data-residency"},
+    {"ref": "changelog"},
+    {"ref": "deprecations"}
+  ],
+  "lifecycle": "deprecated",
+  "migration": {"suggested": ["gpt-image-2.6-sunburst", "gpt-image-2.6-flare"]},
+  "released_at": "2026-04-21",
+  "dates": {"deprecated_at": "2026-11-10", "retires_at": "2027-02-10"},
+  "served_via": [{"tool": "image_generation", "dialects": ["openai.responses"], "field": "tools[].model"}],
+  "dialects": ["openai.images_generations", "openai.images_edits"],
+  "regions": ["global", "us", "eu", "au", "ca", "jp", "in", "sg", "kr", "gb", "ae"],
+  "processing_regions": ["us", "eu"],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "v1/batches", "fields": {"completion_window": "24h"}}],
+      "sources": [{"ref": "batch"}, {"ref": "gpt-image-2"}]
+    }
+  ],
+  "modalities": {"input": ["text", "image"], "output": ["image"]},
+  "image": {
+    "max_input_images": 16,
+    "input_forms": ["base64", "url", "file_id"],
+    "outputs": [
+      {"size": "auto", "formats": ["png", "jpeg", "webp"], "max_count": 10},
+      {"size": "1024x1024", "formats": ["png", "jpeg", "webp"], "max_count": 10},
+      {"size": "1536x1024", "formats": ["png", "jpeg", "webp"], "max_count": 10},
+      {"size": "1024x1536", "formats": ["png", "jpeg", "webp"], "max_count": 10},
+      {"size": "2048x2048", "formats": ["png", "jpeg", "webp"], "max_count": 10},
+      {"size": "2048x1152", "formats": ["png", "jpeg", "webp"], "max_count": 10},
+      {"size": "3840x2160", "formats": ["png", "jpeg", "webp"], "max_count": 10},
+      {"size": "2160x3840", "formats": ["png", "jpeg", "webp"], "max_count": 10}
+    ],
+    "max_prompt_characters": 32000,
+    "partial_image_output_tokens": 100,
+    "output_size_rule": {
+      "multiple_of_px": 16,
+      "aspect_min": "1:3",
+      "aspect_max": "3:1",
+      "max_edge_px": 3840,
+      "min_pixels": 655360,
+      "max_pixels": 8294400,
+      "experimental_above": "2560x1440"
+    },
+    "edit_mask": true,
+    "mask": {
+      "same_format_and_size": true,
+      "max_size": "50 MB",
+      "alpha_required": true,
+      "note": "Masking is prompt-based: the model uses the mask as guidance and may not follow its exact shape. With several input images the mask applies to the first."
+    },
+    "note": "Every image input is processed at high fidelity, so edits with reference images can use more input tokens. image_url inputs may be at most 20,971,520 characters.",
+    "sources": [{"ref": "image-generation"}, {"ref": "generate"}, {"ref": "edit"}]
+  },
+  "parameters": [
+    {"name": "quality", "values": ["low", "medium", "high", "auto"], "default": "auto"},
+    {
+      "name": "size",
+      "input": "text",
+      "default": "auto",
+      "note": "auto or WIDTHxHEIGHT under image.output_size_rule; popular sizes are in image.outputs."
+    },
+    {
+      "name": "background",
+      "values": ["transparent", "opaque", "auto"],
+      "default": "auto",
+      "note": "With transparent, set output_format to png or webp; jpeg does not support transparent backgrounds.",
+      "value_lifecycle": {"transparent": "preview"}
+    },
+    {"name": "output_format", "values": ["png", "jpeg", "webp"], "default": "png"},
+    {"name": "output_compression", "min": "0", "max": "100", "default": "100", "note": "Only with jpeg or webp output."},
+    {
+      "name": "moderation",
+      "values": ["auto", "low"],
+      "default": "auto",
+      "note": "auto: standard filtering; low: less restrictive filtering."
+    },
+    {
+      "name": "partial_images",
+      "min": "0",
+      "max": "3",
+      "default": "0",
+      "note": "Streamed partial images; each costs an additional 100 image output tokens. The Responses image_generation tool guide gives 1-3 for streaming."
+    }
+  ],
+  "constraints": [
+    {
+      "target": "model",
+      "effect": "restricted",
+      "when": [{"attr": "account", "op": "lacks", "string": "verified_organization"}],
+      "note": "The image generation guide: you may need to complete API Organization Verification before using GPT Image models.",
+      "sources": [{"ref": "image-generation"}]
+    },
+    {
+      "target": "regions.ae",
+      "effect": "restricted",
+      "note": "Contact sales to access this region.",
+      "sources": [{"ref": "data-residency"}]
+    },
+    {
+      "target": "model",
+      "effect": "restricted",
+      "when": [{"attr": "region", "op": "in", "strings": ["eu", "au", "ca", "jp", "in", "sg", "kr", "gb", "ae"]}],
+      "note": "Image support in these regions requires additional approval; contact sales.",
+      "sources": [{"ref": "data-residency"}]
+    },
+    {
+      "target": "request_fields.input_fidelity",
+      "effect": "unavailable",
+      "note": "Omit input_fidelity: the API does not allow changing it; every image input is processed at high fidelity.",
+      "sources": [{"ref": "image-generation"}, {"ref": "edit"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {"meter": "text_in", "price": "5.00", "per": 1000000},
+        {"meter": "cache_read", "price": "1.25", "per": 1000000},
+        {"meter": "image_in", "price": "8.00", "per": 1000000},
+        {"meter": "cache_read_image", "price": "2.00", "per": 1000000},
+        {"meter": "image_out", "price": "30.00", "per": 1000000},
+        {"meter": "text_out", "unpriced": true, "per": 1000000},
+        {"meter": "text_in", "price": "2.50", "per": 1000000, "when": [{"attr": "mode", "op": "is", "string": "batch"}]},
+        {
+          "meter": "cache_read",
+          "price": "0.625",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {
+          "meter": "image_in",
+          "price": "4.00",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {
+          "meter": "cache_read_image",
+          "price": "1.00",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {
+          "meter": "image_out",
+          "price": "15.00",
+          "per": 1000000,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        }
+      ],
+      "source": {"ref": "pricing"},
+      "adjustments": [
+        {
+          "factor": "1.1",
+          "when": [
+            {"attr": "region", "op": "in", "strings": ["us", "eu", "au", "ca", "jp", "in", "sg", "kr", "gb", "ae"]}
+          ],
+          "note": "Data residency endpoints: a 10% uplift for models released on or after 2026-03-05."
+        }
+      ],
+      "equivalents": [
+        {
+          "label": "image_output_per_image",
+          "price": "0.006",
+          "per": 1,
+          "kind": "estimate",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "low"},
+            {"attr": "parameters.size", "op": "is", "string": "1024x1024"}
+          ],
+          "note": "Historical output costs table: per-image output cost at these sizes, for comparison with earlier models; input tokens are extra."
+        },
+        {
+          "label": "image_output_per_image",
+          "price": "0.005",
+          "per": 1,
+          "kind": "estimate",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "low"},
+            {"attr": "parameters.size", "op": "is", "string": "1024x1536"}
+          ],
+          "note": "Historical output costs table: per-image output cost at these sizes, for comparison with earlier models; input tokens are extra."
+        },
+        {
+          "label": "image_output_per_image",
+          "price": "0.005",
+          "per": 1,
+          "kind": "estimate",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "low"},
+            {"attr": "parameters.size", "op": "is", "string": "1536x1024"}
+          ],
+          "note": "Historical output costs table: per-image output cost at these sizes, for comparison with earlier models; input tokens are extra."
+        },
+        {
+          "label": "image_output_per_image",
+          "price": "0.053",
+          "per": 1,
+          "kind": "estimate",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "medium"},
+            {"attr": "parameters.size", "op": "is", "string": "1024x1024"}
+          ],
+          "note": "Historical output costs table: per-image output cost at these sizes, for comparison with earlier models; input tokens are extra."
+        },
+        {
+          "label": "image_output_per_image",
+          "price": "0.041",
+          "per": 1,
+          "kind": "estimate",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "medium"},
+            {"attr": "parameters.size", "op": "is", "string": "1024x1536"}
+          ],
+          "note": "Historical output costs table: per-image output cost at these sizes, for comparison with earlier models; input tokens are extra."
+        },
+        {
+          "label": "image_output_per_image",
+          "price": "0.041",
+          "per": 1,
+          "kind": "estimate",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "medium"},
+            {"attr": "parameters.size", "op": "is", "string": "1536x1024"}
+          ],
+          "note": "Historical output costs table: per-image output cost at these sizes, for comparison with earlier models; input tokens are extra."
+        },
+        {
+          "label": "image_output_per_image",
+          "price": "0.211",
+          "per": 1,
+          "kind": "estimate",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "high"},
+            {"attr": "parameters.size", "op": "is", "string": "1024x1024"}
+          ],
+          "note": "Historical output costs table: per-image output cost at these sizes, for comparison with earlier models; input tokens are extra."
+        },
+        {
+          "label": "image_output_per_image",
+          "price": "0.165",
+          "per": 1,
+          "kind": "estimate",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "high"},
+            {"attr": "parameters.size", "op": "is", "string": "1024x1536"}
+          ],
+          "note": "Historical output costs table: per-image output cost at these sizes, for comparison with earlier models; input tokens are extra."
+        },
+        {
+          "label": "image_output_per_image",
+          "price": "0.165",
+          "per": 1,
+          "kind": "estimate",
+          "when": [
+            {"attr": "parameters.quality", "op": "is", "string": "high"},
+            {"attr": "parameters.size", "op": "is", "string": "1536x1024"}
+          ],
+          "note": "Historical output costs table: per-image output cost at these sizes, for comparison with earlier models; input tokens are extra."
+        }
+      ],
+      "note": "Cached input rates for GPT Image 2 and GPT-Image-2.5 apply only to the Responses API image_generation tool, not to Images API requests (including /v1/images/edits). The per-image figures are from the image generation guide. FedRAMP endpoints are also charged a 10% uplift."
+    }
+  ],
+  "note": "Regions are the data-residency domain prefixes (us.api.openai.com, ...); global is api.openai.com. The model page has no pricing section; prices are from the pricing page."
+}

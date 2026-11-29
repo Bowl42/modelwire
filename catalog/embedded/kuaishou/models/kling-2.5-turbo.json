@@ -1,0 +1,81 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "kling-2.5-turbo",
+  "family": "kling-2.5",
+  "display_name": "Kling 2.5 Turbo",
+  "description": "Max creativity with exceptional value.",
+  "tasks": ["video_generation"],
+  "source": {"ref": "capability-video"},
+  "sources": [
+    {"ref": "video-2-5-turbo-t2v"},
+    {"ref": "video-2-5-turbo-i2v"},
+    {"ref": "updates"},
+    {"ref": "capability-video-cn"},
+    {"ref": "pricing-video"},
+    {"ref": "pricing-video-cn"}
+  ],
+  "versioning": "moving",
+  "released_at": "2025-10-20",
+  "dialects": ["kling.videos"],
+  "modalities": {"input": ["text", "image"], "output": ["video"]},
+  "video": {
+    "output_modes": [
+      {"input_type": "text", "resolution": "720p", "seconds": [5, 10]},
+      {"input_type": "text", "resolution": "1080p", "seconds": [5, 10]},
+      {"input_type": "image", "resolution": "720p", "seconds": [5, 10]},
+      {"input_type": "image", "resolution": "1080p", "seconds": [5, 10]}
+    ],
+    "frame_images": ["first_frame", "last_frame"],
+    "generates_audio": false,
+    "max_prompt_characters": 2500,
+    "input_image": {"max_size": "50 MB", "edge_px": {"min": "300"}, "aspect_ratio": {"min": "1:2.5", "max": "2.5:1"}},
+    "note": "Image-to-video: a first frame, or a first and a last frame (then 1080p only).",
+    "sources": [{"ref": "video-2-5-turbo-i2v"}]
+  },
+  "parameters": [
+    {"name": "settings.resolution", "key": "resolution", "values": ["720p", "1080p"], "default": "720p", "priced": true},
+    {
+      "name": "settings.aspect_ratio",
+      "key": "aspect_ratio",
+      "values": ["16:9", "9:16", "1:1"],
+      "default": "16:9",
+      "note": "text-to-video only."
+    },
+    {"name": "settings.duration", "key": "duration", "values": ["5", "10"], "default": "5"}
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["parameters.resolution"],
+          "columns": [{"meter": "video_out_seconds", "per": 1}],
+          "rows": [
+            {"parameters.resolution": "720p", "cells": [{"price": "0.042", "note": "0.3 Units"}]},
+            {"parameters.resolution": "1080p", "cells": [{"price": "0.07", "note": "0.5 Units"}]}
+          ]
+        }
+      ],
+      "source": {"ref": "pricing-video"},
+      "note": "No native audio. Cells are the balance price per second as printed; each cell note is the resource-pack units the same second draws, as printed beside it (\"1.0 Unit ($0.157) /s\")."
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["parameters.resolution"],
+          "columns": [{"meter": "video_out_seconds", "per": 1}],
+          "rows": [
+            {"parameters.resolution": "720p", "cells": [{"price": "0.3", "note": "0.3积分"}]},
+            {"parameters.resolution": "1080p", "cells": [{"price": "0.5", "note": "0.5积分"}]}
+          ]
+        }
+      ],
+      "source": {"ref": "pricing-video-cn"},
+      "note": "无声. Cells are the balance price per second as printed; each cell note is the resource-pack units (积分) the same second draws, as printed beside it (\"1.0积分（¥1.0）/秒\")."
+    }
+  ],
+  "note": "Asynchronous: POST {operation}/{model} under the base URL starts a task; GET /tasks?task_ids={id} polls it and POST /tasks lists tasks. Generated videos are kept for 30 days. options.callback_url, options.external_task_id and options.watermark_info (a second, watermarked output) are taken by every operation; custom watermarks are not supported."
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "stable-image/edit/remove-background",
+  "family": "stable-image",
+  "tasks": ["image_edit"],
+  "display_name": "Remove Background",
+  "description": "The Remove Background service accurately segments the foreground from an image and removes the background.",
+  "source": {"ref": "remove-background"},
+  "sources": [{"ref": "pricing"}],
+  "modalities": {"input": ["image"], "output": ["image"]},
+  "image": {
+    "input_formats": ["image/jpeg", "image/png", "image/webp"],
+    "input_pixels": {"max": "4194304"},
+    "max_request_size": "10 MiB",
+    "outputs": [{"formats": ["png", "webp"]}]
+  }
+}

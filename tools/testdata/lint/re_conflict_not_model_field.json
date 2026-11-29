@@ -1,0 +1,22 @@
+{
+  "description": "A conflict about a path that is not a model field.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "source": {"ref": "docs"},
+      "conflicts": [
+        {
+          "about": "text.no_such_field",
+          "statements": [{"says": "A", "source": {"ref": "docs"}}, {"says": "B", "source": {"ref": "docs"}}]
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/models/chat-1.json: conflict about text.no_such_field is not a model field"]
+}

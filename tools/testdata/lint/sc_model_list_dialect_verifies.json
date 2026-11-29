@@ -1,0 +1,34 @@
+{
+  "description": "verifies_credentials on a model list by dialect: it is the listing endpoint's (its dialect_behavior), not the referring one's.",
+  "files": {
+    "acme/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "acme",
+      "display_name": "Acme",
+      "url": "https://example.com/",
+      "families": [{"key": "f", "display_name": "F"}],
+      "sites": [
+        {
+          "key": "main",
+          "endpoints": [
+            {
+              "key": "api",
+              "base_url": "https://api.example.com/v1",
+              "dialects": ["openai.chat_completions", "test.speech", "test.transcriptions", "test.embeddings", "openai.models"]
+            },
+            {
+              "key": "other",
+              "base_url": "https://other.example.com",
+              "dialects": ["openai.chat_completions"],
+              "model_list": {"dialect": "openai.models", "verifies_credentials": true, "source": {"ref": "docs"}}
+            }
+          ],
+          "auth": [{"kind": "bearer"}],
+          "source": {"ref": "docs"}
+        }
+      ]
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["must match exactly one schema in oneOf"]
+}

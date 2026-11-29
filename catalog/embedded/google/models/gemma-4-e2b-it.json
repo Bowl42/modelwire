@@ -1,0 +1,37 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemma-4-E2B-it",
+  "family": "gemma-4",
+  "tasks": ["chat"],
+  "display_name": "Gemma 4 E2B IT",
+  "description": "Gemma 4 models are multimodal, handling text and image input (with audio supported on E2B, E4B, and 12B models) and generating text output.",
+  "source": {"ref": "model-card.md.txt"},
+  "sources": [{"ref": "gemma-4"}, {"ref": "releases"}, {"ref": "huggingface"}, {"ref": "gemini-api"}],
+  "training_data_cutoff": "2025-01",
+  "open_weights": true,
+  "license": "Apache 2.0",
+  "parameter_count": {"total": "5.1B"},
+  "text": {"context_window": 128000, "reasoning": true},
+  "thinking": {
+    "modes": [{"name": "enabled", "thinks": "yes"}, {"name": "disabled", "thinks": "no", "default": true}],
+    "can_turn_off": true,
+    "source": {"ref": "model-card.md.txt"},
+    "note": "Set in the prompt, not by a request field: thinking is enabled by including the <|think|> token at the start of the system prompt; to disable thinking, remove the token. The model card excepts E2B and E4B from the rule that a model with thinking disabled still generates the tags with an empty thought block."
+  },
+  "modalities": {"input": ["text", "image", "audio", "video"], "output": ["text"]},
+  "tools": {"function": true},
+  "conflicts": [
+    {
+      "about": "released_at",
+      "statements": [
+        {
+          "says": "Release notes, March 31, 2026: Release of Gemma 4 in E2B, E4B, 31B and 26B A4B sizes.",
+          "source": {"ref": "releases"}
+        },
+        {"says": "The Gemma 4 launch post is dated Apr 02, 2026.", "source": {"ref": "gemma-4"}}
+      ],
+      "written": "Neither: released_at is not written."
+    }
+  ],
+  "sites": []
+}

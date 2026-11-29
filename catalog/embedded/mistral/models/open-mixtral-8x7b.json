@@ -1,0 +1,36 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "open-mixtral-8x7b",
+  "family": "mixtral",
+  "tasks": ["chat"],
+  "display_name": "Mixtral 8x7B",
+  "description": "Our first open MoE model, SOTA competing against models up to 2 to 3x larger.",
+  "source": {"ref": "mixtral-8x7b-0-1.md"},
+  "sources": [
+    {"ref": "mixtral-8x7b-instruct-v0.1"},
+    {"ref": "mixtral-of-experts"},
+    {"ref": "la-plateforme"},
+    {"ref": "changelogs.md"},
+    {"ref": "models.md"}
+  ],
+  "released_at": "2023-12-11",
+  "open_weights": true,
+  "license": "Apache 2.0",
+  "parameter_count": {"total": "46.7B", "active": "12.9B"},
+  "text": {"context_window": 32000},
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "conflicts": [
+    {
+      "about": "parameter_count",
+      "statements": [
+        {"says": "Instruct weights: 47B parameters, 13B active.", "source": {"ref": "mixtral-8x7b-0-1.md"}},
+        {
+          "says": "Mixtral has 46.7B total parameters but only uses 12.9B parameters per token.",
+          "source": {"ref": "mixtral-of-experts"}
+        }
+      ],
+      "written": "The release post's exact counts; the model page rounds them."
+    }
+  ],
+  "note": "The API served the instruct model: open-mixtral-8x7b was renamed from mistral-small and is also known as mistral-small-2312; the platform serves instructed versions of the models."
+}

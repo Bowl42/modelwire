@@ -1,0 +1,14 @@
+{
+  "ResponseMetadata": {
+    "RequestId": "20230604110420****100232280022D31",
+    "Action": "CreateBatchInferenceJob",
+    "Version": "2024-01-01",
+    "Service": "ark",
+    "Region": "cn-beijing",
+    "Error": {
+      "CodeN": 100010,
+      "Code": "SignatureDoesNotMatch",
+      "Message": "The request signature we calculated does not match the signature you provided."
+    }
+  }
+}

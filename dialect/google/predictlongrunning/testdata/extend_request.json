@@ -1,0 +1,15 @@
+{
+  "instances": [
+    {
+      "prompt": "TEXT_PROMPT",
+      "video": {
+        "gcsUri": "gs://video-bucket/input/veo-video.mp4",
+        "mimeType": "video/mp4"
+      }
+    }
+  ],
+  "parameters": {
+    "storageUri": "gs://video-bucket/output/",
+    "sampleCount": 1
+  }
+}

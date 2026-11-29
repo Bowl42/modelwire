@@ -1,0 +1,23 @@
+{
+  "description": "A speech task and speech and transcription blocks served by a chat dialect with audio in and out.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "chat-1",
+      "tasks": ["chat", "text_to_speech", "speech_to_text"],
+      "dialects": ["openai.chat_completions", "test.speech"],
+      "modalities": {"input": ["text", "audio"], "output": ["text", "audio"]},
+      "audio": {
+        "input_formats": [{"value": "wav", "format": "wav"}],
+        "output_formats": [{"value": "mp3", "format": "mp3"}]
+      },
+      "speech": {"max_input_characters": 4096},
+      "transcription": {"timestamps": ["word"]},
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": []
+}

@@ -1,0 +1,100 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gpt-4o-mini-transcribe-2025-03-20",
+  "family": "gpt-4o-transcribe",
+  "tasks": ["speech_to_text"],
+  "display_name": "GPT-4o Mini Transcribe",
+  "description": "Speech-to-text model powered by GPT-4o mini",
+  "versioning": "snapshot",
+  "source": {"ref": "gpt-4o-mini-transcribe", "note": "A snapshot listed on the GPT-4o Mini Transcribe page."},
+  "sources": [
+    {"ref": "changelog"},
+    {"ref": "deprecations"},
+    {"ref": "speech-to-text"},
+    {"ref": "transcriptions-methods-create"}
+  ],
+  "lifecycle": "deprecated",
+  "migration": {"suggested": ["gpt-4o-mini-transcribe-2025-12-15"]},
+  "dates": {"deprecated_at": "2026-07-20", "retires_at": "2027-01-20"},
+  "released_at": "2025-03-20",
+  "knowledge_cutoff": "2024-06-01",
+  "dialects": ["openai.audio_transcriptions"],
+  "modes": [
+    {
+      "name": "batch",
+      "available": false,
+      "note": "The model page lists v1/batch as not supported.",
+      "sources": [{"ref": "gpt-4o-mini-transcribe"}]
+    }
+  ],
+  "text": {"context_window": 16000, "max_output_tokens": 2000, "sources": [{"ref": "gpt-4o-mini-transcribe"}]},
+  "modalities": {"input": ["audio", "text"], "output": ["text"]},
+  "audio": {
+    "input_formats": [
+      {"value": "flac", "format": "flac"},
+      {"value": "mp3", "format": "mp3"},
+      {"value": "mp4", "format": "mp4"},
+      {"value": "mpeg", "format": "mpeg"},
+      {"value": "mpga", "format": "mpga"},
+      {"value": "m4a", "format": "m4a"},
+      {"value": "ogg", "format": "ogg"},
+      {"value": "wav", "format": "wav"},
+      {"value": "webm", "format": "webm"}
+    ],
+    "input_forms": ["upload"],
+    "max_input_size": "25 MB",
+    "note": "The request must include enough format metadata for the file to be identified; an extension-bearing filename and an appropriate content type are recommended.",
+    "sources": [{"ref": "transcriptions-methods-create"}, {"ref": "speech-to-text"}]
+  },
+  "transcription": {"logprobs": false, "sources": [{"ref": "transcriptions-methods-create"}, {"ref": "speech-to-text"}]},
+  "delivery": {
+    "streaming": true,
+    "websocket": true,
+    "sources": [{"ref": "speech-to-text"}, {"ref": "gpt-4o-mini-transcribe"}, {"ref": "realtime-websocket"}]
+  },
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {"meter": "text_in", "price": "1.25", "per": 1000000},
+        {"meter": "text_out", "price": "5.00", "per": 1000000}
+      ],
+      "equivalents": [
+        {
+          "label": "estimated_cost",
+          "price": "0.003",
+          "per": "PT1M",
+          "meter": "audio_in_duration",
+          "kind": "estimate",
+          "note": "The pricing page's Estimated cost column: $0.003 / minute."
+        }
+      ],
+      "source": {"ref": "pricing"},
+      "sources": [{"ref": "gpt-4o-mini-transcribe"}],
+      "note": "The pricing page and the model page price GPT-4o Mini Transcribe, whose snapshots the model page lists; no price is printed per snapshot."
+    }
+  ],
+  "note": "The transcription reference names gpt-4o-transcribe, gpt-4o-mini-transcribe and gpt-4o-mini-transcribe-2025-12-15 for logprobs (only those) and gpt-4o-transcribe and gpt-4o-mini-transcribe for the json-only response format; it does not name this snapshot, so its response formats are not written. The data residency page lists gpt-4o-mini-transcribe, whose alias points to the 2025-12-15 snapshot, so no regions are written. The model page also lists Realtime (v1/realtime) as supported; the catalog has no Realtime dialect.",
+  "conflicts": [
+    {
+      "about": "prices",
+      "detail": "Whether the Input price is for audio tokens, text tokens or every input token.",
+      "statements": [
+        {
+          "says": "Transcription: Input $1.25, Output $5.00 (the Model / Use case / Input / Output / Estimated cost table; it does not say which tokens Input and Output count).",
+          "source": {"ref": "pricing"}
+        },
+        {
+          "says": "Audio tokens: Input $1.25 per 1M tokens, Output $5 per 1M tokens; output modalities: text.",
+          "source": {"ref": "gpt-4o-mini-transcribe"}
+        },
+        {
+          "says": "usage.input_tokens: Number of input tokens billed for this request; input_token_details: audio_tokens (Number of audio tokens billed for this request), text_tokens (Number of text tokens billed for this request).",
+          "source": {"ref": "transcriptions-methods-create"}
+        }
+      ],
+      "written": "Neither: no page says whether Input means audio tokens, text tokens or both. The model page heads both Input and Output 'Audio tokens' while the output is text, and the reference bills audio and text input tokens without a rate for each. Input is written as text_in (by the registry definition, every input token where a publisher prices all input alike) and Output as text_out, undecided.",
+      "undecided": true
+    }
+  ]
+}

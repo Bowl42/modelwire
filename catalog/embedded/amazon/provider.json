@@ -1,0 +1,158 @@
+{
+  "$schema": "../../../schema/provider.schema.json",
+  "key": "amazon",
+  "display_name": "Amazon",
+  "url": "https://aws.amazon.com/bedrock/",
+  "families": [
+    {"key": "nova", "display_name": "Amazon Nova"},
+    {"key": "nova-2", "display_name": "Amazon Nova 2"},
+    {"key": "titan", "display_name": "Amazon Titan"}
+  ],
+  "sites": [
+    {
+      "key": "bedrock",
+      "display_name": "Amazon Bedrock",
+      "docs": "https://docs.aws.amazon.com/bedrock/latest/userguide/",
+      "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "af-south-1", "sa-east-1", "us-gov-east-1", "us-gov-west-1"],
+      "endpoints": [
+        {
+          "key": "runtime",
+          "base_url": "https://bedrock-runtime.{region}.amazonaws.com",
+          "dialects": ["bedrock.converse", "bedrock.anthropic_messages", "bedrock.openai_chat_completions", "bedrock.nova_messages", "bedrock.meta_llama", "bedrock.mistral_text_completion", "bedrock.mistral_chat_completion", "bedrock.ai21_jamba", "bedrock.writer_palmyra", "bedrock.stability_images", "bedrock.luma_ray", "bedrock.twelvelabs_pegasus", "bedrock.titan_text_embeddings", "bedrock.titan_multimodal_embeddings", "bedrock.nova_embeddings", "bedrock.cohere_embed", "bedrock.twelvelabs_marengo"],
+          "model_list": {
+            "url": "https://bedrock.{region}.amazonaws.com/foundation-models",
+            "auth": [{"kind": "aws_sigv4", "service": "bedrock"}],
+            "verifies_credentials": true,
+            "note": "ListFoundationModels (GET /foundation-models) on the Amazon Bedrock control plane, and ListInferenceProfiles for inference profiles; the OpenAI-compatible GET /openai/v1/models is not available on bedrock-runtime. The page's curl example signs with SigV4 for service bedrock and \"Requires AWS credentials in the environment\".",
+            "source": {"ref": "models-get-info.html"}
+          },
+          "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "af-south-1", "sa-east-1", "us-gov-east-1", "us-gov-west-1"],
+          "note": "Converse and ConverseStream (POST /model/{modelId}/converse, /converse-stream), InvokeModel and InvokeModelWithResponseStream (POST /model/{modelId}/invoke, /invoke-with-response-stream), and StartAsyncInvoke (asynchronous jobs with output in Amazon S3). Amazon recommends this endpoint."
+        },
+        {
+          "key": "runtime_openai",
+          "base_url": "https://bedrock-runtime.{region}.amazonaws.com/openai/v1",
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "model_list": {
+            "url": "https://bedrock.{region}.amazonaws.com/foundation-models",
+            "auth": [{"kind": "aws_sigv4", "service": "bedrock"}],
+            "verifies_credentials": true,
+            "note": "ListFoundationModels (GET /foundation-models) on the Amazon Bedrock control plane, and ListInferenceProfiles for inference profiles; the OpenAI-compatible GET /openai/v1/models is not available on bedrock-runtime. The page's curl example signs with SigV4 for service bedrock and \"Requires AWS credentials in the environment\".",
+            "source": {"ref": "models-get-info.html"}
+          },
+          "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "af-south-1", "sa-east-1", "us-gov-east-1", "us-gov-west-1"],
+          "note": "OpenAI-compatible Chat Completions and Responses. Responses here are always synchronous (background=true is rejected with 400), without server-side or pre-configured tools, default project only; GET /models is not implemented."
+        },
+        {
+          "key": "runtime_anthropic",
+          "base_url": "https://bedrock-runtime.{region}.amazonaws.com/anthropic",
+          "dialects": ["anthropic.messages"],
+          "model_list": {
+            "url": "https://bedrock.{region}.amazonaws.com/foundation-models",
+            "auth": [{"kind": "aws_sigv4", "service": "bedrock"}],
+            "verifies_credentials": true,
+            "note": "ListFoundationModels (GET /foundation-models) on the Amazon Bedrock control plane, and ListInferenceProfiles for inference profiles; the OpenAI-compatible GET /openai/v1/models is not available on bedrock-runtime. The page's curl example signs with SigV4 for service bedrock and \"Requires AWS credentials in the environment\".",
+            "source": {"ref": "models-get-info.html"}
+          },
+          "regions": ["us-east-1", "us-east-2", "us-west-1", "us-west-2", "ca-central-1", "ca-west-1", "mx-central-1", "eu-central-1", "eu-central-2", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-east-2", "ap-northeast-1", "ap-northeast-2", "ap-northeast-3", "ap-south-1", "ap-south-2", "ap-southeast-1", "ap-southeast-2", "ap-southeast-3", "ap-southeast-4", "ap-southeast-5", "ap-southeast-6", "ap-southeast-7", "il-central-1", "me-central-1", "me-south-1", "af-south-1", "sa-east-1", "us-gov-east-1", "us-gov-west-1"]
+        },
+        {
+          "key": "mantle",
+          "base_url": "https://bedrock-mantle.{region}.api.aws/v1",
+          "dialects": ["openai.chat_completions", "openai.responses", "openai.models"],
+          "purpose": {
+            "kind": "specialised",
+            "note": "bedrock-mantle: for capabilities available only there (server-side and pre-configured tools, background inference, projects, workspaces, models only it serves); Amazon recommends bedrock-runtime for most new applications.",
+            "source": {"ref": "endpoints.html"}
+          },
+          "regions": ["us-east-1", "us-east-2", "us-west-2", "eu-central-1", "eu-north-1", "eu-south-1", "eu-west-1", "eu-west-2", "ap-northeast-1", "ap-south-1", "ap-southeast-2", "ap-southeast-3", "sa-east-1", "us-gov-east-1", "us-gov-west-1"],
+          "note": "bedrock-mantle: the same inference engine as bedrock-runtime under another endpoint surface, with asynchronous inference, server-side and pre-configured tools, projects and workspaces; no cross-Region inference profiles. Most models are under /v1, some under /openai/v1.",
+          "sources": [{"ref": "models-get-info.html"}],
+          "dialect_behavior": [
+            {
+              "dialect": "openai.models",
+              "verifies_credentials": true,
+              "note": "The model list page's examples for GET /v1/models on bedrock-mantle state \"Requires OPENAI_API_KEY and OPENAI_BASE_URL environment variables\" and send the key as a bearer token.",
+              "source": {"ref": "models-get-info.html"}
+            }
+          ]
+        },
+        {
+          "key": "mantle_openai",
+          "base_url": "https://bedrock-mantle.{region}.api.aws/openai/v1",
+          "dialects": ["openai.chat_completions", "openai.responses"],
+          "purpose": {
+            "kind": "specialised",
+            "note": "bedrock-mantle: for capabilities available only there (server-side and pre-configured tools, background inference, projects, workspaces, models only it serves); Amazon recommends bedrock-runtime for most new applications.",
+            "source": {"ref": "endpoints.html"}
+          },
+          "model_list": {
+            "dialect": "openai.models",
+            "endpoint": "mantle",
+            "note": "Model discovery on bedrock-mantle is always on /v1/models, including for models served under another base path; /openai/v1/models returns 404, and the Anthropic SDK's bedrock-mantle client has no model listing.",
+            "source": {"ref": "models-get-info.html"}
+          },
+          "regions": ["us-east-1", "us-east-2", "us-west-2", "eu-central-1", "eu-north-1", "eu-south-1", "eu-west-1", "eu-west-2", "ap-northeast-1", "ap-south-1", "ap-southeast-2", "ap-southeast-3", "sa-east-1", "us-gov-east-1", "us-gov-west-1"],
+          "note": "The base path of the models bedrock-mantle serves under /openai/v1 (the OpenAI GPT models)."
+        },
+        {
+          "key": "mantle_anthropic",
+          "base_url": "https://bedrock-mantle.{region}.api.aws/anthropic",
+          "dialects": ["anthropic.messages"],
+          "purpose": {
+            "kind": "specialised",
+            "note": "bedrock-mantle: for capabilities available only there (server-side and pre-configured tools, background inference, projects, workspaces, models only it serves); Amazon recommends bedrock-runtime for most new applications.",
+            "source": {"ref": "endpoints.html"}
+          },
+          "model_list": {
+            "dialect": "openai.models",
+            "endpoint": "mantle",
+            "note": "Model discovery on bedrock-mantle is always on /v1/models, including for models served under another base path; /openai/v1/models returns 404, and the Anthropic SDK's bedrock-mantle client has no model listing.",
+            "source": {"ref": "models-get-info.html"}
+          },
+          "regions": ["us-east-1", "us-east-2", "us-west-2", "eu-central-1", "eu-north-1", "eu-south-1", "eu-west-1", "eu-west-2", "ap-northeast-1", "ap-south-1", "ap-southeast-2", "ap-southeast-3", "sa-east-1", "us-gov-east-1", "us-gov-west-1"],
+          "note": "anthropic-version is sent as an HTTP header (2023-06-01)."
+        }
+      ],
+      "auth": [
+        {
+          "kind": "aws_sigv4",
+          "service": "bedrock",
+          "note": "IAM authorization: bedrock:InvokeModel (and bedrock:InvokeModelWithResponseStream for streaming) on bedrock-runtime; bedrock-mantle:CreateInference on bedrock-mantle."
+        },
+        {
+          "kind": "bearer",
+          "note": "An Amazon Bedrock API key: short-term (up to 12 hours, only in the Region it was generated in) or long-term (backed by an IAM user, until its configured expiry); limited to Amazon Bedrock and Amazon Bedrock Runtime actions."
+        }
+      ],
+      "deployment_ids": [
+        {
+          "pattern": "^(arn:aws(-[^:]+)?:bedrock:[a-z0-9-]{1,20}:[0-9]{12}:((application-inference-profile|inference-profile)/[a-zA-Z0-9-:.]+|provisioned-model/[a-z0-9]{12}|custom-model-deployment/[a-z0-9]{12}|imported-model/[a-z0-9]{12}|custom-model/[a-z0-9-]{1,63}[.][a-z0-9-]{1,63}/[a-z0-9]{12}|prompt/[0-9a-zA-Z]{10}(:[0-9]{1,5})?|(default-)?prompt-router/[a-zA-Z0-9-:.]+)|arn:aws:sagemaker:[a-z0-9-]+:[0-9]{12}:endpoint/[a-zA-Z0-9-]+)$",
+          "note": "modelId also takes the account's own resources: an application inference profile (user-created, copying a foundation model or a system inference profile, for cost tracking; its ARN or id), the ARN of a Provisioned Throughput (provisioned-model), a custom model deployment (on-demand custom model), an imported model, a prompt version from Prompt management, a prompt router, or an Amazon Bedrock Marketplace endpoint. The ARN of a foundation model (arn:aws:bedrock:{region}::foundation-model/{model id}) or of a system-defined inference profile names the same model as its id. The pattern is from the InvokeModel modelId field.",
+          "source": {"ref": "api_runtime_invokemodel.html"}
+        }
+      ],
+      "note": "Per-token prices of a model are the same on bedrock-runtime and bedrock-mantle. In the AWS GovCloud (US) Regions a model's EULA must first be accepted in us-east-1 or us-west-2.",
+      "source": {"ref": "endpoints.html"},
+      "sources": [
+        {"ref": "endpoints-region-availability.html"},
+        {"ref": "api-keys.html"},
+        {"ref": "inference-chat-completions.html"},
+        {"ref": "inference-responses-api.html"},
+        {"ref": "inference-messages-api.html"},
+        {"ref": "models-region-compatibility.html"},
+        {"ref": "model-parameters-openai.html"},
+        {"ref": "bedrock.html"},
+        {"ref": "model-parameters-twelvelabs.html"}
+      ]
+    }
+  ],
+  "api_versions": [
+    {
+      "name": "bedrock-2023-05-31",
+      "note": "The anthropic_version body field of Anthropic Messages bodies on InvokeModel.",
+      "source": {"ref": "inference-messages-api.html"}
+    }
+  ],
+  "note": "Amazon Bedrock serves models of many publishers under its own model ids and cross-Region inference profiles (a geography prefix such as us., eu., apac., jp., au., ca., in., us-gov., or global.); a request is priced at the rates of the Region it is sent from."
+}

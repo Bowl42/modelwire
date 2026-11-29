@@ -1,0 +1,7 @@
+{
+  "description": "A registry with a top-level member the schema does not define.",
+  "registry": {"colours": {"blue": {}}},
+  "files": {},
+  "schema_valid": false,
+  "schema_errors": ["registry:  must NOT have additional properties   e.g. registry.json"]
+}

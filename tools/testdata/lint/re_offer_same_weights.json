@@ -1,0 +1,16 @@
+{
+  "description": "An offer running the same weights as an offer the platform does not have.",
+  "files": {
+    "acme/offers/_/hosted-1.json": {
+      "$schema": "../../../../../schema/offer.schema.json",
+      "ids": [{"id": "hosted-1"}],
+      "display_name": "Hosted 1",
+      "dialects": ["openai.chat_completions"],
+      "sites": [{"site": "main"}],
+      "source": {"ref": "docs"},
+      "same_weights_as": "hosted-0"
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/offers/_/hosted-1.json: same weights as hosted-0, which is not the first id of another offer of acme"]
+}

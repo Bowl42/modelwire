@@ -1,0 +1,219 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-5.1",
+  "family": "glm-5.1",
+  "display_name": "GLM-5.1",
+  "description": "面向复杂代码与长程任务场景打造的高性能模型: can work autonomously on one task for up to 8 hours.",
+  "tasks": ["chat"],
+  "source": {"ref": "text-glm-5.1"},
+  "sources": [
+    {"ref": "llm-glm-5.1"},
+    {"ref": "start-concept-param"},
+    {"ref": "overview-concept-param"},
+    {"ref": "new-releases"},
+    {"ref": "new-released"},
+    {"ref": "bigmodel.cn-pricing"}
+  ],
+  "released_at": "2026-04-07",
+  "dialects": ["openai.chat_completions", "zhipu.chat_async"],
+  "text": {
+    "max_output_tokens": 131072,
+    "default_output_tokens": 65536,
+    "sources": [{"ref": "start-concept-param"}, {"ref": "model-overview"}, {"ref": "overview-concept-param"}],
+    "reasoning": true,
+    "as_published": {"context_window": "200K"}
+  },
+  "thinking": {
+    "control": "zhipu_thinking",
+    "can_turn_off": true,
+    "modes": [
+      {
+        "name": "enabled",
+        "thinks": "dynamic",
+        "default": true,
+        "note": "Both pages state facts that hold together: the thinking page, enabled（默认）：启用动态思考 (为模型自动判断是否思考); the thinking-mode page, this series 默认开启 Thinking (thinking.type defaults to enabled)."
+      },
+      {"name": "disabled", "thinks": "no"}
+    ],
+    "carrier": "field",
+    "replay": {
+      "field": "reasoning_content",
+      "rules": [
+        {
+          "send": "used",
+          "note": "Preserved thinking: with thinking.clear_thinking false, earlier turns' reasoning_content is kept; it must be sent back complete, unmodified and in its original order, or results degrade and cache hits drop."
+        },
+        {
+          "send": "required",
+          "when": [{"attr": "request", "op": "has", "string": "function_tools"}],
+          "note": "Interleaved thinking with tools: reasoning content must be kept explicitly and returned together with the tool results (必须显式保留 Reasoning content，并在返回工具结果时一并返回)."
+        }
+      ],
+      "server_retention": "none",
+      "selected_by": {
+        "field": "thinking.clear_thinking",
+        "default": true,
+        "note": "true (default): the system ignores or removes reasoning_content of previous turns; false: keeps it (Preserved Thinking). On by default (false) on the Coding Plan endpoint, off by default on the standard API endpoint."
+      },
+      "source": {"ref": "guide-capabilities-thinking-mode"}
+    },
+    "source": {"ref": "guide-capabilities-thinking"}
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {
+    "function": true,
+    "choice": false,
+    "forced_choice": false,
+    "server": [
+      {
+        "name": "web_search",
+        "types": ["web_search"],
+        "options": ["search_std", "search_pro", "search_pro_sogou", "search_pro_quark", "search_pro_jina"],
+        "note": "Web search in chat (tools type web_search): engines search_std, search_pro, search_pro_sogou, search_pro_quark on the China site, search_pro_jina on z.ai; count, search_domain_filter, search_recency_filter, content_size, result_sequence, search_result, require_search, search_prompt.",
+        "results_billed_as": "text_in"
+      },
+      {
+        "name": "knowledge_retrieval",
+        "types": ["retrieval"],
+        "note": "A knowledge base of the account (retrieval.knowledge_id, prompt_template)."
+      },
+      {"name": "mcp", "types": ["mcp"]}
+    ],
+    "sources": [
+      {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"},
+      {"ref": "chat-completion"},
+      {"ref": "function-calling"},
+      {"ref": "api-issues"}
+    ]
+  },
+  "conversation": {"system": true},
+  "delivery": {
+    "streaming": true,
+    "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "chat-completion"}]
+  },
+  "request_fields": {
+    "temperature": true,
+    "top_p": true,
+    "do_sample": true,
+    "stop": true,
+    "max_tokens": true,
+    "tool_stream": true
+  },
+  "recommended_sampling": {"temperature": "1", "top_p": "0.95"},
+  "structured_output": {
+    "formats": ["json_object"],
+    "sources": [
+      {"ref": "guide-capabilities-struct-output"},
+      {"ref": "guides-capabilities-struct-output"},
+      {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}
+    ]
+  },
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "note": "Implicit caching of repeated prefixes; retention is not published.",
+    "sources": [{"ref": "guide-capabilities-cache"}, {"ref": "guides-capabilities-cache"}, {"ref": "faq"}],
+    "recommended_min_tokens": 500
+  },
+  "constraints": [
+    {
+      "target": "request_fields.temperature",
+      "effect": "range",
+      "min": "0",
+      "max": "1",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "chat-completion"}]
+    },
+    {
+      "target": "request_fields.top_p",
+      "effect": "range",
+      "min": "0.01",
+      "max": "1",
+      "sources": [{"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"}, {"ref": "chat-completion"}]
+    },
+    {
+      "target": "request_fields.tool_choice",
+      "effect": "max_items",
+      "number": "1",
+      "note": "Default and only value auto.",
+      "sources": [
+        {"ref": "e5-af-b9-e8-af-9d-e8-a1-a5-e5-85-a8"},
+        {"ref": "function-calling"},
+        {"ref": "chat-completion"}
+      ]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "tables": [
+        {
+          "keys": ["input_tokens"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（元/百万 Tokens）"},
+            {"meter": "text_out", "per": 1000000, "label": "输出单价（元/百万 Tokens）"},
+            {"meter": "cache_read", "per": 1000000, "label": "缓存命中（元/百万 Tokens）"}
+          ],
+          "rows": [
+            {"input_tokens": {"op": "<", "number": "32000"}, "cells": ["6", "24", "1.3"]},
+            {"input_tokens": {"op": ">=", "number": "32000"}, "cells": ["8", "28", "2"]}
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "缓存存储（元/百万 Tokens/小时）: 限时免费. The page does not show the standard price after the free period."
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "rules": [
+        {"meter": "text_in", "price": "1.4", "per": 1000000},
+        {"meter": "cache_read", "price": "0.26", "per": 1000000},
+        {"meter": "text_out", "price": "4.4", "per": 1000000},
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "Cached Input Storage: Limited-time Free (no unit or later price printed)."
+        }
+      ],
+      "source": {"ref": "overview-pricing"}
+    }
+  ],
+  "sites": [
+    {"site": "cn"},
+    {
+      "site": "intl",
+      "tools": {
+        "server": [
+          {
+            "name": "web_search",
+            "types": ["web_search"],
+            "options": ["search_std", "search_pro", "search_pro_sogou", "search_pro_quark", "search_pro_jina"],
+            "note": "Web search in chat (tools type web_search): engines search_std, search_pro, search_pro_sogou, search_pro_quark on the China site, search_pro_jina on z.ai; count, search_domain_filter, search_recency_filter, content_size, result_sequence, search_result, require_search, search_prompt."
+          },
+          {
+            "name": "knowledge_retrieval",
+            "types": ["retrieval"],
+            "note": "A knowledge base of the account (retrieval.knowledge_id, prompt_template)."
+          }
+        ]
+      },
+      "sources": [
+        {"ref": "chat-completion"},
+        {"ref": "guides-capabilities-thinking"},
+        {"ref": "guides-capabilities-thinking-mode"}
+      ],
+      "thinking": {"source": {"ref": "guides-capabilities-thinking"}}
+    }
+  ]
+}

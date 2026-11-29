@@ -1,0 +1,9 @@
+{
+    "model": "qwen-audio-3.0-tts-flash",
+    "input": {
+      "text": "There is a very large garden behind my house.",
+      "voice": "longanhuan_v3.6",
+      "format": "wav",
+      "sample_rate": 24000
+    }
+}

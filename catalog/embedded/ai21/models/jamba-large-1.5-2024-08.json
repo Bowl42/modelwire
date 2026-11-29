@@ -1,0 +1,23 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "jamba-large-1.5-2024-08",
+  "family": "jamba-1.5",
+  "tasks": ["chat"],
+  "display_name": "Jamba 1.5 Large",
+  "description": "Built on our novel SSM-Transformer architecture, these models demonstrate superior long context handling, speed, and quality.",
+  "source": {"ref": "announcing-jamba-model-family"},
+  "sources": [{"ref": "jamba-1-5-hybrid-transformer-mamba-models-at-scale"}, {"ref": "jamba-foundation-models"}],
+  "versioning": "snapshot",
+  "released_at": "2024-08-22",
+  "open_weights": true,
+  "license": "Jamba Open Model License",
+  "parameter_count": {"active": "94B"},
+  "text": {"context_window": 256000},
+  "modalities": {"input": ["text"], "output": ["text"], "sources": [{"ref": "jamba-foundation-models"}]},
+  "tools": {"function": true},
+  "structured_output": {
+    "formats": ["json_object"],
+    "sources": [{"ref": "announcing-jamba-model-family"}, {"ref": "jamba-1-6-api-ref"}]
+  },
+  "note": "The Jamba page of AI21's docs lists this snapshot with deprecation date 2025-05-06. The launch post calls the 256K window an effective context window and says the models natively support structured JSON output, function calling, digesting document objects, and generating citations."
+}

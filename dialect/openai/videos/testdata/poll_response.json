@@ -1,0 +1,13 @@
+{
+  "id": "video_123",
+  "object": "video",
+  "model": "sora-2",
+  "created_at": 1640995200,
+  "status": "succeeded",
+  "progress": 100,
+  "expires_at": 1641081600,
+  "size": "1920x1080",
+  "seconds": "5",
+  "quality": "standard",
+  "url": "https://example.com/video.mp4"
+}

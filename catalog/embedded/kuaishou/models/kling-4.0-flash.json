@@ -1,0 +1,120 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "kling-4.0-flash",
+  "family": "kling-4.0",
+  "display_name": "Kling 4.0 Flash",
+  "description": "Faster generation, greater value: Kling 4.0 at 720p, up to 20 s.",
+  "tasks": ["video_generation", "video_edit"],
+  "source": {"ref": "capability-video"},
+  "sources": [
+    {"ref": "video-4-0-flash-t2v"},
+    {"ref": "video-4-0-flash-i2v"},
+    {"ref": "video-4-0-flash-omni"},
+    {"ref": "updates"},
+    {"ref": "capability-video-cn"},
+    {"ref": "pricing-video"},
+    {"ref": "pricing-video-cn"}
+  ],
+  "versioning": "moving",
+  "released_at": "2026-11-04",
+  "dialects": ["kling.videos"],
+  "modalities": {"input": ["text", "image", "video"], "output": ["video"]},
+  "video": {
+    "output_modes": [
+      {"input_type": "text", "resolution": "720p", "seconds_range": {"min": "3", "max": "20"}},
+      {"input_type": "image", "resolution": "720p", "seconds_range": {"min": "3", "max": "20"}},
+      {"input_type": "reference", "resolution": "720p", "seconds_range": {"min": "3", "max": "20"}},
+      {"input_type": "video", "resolution": "720p", "seconds_range": {"min": "3", "max": "20"}}
+    ],
+    "frame_images": ["first_frame"],
+    "max_input_references": {"image": 10, "video": 5},
+    "source_video": true,
+    "generates_audio": true,
+    "max_prompt_characters": 26000,
+    "note": "Image-to-video and omni video take a first frame only. Omni video takes up to 10 images, up to 5 videos (feature_video and at most one base_video; each and in total 3 to 20 s, up to 300MB), up to 7 elements (at most 3 video character elements), at most 15 inputs in all; no voices. Images up to 30MB, at least 300 px, 2:5 to 5:2.",
+    "sources": [{"ref": "video-4-0-flash-i2v"}, {"ref": "video-4-0-flash-omni"}]
+  },
+  "parameters": [
+    {"name": "settings.resolution", "key": "resolution", "values": ["720p"], "default": "720p", "priced": true},
+    {
+      "name": "settings.aspect_ratio",
+      "key": "aspect_ratio",
+      "values": ["21:9", "16:9", "9:16", "1:1", "4:3", "3:4", "adaptive"],
+      "note": "text-to-video: default 16:9, no adaptive; omni-video: default adaptive; image-to-video takes none."
+    },
+    {
+      "name": "settings.duration",
+      "key": "duration",
+      "min": "3",
+      "max": "20",
+      "integer": true,
+      "note": "No default: the prompt's duration, else 10 s (omni: else the base_video's)."
+    },
+    {
+      "name": "settings.audio",
+      "key": "audio",
+      "values": ["native", "original"],
+      "default": "native",
+      "note": "omni-video only."
+    }
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["input_modalities", "input_video_seconds", "parameters.resolution"],
+          "columns": [{"meter": "video_out_seconds", "per": 1}, {"meter": "video_in_seconds", "per": 1}],
+          "rows": [
+            {"input_modalities": {"op": "lacks", "string": "video"}, "input_video_seconds": null, "parameters.resolution": "720p", "cells": [{"price": "0.094", "note": "0.6 Units"}, null]},
+            {"input_modalities": {"op": "has", "string": "video"}, "input_video_seconds": {"op": ">", "attr_value": "output_video_seconds"}, "parameters.resolution": "720p", "cells": [{"price": "0.063", "note": "0.4 Units"}, {"price": "0.063", "note": "0.4 Units"}]},
+            {"input_modalities": {"op": "has", "string": "video"}, "input_video_seconds": {"op": "<=", "attr_value": "output_video_seconds"}, "parameters.resolution": "720p", "cells": [{"price": "0.063", "note": "0.4 Units"}, null]}
+          ]
+        }
+      ],
+      "source": {"ref": "pricing-video"},
+      "note": "Input videos are reference videos (feature_video, base_video) and video character elements; the task answer reports usage.output_duration and usage.input_duration. Cells are the balance price per second as printed; each cell note is the resource-pack units the same second draws, as printed beside it (\"1.0 Unit ($0.157) /s\").",
+      "adjustments": [
+        {
+          "factor": "2",
+          "meters": ["video_out_seconds"],
+          "when": [
+            {"attr": "input_modalities", "op": "has", "string": "video"},
+            {"attr": "input_video_seconds", "op": "<=", "attr_value": "output_video_seconds"}
+          ],
+          "note": "With an input video no longer than the output, the total duration billed is the output duration x 2."
+        }
+      ]
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["input_modalities", "input_video_seconds", "parameters.resolution"],
+          "columns": [{"meter": "video_out_seconds", "per": 1}, {"meter": "video_in_seconds", "per": 1}],
+          "rows": [
+            {"input_modalities": {"op": "lacks", "string": "video"}, "input_video_seconds": null, "parameters.resolution": "720p", "cells": [{"price": "0.6", "note": "0.6积分"}, null]},
+            {"input_modalities": {"op": "has", "string": "video"}, "input_video_seconds": {"op": ">", "attr_value": "output_video_seconds"}, "parameters.resolution": "720p", "cells": [{"price": "0.4", "note": "0.4积分"}, {"price": "0.4", "note": "0.4积分"}]},
+            {"input_modalities": {"op": "has", "string": "video"}, "input_video_seconds": {"op": "<=", "attr_value": "output_video_seconds"}, "parameters.resolution": "720p", "cells": [{"price": "0.4", "note": "0.4积分"}, null]}
+          ]
+        }
+      ],
+      "source": {"ref": "pricing-video-cn"},
+      "note": "Input videos are reference videos (feature_video, base_video) and video character elements; the task answer reports usage.output_duration and usage.input_duration. Cells are the balance price per second as printed; each cell note is the resource-pack units (积分) the same second draws, as printed beside it (\"1.0积分（¥1.0）/秒\").",
+      "adjustments": [
+        {
+          "factor": "2",
+          "meters": ["video_out_seconds"],
+          "when": [
+            {"attr": "input_modalities", "op": "has", "string": "video"},
+            {"attr": "input_video_seconds", "op": "<=", "attr_value": "output_video_seconds"}
+          ],
+          "note": "With an input video no longer than the output, the total duration billed is the output duration x 2."
+        }
+      ]
+    }
+  ],
+  "note": "Asynchronous: POST {operation}/{model} under the base URL starts a task; GET /tasks?task_ids={id} polls it and POST /tasks lists tasks. Generated videos are kept for 30 days. options.callback_url, options.external_task_id and options.watermark_info (a second, watermarked output) are taken by every operation; custom watermarks are not supported."
+}

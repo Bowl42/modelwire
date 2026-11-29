@@ -1,0 +1,1 @@
+{ "data": [ { "embedding": [ 0.0023064255, -0.009327292, -0.0028842222 ], "index": 0, "object": "embedding" } ], "model":"text-embedding-v4", "object":"list", "usage":{"total_tokens":23}, "id":"f62c2ae7-0906-9758-ab34-47c5764f07e2" }

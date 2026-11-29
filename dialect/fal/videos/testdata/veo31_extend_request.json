@@ -1,0 +1,9 @@
+{
+  "prompt": "Continue the scene naturally, maintaining the same style and motion.",
+  "aspect_ratio": "auto",
+  "duration": "7s",
+  "resolution": "720p",
+  "generate_audio": true,
+  "safety_tolerance": "4",
+  "video_url": "https://v3b.fal.media/files/b/0a8670fe/pY8UGl4_C452wOm9XUBYO_9ae04df8771c4f3f979fa5cabeca6ada.mp4"
+}

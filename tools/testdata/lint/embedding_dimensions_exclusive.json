@@ -1,0 +1,18 @@
+{
+  "description": "Dimensions are a list or a range, not both.",
+  "files": {
+    "acme/models/embed-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "embed-1",
+      "family": "f",
+      "display_name": "embed-1",
+      "tasks": ["embedding"],
+      "dialects": ["test.embeddings"],
+      "embedding": {"dimensions": {"values": [256]}, "dimensions_range": {"min": "1", "max": "256"}},
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["model: /embedding must NOT be valid"],
+  "lint": []
+}

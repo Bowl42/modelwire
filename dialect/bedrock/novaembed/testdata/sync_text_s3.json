@@ -1,0 +1,16 @@
+{
+  "taskType": "SINGLE_EMBEDDING",
+  "singleEmbeddingParams": {
+    "embeddingPurpose": "GENERIC_INDEX",
+    "embeddingDimension": 3072,
+    "text": {
+      "source": {
+        "s3Location": {
+          "uri": "s3://batch-inference-input-bucket/text_001.txt",
+          "bucketOwner": "111122223333"
+        }
+      },
+      "truncationMode": "END"
+    }
+  }
+}

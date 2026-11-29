@@ -1,0 +1,176 @@
+{
+  "description": "The canonical cases of pricing.Assess: a small, frozen set whose inputs and results define the formula identity (Profile.Formula, Assessment.Formula). Same form as testdata/vectors.json. Changing a result declares a change of semantics; adding or removing a case redefines the contract. Either changes the identity, on purpose.",
+  "vectors": [
+    {
+      "name": "a price per n units",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "3", "per": 1000000}]}],
+      "quantities": [{"meter": "text_in", "quantity": "1000000"}],
+      "want": {"currency": "USD", "total": "3", "items": [{"meter": "text_in", "quantity": "1000000", "billed": "1000000", "amount": "3", "parts": [{"meter": "text_in", "quantity": "1000000"}], "tiers": [{"above": "0", "quantity": "1000000", "price": "3", "per": "1000000", "amount": "3"}]}]}
+    },
+    {
+      "name": "meters summed",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "3", "per": 1000000}, {"meter": "text_out", "price": "13", "per": 1000000}]}],
+      "quantities": [{"meter": "text_in", "quantity": "1000000"}, {"meter": "text_out", "quantity": "500000"}],
+      "want": {"currency": "USD", "total": "9.5", "items": [{"meter": "text_in", "quantity": "1000000", "billed": "1000000", "amount": "3", "parts": [{"meter": "text_in", "quantity": "1000000"}], "tiers": [{"above": "0", "quantity": "1000000", "price": "3", "per": "1000000", "amount": "3"}]}, {"meter": "text_out", "quantity": "500000", "billed": "500000", "amount": "6.5", "parts": [{"meter": "text_out", "quantity": "500000"}], "tiers": [{"above": "0", "quantity": "500000", "price": "13", "per": "1000000", "amount": "6.5"}]}]}
+    },
+    {
+      "name": "the most specific rule wins",
+      "books": [{"currency": "USD", "rules": [{"meter": "images_out", "price": "0.04", "per": 1}, {"meter": "images_out", "price": "0.08", "per": 1, "when": [{"attr": "parameters.size", "op": "is", "string": "1792x1024"}]}]}],
+      "quantities": [{"meter": "images_out", "quantity": "2"}],
+      "attrs": {"strings": {"parameters.size": "1792x1024"}},
+      "want": {"currency": "USD", "total": "0.16", "items": [{"meter": "images_out", "quantity": "2", "billed": "2", "amount": "0.16", "parts": [{"meter": "images_out", "quantity": "2"}], "tiers": [{"above": "0", "quantity": "2", "price": "0.08", "per": "1", "amount": "0.16"}]}]}
+    },
+    {
+      "name": "tiers are marginal",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "1.25", "per": 1000000}, {"meter": "text_in", "price": "2.5", "per": 1000000, "above": 200000}]}],
+      "quantities": [{"meter": "text_in", "quantity": "300000"}],
+      "want": {"currency": "USD", "total": "0.5", "items": [{"meter": "text_in", "quantity": "300000", "billed": "300000", "amount": "0.5", "parts": [{"meter": "text_in", "quantity": "300000"}], "tiers": [{"above": "0", "quantity": "200000", "price": "1.25", "per": "1000000", "amount": "0.25"}, {"above": "200000", "quantity": "100000", "price": "2.5", "per": "1000000", "amount": "0.25"}]}]}
+    },
+    {
+      "name": "minimum and increment per use",
+      "books": [{"currency": "USD", "rules": [{"meter": "video_out_seconds", "price": "0.1", "per": 1, "minimum": 5, "increment": 1}]}],
+      "quantities": [{"meter": "video_out_seconds", "quantity": "3.5", "basis": "measured"}],
+      "want": {"currency": "USD", "total": "0.5", "items": [{"meter": "video_out_seconds", "quantity": "3.5", "billed": "5", "amount": "0.5", "parts": [{"meter": "video_out_seconds", "quantity": "3.5", "basis": "measured"}], "tiers": [{"above": "0", "quantity": "5", "price": "0.1", "per": "1", "amount": "0.5"}]}]}
+    },
+    {
+      "name": "max billable per use",
+      "books": [{"currency": "USD", "rules": [{"meter": "video_in_seconds", "price": "0.05", "per": 1, "max_billable": 5}]}],
+      "quantities": [{"meter": "video_in_seconds", "quantity": "8", "basis": "measured"}],
+      "want": {"currency": "USD", "total": "0.25", "items": [{"meter": "video_in_seconds", "quantity": "8", "billed": "5", "amount": "0.25", "parts": [{"meter": "video_in_seconds", "quantity": "8", "basis": "measured"}], "tiers": [{"above": "0", "quantity": "5", "price": "0.05", "per": "1", "amount": "0.25"}]}]}
+    },
+    {
+      "name": "below the lowest tier is unpriced",
+      "books": [{"currency": "USD", "rules": [{"meter": "images_in", "price": "0.04", "per": 1, "above": 5}]}],
+      "quantities": [{"meter": "images_in", "quantity": "3"}],
+      "want": {"total": "0", "missing": [{"meter": "images_in", "quantity": "3", "reason": "unpriced"}]}
+    },
+    {
+      "name": "an unpriced meter is missing, never zero",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "4", "per": 1000000}]}],
+      "quantities": [{"meter": "text_in", "quantity": "1000"}, {"meter": "audio_out", "quantity": "50"}],
+      "want": {"currency": "USD", "total": "0.004", "items": [{"meter": "text_in", "quantity": "1000", "billed": "1000", "amount": "0.004", "parts": [{"meter": "text_in", "quantity": "1000"}], "tiers": [{"above": "0", "quantity": "1000", "price": "4", "per": "1000000", "amount": "0.004"}]}], "missing": [{"meter": "audio_out", "quantity": "50", "reason": "no_price"}]}
+    },
+    {
+      "name": "a meter outside the registry",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "3", "per": 1000000}]}],
+      "quantities": [{"meter": "audio_seconds", "quantity": "60"}],
+      "want": {"total": "0", "missing": [{"meter": "audio_seconds", "quantity": "60", "reason": "unknown_meter"}]}
+    },
+    {
+      "name": "several currencies and none chosen",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "1", "per": 1000000}]}, {"currency": "CNY", "rules": [{"meter": "text_in", "price": "7", "per": 1000000}]}],
+      "quantities": [{"meter": "text_in", "quantity": "1000"}],
+      "want": {"total": "0", "missing": [{"meter": "text_in", "quantity": "1000", "reason": "currency_choice", "currencies": ["CNY", "USD"]}]}
+    },
+    {
+      "name": "an allowance needs the period's totals",
+      "books": [{"currency": "USD", "rules": [{"meter": "google_search_queries", "price": "14", "per": 1000}], "allowances": [{"meter": "google_search_queries", "quantity": 5000, "period": "month"}]}],
+      "quantities": [{"meter": "google_search_queries", "quantity": "3"}],
+      "want": {"total": "0", "missing": [{"meter": "google_search_queries", "quantity": "3", "reason": "needs_period_totals"}]}
+    },
+    {
+      "name": "default profile: input priced alike is text_in",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "1", "per": 1000000}, {"meter": "text_out", "price": "4", "per": 1000000}]}],
+      "quantities": [{"meter": "image_in", "quantity": "1000"}, {"meter": "reasoning_out", "quantity": "500"}, {"meter": "cache_write_1h", "quantity": "100"}],
+      "want": {"currency": "USD", "total": "0.003", "items": [{"meter": "text_in", "quantity": "1000", "billed": "1000", "amount": "0.001", "parts": [{"meter": "image_in", "quantity": "1000", "via": "registry"}], "tiers": [{"above": "0", "quantity": "1000", "price": "1", "per": "1000000", "amount": "0.001"}]}, {"meter": "text_out", "quantity": "500", "billed": "500", "amount": "0.002", "parts": [{"meter": "reasoning_out", "quantity": "500", "via": "registry"}], "tiers": [{"above": "0", "quantity": "500", "price": "4", "per": "1000000", "amount": "0.002"}]}], "missing": [{"meter": "cache_write_1h", "quantity": "100", "reason": "no_price"}]}
+    },
+    {
+      "name": "default profile: a kind priced apart is not contained",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "1", "per": 1000000}, {"meter": "image_in", "price": "2", "per": 1000000}]}],
+      "quantities": [{"meter": "document_in", "quantity": "50"}],
+      "want": {"total": "0", "missing": [{"meter": "document_in", "quantity": "50", "reason": "no_price"}]}
+    },
+    {
+      "name": "default profile: another measure of the media is billed",
+      "books": [{"currency": "USD", "rules": [{"meter": "images_out", "price": "0.04", "per": 1}]}],
+      "quantities": [{"meter": "image_out", "quantity": "1290"}, {"meter": "images_out", "quantity": "1"}],
+      "want": {"currency": "USD", "total": "0.04", "items": [{"meter": "images_out", "quantity": "1", "billed": "1", "amount": "0.04", "parts": [{"meter": "images_out", "quantity": "1"}], "tiers": [{"above": "0", "quantity": "1", "price": "0.04", "per": "1", "amount": "0.04"}]}], "alternates": [{"meter": "image_out", "quantity": "1290", "billed_as": "images_out"}]}
+    },
+    {
+      "name": "default profile: a split priced apart is unknown",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "4", "per": 1000000}, {"meter": "cache_write_5m", "price": "5", "per": 1000000}, {"meter": "cache_write_1h", "price": "8", "per": 1000000}]}],
+      "quantities": [{"meter": "cache_write", "quantity": "3000", "split": ["cache_write_5m", "cache_write_1h"]}, {"meter": "text_in", "quantity": "1000", "split": ["image_in"]}],
+      "want": {"currency": "USD", "total": "0.004", "items": [{"meter": "text_in", "quantity": "1000", "billed": "1000", "amount": "0.004", "parts": [{"meter": "text_in", "quantity": "1000"}], "tiers": [{"above": "0", "quantity": "1000", "price": "4", "per": "1000000", "amount": "0.004"}]}], "missing": [{"meter": "cache_write", "quantity": "3000", "reason": "unknown_lifetime", "meters": ["cache_write_5m", "cache_write_1h"]}]}
+    },
+    {
+      "name": "borrowing is one level, in order",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "3", "per": 1000000}, {"meter": "text_out", "price": "15", "per": 1000000}]}],
+      "quantities": [{"meter": "cache_write", "quantity": "1000000"}, {"meter": "cache_read", "quantity": "1000000"}],
+      "options": {"profile": {"borrow": {"cache_write": ["cache_write_5m", "text_in"], "cache_read": ["cache_write"], "cache_write_5m": ["text_out"]}}},
+      "want": {"currency": "USD", "total": "3", "items": [{"meter": "text_in", "quantity": "1000000", "billed": "1000000", "amount": "3", "parts": [{"meter": "cache_write", "quantity": "1000000", "via": "borrowed"}], "tiers": [{"above": "0", "quantity": "1000000", "price": "3", "per": "1000000", "amount": "3"}]}], "missing": [{"meter": "cache_read", "quantity": "1000000", "reason": "no_price"}]}
+    },
+    {
+      "name": "split as meter, no containment, no alternates",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "4", "per": 1000000}, {"meter": "image_in", "price": "8", "per": 1000000}, {"meter": "images_out", "price": "0.04", "per": 1}]}],
+      "quantities": [{"meter": "text_in", "quantity": "1000", "split": ["image_in"]}, {"meter": "audio_in", "quantity": "1000"}, {"meter": "image_out", "quantity": "1290"}, {"meter": "images_out", "quantity": "1"}],
+      "options": {"profile": {"split_as_meter": true}},
+      "want": {"currency": "USD", "total": "0.044", "items": [{"meter": "text_in", "quantity": "1000", "billed": "1000", "amount": "0.004", "parts": [{"meter": "text_in", "quantity": "1000"}], "tiers": [{"above": "0", "quantity": "1000", "price": "4", "per": "1000000", "amount": "0.004"}]}, {"meter": "images_out", "quantity": "1", "billed": "1", "amount": "0.04", "parts": [{"meter": "images_out", "quantity": "1"}], "tiers": [{"above": "0", "quantity": "1", "price": "0.04", "per": "1", "amount": "0.04"}]}], "missing": [{"meter": "audio_in", "quantity": "1000", "reason": "no_price"}, {"meter": "image_out", "quantity": "1290", "reason": "no_price"}]}
+    },
+    {
+      "name": "a measured quantity takes the tariff",
+      "books": [{"currency": "USD", "rules": [{"meter": "audio_in_duration", "price": "0.06", "per": "PT1M", "minimum": "PT15S", "increment": "PT1S"}]}],
+      "quantities": [{"meter": "audio_in_duration", "quantity": "3.5", "basis": "measured"}],
+      "want": {"currency": "USD", "total": "0.015", "items": [{"meter": "audio_in_duration", "quantity": "3.5", "billed": "15", "amount": "0.015", "parts": [{"meter": "audio_in_duration", "quantity": "3.5", "basis": "measured"}], "tiers": [{"above": "0", "quantity": "15", "price": "0.06", "per": "60", "amount": "0.015"}]}]}
+    },
+    {
+      "name": "a billable quantity is billed as reported",
+      "books": [{"currency": "USD", "rules": [{"meter": "audio_in_duration", "price": "0.06", "per": "PT1M", "minimum": "PT15S", "increment": "PT1S"}]}],
+      "quantities": [{"meter": "audio_in_duration", "quantity": "3.5", "basis": "billable"}],
+      "want": {"currency": "USD", "total": "0.0035", "items": [{"meter": "audio_in_duration", "quantity": "3.5", "billed": "3.5", "amount": "0.0035", "parts": [{"meter": "audio_in_duration", "quantity": "3.5", "basis": "billable", "tariff_skipped": true}], "tiers": [{"above": "0", "quantity": "3.5", "price": "0.06", "per": "60", "amount": "0.0035"}]}]}
+    },
+    {
+      "name": "an unknown basis under a transforming rule is missing",
+      "books": [{"currency": "USD", "rules": [{"meter": "audio_in_duration", "price": "0.06", "per": "PT1M", "minimum": "PT15S", "increment": "PT1S"}]}],
+      "quantities": [{"meter": "audio_in_duration", "quantity": "3.5"}],
+      "want": {"total": "0", "missing": [{"meter": "audio_in_duration", "quantity": "3.5", "reason": "basis_unknown"}]}
+    },
+    {
+      "name": "each call is its own tariff group",
+      "books": [{"currency": "USD", "rules": [{"meter": "audio_in_duration", "price": "0.06", "per": "PT1M", "minimum": "PT15S", "increment": "PT1S"}]}],
+      "quantities": [{"meter": "audio_in_duration", "quantity": "22.2", "basis": "mixed", "parts": [{"call": 0, "quantity": "5", "basis": "measured"}, {"call": 1, "quantity": "10.2", "basis": "measured"}, {"call": 2, "quantity": "7", "basis": "billable"}]}],
+      "want": {"currency": "USD", "total": "0.037", "items": [{"meter": "audio_in_duration", "quantity": "22.2", "billed": "37", "amount": "0.037", "parts": [{"meter": "audio_in_duration", "quantity": "5", "basis": "measured"}, {"meter": "audio_in_duration", "quantity": "10.2", "call": 1, "basis": "measured"}, {"meter": "audio_in_duration", "quantity": "7", "call": 2, "basis": "billable", "tariff_skipped": true}], "tiers": [{"above": "0", "quantity": "15", "price": "0.06", "per": "60", "amount": "0.015"}, {"call": 1, "above": "0", "quantity": "15", "price": "0.06", "per": "60", "amount": "0.015"}, {"call": 2, "above": "0", "quantity": "7", "price": "0.06", "per": "60", "amount": "0.007"}]}]}
+    },
+    {
+      "name": "applies per channel: each channel its own group",
+      "books": [{"currency": "USD", "rules": [{"meter": "audio_in_duration", "price": "0.06", "per": "PT1M", "minimum": "PT15S", "increment": "PT1S", "applies_per": "channel"}]}],
+      "quantities": [{"meter": "audio_in_duration", "quantity": "24.5", "basis": "measured", "parts": [{"call": 0, "channel": 0, "quantity": "4", "basis": "measured"}, {"call": 0, "channel": 1, "quantity": "20.5", "basis": "measured"}]}],
+      "want": {"currency": "USD", "total": "0.036", "items": [{"meter": "audio_in_duration", "quantity": "24.5", "billed": "36", "amount": "0.036", "parts": [{"meter": "audio_in_duration", "quantity": "4", "channel": 0, "basis": "measured"}, {"meter": "audio_in_duration", "quantity": "20.5", "channel": 1, "basis": "measured"}], "tiers": [{"above": "0", "quantity": "36", "price": "0.06", "per": "60", "amount": "0.036"}]}]}
+    },
+    {
+      "name": "applies per channel without channel parts is missing",
+      "books": [{"currency": "USD", "rules": [{"meter": "audio_in_duration", "price": "0.06", "per": "PT1M", "minimum": "PT15S", "increment": "PT1S", "applies_per": "channel"}]}],
+      "quantities": [{"meter": "audio_in_duration", "quantity": "24.5", "basis": "measured"}],
+      "want": {"total": "0", "missing": [{"meter": "audio_in_duration", "quantity": "24.5", "reason": "per_channel_unknown"}]}
+    },
+    {
+      "name": "max billable per use, after the channels add up",
+      "books": [{"currency": "USD", "rules": [{"meter": "audio_in_duration", "price": "0.06", "per": "PT1M", "increment": "PT1S", "max_billable": "PT30S", "applies_per": "channel", "max_billable_per": "use"}]}],
+      "quantities": [{"meter": "audio_in_duration", "quantity": "50", "basis": "measured", "parts": [{"call": 0, "channel": 0, "quantity": "40", "basis": "measured"}, {"call": 0, "channel": 1, "quantity": "10", "basis": "measured"}]}],
+      "want": {"currency": "USD", "total": "0.03", "items": [{"meter": "audio_in_duration", "quantity": "50", "billed": "30", "amount": "0.03", "parts": [{"meter": "audio_in_duration", "quantity": "40", "channel": 0, "basis": "measured"}, {"meter": "audio_in_duration", "quantity": "10", "channel": 1, "basis": "measured"}], "tiers": [{"above": "0", "quantity": "30", "price": "0.06", "per": "60", "amount": "0.03"}]}]}
+    },
+    {
+      "name": "max billable per channel, before the channels add up",
+      "books": [{"currency": "USD", "rules": [{"meter": "audio_in_duration", "price": "0.06", "per": "PT1M", "increment": "PT1S", "max_billable": "PT30S", "applies_per": "channel", "max_billable_per": "channel"}]}],
+      "quantities": [{"meter": "audio_in_duration", "quantity": "50", "basis": "measured", "parts": [{"call": 0, "channel": 0, "quantity": "40", "basis": "measured"}, {"call": 0, "channel": 1, "quantity": "10", "basis": "measured"}]}],
+      "want": {"currency": "USD", "total": "0.04", "items": [{"meter": "audio_in_duration", "quantity": "50", "billed": "40", "amount": "0.04", "parts": [{"meter": "audio_in_duration", "quantity": "40", "channel": 0, "basis": "measured"}, {"meter": "audio_in_duration", "quantity": "10", "channel": 1, "basis": "measured"}], "tiers": [{"above": "0", "quantity": "40", "price": "0.06", "per": "60", "amount": "0.04"}]}]}
+    },
+    {
+      "name": "tiers apply per call",
+      "books": [{"currency": "USD", "rules": [{"meter": "text_in", "price": "1.25", "per": 1000000}, {"meter": "text_in", "price": "2.5", "per": 1000000, "above": 200000}]}],
+      "quantities": [{"meter": "text_in", "quantity": "300000", "parts": [{"call": 0, "quantity": "150000"}, {"call": 1, "quantity": "150000"}]}],
+      "want": {"currency": "USD", "total": "0.375", "items": [{"meter": "text_in", "quantity": "300000", "billed": "300000", "amount": "0.375", "parts": [{"meter": "text_in", "quantity": "150000"}, {"meter": "text_in", "quantity": "150000", "call": 1}], "tiers": [{"above": "0", "quantity": "150000", "price": "1.25", "per": "1000000", "amount": "0.1875"}, {"call": 1, "above": "0", "quantity": "150000", "price": "1.25", "per": "1000000", "amount": "0.1875"}]}]}
+    },
+    {
+      "name": "a measured zero still takes the per-use minimum",
+      "books": [{"currency": "USD", "rules": [{"meter": "audio_in_duration", "price": "0.06", "per": "PT1M", "minimum": "PT15S", "increment": "PT1S"}]}],
+      "quantities": [{"meter": "audio_in_duration", "quantity": "0", "basis": "measured"}],
+      "want": {"currency": "USD", "total": "0.015", "items": [{"meter": "audio_in_duration", "quantity": "0", "billed": "15", "amount": "0.015", "parts": [{"meter": "audio_in_duration", "quantity": "0", "basis": "measured"}], "tiers": [{"above": "0", "quantity": "15", "price": "0.06", "per": "60", "amount": "0.015"}]}]}
+    },
+    {
+      "name": "a billable zero bills nothing under the same tariff",
+      "books": [{"currency": "USD", "rules": [{"meter": "audio_in_duration", "price": "0.06", "per": "PT1M", "minimum": "PT15S", "increment": "PT1S"}]}],
+      "quantities": [{"meter": "audio_in_duration", "quantity": "0", "basis": "billable"}],
+      "want": {"currency": "USD", "total": "0", "items": [{"meter": "audio_in_duration", "quantity": "0", "billed": "0", "amount": "0", "parts": [{"meter": "audio_in_duration", "quantity": "0", "basis": "billable", "tariff_skipped": true}]}]}
+    }
+  ]
+}

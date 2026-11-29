@@ -1,0 +1,28 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "MiniMax-M2.1",
+  "family": "minimax-m2.1",
+  "display_name": "MiniMax-M2.1",
+  "description": "M2-series model for multilingual programming, code refactoring and agentic tasks, with interleaved thinking.",
+  "tasks": ["chat"],
+  "source": {"ref": "minimax-m2.1"},
+  "sources": [
+    {"ref": "platform.minimax.io-docs-faq-models.md"},
+    {"ref": "platform.minimax.cn-docs-faq-models.md"},
+    {"ref": "release-notes-models.md"},
+    {"ref": "minimax-m21"}
+  ],
+  "lifecycle": "retired",
+  "released_at": "2025-12-22",
+  "open_weights": true,
+  "license": "Modified-MIT",
+  "sites": [],
+  "thinking": {
+    "carrier": "inline_tags",
+    "inline_tags": {"open": "<think>", "close": "</think>"},
+    "note": "Interleaved thinking model: the thinking in earlier assistant turns must be passed back in its original format; removing the <think>...</think> part degrades performance.",
+    "source": {"ref": "minimax-m2.1"}
+  },
+  "recommended_sampling": {"temperature": "1.0", "top_p": "0.95", "top_k": "40"},
+  "note": "No longer served by MiniMax's own API (listed as retired on both sites; no retirement date published). Weights: MiniMaxAI/MiniMax-M2.1."
+}

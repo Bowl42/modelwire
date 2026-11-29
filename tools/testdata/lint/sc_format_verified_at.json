@@ -1,0 +1,11 @@
+{
+  "description": "A source verified_at that is a date, not a date-time (format date-time).",
+  "files": {
+    "acme/sources.json": {
+      "$schema": "../../../schema/sources.schema.json",
+      "sources": {"docs": {"url": "https://example.com/docs", "verified_at": "2026-11-20"}}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["sources: /sources/docs/verified_at must match format \"date-time\""]
+}

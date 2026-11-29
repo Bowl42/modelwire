@@ -1,0 +1,233 @@
+{
+    "file_url": "https://***.wav",
+    "audio_info": {
+        "format": "wav",
+        "sample_rate": 16000
+    },
+    "transcripts": [
+        {
+            "channel_id": 0,
+            "text": "Senior staff, Principal Doris Jackson, Wakefield faculty, and of course my fellow classmates.I am honored to have been chosen to speak before my classmates along with the students across America today.",
+            "sentences": [
+                {
+                    "sentence_id": 0,
+                    "begin_time": 240,
+                    "end_time": 6720,
+                    "language": "en",
+                    "emotion": "happy",
+                    "text": "Senior staff, Principal Doris Jackson, Wakefield faculty, and of course my fellow classmates.",
+                    "words": [
+                        {
+                            "begin_time": 240,
+                            "end_time": 1120,
+                            "text": "Senior ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 1120,
+                            "end_time": 1200,
+                            "text": "staff",
+                            "punctuation": ","
+                        },
+                        {
+                            "begin_time": 1680,
+                            "end_time": 1920,
+                            "text": " Principal ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 2000,
+                            "end_time": 2320,
+                            "text": "Doris ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 2320,
+                            "end_time": 2960,
+                            "text": "Jackson",
+                            "punctuation": ","
+                        },
+                        {
+                            "begin_time": 3360,
+                            "end_time": 3840,
+                            "text": " Wakefield ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 3840,
+                            "end_time": 4480,
+                            "text": "faculty",
+                            "punctuation": ","
+                        },
+                        {
+                            "begin_time": 4800,
+                            "end_time": 4960,
+                            "text": " and ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 4960,
+                            "end_time": 5040,
+                            "text": "of ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 5040,
+                            "end_time": 5520,
+                            "text": "course ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 5520,
+                            "end_time": 5680,
+                            "text": "my ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 5760,
+                            "end_time": 6000,
+                            "text": "fellow ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 6000,
+                            "end_time": 6720,
+                            "text": "classmates",
+                            "punctuation": "."
+                        }
+                    ]
+                },
+                {
+                    "sentence_id": 1,
+                    "begin_time": 12268,
+                    "end_time": 17388,
+                    "language": "en",
+                    "emotion": "neutral",
+                    "text": "I am honored to have been chosen to speak before my classmates along with the students across America today.",
+                    "words": [
+                        {
+                            "begin_time": 12268,
+                            "end_time": 12428,
+                            "text": "I ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 12428,
+                            "end_time": 12508,
+                            "text": "am ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 12588,
+                            "end_time": 12828,
+                            "text": "honored ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 12908,
+                            "end_time": 12908,
+                            "text": "to ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 12908,
+                            "end_time": 13068,
+                            "text": "have ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 13068,
+                            "end_time": 13228,
+                            "text": "been ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 13228,
+                            "end_time": 13628,
+                            "text": "chosen ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 13628,
+                            "end_time": 13708,
+                            "text": "to ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 13708,
+                            "end_time": 14028,
+                            "text": "speak ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 14028,
+                            "end_time": 14268,
+                            "text": "before ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 14268,
+                            "end_time": 14428,
+                            "text": "my ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 14428,
+                            "end_time": 15148,
+                            "text": "classmates ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 15308,
+                            "end_time": 15468,
+                            "text": "as ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 15468,
+                            "end_time": 15628,
+                            "text": "well ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 15628,
+                            "end_time": 15788,
+                            "text": "as ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 15788,
+                            "end_time": 15788,
+                            "text": "the ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 15788,
+                            "end_time": 16188,
+                            "text": "students ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 16188,
+                            "end_time": 16588,
+                            "text": "across ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 16588,
+                            "end_time": 16988,
+                            "text": "America ",
+                            "punctuation": ""
+                        },
+                        {
+                            "begin_time": 16988,
+                            "end_time": 17388,
+                            "text": "today",
+                            "punctuation": "."
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

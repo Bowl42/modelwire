@@ -1,0 +1,220 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "amazon.nova-micro-v1:0",
+  "family": "nova",
+  "tasks": ["chat"],
+  "display_name": "Nova Micro",
+  "source": {"ref": "model-card-amazon-nova-micro.html"},
+  "sources": [
+    {"ref": "service-tiers-inference.html"},
+    {"ref": "model-parameters-nova.html"},
+    {"ref": "batch-inference-supported.html"},
+    {"ref": "prompt-caching.html"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2024-12-05",
+  "dates": {"retires_not_before": "2025-12-05"},
+  "knowledge_cutoff": "2024-10",
+  "dialects": ["bedrock.converse", "bedrock.nova_messages"],
+  "sites": [
+    {
+      "site": "bedrock",
+      "ids": [
+        {
+          "id": "amazon.nova-micro-v1:0",
+          "inference_geo": "in_region",
+          "endpoints": ["runtime"],
+          "dialects": ["bedrock.converse", "bedrock.nova_messages"],
+          "regions": ["us-east-1", "eu-west-2", "ap-southeast-2", "us-gov-west-1"]
+        },
+        {
+          "id": "us.amazon.nova-micro-v1:0",
+          "inference_geo": "us",
+          "endpoints": ["runtime"],
+          "dialects": ["bedrock.converse", "bedrock.nova_messages"],
+          "regions": ["us-east-1", "us-east-2", "us-west-2"]
+        },
+        {
+          "id": "eu.amazon.nova-micro-v1:0",
+          "inference_geo": "eu",
+          "endpoints": ["runtime"],
+          "dialects": ["bedrock.converse", "bedrock.nova_messages"],
+          "regions": ["eu-central-1", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-3", "il-central-1"]
+        }
+      ]
+    }
+  ],
+  "regions": ["us-east-1", "us-east-2", "us-west-2", "eu-central-1", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-2", "eu-west-3", "ap-southeast-2", "il-central-1", "us-gov-west-1"],
+  "inference_geos": {
+    "values": ["in_region", "us", "eu"],
+    "source": {"ref": "model-card-amazon-nova-micro.html"},
+    "note": "Chosen by the model id: the bare id runs in the Region the request is sent to; us., eu. profiles route within their geographies."
+  },
+  "modes": [
+    {
+      "name": "provisioned",
+      "select": [{"setting": "account"}],
+      "note": "Provisioned Throughput: model units bought for the account, billed hourly with no commitment, a 1-month or a 6-month commitment (the commitment a price names: P1M, P6M); the request names the Provisioned Throughput's ARN as modelId. No new Provisioned Throughput can be created for a model in the Legacy state; inference profiles do not support Provisioned Throughput. To buy one through the API, name a contextual variant of the model: amazon.nova-micro-v1:0:128k, amazon.nova-micro-v1:0:24k (Provisioned Throughput supported Regions page).",
+      "sources": [
+        {"ref": "prov-throughput.html"},
+        {"ref": "model-lifecycle-legacy.html"},
+        {"ref": "pricing"},
+        {"ref": "prov-thru-supported.html"}
+      ]
+    },
+    {
+      "name": "batch",
+      "select": [{"endpoint": "model-invocation-job"}],
+      "note": "A batch inference job (CreateModelInvocationJob, POST /model-invocation-job) with input and output in Amazon S3. The batch page lists the model for batch in-Region in us-east-1, us-gov-west-1 and through cross-Region inference profiles in ap-east-2, ap-northeast-1, ap-northeast-2, ap-south-1, ap-southeast-1, ap-southeast-2, ap-southeast-3, ap-southeast-5, ap-southeast-7, eu-central-1, eu-north-1, eu-south-1, eu-south-2, eu-west-1, eu-west-3, il-central-1, me-central-1, us-east-1, us-east-2, us-west-2.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    }
+  ],
+  "text": {"context_window": 128000, "max_output_tokens": 10000},
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "cache": {
+    "available": true,
+    "modes": ["breakpoints"],
+    "min_tokens": 1000,
+    "max_breakpoints": 4,
+    "lifetimes": [{"name": "5m", "ttl": "PT5M", "default": true}],
+    "breakpoint_fields": ["system", "messages"]
+  },
+  "tools": {"function": true},
+  "delivery": {"streaming": true},
+  "constraints": [
+    {
+      "target": "modes.provisioned",
+      "effect": "unavailable",
+      "when": [{"attr": "region", "op": "is_not", "string": "us-east-1"}],
+      "note": "The Provisioned Throughput page lists single-Region support in us-east-1 only.",
+      "sources": [{"ref": "prov-thru-supported.html"}]
+    },
+    {
+      "target": "modes.provisioned",
+      "effect": "unavailable",
+      "when": [{"attr": "inference_geo", "op": "is_not", "string": "in_region"}],
+      "note": "Inference profiles currently don't support Provisioned Throughput.",
+      "sources": [{"ref": "cross-region-inference.html"}]
+    },
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [
+        {"attr": "inference_geo", "op": "is", "string": "in_region"},
+        {"attr": "region", "op": "not_in", "strings": ["us-east-1", "us-gov-west-1"]}
+      ],
+      "note": "In-Region batch inference is listed for this model only in these Regions.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    },
+    {
+      "target": "modes.batch",
+      "effect": "unavailable",
+      "when": [
+        {"attr": "inference_geo", "op": "is_not", "string": "in_region"},
+        {
+          "attr": "region",
+          "op": "not_in",
+          "strings": ["ap-southeast-2", "eu-central-1", "eu-north-1", "eu-south-1", "eu-south-2", "eu-west-1", "eu-west-3", "il-central-1", "us-east-1", "us-east-2", "us-west-2"]
+        }
+      ],
+      "note": "Batch through a cross-Region inference profile is listed for this model only in these source Regions.",
+      "sources": [{"ref": "batch-inference-supported.html"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The Amazon Nova understanding-model tables on the pricing page: geographic cross-Region and in-Region inference, each with Standard, Priority, Flex and Batch tables, one price per source Region. Input modalities text, image and video share one input price. Regions the page gives no value for are not priced. Model-customization prices on the page (training, custom-model storage) are not written. Provisioned Throughput: price per hour per model unit with no commitment and with a 1-month or 6-month commitment (P1M, P6M), per source Region. On-demand inference of a custom model: the page says only \"On-demand inference for custom Nova models is priced the same as base Nova inference\" and prints no custom-model prices, so no custom-model on-demand table is written (the base rules are the page's own); for the other tiers it states nothing, so those cells are unpriced.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [
+            {"region": "us-gov-west-1", "cells": ["0.042", "0.168"]},
+            {"region": "ap-southeast-2", "cells": ["0.037", "0.148"]},
+            {"region": "eu-central-1", "cells": ["0.046", "0.184"]},
+            {"region": "eu-west-1", "cells": ["0.04", "0.16"]},
+            {"region": "eu-west-2", "cells": ["0.049", "0.196"]},
+            {"region": "eu-south-1", "cells": ["0.056", "0.224"]},
+            {"region": "eu-west-3", "cells": ["0.052", "0.208"]},
+            {"region": "eu-south-2", "cells": ["0.039", "0.156"]},
+            {"region": "eu-north-1", "cells": ["0.038", "0.152"]},
+            {"region": "il-central-1", "cells": ["0.044", "0.176"]},
+            {"region": ["us-east-2", "us-west-2"], "cells": ["0.035", "0.14"]},
+            {"region": "us-east-1", "cells": ["0.035", "0.14"]}
+          ]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}],
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Price per 1M input tokens"},
+            {"meter": "text_out", "per": 1000000, "label": "Price per 1M output tokens"}
+          ],
+          "rows": [
+            {"region": "us-gov-west-1", "cells": ["0.021", "0.084"]},
+            {"region": "ap-southeast-2", "cells": ["0.0185", "0.074"]},
+            {"region": "eu-central-1", "cells": ["0.023", "0.092"]},
+            {"region": "eu-west-1", "cells": ["0.02", "0.08"]},
+            {"region": "eu-west-3", "cells": ["0.026", "0.104"]},
+            {"region": "eu-north-1", "cells": ["0.019", "0.076"]},
+            {"region": "il-central-1", "cells": ["0.022", "0.088"]},
+            {"region": ["us-east-2", "us-west-2"], "cells": ["0.0175", "0.07"]},
+            {"region": "us-east-1", "cells": ["0.0175", "0.07"]}
+          ]
+        },
+        {
+          "when": [{"attr": "mode", "op": "is", "string": "provisioned"}],
+          "keys": ["region", "commitment"],
+          "columns": [{"meter": "model_unit_hours", "per": 1, "label": "Price per hour per model unit"}],
+          "rows": [
+            {"region": "us-east-1", "commitment": null, "cells": ["60.50"]},
+            {"region": "us-east-1", "commitment": "P1M", "cells": ["55.00"]},
+            {"region": "us-east-1", "commitment": "P6M", "cells": ["30.25"]}
+          ]
+        },
+        {
+          "when": [
+            {"attr": "request", "op": "has", "string": "custom_model"},
+            {"attr": "mode", "op": "is", "string": "batch"}
+          ],
+          "keys": ["region"],
+          "columns": [{"meter": "text_in", "per": 1000000}, {"meter": "text_out", "per": 1000000}],
+          "rows": [
+            {"region": "us-gov-west-1", "cells": [null, null]},
+            {"region": "ap-southeast-2", "cells": [null, null]},
+            {"region": "eu-central-1", "cells": [null, null]},
+            {"region": "eu-west-1", "cells": [null, null]},
+            {"region": "eu-west-2", "cells": [null, null]},
+            {"region": "eu-south-1", "cells": [null, null]},
+            {"region": "eu-west-3", "cells": [null, null]},
+            {"region": "eu-south-2", "cells": [null, null]},
+            {"region": "eu-north-1", "cells": [null, null]},
+            {"region": "il-central-1", "cells": [null, null]},
+            {"region": ["us-east-2", "us-west-2"], "cells": [null, null]},
+            {"region": "us-east-1", "cells": [null, null]}
+          ]
+        }
+      ],
+      "rules": [
+        {
+          "meter": "cache_read",
+          "per": 1000000,
+          "unpriced": true,
+          "note": "The pricing page prints no cache read price for this model."
+        },
+        {
+          "meter": "cache_write",
+          "per": 1000000,
+          "unpriced": true,
+          "note": "The pricing page prints no cache write price for this model."
+        }
+      ]
+    }
+  ],
+  "note": "The card marks Geo availability from ap-northeast-1, ap-northeast-2, ap-south-1, ap-southeast-1, ap-southeast-2 but names no inference profile for those Regions. Prompt caching: Amazon Nova models support a maximum of 20K tokens for prompt caching."
+}

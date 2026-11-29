@@ -1,0 +1,8 @@
+{
+  "input": [{"text": "Hi Jane.", "voice": "Kore", "instructions": "whispering"}],
+  "model": "mistralai/voxtral-mini-tts-2603",
+  "input_references": [
+    {"input_audio": {"data": "data:audio/wav;base64,UklGRuQXDABXQVZF"}, "type": "input_audio"},
+    {"text": "I used to rule the world.", "type": "text"}
+  ]
+}

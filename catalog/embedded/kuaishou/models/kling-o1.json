@@ -1,0 +1,92 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "kling-o1",
+  "family": "kling-o1",
+  "display_name": "Kling O1",
+  "description": "Unified video model with all-in-one multimodal instructions and exceptional consistency.",
+  "tasks": ["video_generation", "video_edit"],
+  "source": {"ref": "capability-video"},
+  "sources": [
+    {"ref": "video-o1-omni"},
+    {"ref": "capability-video-cn"},
+    {"ref": "pricing-video"},
+    {"ref": "pricing-video-cn"}
+  ],
+  "versioning": "moving",
+  "dialects": ["kling.videos"],
+  "modalities": {"input": ["text", "image", "video"], "output": ["video"]},
+  "video": {
+    "output_modes": [
+      {"input_type": "text", "resolution": "720p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10]},
+      {"input_type": "text", "resolution": "1080p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10]},
+      {"input_type": "image", "resolution": "720p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10]},
+      {"input_type": "image", "resolution": "1080p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10]},
+      {"input_type": "reference", "resolution": "720p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10]},
+      {"input_type": "reference", "resolution": "1080p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10]},
+      {"input_type": "video", "resolution": "720p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10]},
+      {"input_type": "video", "resolution": "1080p", "seconds": [3, 4, 5, 6, 7, 8, 9, 10]}
+    ],
+    "frame_images": ["first_frame", "last_frame"],
+    "max_input_references": {"image": 7, "video": 1},
+    "source_video": true,
+    "generates_audio": false,
+    "input_image": {"max_size": "50 MB", "edge_px": {"min": "300"}, "aspect_ratio": {"min": "1:2.5", "max": "2.5:1"}},
+    "reference_video": {
+      "fps": {"min": "24", "max": "60"},
+      "edge_px": {"min": "700", "max": "2160"},
+      "clip_seconds": {"min": "3", "max": "10"}
+    },
+    "note": "Served by omni-video/kling-o1. Up to 1 reference video (up to 200MB); reference images plus multi-image elements at most 7, 4 with a reference video; multi-image elements only; a first frame alone gives 5 or 10 s only; no elements with first and last frames. Audio: original (an input video's) or off.",
+    "sources": [{"ref": "video-o1-omni"}]
+  },
+  "parameters": [
+    {"name": "settings.resolution", "key": "resolution", "values": ["720p", "1080p"], "default": "720p", "priced": true},
+    {"name": "settings.aspect_ratio", "key": "aspect_ratio", "values": ["16:9", "9:16", "1:1"], "default": "16:9"},
+    {
+      "name": "settings.duration",
+      "key": "duration",
+      "values": ["3", "4", "5", "6", "7", "8", "9", "10"],
+      "default": "5"
+    },
+    {"name": "settings.audio", "key": "audio", "values": ["original", "off"], "default": "off"}
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["input_modalities", "parameters.resolution"],
+          "columns": [{"meter": "video_out_seconds", "per": 1}],
+          "rows": [
+            {"input_modalities": {"op": "lacks", "string": "video"}, "parameters.resolution": "720p", "cells": [{"price": "0.084", "note": "0.6 Units"}]},
+            {"input_modalities": {"op": "lacks", "string": "video"}, "parameters.resolution": "1080p", "cells": [{"price": "0.112", "note": "0.8 Units"}]},
+            {"input_modalities": {"op": "has", "string": "video"}, "parameters.resolution": "720p", "cells": [{"price": "0.126", "note": "0.9 Units"}]},
+            {"input_modalities": {"op": "has", "string": "video"}, "parameters.resolution": "1080p", "cells": [{"price": "0.168", "note": "1.2 Units"}]}
+          ]
+        }
+      ],
+      "source": {"ref": "pricing-video"},
+      "note": "Reference videos are feature_video and base_video. Cells are the balance price per second as printed; each cell note is the resource-pack units the same second draws, as printed beside it (\"1.0 Unit ($0.157) /s\")."
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["input_modalities", "parameters.resolution"],
+          "columns": [{"meter": "video_out_seconds", "per": 1}],
+          "rows": [
+            {"input_modalities": {"op": "lacks", "string": "video"}, "parameters.resolution": "720p", "cells": [{"price": "0.6", "note": "0.6积分"}]},
+            {"input_modalities": {"op": "lacks", "string": "video"}, "parameters.resolution": "1080p", "cells": [{"price": "0.8", "note": "0.8积分"}]},
+            {"input_modalities": {"op": "has", "string": "video"}, "parameters.resolution": "720p", "cells": [{"price": "0.9", "note": "0.9积分"}]},
+            {"input_modalities": {"op": "has", "string": "video"}, "parameters.resolution": "1080p", "cells": [{"price": "1.2", "note": "1.2积分"}]}
+          ]
+        }
+      ],
+      "source": {"ref": "pricing-video-cn"},
+      "note": "参考视频包含特征参考视频和待编辑视频. Cells are the balance price per second as printed; each cell note is the resource-pack units (积分) the same second draws, as printed beside it (\"1.0积分（¥1.0）/秒\")."
+    }
+  ],
+  "note": "Asynchronous: POST {operation}/{model} under the base URL starts a task; GET /tasks?task_ids={id} polls it and POST /tasks lists tasks. Generated videos are kept for 30 days. options.callback_url, options.external_task_id and options.watermark_info (a second, watermarked output) are taken by every operation; custom watermarks are not supported."
+}

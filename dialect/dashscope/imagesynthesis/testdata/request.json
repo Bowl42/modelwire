@@ -1,0 +1,1 @@
+{ "model": "wan2.5-t2i-preview", "input": { "prompt": "一间有着精致窗户的花店，漂亮的木质门，摆放着花朵" }, "parameters": { "size": "1280*1280", "n": 1 } }

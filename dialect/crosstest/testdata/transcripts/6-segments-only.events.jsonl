@@ -1,0 +1,5 @@
+{"type":"start","model":"m","text_source":"segments"}
+{"type":"segment","segment":{"id":"s0","text":"One","start":0,"end":0.5}}
+{"type":"segment","segment":{"id":"s0","text":"One.","start":0,"end":0.6,"revision":1,"final":true}}
+{"type":"segment","segment":{"id":"s1","text":" Two.","start":0.7,"end":1.1,"final":true}}
+{"type":"end","response":{"text":"One. Two."}}

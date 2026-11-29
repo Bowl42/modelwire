@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "DeepSeek-V3.2",
+  "family": "deepseek-v3",
+  "display_name": "DeepSeek-V3.2",
+  "description": "Reasoning-first model built for agents; the official successor to DeepSeek-V3.2-Exp, and DeepSeek's first model to integrate thinking directly into tool use, with tool use in both thinking and non-thinking modes.",
+  "source": {"ref": "news251201"},
+  "sources": [{"ref": "updates"}, {"ref": "news260424"}],
+  "released_at": "2025-12-01",
+  "open_weights": true,
+  "sites": [],
+  "note": "Open weights at huggingface.co/deepseek-ai/DeepSeek-V3.2 (tech report there). DeepSeek's API served it under deepseek-chat (non-thinking mode) and deepseek-reasoner (thinking mode) from 2025-12-01 until the V4 preview took those names (2026-04-24); both names were fully retired after 2026-07-24 15:59 UTC. Its sibling DeepSeek-V3.2-Speciale ran only on a temporary endpoint until 2025-12-15 15:59 UTC.",
+  "thinking": {
+    "modes": [{"name": "thinking", "thinks": "yes"}, {"name": "non-thinking", "thinks": "no"}],
+    "can_turn_off": true,
+    "source": {"ref": "news251201"}
+  },
+  "tools": {"function": true, "sources": [{"ref": "news251201"}]}
+}

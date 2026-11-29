@@ -1,0 +1,31 @@
+{
+  "description": "A pack naming a key kind no site declares.",
+  "files": {
+    "acme/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "acme",
+      "display_name": "Acme",
+      "url": "https://example.com/",
+      "families": [{"key": "f", "display_name": "F"}],
+      "sites": [
+        {
+          "key": "main",
+          "endpoints": [
+            {
+              "key": "api",
+              "base_url": "https://api.example.com/v1",
+              "dialects": ["openai.chat_completions", "test.speech", "test.transcriptions", "test.embeddings"]
+            }
+          ],
+          "auth": [{"kind": "bearer"}],
+          "source": {"ref": "docs"}
+        }
+      ],
+      "packs": [
+        {"key": "k1", "kind": "pack", "price": "10", "currency": "USD", "source": {"ref": "docs"}, "key_kind": "nope"}
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/provider.json: pack k1 names unknown key kind nope"]
+}

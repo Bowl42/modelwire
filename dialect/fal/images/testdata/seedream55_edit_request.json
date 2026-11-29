@@ -1,0 +1,13 @@
+{
+  "prompt": "Replace the product in Figure 1 with that in Figure 2. Seamlessly render the logo in Figure 3 into the product design, in a frosted glass texture.",
+  "image_size": "auto_2K",
+  "num_images": 1,
+  "output_format": "png",
+  "enable_safety_checker": true,
+  "background": "auto",
+  "image_urls": [
+    "https://storage.googleapis.com/falserverless/example_inputs/seedreamv45/seedream_v45_edit_input_1.png",
+    "https://storage.googleapis.com/falserverless/example_inputs/seedreamv45/seedream_v45_edit_input_2.png",
+    "https://storage.googleapis.com/falserverless/example_inputs/seedreamv45/seedream_v45_edit_input_3.png"
+  ]
+}

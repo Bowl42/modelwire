@@ -1,0 +1,16 @@
+{
+  "model": "deepseek-flash",
+  "messages": [
+    {"role": "user", "content": "9.11 and 9.8, which is greater?"},
+    {"role": "assistant", "reasoning_content": "Compare 9.11 and 9.8: 9.8 is 9.80, which is greater than 9.11.", "content": "9.8 is greater."},
+    {"role": "user", "content": "And with reasoning details?"},
+    {"role": "assistant", "content": "Based on my analysis, I recommend the following approach...", "reasoning": "Analyzed the problem by breaking it into components", "reasoning_details": [
+      {"type": "reasoning.summary", "summary": "Analyzed the problem by breaking it into components", "id": "reasoning-summary-1", "format": "anthropic-claude-v1", "index": 0},
+      {"type": "reasoning.encrypted", "data": "eyJlbmNyeXB0ZWQiOiJ0cnVlIiwiY29udGVudCI6IltSRURBQ1RFRF0ifQ==", "id": "reasoning-encrypted-1", "format": "anthropic-claude-v1", "index": 1},
+      {"type": "reasoning.text", "text": "Let me think through this step by step:\n1. First, I need to understand the user's question...", "signature": "sha256:abc123def456...", "id": "reasoning-text-1", "format": "anthropic-claude-v1", "index": 2}
+    ]},
+    {"role": "user", "content": "Thanks."}
+  ],
+  "thinking": {"type": "enabled"},
+  "reasoning_effort": "high"
+}

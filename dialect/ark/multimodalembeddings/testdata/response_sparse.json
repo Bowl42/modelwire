@@ -1,0 +1,29 @@
+{
+  "created": 1752133360,
+  "data": {
+    "embedding": [
+      -0.0341796875, -0.041015625, 0.017822265625, 0.002777099609375
+    ],
+    "sparse_embedding": [
+      {
+        "index": 1296,
+        "value": 0.2158203125
+      },
+      {
+        "index": 2684,
+        "value": 0.173828125
+      }
+    ],
+    "object": "embedding"
+  },
+  "id": "021752133360a7cf5e1a5bb43c4a90672eb8c74b81d8f2a",
+  "model": "doubao-embedding-vision-251215",
+  "object": "list",
+  "usage": {
+    "prompt_tokens": 17,
+    "prompt_tokens_details": {
+      "text_tokens": 17
+    },
+    "total_tokens": 17
+  }
+}

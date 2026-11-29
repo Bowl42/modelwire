@@ -1,0 +1,169 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wan2.6-t2v",
+  "family": "wan2.6",
+  "display_name": "wan2.6-t2v",
+  "tasks": ["video_generation"],
+  "description": "Wan2.6 text to video, Intelligent shot scheduling supports multi-shot storytelling, generating multi-shot narrative videos with consistent subjects, scenes, and atmosphere, with a maximum duration of 15 seconds. It delivers better instruction following, and improved visual fidelity.",
+  "source": {"ref": "en-model-studio-wan2-6-t2v"},
+  "sources": [
+    {"ref": "zh-model-studio-wan2-6-t2v"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-legacy-wan-text-to-video-api-reference"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.video_synthesis"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "cn", "regions": ["us-east-1"], "scopes": ["global", "us"]},
+    {"site": "cn", "regions": ["eu-central-1"], "scopes": ["global"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["us-east-1"], "scopes": ["global", "us"]},
+    {"site": "intl", "regions": ["eu-central-1"], "scopes": ["global"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1", "us-east-1", "eu-central-1"],
+  "scopes": ["global", "international", "us"],
+  "modalities": {"input": ["text", "audio"], "output": ["video", "audio"]},
+  "request_fields": {"input.prompt": true, "input.audio_url": true},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P Batch Chat）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "output_resolution", "op": "is", "string": "720P"}
+              ]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P Batch Chat）",
+              "when": [
+                {"attr": "mode", "op": "is", "string": "batch_chat"},
+                {"attr": "output_resolution", "op": "is", "string": "1080P"}
+              ]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.6", "1", "0.6", "1"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（720P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "视频生成（1080P）",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.733924", "1.100886"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.6", "1"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.6", "1"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["0.733924", "1.100886"]}
+          ]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wan2-6-t2v"},
+      "adjustments": [
+        {
+          "factor": "0.5",
+          "when": [{"attr": "mode", "op": "is", "string": "batch_chat"}],
+          "note": "Batch Chat: limited-time 50% off the real-time price on the official website."
+        }
+      ]
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(720P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(1080P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.086012", "0.143353"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(720P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "720P"}]
+            },
+            {
+              "meter": "video_out_seconds",
+              "per": "PT1S",
+              "label": "Video Generation(1080P)",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1080P"}]
+            }
+          ],
+          "rows": [
+            {"region": "ap-southeast-1", "scope": "international", "cells": ["0.1", "0.15"]},
+            {"region": "eu-central-1", "scope": "global", "cells": ["0.086012", "0.143353"]},
+            {"region": "us-east-1", "scope": "global", "cells": ["0.086012", "0.143353"]},
+            {"region": "us-east-1", "scope": "us", "cells": ["0.1", "0.15"]}
+          ]
+        }
+      ],
+      "source": {"ref": "en-model-studio-wan2-6-t2v"}
+    }
+  ],
+  "modes": [
+    {
+      "name": "batch_chat",
+      "select": [{"endpoint": "batch_chat"}],
+      "note": "Batch Chat, at the batch prices below.",
+      "sources": [{"ref": "openai-compatible-batch-chat"}]
+    }
+  ],
+  "video": {
+    "output_modes": [
+      {"input_type": "text", "resolution": "1080P", "seconds_range": {"min": "2", "max": "15"}, "fps": [30]},
+      {"input_type": "text", "resolution": "720P", "seconds_range": {"min": "2", "max": "15"}, "fps": [30]}
+    ],
+    "note": "Output specification from the video generation model list."
+  }
+}

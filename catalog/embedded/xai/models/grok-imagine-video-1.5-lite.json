@@ -1,0 +1,141 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "grok-imagine-video-1.5-lite",
+  "family": "grok-imagine-video",
+  "display_name": "Grok Imagine Video 1.5 Lite",
+  "description": "Text or image to video with lip-synced speech, up to 1080p and 15 seconds, at the lowest price per second.",
+  "tasks": ["video_generation"],
+  "source": {"ref": "grok-imagine-video-1.5-lite"},
+  "sources": [
+    {"ref": "pricing"},
+    {"ref": "imagine"},
+    {"ref": "video-overview"},
+    {"ref": "video-generation"},
+    {"ref": "image-to-video"},
+    {"ref": "reference-to-video"},
+    {"ref": "inputs"},
+    {"ref": "videos"}
+  ],
+  "dialects": ["xai.videos"],
+  "regions": ["global"],
+  "clusters": {
+    "names": ["us-east-1", "us-west-2"],
+    "note": "As the model data embedded in the model page lists them; the page's Details section shows Region us-east-1, us-west-2.",
+    "source": {"ref": "grok-imagine-video-1.5-lite"}
+  },
+  "modes": [
+    {
+      "name": "batch",
+      "note": "Image and video generation are supported in the Batch API but billed at standard rates (the batch discount applies to text and language models only); the model page shows batch pricing N/A.",
+      "select": [{"endpoint": "v1/batches"}],
+      "sources": [{"ref": "batch-api"}, {"ref": "pricing"}]
+    },
+    {
+      "name": "priority",
+      "available": false,
+      "note": "Priority Processing is available for Chat Completions and Responses only; not for image generation, video generation or Batch API requests.",
+      "sources": [{"ref": "pricing"}]
+    }
+  ],
+  "modalities": {"input": ["text", "image"], "output": ["video"]},
+  "video": {
+    "output_modes": [
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "480p",
+        "seconds_range": {"min": "1", "max": "15", "default": "8"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "720p",
+        "seconds_range": {"min": "1", "max": "15", "default": "8"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "1080p",
+        "seconds_range": {"min": "1", "max": "15", "default": "8"},
+        "upscaled_from": "720p"
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "480p",
+        "follows_input": ["aspect_ratio"],
+        "seconds_range": {"min": "1", "max": "15", "default": "8"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "720p",
+        "follows_input": ["aspect_ratio"],
+        "seconds_range": {"min": "1", "max": "15", "default": "8"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "1080p",
+        "follows_input": ["aspect_ratio"],
+        "seconds_range": {"min": "1", "max": "15", "default": "8"},
+        "upscaled_from": "720p"
+      }
+    ],
+    "prompt_optional": true,
+    "frame_images": ["first_frame"],
+    "generates_audio": true,
+    "lip_sync": true
+  },
+  "parameters": [
+    {"name": "resolution", "values": ["480p", "720p", "1080p"], "default": "480p", "priced": true},
+    {
+      "name": "aspect_ratio",
+      "values": ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "5:2"],
+      "default": "16:9",
+      "note": "Ignored on image-to-video: the output matches the input image's aspect ratio."
+    },
+    {
+      "name": "duration",
+      "min": "1",
+      "max": "15",
+      "default": "8",
+      "note": "Seconds; also accepted as seconds, as a number or a string."
+    },
+    {
+      "name": "generate_audio",
+      "values": ["true", "false"],
+      "default": "true",
+      "note": "Videos include an audio track by default; false asks for a silent video."
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {
+          "meter": "video_out_seconds",
+          "price": "0.02",
+          "per": 1,
+          "when": [{"attr": "parameters.resolution", "op": "is", "string": "480p"}]
+        },
+        {
+          "meter": "video_out_seconds",
+          "price": "0.03",
+          "per": 1,
+          "when": [{"attr": "parameters.resolution", "op": "is", "string": "720p"}]
+        },
+        {
+          "meter": "video_out_seconds",
+          "price": "0.14",
+          "per": 1,
+          "when": [{"attr": "parameters.resolution", "op": "is", "string": "1080p"}]
+        },
+        {"meter": "images_in", "price": "0.01", "per": 1}
+      ],
+      "source": {"ref": "pricing"},
+      "note": "Per second of video generated, by resolution; per input image. Batch requests are billed at these standard rates."
+    }
+  ],
+  "note": "Requests are asynchronous: POST /v1/videos/generations returns a request_id; poll GET /v1/videos/{request_id} until done (the SDKs poll for you). Image, reference image and video inputs take a public URL, a base64 data URI or a Files API file_id (images JPEG, PNG or WebP; videos MP4). The output is a temporary URL. Text-to-video renders a first frame from the prompt, then animates it. No reference images, voice references, last frame or keyframes. On image-to-video aspect_ratio is ignored and the output follows the image. 1080p is upscaled from 720p."
+}

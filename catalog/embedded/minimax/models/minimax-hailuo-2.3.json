@@ -1,0 +1,78 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "MiniMax-Hailuo-2.3",
+  "family": "minimax-hailuo",
+  "display_name": "MiniMax-Hailuo-2.3",
+  "description": "Text-to-video and image-to-video with strong instruction following and physics.",
+  "tasks": ["video_generation"],
+  "source": {"ref": "video-generation-i2v.md"},
+  "sources": [
+    {"ref": "video-generation-t2v.md"},
+    {"ref": "video-generation-i2v.md"},
+    {"ref": "video-generation-fl2v.md"},
+    {"ref": "video-generation-query.md"},
+    {"ref": "models-intro.md"},
+    {"ref": "platform.minimax.io-docs-pricing-overview.md"},
+    {"ref": "platform.minimax.cn-docs-pricing-overview.md"},
+    {"ref": "release-notes-models.md"},
+    {"ref": "apis.md"}
+  ],
+  "released_at": "2025-10-28",
+  "dialects": ["minimax.video"],
+  "modalities": {"input": ["text", "image"], "output": ["video"]},
+  "video": {
+    "output_modes": [
+      {"input_type": "text", "operation": "generate", "resolution": "768P", "seconds": [6]},
+      {"input_type": "text", "operation": "generate", "resolution": "768P", "seconds": [10]},
+      {"input_type": "text", "operation": "generate", "resolution": "1080P", "seconds": [6]},
+      {"input_type": "image", "operation": "generate", "resolution": "768P", "seconds": [6]},
+      {"input_type": "image", "operation": "generate", "resolution": "768P", "seconds": [10]},
+      {"input_type": "image", "operation": "generate", "resolution": "1080P", "seconds": [6]}
+    ],
+    "frame_images": ["first_frame"],
+    "note": "Legacy API: POST /v1/video_generation, then query and download the file. Prompt up to 2000 characters, with [command] camera movements (15 commands). 24 fps. Images JPG, JPEG, PNG or WebP under 20 MB, short side over 300 px, aspect 2:5 to 5:2."
+  },
+  "parameters": [
+    {"name": "resolution", "values": ["1080P", "768P"], "default": "768P", "priced": true},
+    {"name": "duration", "values": ["6", "10"], "default": "6", "priced": true},
+    {"name": "prompt_optimizer", "values": ["true", "false"], "default": "true"},
+    {"name": "fast_pretreatment", "values": ["true", "false"]}
+  ],
+  "lifecycle": "stable",
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["parameters.resolution", "parameters.duration"],
+          "columns": [{"meter": "videos_out", "per": 1, "label": "Price"}],
+          "rows": [
+            {"parameters.resolution": "768P", "parameters.duration": "6", "cells": ["0.28"]},
+            {"parameters.resolution": "768P", "parameters.duration": "10", "cells": ["0.56"]},
+            {"parameters.resolution": "1080P", "parameters.duration": "6", "cells": ["0.49"]}
+          ]
+        }
+      ],
+      "source": {"ref": "platform.minimax.io-docs-pricing-overview.md"},
+      "note": "Per video (legacy model table)."
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["parameters.resolution", "parameters.duration"],
+          "columns": [{"meter": "videos_out", "per": 1, "label": "单价 元/视频"}],
+          "rows": [
+            {"parameters.resolution": "768P", "parameters.duration": "6", "cells": ["2.00"]},
+            {"parameters.resolution": "768P", "parameters.duration": "10", "cells": ["4.00"]},
+            {"parameters.resolution": "1080P", "parameters.duration": "6", "cells": ["3.50"]}
+          ]
+        }
+      ],
+      "source": {"ref": "platform.minimax.cn-docs-pricing-overview.md"}
+    }
+  ],
+  "note": "Listed among legacy video models."
+}

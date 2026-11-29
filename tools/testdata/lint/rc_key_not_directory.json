@@ -1,0 +1,13 @@
+{
+  "description": "A provider file whose key is not its directory's name.",
+  "files": {
+    "beta/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "gamma",
+      "display_name": "Gamma",
+      "url": "https://example.com/"
+    }
+  },
+  "schema_valid": true,
+  "lint": ["beta/provider.json: key gamma is not the provider's directory, beta"]
+}

@@ -1,0 +1,27 @@
+{
+  "contents": [
+    {
+      "type": "prompt",
+      "text": "Reference the camera path and pacing of @Video1. Replace the subject with the car in @Image1 and the background with @Image2."
+    },
+    {
+      "type": "feature_video",
+      "url": "https://p2-kling.klingai.com/kcdn/cdn-kcdn112452/kling-tob-release-note/ch12_3_camera_motion_source.mp4",
+      "id": "Video1"
+    },
+    {
+      "type": "refer_image",
+      "url": "https://p2-kling.klingai.com/kcdn/cdn-kcdn112452/kling-tob-release-note/ch12_3_race_car_ref.png",
+      "id": "Image1"
+    },
+    {
+      "type": "refer_image",
+      "url": "https://p2-kling.klingai.com/kcdn/cdn-kcdn112452/kling-tob-release-note/ch12_3_neon_arena_ref.png",
+      "id": "Image2"
+    }
+  ],
+  "settings": {
+    "resolution": "1080p",
+    "aspect_ratio": "adaptive"
+  }
+}

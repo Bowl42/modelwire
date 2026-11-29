@@ -1,0 +1,17 @@
+{
+  "description": "A model with a member the schema does not define (additionalProperties false).",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "colour": "blue",
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["model:  must NOT have additional properties   e.g. embedded/acme/models/chat-1.json"]
+}

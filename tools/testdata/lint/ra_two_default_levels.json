@@ -1,0 +1,39 @@
+{
+  "description": "Two thinking levels marked default.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "thinking": {
+        "levels": [
+          {
+            "name": "low",
+            "default": true
+          },
+          {
+            "name": "high",
+            "default": true
+          }
+        ],
+        "source": {
+          "ref": "docs"
+        }
+      }
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: thinking level has more than one default"
+  ]
+}

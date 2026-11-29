@@ -1,0 +1,47 @@
+{
+  "_id": "6831add901f7b3d28476a1e8",
+  "status": "ready",
+  "data": [
+    {
+      "embedding": [
+        0.29,
+        -0.16,
+        0.55,
+        0.11
+      ],
+      "embedding_option": "visual",
+      "embedding_scope": "asset"
+    },
+    {
+      "embedding": [
+        0.21,
+        0.38,
+        -0.05,
+        0.27
+      ],
+      "embedding_option": "text",
+      "embedding_scope": "asset"
+    }
+  ],
+  "created_at": "2026-04-15T10:29:19.968Z",
+  "updated_at": "2026-04-15T10:30:55.402Z",
+  "usage": {
+    "input_tokens": {
+      "document": 23160,
+      "text": 12440
+    },
+    "truncated": false
+  },
+  "metadata": {
+    "input_type": "document",
+    "embedding_dimension": 512,
+    "embedding_options": [
+      "visual",
+      "text"
+    ],
+    "embedding_scopes": [
+      "asset"
+    ],
+    "input_filename": "annual-report-2025.pdf"
+  }
+}

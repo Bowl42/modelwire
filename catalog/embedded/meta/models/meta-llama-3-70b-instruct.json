@@ -1,0 +1,16 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "Meta-Llama-3-70B-Instruct",
+  "family": "llama-3",
+  "tasks": ["chat"],
+  "display_name": "Llama 3 70B Instruct",
+  "description": "The Llama 3 instruction tuned models are optimized for dialogue use cases and outperform many of the available open source chat models on common industry benchmarks.",
+  "source": {"ref": "llama3-model_card.md"},
+  "released_at": "2024-04-18",
+  "knowledge_cutoff": "2023-12",
+  "open_weights": true,
+  "license": "Llama 3 Community License",
+  "parameter_count": {"total": "70B"},
+  "text": {"context_window": 8000},
+  "modalities": {"input": ["text"], "output": ["text"]}
+}

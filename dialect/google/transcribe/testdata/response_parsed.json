@@ -1,0 +1,20 @@
+{
+    "id": "interactions/abc123xyz",
+    "status": "completed",
+    "steps": [
+      {
+        "id": "step_001",
+        "type": "model_output",
+        "content": [
+          {
+            "type": "text",
+            "text": "Hello world",
+            "annotations": [
+              {"type": "word_info", "text": "Hello", "speaker": "spk_1", "start_offset": "0.100s", "end_offset": "0.400s"},
+              {"type": "word_info", "text": "world", "speaker": "spk_1", "start_offset": "0.500s", "end_offset": "0.800s"}
+            ]
+          }
+        ]
+      }
+    ]
+  }

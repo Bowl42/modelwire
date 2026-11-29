@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "claude-3-haiku-20240307",
+  "family": "claude-haiku",
+  "display_name": "Claude Haiku 3",
+  "source": {"ref": "model-deprecations"},
+  "sources": [{"ref": "claude-3-haiku"}],
+  "lifecycle": "retired",
+  "migration": {"suggested": ["claude-haiku-4-5-20251001"]},
+  "released_at": "2024-03-13",
+  "dates": {"deprecated_at": "2026-02-19", "retires_at": "2026-04-20"},
+  "open_weights": false,
+  "sites": [],
+  "note": "Anthropic's own platforms (the Claude API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Microsoft Foundry) no longer serve it; partner-operated platforms (Amazon Bedrock, Claude Models on Google Cloud (Google managed)) set their own retirement schedules. Anthropic's current pages state no context window, output limit, modalities or knowledge cutoff for it; the launch post (Claude 3 Haiku) describes vision capabilities."
+}

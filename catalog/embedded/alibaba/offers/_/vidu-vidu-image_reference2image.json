@@ -1,0 +1,76 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "ids": [{"id": "vidu/vidu-image_reference2image"}],
+  "display_name": "vidu/vidu-image_reference2image",
+  "dialects": ["dashscope.image_generation"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}, {"site": "intl", "regions": ["ap-southeast-1"]}],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "image": {"outputs": [{"resolution": "1K"}, {"resolution": "2K"}, {"resolution": "4K"}]},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "输出单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1K"}]
+            },
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "输出单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "2K"}]
+            },
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "输出单价",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "4K"}]
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.625", "1", "1.46875"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "Unit price",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "1K"}]
+            },
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "Unit price",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "2K"}]
+            },
+            {
+              "meter": "images_out",
+              "per": 1,
+              "label": "Unit price",
+              "when": [{"attr": "output_resolution", "op": "is", "string": "4K"}]
+            }
+          ],
+          "rows": [{"region": "ap-southeast-1", "cells": ["0.1", "0.16", "0.24"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ],
+  "lifecycle": "stable",
+  "source": {"ref": "en-model-studio-model-pricing"},
+  "sources": [{"ref": "zh-model-studio-model-pricing"}]
+}

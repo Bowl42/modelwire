@@ -1,0 +1,13 @@
+event: image_generation.partial_succeeded
+data: {"type":"image_generation.partial_succeeded","model":"doubao-seedream-5-0-260128","created":1757396757,"image_index":0,"url":"https://...","size":"2496x1664"}
+
+event: image_generation.partial_succeeded
+data: {"type":"image_generation.partial_succeeded","model":"doubao-seedream-5-0-260128","created":1757396785,"image_index":1,"url":"https://...","size":"2496x1664"}
+
+event: image_generation.partial_succeeded
+data: {"type":"image_generation.partial_succeeded","model":"doubao-seedream-5-0-260128","created":1757396825,"image_index":2,"url":"https://...","size":"2496x1664"}
+
+event: image_generation.completed
+data: {"type":"image_generation.completed","model":"doubao-seedream-5-0-260128","created":1757396825,"usage":{"generated_images":3,"output_tokens":48672,"total_tokens":48672}}
+
+data: [DONE]

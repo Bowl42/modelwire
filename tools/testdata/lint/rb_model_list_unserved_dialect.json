@@ -1,0 +1,29 @@
+{
+  "description": "A model list in a dialect no endpoint of the site serves.",
+  "files": {
+    "acme/provider.json": {
+      "$schema": "../../../schema/provider.schema.json",
+      "key": "acme",
+      "display_name": "Acme",
+      "url": "https://example.com/",
+      "families": [{"key": "f", "display_name": "F"}],
+      "sites": [
+        {
+          "key": "main",
+          "endpoints": [
+            {
+              "key": "api",
+              "base_url": "https://api.example.com/v1",
+              "dialects": ["openai.chat_completions", "test.speech", "test.transcriptions", "test.embeddings"],
+              "model_list": {"dialect": "openai.models", "source": {"ref": "docs"}}
+            }
+          ],
+          "auth": [{"kind": "bearer"}],
+          "source": {"ref": "docs"}
+        }
+      ]
+    }
+  },
+  "schema_valid": true,
+  "lint": ["model_list: no endpoint of the site serves openai.models"]
+}

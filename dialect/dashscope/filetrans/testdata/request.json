@@ -1,0 +1,12 @@
+{
+    "model": "qwen3-asr-flash-filetrans",
+    "input": {
+        "file_url": "{YOUR_AUDIO_URL}"
+    },
+    "parameters": {
+        "channel_id":[
+            0
+        ],
+        "enable_itn": false
+    }
+}

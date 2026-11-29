@@ -1,0 +1,36 @@
+{
+  "messages": [
+    {"role": "system", "content": "You are a radio assistant."},
+    {"role": "user", "content": "What is the most popular song on WZPZ?"},
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {"id": "v6RMMiRlT7ygYkT4uULjtg", "function": {"name": "top_song", "arguments": "{\"sign\": \"WZPZ\"}"}}
+      ]
+    },
+    {"role": "tool", "tool_call_id": "v6RMMiRlT7ygYkT4uULjtg", "content": "{\"song\": \"Elemental Hotel\", \"artist\": \"8 Storey Hike\"}"}
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "top_song",
+        "description": "Get the most popular song played on a radio station.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "sign": {
+              "type": "string",
+              "description": "The call sign for the radio station for which you want the most popular song. Example calls signs are WZPZ and WKRP."
+            }
+          },
+          "required": ["sign"]
+        }
+      }
+    }
+  ],
+  "tool_choice": "auto",
+  "max_tokens": 512,
+  "temperature": 0.7
+}

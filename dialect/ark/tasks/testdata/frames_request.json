@@ -1,0 +1,27 @@
+{
+  "model": "doubao-seedance-2-0-260128",
+  "content": [
+    {
+      "type": "text",
+      "text": "图中女孩对着镜头说“茄子”，360度环绕运镜"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://arkdocs.tos-cn-beijing.volces.com/images/video-generation/seepro_first_frame.jpeg"
+      },
+      "role": "first_frame"
+    },
+    {
+      "type": "image_url",
+      "image_url": {
+        "url": "https://arkdocs.tos-cn-beijing.volces.com/images/video-generation/seepro_last_frame.jpeg"
+      },
+      "role": "last_frame"
+    }
+  ],
+  "generate_audio": true,
+  "ratio": "adaptive",
+  "duration": 5,
+  "watermark": true
+}

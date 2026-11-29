@@ -1,0 +1,127 @@
+{
+  "$schema": "../../../schema/sources.schema.json",
+  "sources": {
+    "changelogs.md": {"url": "https://docs.mistral.ai/resources/changelogs.md", "verified_at": "2026-11-18T14:36:33Z"},
+    "devstral-2-123b-instruct-2512": {
+      "url": "https://huggingface.co/mistralai/Devstral-2-123B-Instruct-2512",
+      "verified_at": "2026-11-18T14:37:14Z"
+    },
+    "devstral-2-25-12.md": {
+      "url": "https://docs.mistral.ai/models/devstral-2-25-12.md",
+      "verified_at": "2026-11-18T14:36:32Z"
+    },
+    "devstral-2-vibe-cli": {"url": "https://mistral.ai/news/devstral-2-vibe-cli", "verified_at": "2026-11-18T14:37:50Z"},
+    "la-plateforme": {"url": "https://mistral.ai/news/la-plateforme", "verified_at": "2026-11-18T14:37:44Z"},
+    "magistral-small-1-2-25-09.md": {
+      "url": "https://docs.mistral.ai/models/magistral-small-1-2-25-09.md",
+      "verified_at": "2026-11-18T14:36:32Z"
+    },
+    "magistral-small-2509": {
+      "url": "https://huggingface.co/mistralai/Magistral-Small-2509",
+      "verified_at": "2026-11-18T14:37:14Z"
+    },
+    "ministral-3-14b-25-12.md": {
+      "url": "https://docs.mistral.ai/models/ministral-3-14b-25-12.md",
+      "verified_at": "2026-11-18T14:36:32Z"
+    },
+    "ministral-3-14b-instruct-2512": {
+      "url": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512",
+      "verified_at": "2026-11-18T14:37:14Z"
+    },
+    "ministral-3-3b-25-12.md": {
+      "url": "https://docs.mistral.ai/models/ministral-3-3b-25-12.md",
+      "verified_at": "2026-11-18T14:36:31Z"
+    },
+    "ministral-3-3b-instruct-2512": {
+      "url": "https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512",
+      "verified_at": "2026-11-18T14:37:13Z"
+    },
+    "ministral-3-8b-25-12.md": {
+      "url": "https://docs.mistral.ai/models/ministral-3-8b-25-12.md",
+      "verified_at": "2026-11-18T14:36:31Z"
+    },
+    "ministral-3-8b-instruct-2512": {
+      "url": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512",
+      "verified_at": "2026-11-18T14:37:13Z"
+    },
+    "mistral-3": {"url": "https://mistral.ai/news/mistral-3", "verified_at": "2026-11-18T14:37:47Z"},
+    "mistral-7b-0-2.md": {
+      "url": "https://docs.mistral.ai/models/mistral-7b-0-2.md",
+      "verified_at": "2026-11-18T14:36:29Z"
+    },
+    "mistral-7b-instruct-v0.2": {
+      "url": "https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.2",
+      "verified_at": "2026-11-18T14:37:11Z"
+    },
+    "mistral-large": {"url": "https://mistral.ai/news/mistral-large", "verified_at": "2026-11-18T14:37:46Z"},
+    "mistral-large-1-0-24-02.md": {
+      "url": "https://docs.mistral.ai/models/mistral-large-1-0-24-02.md",
+      "verified_at": "2026-11-18T14:36:30Z"
+    },
+    "mistral-large-2-0-24-07.md": {
+      "url": "https://docs.mistral.ai/models/mistral-large-2-0-24-07.md",
+      "verified_at": "2026-11-18T15:00:24Z"
+    },
+    "mistral-large-2407": {"url": "https://mistral.ai/news/mistral-large-2407", "verified_at": "2026-11-18T15:00:25Z"},
+    "mistral-large-3-25-12.md": {
+      "url": "https://docs.mistral.ai/models/mistral-large-3-25-12.md",
+      "verified_at": "2026-11-18T14:36:30Z"
+    },
+    "mistral-large-3-675b-instruct-2512": {
+      "url": "https://huggingface.co/mistralai/Mistral-Large-3-675B-Instruct-2512",
+      "verified_at": "2026-11-18T14:37:12Z"
+    },
+    "mistral-large-instruct-2407": {
+      "url": "https://huggingface.co/mistralai/Mistral-Large-Instruct-2407",
+      "verified_at": "2026-11-18T15:00:52Z"
+    },
+    "mistral-small-1-0-24-02.md": {
+      "url": "https://docs.mistral.ai/models/mistral-small-1-0-24-02.md",
+      "verified_at": "2026-11-18T14:36:29Z"
+    },
+    "mixtral-8x7b-0-1.md": {
+      "url": "https://docs.mistral.ai/models/mixtral-8x7b-0-1.md",
+      "verified_at": "2026-11-18T14:36:29Z"
+    },
+    "mixtral-8x7b-instruct-v0.1": {
+      "url": "https://huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1",
+      "verified_at": "2026-11-18T14:37:11Z"
+    },
+    "mixtral-of-experts": {"url": "https://mistral.ai/news/mixtral-of-experts", "verified_at": "2026-11-18T14:37:45Z"},
+    "models.md": {"url": "https://docs.mistral.ai/models.md", "verified_at": "2026-11-18T14:36:28Z"},
+    "native-reasoning.md": {
+      "url": "https://docs.mistral.ai/resources/deprecated/native-reasoning.md",
+      "verified_at": "2026-11-18T14:36:35Z"
+    },
+    "pixtral-large": {"url": "https://mistral.ai/news/pixtral-large", "verified_at": "2026-11-18T14:37:47Z"},
+    "pixtral-large-24-11.md": {
+      "url": "https://docs.mistral.ai/models/pixtral-large-24-11.md",
+      "verified_at": "2026-11-18T14:36:30Z"
+    },
+    "pixtral-large-instruct-2411": {
+      "url": "https://huggingface.co/mistralai/Pixtral-Large-Instruct-2411",
+      "verified_at": "2026-11-18T14:37:12Z"
+    },
+    "structured-output.md": {
+      "url": "https://docs.mistral.ai/inference/conversations/structured-output.md",
+      "verified_at": "2026-11-18T14:39:22Z"
+    },
+    "voxtral": {"url": "https://mistral.ai/news/voxtral", "verified_at": "2026-11-18T14:37:50Z"},
+    "voxtral-mini-25-07.md": {
+      "url": "https://docs.mistral.ai/models/voxtral-mini-25-07.md",
+      "verified_at": "2026-11-18T14:36:33Z"
+    },
+    "voxtral-mini-3b-2507": {
+      "url": "https://huggingface.co/mistralai/Voxtral-Mini-3B-2507",
+      "verified_at": "2026-11-18T14:37:15Z"
+    },
+    "voxtral-small-24b-2507": {
+      "url": "https://huggingface.co/mistralai/Voxtral-Small-24B-2507",
+      "verified_at": "2026-11-18T14:37:15Z"
+    },
+    "voxtral-small-25-07.md": {
+      "url": "https://docs.mistral.ai/models/voxtral-small-25-07.md",
+      "verified_at": "2026-11-18T14:36:33Z"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "description": "A source no file cites.",
+  "files": {
+    "acme/sources.json": {
+      "$schema": "../../../schema/sources.schema.json",
+      "sources": {
+        "docs": {"url": "https://example.com/docs", "verified_at": "2026-11-20T00:00:00Z"},
+        "pricing": {"url": "https://example.com/pricing", "verified_at": "2026-11-20T00:00:00Z"}
+      }
+    }
+  },
+  "schema_valid": true,
+  "lint": ["acme/sources.json: source pricing is cited nowhere"]
+}

@@ -1,0 +1,40 @@
+{
+  "description": "A reference video encoding with conditions.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": [
+        "chat"
+      ],
+      "dialects": [
+        "openai.chat_completions"
+      ],
+      "source": {
+        "ref": "docs"
+      },
+      "video": {
+        "reference_video": {
+          "encodings": [
+            {
+              "container": "mp4",
+              "when": [
+                {
+                  "attr": "input_tokens",
+                  "op": ">",
+                  "number": "1"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "schema_valid": true,
+  "lint": [
+    "chat-1.json: a reference video encoding has conditions"
+  ]
+}

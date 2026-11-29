@@ -1,0 +1,15 @@
+id:1
+event:result
+:HTTP_STATUS/200
+data:{"output":{"sentence":{"sentence_id":1,"sentence_end":true,"begin_time":0,"end_time":500,"text":"It is.","channel_id":0},"text":"It is."},"usage":{"duration":1},"request_id":"r3"}
+
+id:2
+event:result
+:HTTP_STATUS/200
+data:{"output":{"sentence":{"sentence_id":2,"sentence_end":false,"begin_time":600,"text":" A cat","channel_id":0},"text":"It is. A cat"},"request_id":"r3"}
+
+id:3
+event:result
+:HTTP_STATUS/200
+data:{"output":{"sentence":{"sentence_id":2,"sentence_end":true,"begin_time":600,"end_time":1200,"text":" A car.","channel_id":0},"text":"It is. A car."},"usage":{"duration":2},"request_id":"r3"}
+

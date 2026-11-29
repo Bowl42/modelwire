@@ -1,0 +1,14 @@
+[
+  {"id": "gpt-5.5", "slug": "gpt-5.5"},
+  {"id": "claude_opus-5", "slug": "claude_opus-5"},
+  {"id": "Qwen3-Max", "slug": "qwen3-max"},
+  {"id": "us.anthropic.claude-opus-5-5-v1:0", "slug": "us.anthropic.claude-opus-5-5-v1-0"},
+  {"id": "meta-llama/Llama-4-Scout@latest", "slug": "meta-llama-llama-4-scout-latest"},
+  {"id": "models/gemini-3-pro", "slug": "models-gemini-3-pro"},
+  {"id": "a+b~c", "slug": "a-b-c"},
+  {"id": "ÉCLAIR", "slug": "-clair"},
+  {"id": "Kelvin", "slug": "-elvin"},
+  {"id": "İd", "slug": "-d"},
+  {"id": "模型-1", "slug": "---1"},
+  {"id": "emoji-😀", "slug": "emoji--"}
+]

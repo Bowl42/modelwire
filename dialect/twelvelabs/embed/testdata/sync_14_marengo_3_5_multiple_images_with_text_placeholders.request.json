@@ -1,0 +1,19 @@
+{
+  "input_type": "multi_input",
+  "model_name": "marengo3.5",
+  "multi_input": {
+    "input_text": "A person wearing <@outfit> and holding <@accessory>",
+    "media_sources": [
+      {
+        "media_type": "image",
+        "name": "outfit",
+        "url": "https://user-bucket.com/images/outfit.jpg"
+      },
+      {
+        "media_type": "image",
+        "name": "accessory",
+        "url": "https://user-bucket.com/images/accessory.jpg"
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "_id": "6831af3a8c1b2e4d5f6a7b8c",
+  "status": "ready",
+  "data": [
+    {
+      "embedding": [
+        0.67,
+        0.03,
+        -0.22,
+        0.14
+      ],
+      "embedding_uncertainty": [
+        0.004,
+        0.009,
+        0.003,
+        0.006
+      ],
+      "embedding_option": "visual",
+      "embedding_scope": "asset"
+    }
+  ],
+  "created_at": "2026-04-15T10:29:19.968Z",
+  "updated_at": "2026-04-15T10:29:47.221Z",
+  "usage": {
+    "input_tokens": {
+      "image": 1024
+    },
+    "truncated": false
+  }
+}

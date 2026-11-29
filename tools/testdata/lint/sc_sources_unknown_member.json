@@ -1,0 +1,12 @@
+{
+  "description": "A source table with a top-level member the schema does not define.",
+  "files": {
+    "acme/sources.json": {
+      "$schema": "../../../schema/sources.schema.json",
+      "sources": {"docs": {"url": "https://example.com/docs", "verified_at": "2026-11-20T00:00:00Z"}},
+      "colour": "blue"
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["sources:  must NOT have additional properties   e.g. embedded/acme/sources.json"]
+}

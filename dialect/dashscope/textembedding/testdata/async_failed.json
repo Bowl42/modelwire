@@ -1,0 +1,12 @@
+{
+  "request_id": "<Your Request ID>",
+  "output": {
+        "task_id": "<Your Task ID>",
+        "task_status": "FAILED",
+        "submit_time":"2025-02-20 15:57:19.039",
+        "scheduled_time":"2025-02-20 15:57:19.059",
+        "end_time":"2025-02-20 15:57:19.418",
+        "code": "InvalidFile.TypeNotTxt",
+         "message": "File type should be txt"
+  }
+}

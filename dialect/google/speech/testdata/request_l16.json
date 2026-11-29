@@ -1,0 +1,25 @@
+{
+  "contents": [{
+    "role": "user",
+    "parts": [{
+      "text": "Have a wonderful day!",
+      "speech_metadata": {
+        "style": "cheerful and friendly"
+      }
+    }]
+  }],
+  "generationConfig": {
+    "responseModalities": ["AUDIO"],
+    "responseFormat": {
+      "audio": {
+        "mimeType": "AUDIO_L16",
+        "sampleRate": 24000
+      }
+    },
+    "speechConfig": {
+      "voiceConfig": {
+        "voice": "Kore"
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "wanx2.0-t2i-turbo",
+  "family": "wan2.0",
+  "display_name": "wanx2.0-t2i-turbo",
+  "tasks": ["image_generation"],
+  "description": "Enhanced Text-to-Image model specializing in realistic portraits and creative designs, upgraded in aesthetics, realism, and artistic quality with up to 2MP resolution and smart prompt rewriting support.",
+  "source": {"ref": "en-model-studio-wanx2-0-t2i-turbo"},
+  "sources": [
+    {"ref": "zh-model-studio-wanx2-0-t2i-turbo"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "lifecycle": "stable",
+  "dialects": ["dashscope.image_synthesis"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}, {"site": "intl", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "modalities": {"input": ["text"], "output": ["image"]},
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "图片生成"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.04"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-wanx2-0-t2i-turbo"}
+    },
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "images_out", "per": 1, "label": "Output unit price"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.005735"]}]
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    }
+  ]
+}

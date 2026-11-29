@@ -1,0 +1,9 @@
+{
+  "audio_url": "https://ihlhivqvotguuqycfcvj.supabase.co/storage/v1/object/public/public-text-to-speech/scratch-testing/earth-history-19mins.mp3",
+  "task": "transcribe",
+  "language": null,
+  "chunk_level": "segment",
+  "max_segment_len": 29,
+  "merge_chunks": true,
+  "version": "3"
+}

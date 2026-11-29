@@ -1,0 +1,78 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "cogvideox-2",
+  "family": "cogvideox",
+  "display_name": "CogVideoX-2",
+  "description": "视频生成.",
+  "tasks": ["video_generation"],
+  "source": {"ref": "start-pricing"},
+  "sources": [
+    {"ref": "batch"},
+    {"ref": "e8-a7-86-e9-a2-91-e7-94-9f-e6-88-90-e5-bc-82-e6-ad-a5"},
+    {"ref": "e6-9f-a5-e8-af-a2-e5-bc-82-e6-ad-a5-e7-bb-93-e6-9e-9c"}
+  ],
+  "dialects": ["zhipu.videos"],
+  "sites": [{"site": "cn"}],
+  "modalities": {"input": ["text", "image"], "output": ["video"]},
+  "video": {
+    "prompt_optional": true,
+    "frame_images": ["first_frame"],
+    "generates_audio": true,
+    "note": "image_url or prompt or both; up to 4K.",
+    "max_prompt_characters": 512,
+    "input_image": {"formats": ["image/png", "image/jpeg"], "max_size": "5 MB", "note": ".png, .jpeg, .jpg."},
+    "default_size_rule": {"short_edge_px": 1080, "long_edge": "follows_input_aspect"}
+  },
+  "parameters": [
+    {"name": "quality", "values": ["speed", "quality"], "default": "speed"},
+    {"name": "with_audio", "values": ["true", "false"], "default": "false"},
+    {"name": "fps", "values": ["30", "60"], "default": "30"},
+    {"name": "watermark_enabled", "values": ["true", "false"], "default": "true", "note": "China site only."}
+  ],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "batches"}],
+      "requires": ["real_name_verified"],
+      "result_retention": "P30D",
+      "cancel_after": "P7D",
+      "note": "Listed in the Batch API queue-limit table (Batch 队列限制); the batch create API itself names only /v4/chat/completions.",
+      "sources": [{"ref": "batch"}, {"ref": "e5-88-9b-e5-bb-ba-e6-89-b9-e5-a4-84-e7-90-86-e4-bb-bb-e5-8a-a1"}]
+    }
+  ],
+  "watermark": {
+    "marks": [
+      {"name": "explicit", "default": true, "opt_out": "account"},
+      {"name": "implicit", "default": true, "opt_out": "account"}
+    ],
+    "note": "watermark_enabled true (default): an explicit AI watermark and an implicit digital watermark. false turns both off, only for customers who signed the disclaimer (个人中心-安全管理-去水印管理).",
+    "sources": [{"ref": "e8-a7-86-e9-a2-91-e7-94-9f-e6-88-90-e5-bc-82-e6-ad-a5"}]
+  },
+  "constraints": [
+    {
+      "target": "parameters.watermark_enabled",
+      "effect": "not_value",
+      "value": "false",
+      "when": [{"attr": "account", "op": "lacks", "string": "watermark_removal_approved"}],
+      "note": "false is only for customers who signed the disclaimer.",
+      "sources": [{"ref": "e8-a7-86-e9-a2-91-e7-94-9f-e6-88-90-e5-bc-82-e6-ad-a5"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "tables": [
+        {
+          "keys": ["mode"],
+          "columns": [{"meter": "videos_out", "per": 1, "label": "单价 / Batch API 定价"}],
+          "rows": [
+            {"mode": {"op": "is_not", "string": "batch"}, "cells": ["0.5"]},
+            {"mode": "batch", "cells": ["0.25"]}
+          ]
+        }
+      ]
+    }
+  ]
+}

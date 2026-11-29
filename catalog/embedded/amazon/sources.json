@@ -1,0 +1,743 @@
+{
+  "$schema": "../../../schema/sources.schema.json",
+  "sources": {
+    "amazonbedrockfoundationmodels-us-east-1-index.json": {
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-east-1/index.json",
+      "verified_at": "2026-11-20T03:08:13Z"
+    },
+    "api-keys.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys.html",
+      "verified_at": "2026-11-18T14:00:00Z"
+    },
+    "api_runtime_invokemodel.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_InvokeModel.html",
+      "verified_at": "2026-11-18T15:01:47Z"
+    },
+    "batch-inference-supported.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference-supported.html",
+      "verified_at": "2026-11-20T03:09:01Z"
+    },
+    "batch-inference.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/batch-inference.html",
+      "verified_at": "2026-11-18T14:00:00Z"
+    },
+    "bedrock.html": {
+      "url": "https://docs.aws.amazon.com/general/latest/gr/bedrock.html",
+      "verified_at": "2026-11-18T14:35:00Z"
+    },
+    "claude-messages-adaptive-thinking.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-adaptive-thinking.html",
+      "verified_at": "2026-11-18T12:15:00Z"
+    },
+    "claude-messages-compaction.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-compaction.html",
+      "verified_at": "2026-11-18T12:15:00Z"
+    },
+    "claude-messages-fallback-credit.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-fallback-credit.html",
+      "verified_at": "2026-11-18T12:15:00Z"
+    },
+    "claude-messages-thinking-block-binding.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/claude-messages-thinking-block-binding.html",
+      "verified_at": "2026-11-18T12:15:00Z"
+    },
+    "complete-request-schema.html": {
+      "url": "https://docs.aws.amazon.com/nova/latest/userguide/complete-request-schema.html",
+      "verified_at": "2026-11-18T16:09:33Z"
+    },
+    "cross-region-inference.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/cross-region-inference.html",
+      "verified_at": "2026-11-18T15:05:29Z"
+    },
+    "cybersecurity": {
+      "url": "https://developers.openai.com/api/docs/guides/safety-checks/cybersecurity",
+      "verified_at": "2026-11-18T13:20:00Z"
+    },
+    "daybreak": {"url": "https://developers.openai.com/api/docs/guides/daybreak", "verified_at": "2026-11-18T13:20:00Z"},
+    "embeddings-schema.html": {
+      "url": "https://docs.aws.amazon.com/nova/latest/userguide/embeddings-schema.html",
+      "verified_at": "2026-11-20T03:04:34Z"
+    },
+    "embeddings.html": {
+      "url": "https://docs.aws.amazon.com/nova/latest/nova2-userguide/embeddings.html",
+      "verified_at": "2026-11-20T03:04:35Z"
+    },
+    "endpoints-region-availability.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/endpoints-region-availability.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "endpoints.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/endpoints.html",
+      "verified_at": "2026-11-18T14:00:00Z"
+    },
+    "extended-thinking.html": {
+      "url": "https://docs.aws.amazon.com/nova/latest/nova2-userguide/extended-thinking.html",
+      "verified_at": "2026-11-18T16:09:33Z"
+    },
+    "inference-chat-completions.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-chat-completions.html",
+      "verified_at": "2026-11-18T14:00:00Z"
+    },
+    "inference-messages-api.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-messages-api.html",
+      "verified_at": "2026-11-18T19:17:39Z"
+    },
+    "inference-responses-api.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-responses-api.html",
+      "verified_at": "2026-11-18T14:00:00Z"
+    },
+    "latency-optimized-inference.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/latency-optimized-inference.html",
+      "verified_at": "2026-11-18T14:44:53Z"
+    },
+    "model-card-ai21-labs-jamba-1-5-large.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-ai21-labs-jamba-1-5-large.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-ai21-labs-jamba-1-5-mini.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-ai21-labs-jamba-1-5-mini.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-amazon-amazon-nova-multimodal-embeddings.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-amazon-nova-multimodal-embeddings.html",
+      "verified_at": "2026-11-20T03:03:55Z"
+    },
+    "model-card-amazon-nova-2-lite.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-amazon-nova-lite.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-lite.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-amazon-nova-micro.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-micro.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-amazon-nova-pro.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-pro.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-amazon-titan-embeddings-g1---text.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-titan-embeddings-g1---text.html",
+      "verified_at": "2026-11-20T03:03:55Z"
+    },
+    "model-card-amazon-titan-multimodal-embeddings-g1.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-titan-multimodal-embeddings-g1.html",
+      "verified_at": "2026-11-20T03:03:55Z"
+    },
+    "model-card-amazon-titan-text-embeddings-v2.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-titan-text-embeddings-v2.html",
+      "verified_at": "2026-11-20T03:03:56Z"
+    },
+    "model-card-anthropic-claude-3-haiku.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-3-haiku.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-anthropic-claude-fable-5-1.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-fable-5-1.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-anthropic-claude-fable-5-2.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-fable-5-2.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-anthropic-claude-fable-5.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-fable-5.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-anthropic-claude-haiku-4-5.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-4-5.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-anthropic-claude-haiku-5-5.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-5-5.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-anthropic-claude-mythos-5-1.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-mythos-5-1.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-anthropic-claude-mythos-5-2.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-mythos-5-2.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-anthropic-claude-mythos-5.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-mythos-5.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-anthropic-claude-opus-4-1.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-4-1.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-anthropic-claude-opus-4-5.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-4-5.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-anthropic-claude-opus-4-6.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-4-6.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-anthropic-claude-opus-4-7.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-4-7.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-anthropic-claude-opus-4-8.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-4-8.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-anthropic-claude-opus-5-5.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-5-5.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-anthropic-claude-opus-5.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-5.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-anthropic-claude-sonnet-4-5.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-4-5.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-anthropic-claude-sonnet-4-6.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-4-6.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-anthropic-claude-sonnet-5-5.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5-5.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-anthropic-claude-sonnet-5.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-cohere-embed-english.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-cohere-embed-english.html",
+      "verified_at": "2026-11-20T03:03:57Z"
+    },
+    "model-card-cohere-embed-multilingual.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-cohere-embed-multilingual.html",
+      "verified_at": "2026-11-20T03:03:57Z"
+    },
+    "model-card-cohere-embed-v4.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-cohere-embed-v4.html",
+      "verified_at": "2026-11-20T03:03:57Z"
+    },
+    "model-card-deepseek-deepseek-r1.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-deepseek-deepseek-r1.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-deepseek-deepseek-v3-1.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-deepseek-deepseek-v3-1.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-deepseek-deepseek-v3-2.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-deepseek-deepseek-v3-2.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-google-gemma-3-12b-it.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-google-gemma-3-12b-it.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-google-gemma-3-27b-pt.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-google-gemma-3-27b-pt.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-google-gemma-3-4b-it.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-google-gemma-3-4b-it.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-google-gemma-4-26b-a4b.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-google-gemma-4-26b-a4b.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-google-gemma-4-31b.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-google-gemma-4-31b.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-google-gemma-4-e2b.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-google-gemma-4-e2b.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-luma-ai-ray2.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-luma-ai-ray2.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-meta-llama-3-1-70b-instruct.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-meta-llama-3-1-70b-instruct.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-meta-llama-3-1-8b-instruct.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-meta-llama-3-1-8b-instruct.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-meta-llama-3-3-70b-instruct.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-meta-llama-3-3-70b-instruct.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-meta-llama-3-70b-instruct.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-meta-llama-3-70b-instruct.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-meta-llama-3-8b-instruct.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-meta-llama-3-8b-instruct.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-meta-llama-4-maverick-17b-instruct.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-meta-llama-4-maverick-17b-instruct.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-meta-llama-4-scout-17b-instruct.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-meta-llama-4-scout-17b-instruct.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-minimax-minimax-m2-1.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-minimax-minimax-m2-1.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-minimax-minimax-m2-5.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-minimax-minimax-m2-5.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-minimax-minimax-m2.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-minimax-minimax-m2.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-mistral-ai-devstral-2-123b.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-devstral-2-123b.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-mistral-ai-magistral-small-2509.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-magistral-small-2509.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-mistral-ai-ministral-14b-3-0.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-ministral-14b-3-0.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-mistral-ai-ministral-3-8b.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-ministral-3-8b.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-mistral-ai-ministral-3b.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-ministral-3b.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-mistral-ai-mistral-7b-instruct.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-mistral-7b-instruct.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-mistral-ai-mistral-large-3.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-mistral-large-3.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-mistral-ai-mistral-large.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-mistral-large.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-mistral-ai-mistral-small.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-mistral-small.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-mistral-ai-mixtral-8x7b-instruct.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-mixtral-8x7b-instruct.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-mistral-ai-pixtral-large.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-pixtral-large.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-mistral-ai-voxtral-mini-3b-2507.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-voxtral-mini-3b-2507.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-mistral-ai-voxtral-small-24b-2507.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-mistral-ai-voxtral-small-24b-2507.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-moonshot-ai-kimi-k2-5.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k2-5.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-moonshot-ai-kimi-k2-thinking.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k2-thinking.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-moonshot-ai-kimi-k3-1-highspeed.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k3-1-highspeed.html",
+      "verified_at": "2026-11-18T19:39:36Z"
+    },
+    "model-card-moonshot-ai-kimi-k3.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k3.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-nvidia-nemotron-nano-3-30b.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-nvidia-nemotron-nano-3-30b.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-nvidia-nemotron-super-3-120b.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-nvidia-nemotron-super-3-120b.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-nvidia-nvidia-nemotron-nano-12b-v2-vl-bf16.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-nvidia-nvidia-nemotron-nano-12b-v2-vl-bf16.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-nvidia-nvidia-nemotron-nano-9b-v2.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-nvidia-nvidia-nemotron-nano-9b-v2.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-openai-gpt-54.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-54.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-openai-gpt-55.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-55.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-openai-gpt-56-cyber.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-56-cyber.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-openai-gpt-56-luna.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-56-luna.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-openai-gpt-56-sol.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-56-sol.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-openai-gpt-56-terra.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-56-terra.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-openai-gpt-6-1-sol.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-1-sol.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-openai-gpt-6-1-terra.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-1-terra.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-openai-gpt-6-2-astra.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-2-astra.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-openai-gpt-6-2-sol.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-2-sol.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-openai-gpt-6-astra.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-astra.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-openai-gpt-6-luna.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-luna.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-openai-gpt-6-sol.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-6-sol.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-openai-gpt-daybreak-blue-56-sol.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-daybreak-blue-56-sol.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-openai-gpt-oss-120b.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-oss-120b.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-openai-gpt-oss-20b.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-oss-20b.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-openai-gpt-oss-safeguard-120b.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-oss-safeguard-120b.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-openai-gpt-oss-safeguard-20b.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-openai-gpt-oss-safeguard-20b.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-qwen-qwen3-235b-a22b-2507.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-qwen-qwen3-235b-a22b-2507.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-qwen-qwen3-32b.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-qwen-qwen3-32b.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-qwen-qwen3-coder-30b-a3b-instruct.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-qwen-qwen3-coder-30b-a3b-instruct.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-qwen-qwen3-coder-480b-a35b-instruct.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-qwen-qwen3-coder-480b-a35b-instruct.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-qwen-qwen3-coder-next.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-qwen-qwen3-coder-next.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-qwen-qwen3-next-80b-a3b.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-qwen-qwen3-next-80b-a3b.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-qwen-qwen3-vl-235b-a22b.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-qwen-qwen3-vl-235b-a22b.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-stability-ai-stable-diffusion-3-5-large.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-diffusion-3-5-large.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-stability-ai-stable-image-conservative-upscale.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-image-conservative-upscale.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-stability-ai-stable-image-control-sketch.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-image-control-sketch.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-stability-ai-stable-image-control-structure.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-image-control-structure.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-stability-ai-stable-image-core-1-0.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-image-core-1-0.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-stability-ai-stable-image-creative-upscale.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-image-creative-upscale.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-stability-ai-stable-image-erase-object.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-image-erase-object.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-stability-ai-stable-image-fast-upscale.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-image-fast-upscale.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-stability-ai-stable-image-inpaint.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-image-inpaint.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-stability-ai-stable-image-outpaint.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-image-outpaint.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-stability-ai-stable-image-remove-background.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-image-remove-background.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-stability-ai-stable-image-search-and-recolor.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-image-search-and-recolor.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-stability-ai-stable-image-search-and-replace.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-image-search-and-replace.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-stability-ai-stable-image-style-guide.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-image-style-guide.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-stability-ai-stable-image-style-transfer.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-image-style-transfer.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-stability-ai-stable-image-ultra-1-0.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-stability-ai-stable-image-ultra-1-0.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-twelvelabs-marengo-embed-3-0.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-twelvelabs-marengo-embed-3-0.html",
+      "verified_at": "2026-11-20T03:03:58Z"
+    },
+    "model-card-twelvelabs-marengo-embed-v2-7.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-twelvelabs-marengo-embed-v2-7.html",
+      "verified_at": "2026-11-20T03:03:58Z"
+    },
+    "model-card-twelvelabs-pegasus-v1-2.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-twelvelabs-pegasus-v1-2.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-twelvelabs-pegasus-v1-5.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-twelvelabs-pegasus-v1-5.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-writer-palmyra-vision-7b.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-writer-palmyra-vision-7b.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-writer-palmyra-x4.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-writer-palmyra-x4.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-writer-palmyra-x5.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-writer-palmyra-x5.html",
+      "verified_at": "2026-11-18T19:34:41Z"
+    },
+    "model-card-xai-grok-4-3.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-xai-grok-4-3.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-xai-grok-4-6.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-xai-grok-4-6.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-xai-grok-4-7.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-xai-grok-4-7.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-zai-glm-4-7-flash.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-zai-glm-4-7-flash.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-zai-glm-4-7.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-zai-glm-4-7.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-card-zai-glm-5-3.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-zai-glm-5-3.html",
+      "verified_at": "2026-11-18T19:39:36Z"
+    },
+    "model-card-zai-glm-5.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-zai-glm-5.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-lifecycle-legacy.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html",
+      "verified_at": "2026-11-20T03:09:02Z"
+    },
+    "model-parameters-anthropic-claude-messages-request-response.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-anthropic-claude-messages-request-response.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-parameters-embed-v3.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-embed-v3.html",
+      "verified_at": "2026-11-20T03:03:59Z"
+    },
+    "model-parameters-embed-v4.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-embed-v4.html",
+      "verified_at": "2026-11-20T03:04:00Z"
+    },
+    "model-parameters-jamba.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-jamba.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-parameters-luma.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-luma.html",
+      "verified_at": "2026-11-18T19:17:39Z"
+    },
+    "model-parameters-marengo-3.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-marengo-3.html",
+      "verified_at": "2026-11-20T03:05:04Z"
+    },
+    "model-parameters-marengo.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-marengo.html",
+      "verified_at": "2026-11-20T03:05:04Z"
+    },
+    "model-parameters-meta.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-meta.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-parameters-mistral-large-2407.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-mistral-large-2407.html",
+      "verified_at": "2026-11-18T14:23:02Z"
+    },
+    "model-parameters-mistral-pixtral-large.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-mistral-pixtral-large.html",
+      "verified_at": "2026-11-18T14:23:03Z"
+    },
+    "model-parameters-mistral-text-completion.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-mistral-text-completion.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "model-parameters-nova.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-nova.html",
+      "verified_at": "2026-11-18T14:21:48Z"
+    },
+    "model-parameters-openai.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-openai.html",
+      "verified_at": "2026-11-18T14:00:00Z"
+    },
+    "model-parameters-stability-diffusion.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-stability-diffusion.html",
+      "verified_at": "2026-11-18T14:21:49Z"
+    },
+    "model-parameters-titan-embed-mm.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-titan-embed-mm.html",
+      "verified_at": "2026-11-20T03:03:59Z"
+    },
+    "model-parameters-titan-embed-text.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-titan-embed-text.html",
+      "verified_at": "2026-11-20T03:03:59Z"
+    },
+    "model-parameters-twelvelabs.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-twelvelabs.html",
+      "verified_at": "2026-11-20T03:04:00Z"
+    },
+    "model-parameters-writer-palmyra.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters-writer-palmyra.html",
+      "verified_at": "2026-11-18T14:21:53Z"
+    },
+    "models-get-info.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/models-get-info.html",
+      "verified_at": "2026-11-21T15:00:00Z"
+    },
+    "models-region-compatibility.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/models-region-compatibility.html",
+      "verified_at": "2026-11-20T03:09:02Z"
+    },
+    "pricing": {"url": "https://aws.amazon.com/bedrock/pricing/", "verified_at": "2026-11-20T03:07:20Z"},
+    "prompt-caching.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "prov-throughput.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html",
+      "verified_at": "2026-11-18T15:05:22Z"
+    },
+    "prov-thru-supported.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/prov-thru-supported.html",
+      "verified_at": "2026-11-20T03:09:01Z"
+    },
+    "service-tiers-inference.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/service-tiers-inference.html",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "structured-output.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/structured-output.html",
+      "verified_at": "2026-11-18T14:35:42Z"
+    },
+    "titan-embedding-models.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/titan-embedding-models.html",
+      "verified_at": "2026-11-20T03:04:20Z"
+    },
+    "titan-multiemb-models.html": {
+      "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/titan-multiemb-models.html",
+      "verified_at": "2026-11-20T03:04:20Z"
+    },
+    "twelvelabs-amazon-bedrock-create-embeddings": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/cloud-partner-integrations/amazon-bedrock/create-embeddings",
+      "verified_at": "2026-11-20T03:05:28Z"
+    },
+    "twelvelabs-release-notes-2025-7-16": {
+      "url": "https://docs.twelvelabs.io/v1.3/docs/get-started/release-notes/2025/7/16",
+      "verified_at": "2026-11-20T03:07:01Z"
+    },
+    "us-east-1-index.json": {
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-east-1/index.json",
+      "verified_at": "2026-11-20T03:08:12Z"
+    },
+    "us-gov-west-1-index.json": {
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/us-gov-west-1/index.json",
+      "verified_at": "2026-11-19T12:10:00Z"
+    },
+    "what-is-nova.html": {
+      "url": "https://docs.aws.amazon.com/nova/latest/userguide/what-is-nova.html",
+      "verified_at": "2026-11-18T14:40:48Z"
+    }
+  }
+}

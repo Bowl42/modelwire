@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "mistral-small-2402",
+  "family": "mistral-small",
+  "tasks": ["chat"],
+  "display_name": "Mistral Small 1.0",
+  "description": "An enterprise grade small model for efficiency.",
+  "source": {"ref": "mistral-small-1-0-24-02.md"},
+  "sources": [{"ref": "mistral-large"}, {"ref": "changelogs.md"}, {"ref": "models.md"}],
+  "released_at": "2024-02-26",
+  "text": {"context_window": 32000},
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {"function": true, "sources": [{"ref": "mistral-large"}]},
+  "structured_output": {"formats": ["json_object"], "sources": [{"ref": "mistral-large"}]}
+}

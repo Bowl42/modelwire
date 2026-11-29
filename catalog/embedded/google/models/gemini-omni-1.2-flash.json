@@ -1,0 +1,477 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemini-omni-1.2-flash",
+  "family": "gemini-omni",
+  "display_name": "Gemini Omni 1.2 Flash",
+  "description": "Our next-generation video generation and editing model supporting up to 15 seconds of video generation and editing with native audio.",
+  "source": {"ref": "gemini-omni-flash"},
+  "sources": [
+    {"ref": "omni"},
+    {"ref": "pricing"},
+    {"ref": "deprecations"},
+    {"ref": "changelog"},
+    {"ref": "video"},
+    {"ref": "create-interaction"}
+  ],
+  "tasks": ["video_generation", "video_edit"],
+  "lifecycle": "stable",
+  "released_at": "2026-11-05",
+  "dialects": ["google.interactions"],
+  "watermark": {
+    "marks": [{"name": "SynthID", "default": true}],
+    "note": "All generated videos include SynthID watermarking, invisible to viewers and detectable programmatically.",
+    "sources": [{"ref": "omni"}]
+  },
+  "text": {
+    "max_input_tokens": 131072,
+    "max_output_tokens": 65536,
+    "reasoning": true,
+    "sources": [{"ref": "gemini-omni-flash"}, {"ref": "pricing"}, {"ref": "omni"}]
+  },
+  "modalities": {"input": ["text", "image", "video"], "output": ["video", "text"]},
+  "video": {
+    "output_modes": [
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "aspect_ratio": "16:9",
+        "resolution": "360p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "aspect_ratio": "16:9",
+        "resolution": "720p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "aspect_ratio": "16:9",
+        "resolution": "1080p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "aspect_ratio": "16:9",
+        "resolution": "4k",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "aspect_ratio": "9:16",
+        "resolution": "360p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "aspect_ratio": "9:16",
+        "resolution": "720p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "aspect_ratio": "9:16",
+        "resolution": "1080p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "aspect_ratio": "9:16",
+        "resolution": "4k",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "aspect_ratio": "16:9",
+        "resolution": "360p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "aspect_ratio": "16:9",
+        "resolution": "720p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "aspect_ratio": "16:9",
+        "resolution": "1080p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "aspect_ratio": "16:9",
+        "resolution": "4k",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "aspect_ratio": "9:16",
+        "resolution": "360p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "aspect_ratio": "9:16",
+        "resolution": "720p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "aspect_ratio": "9:16",
+        "resolution": "1080p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "aspect_ratio": "9:16",
+        "resolution": "4k",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "reference",
+        "operation": "generate",
+        "aspect_ratio": "16:9",
+        "resolution": "360p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "reference",
+        "operation": "generate",
+        "aspect_ratio": "16:9",
+        "resolution": "720p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "reference",
+        "operation": "generate",
+        "aspect_ratio": "16:9",
+        "resolution": "1080p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "reference",
+        "operation": "generate",
+        "aspect_ratio": "16:9",
+        "resolution": "4k",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "reference",
+        "operation": "generate",
+        "aspect_ratio": "9:16",
+        "resolution": "360p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "reference",
+        "operation": "generate",
+        "aspect_ratio": "9:16",
+        "resolution": "720p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "reference",
+        "operation": "generate",
+        "aspect_ratio": "9:16",
+        "resolution": "1080p",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {
+        "input_type": "reference",
+        "operation": "generate",
+        "aspect_ratio": "9:16",
+        "resolution": "4k",
+        "fps": [24],
+        "seconds_range": {"min": "3", "max": "15", "default": "10"}
+      },
+      {"input_type": "video", "operation": "edit", "aspect_ratio": "16:9", "resolution": "360p", "fps": [24]},
+      {"input_type": "video", "operation": "edit", "aspect_ratio": "16:9", "resolution": "720p", "fps": [24]},
+      {"input_type": "video", "operation": "edit", "aspect_ratio": "16:9", "resolution": "1080p", "fps": [24]},
+      {"input_type": "video", "operation": "edit", "aspect_ratio": "16:9", "resolution": "4k", "fps": [24]},
+      {"input_type": "video", "operation": "edit", "aspect_ratio": "9:16", "resolution": "360p", "fps": [24]},
+      {"input_type": "video", "operation": "edit", "aspect_ratio": "9:16", "resolution": "720p", "fps": [24]},
+      {"input_type": "video", "operation": "edit", "aspect_ratio": "9:16", "resolution": "1080p", "fps": [24]},
+      {"input_type": "video", "operation": "edit", "aspect_ratio": "9:16", "resolution": "4k", "fps": [24]},
+      {
+        "input_type": "video",
+        "operation": "extend",
+        "aspect_ratio": "16:9",
+        "resolution": "360p",
+        "fps": [24],
+        "extend_seconds": {"min": "3", "max": "10", "default": "10"},
+        "max_source_seconds": "10"
+      },
+      {
+        "input_type": "video",
+        "operation": "extend",
+        "aspect_ratio": "16:9",
+        "resolution": "720p",
+        "fps": [24],
+        "extend_seconds": {"min": "3", "max": "10", "default": "10"},
+        "max_source_seconds": "10"
+      },
+      {
+        "input_type": "video",
+        "operation": "extend",
+        "aspect_ratio": "16:9",
+        "resolution": "1080p",
+        "fps": [24],
+        "extend_seconds": {"min": "3", "max": "10", "default": "10"},
+        "max_source_seconds": "10"
+      },
+      {
+        "input_type": "video",
+        "operation": "extend",
+        "aspect_ratio": "16:9",
+        "resolution": "4k",
+        "fps": [24],
+        "extend_seconds": {"min": "3", "max": "10", "default": "10"},
+        "max_source_seconds": "10"
+      },
+      {
+        "input_type": "video",
+        "operation": "extend",
+        "aspect_ratio": "9:16",
+        "resolution": "360p",
+        "fps": [24],
+        "extend_seconds": {"min": "3", "max": "10", "default": "10"},
+        "max_source_seconds": "10"
+      },
+      {
+        "input_type": "video",
+        "operation": "extend",
+        "aspect_ratio": "9:16",
+        "resolution": "720p",
+        "fps": [24],
+        "extend_seconds": {"min": "3", "max": "10", "default": "10"},
+        "max_source_seconds": "10"
+      },
+      {
+        "input_type": "video",
+        "operation": "extend",
+        "aspect_ratio": "9:16",
+        "resolution": "1080p",
+        "fps": [24],
+        "extend_seconds": {"min": "3", "max": "10", "default": "10"},
+        "max_source_seconds": "10"
+      },
+      {
+        "input_type": "video",
+        "operation": "extend",
+        "aspect_ratio": "9:16",
+        "resolution": "4k",
+        "fps": [24],
+        "extend_seconds": {"min": "3", "max": "10", "default": "10"},
+        "max_source_seconds": "10"
+      }
+    ],
+    "frame_images": ["first_frame", "last_frame"],
+    "max_input_references": {"image": 6, "video": 3},
+    "output_tokens_per_second": {"360p": 1931, "720p": 5792, "1080p": 8688, "4k": 17376},
+    "generates_audio": true,
+    "extension": {
+      "max_total_seconds": "30",
+      "lookback_seconds": "10",
+      "note": "Appends to the end of the clip only; uploaded or generated videos (15-second clips included) are extended by 3 to 10 seconds per turn. Spoken dialogue cannot be added by extending an uploaded video in which someone talks; it can when extending a generated video over turns (previous_interaction_id)."
+    },
+    "max_input_video_seconds": {"edit": "15", "reference": "3"},
+    "note": "Up to 6 reference images per request (up to 3 per character for up to 2 characters), for new generation, editing and prompt-based extension; reference videos only for new generation, their audio ignored. Editing is multi-turn through previous_interaction_id (store=false makes a video uneditable later) or on uploaded videos up to 15 seconds. Extension appends to the end of uploaded or generated videos (15-second clips included), 3 to 10 seconds per turn, up to 30 seconds in total, from the last 10 seconds of the input."
+  },
+  "parameters": [
+    {"name": "response_format.aspect_ratio", "values": ["16:9", "9:16"], "default": "16:9"},
+    {
+      "name": "response_format.resolution",
+      "values": ["360p", "720p", "1080p", "4k"],
+      "default": "720p",
+      "note": "1080p and 4k are upscaled."
+    },
+    {
+      "name": "response_format.duration",
+      "values": ["3s", "4s", "5s", "6s", "7s", "8s", "9s", "10s", "11s", "12s", "13s", "14s", "15s"],
+      "default": "10s",
+      "note": "Any whole second from 3 to 15; a set duration overrides a length named in the prompt; over 15 seconds returns an invalid argument error. Also the length of a per-turn extension."
+    },
+    {
+      "name": "response_format.delivery",
+      "values": ["inline", "uri"],
+      "note": "uri returns a Google-hosted URI to poll until ACTIVE; recommended for videos over 4 MB."
+    },
+    {
+      "name": "generation_config.video_config.task",
+      "values": ["text_to_video", "image_to_video", "reference_to_video", "edit", "extend"],
+      "note": "Optional; by default the model infers the mode from the prompt. Setting it adds strict constraints (limits input images, locks how media inputs combine)."
+    }
+  ],
+  "conversation": {"system": false, "sources": [{"ref": "omni"}]},
+  "request_fields": {"temperature": false, "top_p": false, "stop_sequences": false},
+  "constraints": [
+    {
+      "target": "model",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+      "note": "The pricing page marks the model Not available on the free tier.",
+      "sources": [{"ref": "pricing"}]
+    },
+    {
+      "target": "video.frame_images.last_frame",
+      "effect": "unavailable",
+      "when": [
+        {"attr": "parameters.response_format.duration", "op": "in", "strings": ["11s", "12s", "13s", "14s", "15s"]}
+      ],
+      "note": "First and last frame interpolation supports 3 to 10 seconds; two frames with a longer duration return an invalid argument error.",
+      "sources": [{"ref": "omni"}]
+    },
+    {
+      "target": "video.max_input_references.video",
+      "effect": "range",
+      "max": "1",
+      "when": [
+        {"attr": "parameters.response_format.duration", "op": "in", "strings": ["11s", "12s", "13s", "14s", "15s"]}
+      ],
+      "note": "Videos of 11 to 15 seconds take 1 reference video (up to 3 seconds); 3 to 10 seconds take up to 3.",
+      "sources": [{"ref": "omni"}]
+    },
+    {
+      "target": "tasks.video_edit",
+      "effect": "unavailable",
+      "when": [
+        {"attr": "user_location", "op": "in", "strings": ["eea", "ch", "gb"]},
+        {"attr": "request", "op": "has", "string": "video_input"}
+      ],
+      "note": "Editing uploaded videos is not available to users in the EEA, Switzerland and the United Kingdom; editing videos the model generated (previous_interaction_id) is.",
+      "sources": [{"ref": "omni"}]
+    },
+    {
+      "target": "video.extension",
+      "effect": "unavailable",
+      "when": [
+        {"attr": "user_location", "op": "in", "strings": ["eea", "ch", "gb"]},
+        {"attr": "request", "op": "has", "string": "video_input"}
+      ],
+      "note": "Extending uploaded videos is not available to users in the EEA, Switzerland and the United Kingdom; extending videos the model generated is supported in all available regions.",
+      "sources": [{"ref": "omni"}]
+    },
+    {
+      "target": "modalities.input.image",
+      "effect": "unavailable",
+      "when": [{"attr": "user_location", "op": "in", "strings": ["eea", "ch", "gb"]}],
+      "note": "Only images containing minors: uploading and editing them is not supported for users in the EEA, Switzerland and the United Kingdom. Other images are accepted.",
+      "sources": [{"ref": "omni"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "rules": [
+        {"meter": ["text_in", "image_in", "video_in"], "price": "1.50", "per": 1000000},
+        {"meter": "text_out", "price": "9.00", "per": 1000000},
+        {"meter": "video_out", "price": "12.00", "per": 1000000},
+        {
+          "meter": ["text_in", "image_in", "video_in", "text_out", "video_out"],
+          "unpriced": true,
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        }
+      ],
+      "equivalents": [
+        {
+          "label": "video_720p_second",
+          "price": "0.07",
+          "per": "PT1S",
+          "when": [{"attr": "parameters.response_format.resolution", "op": "is", "string": "720p"}],
+          "kind": "estimate",
+          "note": "Approximately; at 5,792 tokens per second of 720p video."
+        },
+        {
+          "label": "video_720p_10s_clip",
+          "price": "0.70",
+          "per": 1,
+          "when": [
+            {"attr": "parameters.response_format.resolution", "op": "is", "string": "720p"},
+            {"attr": "parameters.response_format.duration", "op": "is", "string": "10s"}
+          ],
+          "kind": "estimate",
+          "note": "Approximately, per clip."
+        },
+        {
+          "label": "video_720p_15s_clip",
+          "price": "1.04",
+          "per": 1,
+          "when": [
+            {"attr": "parameters.response_format.resolution", "op": "is", "string": "720p"},
+            {"attr": "parameters.response_format.duration", "op": "is", "string": "15s"}
+          ],
+          "kind": "estimate",
+          "note": "Approximately, per clip."
+        },
+        {
+          "label": "video_360p_second",
+          "price": "0.023",
+          "per": "PT1S",
+          "when": [{"attr": "parameters.response_format.resolution", "op": "is", "string": "360p"}],
+          "kind": "estimate",
+          "note": "At 1,931 tokens per second."
+        },
+        {
+          "label": "video_1080p_second",
+          "price": "0.104",
+          "per": "PT1S",
+          "when": [{"attr": "parameters.response_format.resolution", "op": "is", "string": "1080p"}],
+          "kind": "estimate",
+          "note": "1080p with upsampling, at 8,688 tokens per second."
+        },
+        {
+          "label": "video_4k_second",
+          "price": "0.209",
+          "per": "PT1S",
+          "when": [{"attr": "parameters.response_format.resolution", "op": "is", "string": "4k"}],
+          "kind": "estimate",
+          "note": "4K with upsampling, at 17,376 tokens per second."
+        }
+      ],
+      "note": "Output price includes thinking tokens. Video output is billed by output tokens."
+    }
+  ],
+  "note": "Not supported: audio input or audio references, voice editing, reasoning across several videos, YouTube videos as input, negative prompts. Uploading and editing images of minors, and editing or extending uploaded videos, are not available to users in the EEA, Switzerland and the United Kingdom. English is fully supported; other languages are not evaluated. From 2026-12-03 requests to gemini-omni-1.1-flash route to this model and are billed at its rates."
+}

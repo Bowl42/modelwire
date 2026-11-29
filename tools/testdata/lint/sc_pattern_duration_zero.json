@@ -1,0 +1,17 @@
+{
+  "description": "An audio max_input_duration of P0D, a zero duration (the duration pattern's lookahead (?=.*[1-9])).",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "Chat 1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "audio": {"max_input_duration": "P0D"},
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": false,
+  "schema_errors": ["model: /audio/max_input_duration must match pattern \"^(?=.*[1-9])P"]
+}

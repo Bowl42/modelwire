@@ -1,0 +1,31 @@
+{
+  "ProjectName": "default",
+  "PageNumber": 1,
+  "PageSize": 10,
+  "SortOrder": "Desc",
+  "SortBy": "CreateTime",
+  "TagFilters": [
+    {
+      "Key": "owner",
+      "Values": [
+        "team-a"
+      ]
+    }
+  ],
+  "Filter": {
+    "Ids": [
+      "bi-20240918194641-r2nwq"
+    ],
+    "Name": "批量推理任务",
+    "FoundationModels": [
+      {
+        "Name": "doubao-seed-2-0-pro",
+        "ModelVersions": ["260215"]
+      }
+    ],
+    "CustomModelIds": [],
+    "Phases": [
+      "Completed"
+    ]
+  }
+}

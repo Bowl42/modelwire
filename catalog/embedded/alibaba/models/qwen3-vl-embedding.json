@@ -1,0 +1,95 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "qwen3-vl-embedding",
+  "family": "qwen-embedding",
+  "display_name": "qwen3-vl-embedding",
+  "tasks": ["embedding"],
+  "description": "Qwen3-VL-Embedding is a unified multimodal vector model based on Qwen3-VL, supporting text, image, video (single or mixed modality) input. It outputs unified representation vectors, suitable for cross-modal retrieval, image/video search, clustering, complex multimodal retrieval, and tagging.",
+  "source": {"ref": "en-model-studio-qwen3-vl-embedding"},
+  "sources": [
+    {"ref": "zh-model-studio-qwen3-vl-embedding"},
+    {"ref": "en-model-studio-multimodal-embedding-api-reference"},
+    {"ref": "zh-model-studio-multimodal-embedding-api-reference"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "dialects": ["dashscope.multimodal_embedding"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"], "embedding": {"max_parts": {"image": 10, "video": 1}}},
+    {"site": "intl", "regions": ["cn-beijing"], "embedding": {"max_parts": {"image": 5}}}
+  ],
+  "regions": ["cn-beijing"],
+  "lifecycle": "stable",
+  "modalities": {"input": ["text", "image", "video"]},
+  "embedding": {
+    "dimensions": {"values": [2560, 2048, 1536, 1024, 768, 512, 256], "default": 2560},
+    "fuses_parts": true,
+    "max_input_tokens": 32000,
+    "max_inputs": 20,
+    "instructions": {"note": "instruct: a custom task description to help the model understand the query's intent."},
+    "sources": [
+      {"ref": "en-model-studio-multimodal-embedding-api-reference"},
+      {"ref": "zh-model-studio-multimodal-embedding-api-reference"}
+    ]
+  },
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "Input unit price (per million tokens): Text"},
+            {
+              "meter": ["image_in", "video_in"],
+              "per": 1000000,
+              "label": "Input unit price (per million tokens): Image/Video"
+            }
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.1", "0.258"]}]
+        }
+      ],
+      "allowances": [
+        {
+          "meters": ["text_in", "image_in", "video_in"],
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users: 1 million tokens; the meters draw on one total."
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [
+            {"meter": "text_in", "per": 1000000, "label": "输入单价（每百万Token）: 文本"},
+            {"meter": ["image_in", "video_in"], "per": 1000000, "label": "输入单价（每百万Token）: 图片/视频"}
+          ],
+          "rows": [{"region": "cn-beijing", "cells": ["0.7", "1.8"]}]
+        }
+      ],
+      "allowances": [
+        {
+          "meters": ["text_in", "image_in", "video_in"],
+          "quantity": 1000000,
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users: 1 million tokens; the meters draw on one total."
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ]
+}

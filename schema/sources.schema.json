@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Bowl42/modelwire/main/schema/sources.schema.json",
+  "title": "A provider's source table",
+  "description": "catalog/embedded/<provider>/sources.json: every page the provider's files cite, once, by key. A page has one verified_at: when it was last checked. Lint requires every key a file cites to be here, every entry to be cited, and no URL twice.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sources"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "sources": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "common.schema.json#/$defs/sourceKey"},
+      "additionalProperties": {"$ref": "common.schema.json#/$defs/page"}
+    }
+  }
+}

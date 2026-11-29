@@ -1,0 +1,24 @@
+{
+  "description": "Prices for a site the provider does not declare.",
+  "files": {
+    "acme/models/chat-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "chat-1",
+      "family": "f",
+      "display_name": "chat-1",
+      "tasks": ["chat"],
+      "dialects": ["openai.chat_completions"],
+      "prices": [
+        {
+          "currency": "USD",
+          "rules": [{"meter": "text_in", "price": "1", "per": 1000000}],
+          "source": {"ref": "docs"},
+          "site": "nowhere"
+        }
+      ],
+      "source": {"ref": "docs"}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["chat-1.json: prices for unknown site nowhere"]
+}

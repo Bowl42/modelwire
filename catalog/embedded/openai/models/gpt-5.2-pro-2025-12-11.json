@@ -1,0 +1,180 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gpt-5.2-pro-2025-12-11",
+  "family": "gpt-5.2",
+  "display_name": "GPT-5.2 Pro",
+  "description": "Previous pro model for professional work that produces smarter and more precise responses.",
+  "aliases": ["gpt-5.2-pro"],
+  "source": {"ref": "gpt-5.2-pro"},
+  "knowledge_cutoff": "2025-08-31",
+  "dialects": ["openai.responses"],
+  "regions": ["global", "us", "eu", "au", "ca", "jp", "in", "sg", "kr", "gb", "ae"],
+  "processing_regions": ["us", "eu"],
+  "modes": [
+    {
+      "name": "batch",
+      "select": [{"endpoint": "v1/batches", "fields": {"completion_window": "24h"}}],
+      "processing_regions": ["us", "eu"],
+      "sources": [{"ref": "batch"}]
+    }
+  ],
+  "text": {
+    "context_window": 400000,
+    "max_output_tokens": 128000,
+    "reasoning": true,
+    "reasoning_counts_toward_output": true,
+    "reasoning_preserved": false,
+    "sources": [{"ref": "reasoning"}]
+  },
+  "thinking": {
+    "control": "openai_reasoning_effort",
+    "levels": [
+      {"name": "medium", "anchor": "medium"},
+      {"name": "high", "anchor": "high"},
+      {"name": "xhigh", "anchor": "xhigh"}
+    ],
+    "source": {"ref": "gpt-5.2-pro"}
+  },
+  "modalities": {"input": ["text", "image"], "output": ["text"], "sources": [{"ref": "file-inputs"}]},
+  "pdf": {"input_forms": ["base64", "file_id", "url"], "sources": [{"ref": "file-inputs"}]},
+  "image": {
+    "input_forms": ["base64", "url", "file_id"],
+    "input_formats": ["image/png", "image/jpeg", "image/webp", "image/gif"],
+    "max_input_images": 1500,
+    "max_request_size": "512 MB",
+    "detail_default": "auto",
+    "note": "GIF only when not animated.",
+    "sources": [{"ref": "images-vision"}]
+  },
+  "tools": {
+    "function": true,
+    "server": [
+      {
+        "name": "web_search",
+        "types": ["web_search_preview", "web_search"],
+        "note": "web_search_preview: the legacy tool the Responses API still accepts; the pricing page prices it for reasoning models."
+      },
+      {"name": "file_search", "types": ["file_search"]},
+      {"name": "image_generation", "types": ["image_generation"]},
+      {"name": "mcp", "types": ["mcp"]}
+    ],
+    "client": [],
+    "sources": [{"ref": "gpt-5.2-pro"}, {"ref": "tools-web-search"}]
+  },
+  "conversation": {"system": true, "sources": [{"ref": "compaction"}, {"ref": "latest-model-gpt-6-astra"}]},
+  "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "websocket-mode"}]},
+  "request_fields": {"prediction": false},
+  "cache": {
+    "available": true,
+    "modes": ["automatic"],
+    "lifetimes": [
+      {
+        "name": "in_memory",
+        "max": "PT1H",
+        "default": true,
+        "note": "Typically 5 to 10 minutes of inactivity, up to one hour."
+      }
+    ],
+    "sources": [{"ref": "prompt-caching"}]
+  },
+  "constraints": [
+    {
+      "target": "regions.ae",
+      "effect": "restricted",
+      "note": "Contact sales to access this region.",
+      "sources": [{"ref": "data-residency"}]
+    },
+    {
+      "target": "modalities.input.image",
+      "effect": "restricted",
+      "when": [{"attr": "region", "op": "in", "strings": ["eu", "au", "ca", "jp", "in", "sg", "kr", "gb", "ae"]}],
+      "note": "Image support in these regions requires additional approval; contact sales.",
+      "sources": [{"ref": "data-residency"}]
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {
+          "meter": "cache_write_in_memory",
+          "factor": "1",
+          "of": "text_in",
+          "note": "The prompt-caching guide: \"No additional cache-write charge\"; a written input token, with no cache-write rate, is billed as uncached input."
+        },
+        {"meter": "text_in", "per": 1000000, "price": "21.00"},
+        {"meter": "text_out", "per": 1000000, "price": "168.00"},
+        {
+          "meter": "text_in",
+          "per": 1000000,
+          "price": "10.50",
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {
+          "meter": "text_out",
+          "per": 1000000,
+          "price": "84.00",
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        },
+        {
+          "meter": "cache_read",
+          "per": 1000000,
+          "unpriced": true,
+          "when": [{"attr": "mode", "op": "is", "string": "batch"}]
+        }
+      ],
+      "source": {"ref": "pricing"}
+    }
+  ],
+  "note": "Some requests take several minutes; background mode avoids timeouts. Regions are the data-residency domain prefixes (us.api.openai.com, ...); global is api.openai.com.",
+  "conflicts": [
+    {
+      "about": "modes.batch",
+      "detail": "Whether the model takes Batch API requests (the batch mode).",
+      "statements": [
+        {"says": "The model page marks the Batch endpoint not supported.", "source": {"ref": "gpt-5.2-pro"}},
+        {"says": "The pricing page gives Batch prices for the model.", "source": {"ref": "pricing"}},
+        {"says": "The data-residency page lists the model for /v1/batches.", "source": {"ref": "data-residency"}}
+      ],
+      "written": "Neither: the model page marks the Batch endpoint not supported, while the pricing page publishes batch prices for it; no page says which governs. The batch mode and its published prices stay in the file, undecided.",
+      "undecided": true
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "openai.responses",
+      "thinking": {
+        "display": [
+          {
+            "name": "none",
+            "shows": "nothing",
+            "default": true,
+            "note": "Not an API value: reasoning.summary omitted or null. Reasoning summaries are not included unless requested."
+          },
+          {
+            "name": "auto",
+            "shows": "summary",
+            "note": "The most detailed summarizer the model has; equivalent to detailed for most reasoning models."
+          },
+          {
+            "name": "concise",
+            "shows": "summary",
+            "note": "Supported for computer-use-preview models and all reasoning models after gpt-5."
+          },
+          {"name": "detailed", "shows": "summary"}
+        ],
+        "source": {"ref": "responses-methods-create"},
+        "encrypted_returned": "when_not_stored"
+      },
+      "sources": [{"ref": "reasoning"}],
+      "constraints": [
+        {
+          "target": "request_fields.reasoning.summary",
+          "effect": "restricted",
+          "note": "The reasoning guide: before using summarizers with the latest reasoning models, an organization may need to complete organization verification.",
+          "sources": [{"ref": "reasoning"}]
+        }
+      ]
+    }
+  ]
+}

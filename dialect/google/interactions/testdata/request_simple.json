@@ -1,0 +1,12 @@
+{
+  "model": "gemini-3.6-flash",
+  "input": [
+    {"type": "text", "text": "Describe this image."},
+    {"type": "image", "uri": "https://example.com/cat.jpg", "mime_type": "image/jpeg"}
+  ],
+  "response_format": [{"type": "text", "mime_type": "text/plain"}, {"type": "image", "aspect_ratio": "16:9"}],
+  "generation_config": {"tool_choice": "validated"},
+  "tools": [{"type": "function", "name": "lookup", "description": "Looks a thing up."}],
+  "service_tier": "standard",
+  "store": false
+}

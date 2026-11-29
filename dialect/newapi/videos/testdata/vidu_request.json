@@ -1,0 +1,16 @@
+{
+  "model": "viduq1",
+  "prompt": "一个穿着宇航服的宇航员在月球上行走, 高品质, 电影级",
+  "size": "1920x1080",
+  "image": "https://prod-ss-images.s3.cn-northwest-1.amazonaws.com.cn/vidu-maas/template/image2video.png",
+  "duration": 5,
+  "metadata": {
+    "duration": 5,
+    "seed": 0,
+    "resolution": "1080p",
+    "movement_amplitude": "auto",
+    "bgm": false,
+    "payload": "",
+    "callback_url": "https://your-callback-url.com/webhook"
+  }
+}

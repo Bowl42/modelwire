@@ -1,0 +1,110 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "minimax", "id": "speech-2.8-turbo"},
+  "operator": "minimax",
+  "ids": [{"id": "MiniMax/speech-2.8-turbo"}],
+  "dialects": ["dashscope.minimax_speech"],
+  "sites": [{"site": "cn", "regions": ["cn-beijing"]}],
+  "regions": ["cn-beijing"],
+  "lifecycle": "stable",
+  "modalities": {"input": ["text"], "output": ["audio"]},
+  "delivery": {
+    "streaming": true,
+    "result_url_ttl": "PT24H",
+    "sources": [{"ref": "zh-model-studio-minimax-synchronous-speech-synthesis-api"}]
+  },
+  "parameters": [
+    {
+      "name": "format",
+      "dialect": "dashscope.minimax_speech",
+      "values": ["mp3", "pcm", "flac", "wav"],
+      "default": "mp3",
+      "note": "input.audio_setting.format",
+      "source": {"ref": "zh-model-studio-minimax-synchronous-speech-synthesis-api"}
+    },
+    {
+      "name": "emotion",
+      "dialect": "dashscope.minimax_speech",
+      "values": ["happy", "sad", "angry", "fearful", "disgusted", "surprised", "calm", "whisper"],
+      "note": "input.voice_setting.emotion; no default: \"模型会根据输入文本自动匹配合适的情感，一般无需手动指定。\"",
+      "source": {"ref": "zh-model-studio-minimax-synchronous-speech-synthesis-api"}
+    }
+  ],
+  "audio": {
+    "output_formats": [
+      {"value": "mp3", "format": "mp3"},
+      {"value": "pcm", "format": "pcm"},
+      {"value": "flac", "format": "flac"},
+      {"value": "wav", "format": "wav"}
+    ],
+    "output_sample_rates": [8000, 16000, 22050, 24000, 32000, 44100],
+    "output_channels": [1, 2],
+    "note": "audio_setting.sample_rate default 32000; channel default 1. audio_setting.bitrate: \"设置生成的音频的码率（单位kbps）。取值范围：32000、64000、128000、256000\" (default 128000), \"该参数仅在format参数为mp3时生效\"; the page's unit (kbps) and its values disagree, so no bitrate is written.",
+    "sources": [{"ref": "zh-model-studio-minimax-synchronous-speech-synthesis-api"}]
+  },
+  "speech": {
+    "speed": {"min": "0.5", "max": "2.0", "default": "1.0"},
+    "markup": ["latex"],
+    "multi_speaker": {
+      "note": "timbre_weights: \"若需要设置混合音色，请对该参数进行设置。最多支持 4 种音色混合。\" (mixing up to 4 voices into one, not several speakers)"
+    },
+    "stream_framings": ["events"],
+    "aggregated_audio_in_stream": true,
+    "note": "input.text: \"长度限制小于 10000 字符，若文本长度大于 3000 字符，推荐使用流式输出。\" stream_options.exclude_aggregated_audio (default false) controls whether the final stream frame repeats the whole audio. usage.characters: \"输入文本的字符数\"; extra_info.usage_characters: \"计费字符数\". latex_read: \"仅支持中文\".",
+    "sources": [{"ref": "zh-model-studio-minimax-synchronous-speech-synthesis-api"}]
+  },
+  "constraints": [
+    {
+      "target": "request_fields.voice_setting",
+      "effect": "required",
+      "note": "voice_setting `object`（必选）; voice_id `string`（必选）, empty when timbre_weights mixes voices.",
+      "sources": [{"ref": "zh-model-studio-minimax-synchronous-speech-synthesis-api"}]
+    },
+    {
+      "target": "parameters.emotion",
+      "effect": "not_value",
+      "value": "whisper",
+      "note": "\"`speech-2.8-hd`, `speech-2.8-turbo` 模型不支持 `whisper`\"",
+      "sources": [{"ref": "zh-model-studio-minimax-synchronous-speech-synthesis-api"}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "speech",
+      "detail": "Maximum text length: under 10000 characters, or 10000.",
+      "statements": [
+        {
+          "says": "input.text: 长度限制小于 10000 字符",
+          "source": {"ref": "zh-model-studio-minimax-synchronous-speech-synthesis-api"}
+        },
+        {"says": "上下文限制 | 最大输入长度 | 10000", "source": {"ref": "zh-model-studio-speech-2-8-turbo"}}
+      ],
+      "written": "Neither: the API reference says less than 10000 characters and the model page says a maximum input length of 10000; speech.max_input_characters is left out."
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "text_in_characters", "per": 10000, "label": "语音合成单价（每万字符）"}],
+          "rows": [{"region": "cn-beijing", "cells": ["2"]}]
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"},
+      "sources": [
+        {"ref": "zh-model-studio-minimax-synchronous-speech-synthesis-api"},
+        {"ref": "zh-model-studio-speech-2-8-turbo"}
+      ]
+    }
+  ],
+  "source": {"ref": "zh-model-studio-speech-2-8-turbo"},
+  "sources": [
+    {"ref": "zh-model-studio-minimax-synchronous-speech-synthesis-api"},
+    {"ref": "zh-model-studio-non-realtime-tts-user-guide"},
+    {"ref": "zh-model-studio-voice-cloning-user-guide"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ]
+}

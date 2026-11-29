@@ -1,0 +1,75 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "glm-4-airx",
+  "family": "glm-4",
+  "display_name": "GLM-4-AirX",
+  "description": "GLM-4-Air 的高速版.",
+  "tasks": ["chat"],
+  "source": {"ref": "glm-4"},
+  "sources": [
+    {"ref": "start-concept-param"},
+    {"ref": "start-pricing"},
+    {"ref": "e6-96-87-e6-9c-ac-e5-88-86-e8-af-8d-e5-99-a8"}
+  ],
+  "dialects": ["openai.chat_completions"],
+  "sites": [{"site": "cn"}],
+  "text": {
+    "max_output_tokens": 4095,
+    "sources": [{"ref": "glm-4"}, {"ref": "start-concept-param"}],
+    "as_published": {"context_window": "8K"}
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "tools": {
+    "function": true,
+    "choice": false,
+    "forced_choice": false,
+    "sources": [{"ref": "function-calling"}, {"ref": "api-issues"}, {"ref": "glm-4"}]
+  },
+  "conversation": {"system": true},
+  "delivery": {"streaming": true, "sources": [{"ref": "glm-4"}]},
+  "request_fields": {"temperature": true, "top_p": true, "do_sample": true, "stop": true, "max_tokens": true},
+  "recommended_sampling": {"temperature": "0.75", "top_p": "0.9"},
+  "structured_output": {
+    "formats": ["json_object"],
+    "sources": [{"ref": "guide-capabilities-struct-output"}, {"ref": "guides-capabilities-struct-output"}]
+  },
+  "cache": {"available": false, "sources": [{"ref": "start-pricing"}]},
+  "constraints": [
+    {
+      "target": "request_fields.tool_choice",
+      "effect": "max_items",
+      "number": "1",
+      "note": "Default and only value auto.",
+      "sources": [{"ref": "function-calling"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "source": {"ref": "start-pricing"},
+      "rules": [
+        {"meter": "text_in", "price": "10", "per": 1000000},
+        {"meter": "text_out", "price": "10", "per": 1000000},
+        {"meter": "cache_read", "unpriced": true, "per": 1000000},
+        {
+          "meter": "cache_storage_token_hours",
+          "price": "0",
+          "per": 1000000,
+          "promotional": true,
+          "note": "缓存存储（元/百万 Tokens/小时）: 限时免费. The page does not show the standard price after the free period."
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "text.max_output_tokens",
+      "statements": [
+        {"says": "最大输出 Tokens 4K.", "source": {"ref": "glm-4"}},
+        {"says": "glm-4-airx: 默认 max_tokens 动态计算, 最大 max_tokens 4095.", "source": {"ref": "start-concept-param"}}
+      ],
+      "written": "4095. The pages do not disagree on the count: 4K is an abbreviated form that 4095 fits, and the max_tokens table gives the exact figure."
+    }
+  ]
+}

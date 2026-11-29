@@ -1,0 +1,135 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "fun-asr-flash-2026-06-15",
+  "family": "fun-asr",
+  "display_name": "fun-asr-flash-2026-06-15",
+  "tasks": ["speech_to_text"],
+  "description": "The Bailing ASR version, updated in June 2026, fully supports the seven major dialect systems of traditional Chinese (Mandarin/Wu/Xiang/Gan/Hakka/Min/Yue) and is compatible with over 20 regional Mandarin accents. It features specific optimizations for the rhythm, meter, and literary expression characteristics of classical Chinese poetry, improving the accuracy of poetry recognition and making it suitable for cultural heritage, educational explanations, and audiobooks. Improved punctuation prediction and text normalization capabilities make the output text more consistent with written expression habits; numbers, dates, and amounts are automatically converted to standard formats, enhancing readability and professionalism. The language support has been expanded to include English, Japanese, Korean, Vietnamese, Thai, Indonesian, Malay, Filipino, Hindi, Arabic, French, German, Spanish, Portuguese, Russian, Italian, Dutch, Swedish, Danish, Finnish, Norwegian, Greek, Polish, Czech, Hungarian, Romanian, Bulgarian, Croatian, and Slovak, totaling 30 languages. It supports contextualization capabilities and can transcribe audio up to 5 minutes in length.",
+  "source": {"ref": "en-model-studio-fun-asr-flash"},
+  "sources": [
+    {"ref": "zh-model-studio-fun-asr-flash"},
+    {"ref": "en-model-studio-fun-asr-flash-recorded-speech-recognition-http-api"},
+    {"ref": "zh-model-studio-fun-asr-flash-recorded-speech-recognition-http-api"},
+    {"ref": "en-model-studio-non-realtime-speech-recognition-user-guide"},
+    {"ref": "zh-model-studio-non-realtime-speech-recognition-user-guide"},
+    {"ref": "en-model-studio-asr-model"},
+    {"ref": "en-model-studio-model-pricing"},
+    {"ref": "zh-model-studio-model-pricing"}
+  ],
+  "dialects": ["dashscope.audio_asr"],
+  "sites": [
+    {"site": "cn", "regions": ["cn-beijing"]},
+    {"site": "cn", "regions": ["ap-southeast-1"], "scopes": ["international"]},
+    {"site": "intl", "regions": ["cn-beijing"]},
+    {"site": "intl", "regions": ["ap-southeast-1"], "scopes": ["international"]}
+  ],
+  "regions": ["cn-beijing", "ap-southeast-1"],
+  "scopes": ["international"],
+  "lifecycle": "stable",
+  "versioning": "snapshot",
+  "modalities": {"input": ["audio"], "output": ["text"]},
+  "delivery": {
+    "streaming": true,
+    "sources": [{"ref": "en-model-studio-fun-asr-flash-recorded-speech-recognition-http-api"}]
+  },
+  "audio": {
+    "input_forms": ["url", "base64"],
+    "input_formats": [
+      {"value": "aac", "format": "aac"},
+      {"value": "amr", "format": "amr"},
+      {"value": "avi", "format": "avi"},
+      {"value": "flac", "format": "flac"},
+      {"value": "flv", "format": "flv"},
+      {"value": "m4a", "format": "m4a"},
+      {"value": "mkv", "format": "mkv"},
+      {"value": "mov", "format": "mov"},
+      {"value": "mp3", "format": "mp3"},
+      {"value": "mp4", "format": "mp4"},
+      {"value": "mpeg", "format": "mpeg"},
+      {"value": "ogg", "format": "ogg"},
+      {"value": "opus", "format": "opus"},
+      {"value": "wav", "format": "wav"},
+      {"value": "webm", "format": "webm"},
+      {"value": "wma", "format": "wma"},
+      {"value": "wmv", "format": "wmv"}
+    ],
+    "max_input_size": "2 GB",
+    "max_input_duration": "PT5M",
+    "sources": [{"ref": "en-model-studio-non-realtime-speech-recognition-user-guide"}]
+  },
+  "transcription": {
+    "timestamps": ["word", "segment"],
+    "max_languages": 1,
+    "language_detection": true,
+    "languages_as_published": "Chinese (Mandarin, Cantonese, Wu, Hokkien, Hakka, Gan, Xiang, Jin; plus regional accents including Central Plains, Southwestern, Ji-Lu, Jianghuai, Lan-Yin, Jiao-Liao, Northeastern, Beijing, and Hong Kong/Taiwan—covering Henan, Shaanxi, Hubei, Sichuan, Chongqing, Yunnan, Guizhou, Guangdong, Guangxi, Hebei, Tianjin, Shandong, Anhui, Nanjing, Jiangsu, Hangzhou, Gansu, and Ningxia accents), English, Japanese, Korean, Vietnamese, Thai, Indonesian, Malay, Filipino, Hindi, Arabic, French, German, Spanish, Portuguese, Russian, Italian, Dutch, Swedish, Danish, Finnish, Norwegian, Greek, Polish, Czech, Hungarian, Romanian, Bulgarian, Croatian, Slovak",
+    "prompt": {
+      "max_characters": 400,
+      "note": "Context messages: at most 5 of each type (input_text, text); the text of one context turn may not exceed 400 characters (each character counts as 1); excess is truncated from the end."
+    },
+    "note": "X-DashScope-SSE: \"The server returns intermediate and final recognition results in multiple messages only for audio that is at least 1 minute long.\" Hotwords only by precompiled list (vocabulary_id). usage.duration: \"The processed audio duration, in seconds\", returned only when sentence_end is true.",
+    "sources": [
+      {"ref": "en-model-studio-fun-asr-flash-recorded-speech-recognition-http-api"},
+      {"ref": "en-model-studio-asr-model"}
+    ]
+  },
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "audio_in_duration", "per": "PT1S", "label": "Input unit price"}],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.000035"]}]
+        },
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "audio_in_duration", "per": "PT1S", "label": "Input unit price"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.00003"]}]
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "audio_in_duration",
+          "quantity": "PT36000S",
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "ap-southeast-1"}],
+          "note": "Free quota for new users: 36,000 seconds (10 hours)."
+        }
+      ],
+      "source": {"ref": "en-model-studio-model-pricing"}
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "audio_in_duration", "per": "PT1S", "label": "输入单价"}],
+          "rows": [{"region": "cn-beijing", "cells": ["0.00022"]}]
+        },
+        {
+          "keys": ["region", "scope"],
+          "columns": [{"meter": "audio_in_duration", "per": "PT1S", "label": "输入单价"}],
+          "rows": [{"region": "ap-southeast-1", "scope": "international", "cells": ["0.00026"]}]
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "audio_in_duration",
+          "quantity": "PT36000S",
+          "period": "once",
+          "validity": "P90D",
+          "starts": "the later of Model Studio activation, the model's release and the approval of the application",
+          "per": "model_id",
+          "when": [{"attr": "region", "op": "is", "string": "cn-beijing"}],
+          "note": "Free quota for new users: 36,000 seconds (10 hours)."
+        }
+      ],
+      "source": {"ref": "zh-model-studio-model-pricing"}
+    }
+  ]
+}

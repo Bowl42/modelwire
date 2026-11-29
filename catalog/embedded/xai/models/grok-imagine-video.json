@@ -1,0 +1,150 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "grok-imagine-video",
+  "family": "grok-imagine-video",
+  "display_name": "Grok Imagine Video",
+  "description": "Video editing and extension.",
+  "tasks": ["video_generation", "video_edit"],
+  "source": {"ref": "grok-imagine-video"},
+  "sources": [
+    {"ref": "pricing"},
+    {"ref": "video-overview"},
+    {"ref": "video-generation"},
+    {"ref": "image-to-video"},
+    {"ref": "reference-to-video"},
+    {"ref": "inputs"},
+    {"ref": "videos"},
+    {"ref": "video-editing"},
+    {"ref": "extension"}
+  ],
+  "dialects": ["xai.videos"],
+  "regions": ["global"],
+  "clusters": {
+    "names": ["us-east-1", "us-west-2", "us-saltlake-2"],
+    "note": "As the model data embedded in the model page lists them; the page's Details section shows Region us-east-1.",
+    "source": {"ref": "grok-imagine-video"}
+  },
+  "modes": [
+    {
+      "name": "batch",
+      "note": "Image and video generation are supported in the Batch API but billed at standard rates (the batch discount applies to text and language models only); the model page shows batch pricing N/A.",
+      "select": [{"endpoint": "v1/batches"}],
+      "sources": [{"ref": "batch-api"}, {"ref": "pricing"}]
+    },
+    {
+      "name": "priority",
+      "available": false,
+      "note": "Priority Processing is available for Chat Completions and Responses only; not for image generation, video generation or Batch API requests.",
+      "sources": [{"ref": "pricing"}]
+    }
+  ],
+  "modalities": {"input": ["text", "image", "video"], "output": ["video"]},
+  "video": {
+    "output_modes": [
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "480p",
+        "seconds_range": {"min": "1", "max": "15", "default": "8"}
+      },
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "resolution": "720p",
+        "seconds_range": {"min": "1", "max": "15", "default": "8"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "480p",
+        "follows_input": ["aspect_ratio"],
+        "seconds_range": {"min": "1", "max": "15", "default": "8"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "resolution": "720p",
+        "follows_input": ["aspect_ratio"],
+        "seconds_range": {"min": "1", "max": "15", "default": "8"}
+      },
+      {
+        "input_type": "reference",
+        "operation": "generate",
+        "resolution": "480p",
+        "seconds_range": {"min": "1", "max": "10", "default": "8"}
+      },
+      {
+        "input_type": "reference",
+        "operation": "generate",
+        "resolution": "720p",
+        "seconds_range": {"min": "1", "max": "10", "default": "8"}
+      },
+      {
+        "input_type": "video",
+        "operation": "edit",
+        "follows_input": ["resolution", "aspect_ratio"],
+        "max_source_seconds": "8.7"
+      },
+      {
+        "input_type": "video",
+        "operation": "extend",
+        "follows_input": ["resolution", "aspect_ratio"],
+        "min_source_seconds": "2",
+        "max_source_seconds": "15",
+        "extend_seconds": {"min": "2", "max": "10", "default": "6"}
+      }
+    ],
+    "prompt_optional": true,
+    "source_video": true,
+    "frame_images": ["first_frame"],
+    "max_input_references": {"image": 7},
+    "generates_audio": true,
+    "max_input_video_seconds": {"edit": "8.7", "extend": "15"}
+  },
+  "parameters": [
+    {"name": "resolution", "values": ["480p", "720p"], "default": "480p", "priced": true},
+    {
+      "name": "aspect_ratio",
+      "values": ["1:1", "16:9", "9:16", "4:3", "3:4", "3:2", "2:3", "21:9", "5:2"],
+      "default": "16:9",
+      "note": "Ignored on image-to-video: the output matches the input image's aspect ratio."
+    },
+    {
+      "name": "duration",
+      "min": "1",
+      "max": "15",
+      "default": "8",
+      "note": "Seconds; also accepted as seconds, as a number or a string."
+    },
+    {
+      "name": "generate_audio",
+      "values": ["true", "false"],
+      "default": "true",
+      "note": "Videos include an audio track by default; false asks for a silent video."
+    }
+  ],
+  "prices": [
+    {
+      "currency": "USD",
+      "rules": [
+        {
+          "meter": "video_out_seconds",
+          "price": "0.05",
+          "per": 1,
+          "when": [{"attr": "parameters.resolution", "op": "is", "string": "480p"}]
+        },
+        {
+          "meter": "video_out_seconds",
+          "price": "0.07",
+          "per": 1,
+          "when": [{"attr": "parameters.resolution", "op": "is", "string": "720p"}]
+        },
+        {"meter": "images_in", "price": "0.002", "per": 1},
+        {"meter": "video_in_seconds", "price": "0.01", "per": 1}
+      ],
+      "source": {"ref": "pricing"},
+      "note": "Per second of video generated, by resolution; per input image; per second of input video. Edits and extensions take the resolution of the source video (capped at 720p). Video Extension API pricing is a promotional rate, subject to change. Batch requests are billed at these standard rates."
+    }
+  ],
+  "note": "Requests are asynchronous: POST /v1/videos/generations returns a request_id; poll GET /v1/videos/{request_id} until done (the SDKs poll for you). Image, reference image and video inputs take a public URL, a base64 data URI or a Files API file_id (images JPEG, PNG or WebP; videos MP4). The output is a temporary URL. Edits (POST /v1/videos/edits) keep the source's duration, aspect ratio and resolution, capped at 720p; the source is an MP4 (H.264, H.265 or AV1) of up to 8.7 s. Extensions (POST /v1/videos/extensions) continue a 2 to 15 s MP4 source from its last frame: duration (2 to 10 s, default 6) sets the added part only, the output is source plus extension, at the source's aspect ratio and resolution capped at 720p; aspect_ratio and resolution are not supported. Reference-to-video takes up to 7 images and 10 s, up to 720p. last_frame and keyframes are rejected, and image cannot be combined with reference inputs. On image-to-video aspect_ratio is ignored and the output follows the image."
+}

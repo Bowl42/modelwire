@@ -1,0 +1,221 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "volc.seedasr.auc",
+  "family": "doubao-asr",
+  "display_name": "Doubao Recorded-File ASR 2.0 standard (volc.seedasr.auc)",
+  "description": "豆包录音文件识别模型 2.0 标准版: asynchronous transcription of audio files (submit, then query) with punctuation, ITN, smoothing, sentence splitting, speaker separation and detection of language, emotion, gender; context may include an image.",
+  "tasks": ["speech_to_text"],
+  "source": {"ref": "speech-2606791"},
+  "sources": [
+    {"ref": "speech-2606792"},
+    {"ref": "speech-2678884"},
+    {"ref": "speech-2499930"},
+    {"ref": "speech-1354868"},
+    {"ref": "speech-1354871"},
+    {"ref": "speech-1359370"},
+    {"ref": "speech-1359369"},
+    {"ref": "speech-2534847"}
+  ],
+  "dialects": ["volcspeech.asr_file"],
+  "sites": [
+    {
+      "site": "volcspeech",
+      "ids": [{"id": "volc.seedasr.auc", "endpoints": ["asr"], "note": "The X-Api-Resource-Id header value."}]
+    }
+  ],
+  "modalities": {"input": ["audio"], "output": ["text"]},
+  "delivery": {
+    "async_task": {
+      "states": ["queued", "running", "succeeded", "failed"],
+      "callback": {
+        "field": "callback",
+        "note": "callback (回调地址) and callback_data in the submit body; when and how it is called is not stated."
+      }
+    },
+    "sources": [{"ref": "speech-2606791"}, {"ref": "speech-2606792"}, {"ref": "speech-1354868"}]
+  },
+  "audio": {
+    "input_formats": [
+      {"value": "wav", "format": "wav"},
+      {"value": "mp3", "format": "mp3"},
+      {"value": "ogg", "format": "ogg"}
+    ],
+    "input_forms": ["url"],
+    "max_input_size": "512 MB",
+    "max_input_duration": "PT5H",
+    "note": "audio.url 必选 (no inline audio is documented). 最大支持 512 MB且时长不超过 5 小时的音频文件 (2606791); 2678884: < 5h, < 512MB; 1354868 error 45000132: 上传的音频超过大小限制（<512M）. codec raw (pcm) or opus; rate default 16000; bits default 16; channel 1 or 2.",
+    "sources": [{"ref": "speech-2606791"}, {"ref": "speech-2678884"}, {"ref": "speech-1354868"}]
+  },
+  "transcription": {
+    "timestamps": ["word", "segment"],
+    "diarization": {
+      "note": "request.enable_speaker_info (needs show_utterances; only when language is unset or zh-CN); ssd_version 200 (说话人数量建议不超过5人, 非会议场景) or 300 (声纹匹配, 会议场景). 1354868: 开启后可返回说话人的信息，10人以内，效果较好."
+    },
+    "languages": ["zh-CN", "en-US", "ja-JP", "id-ID", "es-MX", "pt-BR", "de-DE", "fr-FR", "ko-KR", "fil-PH", "ms-MY", "th-TH", "ar-SA", "it-IT", "bn-BD", "el-GR", "nl-NL", "ru-RU", "tr-TR", "vi-VN", "pl-PL", "ro-RO", "ne-NP", "uk-UA", "yue-CN"],
+    "languages_as_published": "当 `language` 参数为空时，模型支持识别以下语种：中文、英文、上海话、闽南话、四川话、陕西话、粤语、冀鲁官话、兰银官话、江淮官话.",
+    "language_detection": true,
+    "keywords": {
+      "max_items": 5000,
+      "note": "热词总长度不得超过5000词（含`context`直传热词与热词表热词）; beyond 5000 the later ones are cut. 1354868: 热词直传，支持5000个词."
+    },
+    "prompt": {
+      "note": "corpus.context: hotwords, dialog_ctx history (and for 2.0 one image_url, jpeg/jpg/png, at most 500 KB). The token limit is disputed (see conflicts)."
+    },
+    "channels": {"max": 2, "billed": "once", "note": "语音识别相关能力，双声道计费模式，按单声道计费，即音频时长进行计费 (1359370)."},
+    "usage_reports": "audio_length",
+    "note": "Query response: audio_info.duration (音频长度，单位为ms), result.text, result.utterances (start_time, end_time, words, additions with speaker, channel_id). 任务通常在 3 小时内完成. submit 与 query 接口共享同一并发. 默认最大支持20QPS，半小时内提交的音频时长不超过500小时 (1359370).",
+    "sources": [
+      {"ref": "speech-2606791"},
+      {"ref": "speech-2606792"},
+      {"ref": "speech-1354868"},
+      {"ref": "speech-2678884"},
+      {"ref": "speech-1359370"}
+    ]
+  },
+  "parameters": [
+    {
+      "name": "audio.language",
+      "values": ["zh-CN", "en-US", "ja-JP", "id-ID", "es-MX", "pt-BR", "de-DE", "fr-FR", "ko-KR", "fil-PH", "ms-MY", "th-TH", "ar-SA", "it-IT", "bn-BD", "el-GR", "nl-NL", "ru-RU", "tr-TR", "vi-VN", "pl-PL", "ro-RO", "ne-NP", "uk-UA", "yue-CN"],
+      "note": "当 `language` 参数为空时，模型支持识别以下语种：中文、英文、上海话、闽南话、四川话、陕西话、粤语、冀鲁官话、兰银官话、江淮官话."
+    },
+    {"name": "audio.format", "input": "text", "note": "必选; see audio.input_formats and conflicts for the values."},
+    {"name": "audio.codec", "values": ["raw", "opus"], "default": "raw", "note": "默认为raw（pcm）."},
+    {"name": "audio.rate", "input": "text", "default": "16000", "note": "音频采样率 (int)."},
+    {"name": "audio.bits", "input": "text", "default": "16", "note": "音频采样点位数 (int); 1354868: 暂只支持16bits."},
+    {"name": "audio.channel", "values": ["1", "2"], "default": "1", "note": "1:mono, 2:stereo."},
+    {"name": "request.model_name", "values": ["bigmodel"], "note": "必选; 目前仅支持 `bigmodel`."},
+    {"name": "request.enable_itn", "values": ["true", "false"], "default": "true"},
+    {"name": "request.enable_punc", "values": ["true", "false"], "note": "Default disputed (see conflicts)."},
+    {"name": "request.enable_ddc", "values": ["true", "false"], "default": "false", "note": "语义顺滑; 目前仅支持中英文."},
+    {
+      "name": "request.enable_channel_split",
+      "values": ["true", "false"],
+      "default": "false",
+      "note": "双声道识别; channel_id 1 左声道, 2 右声道."
+    },
+    {"name": "request.show_utterances", "values": ["true", "false"], "default": "false"},
+    {
+      "name": "request.enable_auto_lang",
+      "values": ["true", "false"],
+      "default": "false",
+      "note": "自动识别语种 (the 25 languages of audio.language); not with corpus/context."
+    },
+    {"name": "request.vad_segment", "values": ["true", "false"], "default": "false"},
+    {
+      "name": "request.end_window_size",
+      "min": "300",
+      "max": "5000",
+      "integer": true,
+      "default": "800",
+      "note": "VAD 静音判停阈值 in ms; 默认值为 `800`, 推荐值 [800,1000]; setting it switches off semantic sentence splitting."
+    },
+    {
+      "name": "request.sensitive_words_filter",
+      "input": "text",
+      "note": "JSON string: system_reserved_filter, filter_with_empty, filter_with_signed."
+    },
+    {"name": "request.enable_poi_fc", "values": ["true", "false"], "default": "false"},
+    {"name": "request.enable_music_fc", "values": ["true", "false"], "default": "false"},
+    {
+      "name": "request.corpus",
+      "input": "json",
+      "note": "boosting_table_name/_id, correct_table_name/_id, context (a JSON string: hotwords, context_type dialog_ctx, context_data with text or image_url)."
+    },
+    {
+      "name": "X-Api-Request-Id",
+      "in": "header",
+      "input": "text",
+      "note": "必选; 推荐传入随机生成的UUID; for file recognition the task id used by submit and query."
+    },
+    {"name": "X-Api-Sequence", "in": "header", "values": ["-1"], "note": "发包序号，固定值: `-1`."},
+    {"name": "callback", "input": "text", "note": "回调地址."},
+    {"name": "callback_data", "input": "text"},
+    {
+      "name": "request.show_speech_rate",
+      "values": ["true", "false"],
+      "default": "false",
+      "note": "分句 additions 中返回语速 (token/s)."
+    },
+    {"name": "request.show_volume", "values": ["true", "false"], "default": "false", "note": "分句 additions 中返回音量 (dB)."},
+    {
+      "name": "request.enable_emotion_detection",
+      "values": ["true", "false"],
+      "default": "false",
+      "note": "angry, happy, neutral, sad, surprise."
+    },
+    {"name": "request.enable_gender_detection", "values": ["true", "false"], "default": "false", "note": "male/female."},
+    {"name": "request.enable_speaker_info", "values": ["true", "false"], "default": "false"},
+    {"name": "request.ssd_version", "values": ["200", "300"]},
+    {"name": "request.enable_age_detection", "values": ["true", "false"], "default": "false", "note": "2606791 only."}
+  ],
+  "apis": [
+    {
+      "dialect": "volcspeech.asr_file",
+      "note": "POST https://openspeech.bytedance.com/api/v3/auc/bigmodel/submit (task id in X-Api-Request-Id; status in the X-Api-Status-Code and X-Api-Message response headers, body empty), then POST .../api/v3/auc/bigmodel/query with an empty JSON body and the same X-Api-Request-Id: X-Api-Status-Code 20000000 成功, 20000001 正在处理中, 20000002 任务在队列中, 20000003 静音音频, 45000001 请求参数无效, 45000002 空音频, 45000131 超过半小时提交的音频长度上限, 45000132 超过音频大小限制, 45000151 音频格式不正确, 550xxxx 服务内部处理错误, 55000031 服务器繁忙."
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "audio.input_formats",
+      "statements": [
+        {
+          "says": "format: 可选值： `wav` / `mp3` / `ogg` / `spx` / `amr` / `aac` / `m4a`; 支持wav、mp3、ogg 格式",
+          "source": {"ref": "speech-2606791"}
+        },
+        {"says": "音频格式: wav / mp3 / ogg / spx / amr / aac / m4a (标准版、极速版、闲时版)", "source": {"ref": "speech-2678884"}},
+        {
+          "says": "音频格式: 标准版 raw / wav / mp3 / ogg; 极速版 wav / mp3 / ogg; 闲时版 raw / wav / mp3 / ogg",
+          "source": {"ref": "speech-2499930"}
+        },
+        {"says": "format: 音频容器格式 raw / wav / mp3 / ogg", "source": {"ref": "speech-1354868"}}
+      ],
+      "written": "Neither: only wav, mp3 and ogg, which every page names, are written; raw, spx, amr, aac and m4a are left out.",
+      "detail": "Which values audio.format takes."
+    },
+    {
+      "about": "transcription.prompt",
+      "statements": [
+        {"says": "context: 上下文最大支持上传500 tokens；超出限制时，按时间顺序保留最新内容，截断最早的历史对话", "source": {"ref": "speech-2606791"}},
+        {"says": "context: 上下文，限制800 tokens及20轮（含）内，超出会按照时间顺序从新到旧截断", "source": {"ref": "speech-1354868"}}
+      ],
+      "written": "Neither: the context limit (500 vs 800 tokens) is not written as max_tokens; both are in this entry.",
+      "detail": "The token limit of the context (上下文) a request may carry."
+    },
+    {
+      "about": "parameters",
+      "statements": [
+        {"says": "enable_punc: 启用标点，默认为`true`", "source": {"ref": "speech-2606791"}},
+        {"says": "enable_punc: 启用标点 ... 默认为false。", "source": {"ref": "speech-1354868"}}
+      ],
+      "written": "Neither: the default of request.enable_punc is not written.",
+      "detail": "Default of request.enable_punc."
+    }
+  ],
+  "prices": [
+    {
+      "site": "volcspeech",
+      "currency": "CNY",
+      "rules": [
+        {
+          "meter": "audio_in_duration",
+          "price": "0.8",
+          "per": "PT1H",
+          "note": "按调用后付费: 豆包录音文件识别模型2.0 | 推理服务-API调用 | 0.8元/小时. \"按时长计费的，累加每次调用的语音时长，精确至秒，最终折算为小时/分钟计费\"; 双声道按单声道计费.",
+          "precision": "PT1S"
+        }
+      ],
+      "allowances": [
+        {
+          "meter": "audio_in_duration",
+          "quantity": "PT20H",
+          "period": "once",
+          "validity": "P6M",
+          "note": "试用额度: 豆包录音文件识别模型2.0 | 20小时 | 半年; 以控制台领取页面显示为准."
+        }
+      ],
+      "source": {"ref": "speech-1359370"},
+      "sources": [{"ref": "speech-1359369"}, {"ref": "speech-2606791"}],
+      "note": "2606791 names volc.seedasr.auc 豆包录音文件识别模型 2.0; the price row is 豆包录音文件识别模型2.0. Resource packs: provider packs volcspeech_asr_file_2_0_*."
+    }
+  ]
+}

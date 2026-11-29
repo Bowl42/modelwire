@@ -1,0 +1,44 @@
+{
+  "$schema": "../../../../../schema/offer.schema.json",
+  "model": {"publisher": "deepseek", "id": "DeepSeek-R1"},
+  "ids": [
+    {
+      "id": "us.deepseek.r1-v1:0",
+      "inference_geo": "us",
+      "endpoints": ["runtime"],
+      "dialects": ["bedrock.converse"],
+      "regions": ["us-east-1", "us-east-2", "us-west-2"]
+    }
+  ],
+  "source": {"ref": "model-card-deepseek-deepseek-r1.html"},
+  "sources": [{"ref": "model-lifecycle-legacy.html"}],
+  "lifecycle": "deprecated",
+  "released_at": "2025-01-20",
+  "dates": {"retires_not_before": "2026-01-20", "deprecated_at": "2026-09-30", "retires_at": "2027-03-30"},
+  "knowledge_cutoff": "2025-01",
+  "dialects": ["bedrock.converse"],
+  "regions": ["us-east-1", "us-east-2", "us-west-2"],
+  "inference_geos": {
+    "values": ["us"],
+    "source": {"ref": "model-card-deepseek-deepseek-r1.html"},
+    "note": "Chosen by the model id: us. profiles route within that geography."
+  },
+  "modalities": {"input": ["text"], "output": ["text"]},
+  "text": {"context_window": 128000, "max_output_tokens": 8000},
+  "delivery": {"streaming": true},
+  "token_count_api": false,
+  "prices": [
+    {
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "note": "The DeepSeek tables on the pricing page, one price per source Region (Standard). Regions the page gives no value for are not priced.",
+      "tables": [
+        {
+          "keys": ["region"],
+          "columns": [{"meter": "text_in", "per": 1000000}, {"meter": "text_out", "per": 1000000}],
+          "rows": [{"region": ["us-east-1", "us-east-2", "us-west-2"], "cells": ["1.35", "5.40"]}]
+        }
+      ]
+    }
+  ]
+}

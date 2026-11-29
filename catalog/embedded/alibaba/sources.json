@@ -1,0 +1,1590 @@
+{
+  "$schema": "../../../schema/sources.schema.json",
+  "sources": {
+    "118345": {"url": "https://www.aliyun.com/notice/118345", "verified_at": "2026-11-18T12:36:50Z"},
+    "118728": {"url": "https://www.aliyun.com/notice/118728", "verified_at": "2026-11-18T12:36:37Z"},
+    "acoustic-portraits-videoretalk": {
+      "url": "https://help.aliyun.com/zh/model-studio/acoustic-portraits-videoretalk",
+      "verified_at": "2026-11-18T14:42:39Z"
+    },
+    "anthropic-api-messages": {
+      "url": "https://help.aliyun.com/zh/model-studio/anthropic-api-messages",
+      "verified_at": "2026-11-18T14:55:52Z"
+    },
+    "batch-interfaces-compatible-with-openai": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/batch-interfaces-compatible-with-openai",
+      "verified_at": "2026-11-20T03:38:53Z"
+    },
+    "beijing-access-information": {
+      "url": "https://help.aliyun.com/zh/model-studio/beijing-access-information",
+      "verified_at": "2026-11-18T14:55:19Z"
+    },
+    "context-cache": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/context-cache",
+      "verified_at": "2026-11-18T12:12:07Z"
+    },
+    "deep-thinking": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/deep-thinking",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "deepseek-api-by-vanchin": {
+      "url": "https://help.aliyun.com/zh/model-studio/deepseek-api-by-vanchin",
+      "verified_at": "2026-11-18T14:49:22Z"
+    },
+    "deepseek-v4-1-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/deepseek-v4-1-flash",
+      "verified_at": "2026-11-18T12:35:30Z"
+    },
+    "deepseek-v4-pro": {
+      "url": "https://help.aliyun.com/zh/model-studio/deepseek-v4-pro",
+      "verified_at": "2026-11-18T14:49:59Z"
+    },
+    "en-model-studio-asr-model": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/asr-model",
+      "verified_at": "2026-11-20T03:32:02Z"
+    },
+    "en-model-studio-audio-generation-api": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/audio-generation-api",
+      "verified_at": "2026-11-20T04:42:37Z"
+    },
+    "en-model-studio-base-url": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/base-url",
+      "verified_at": "2026-11-18T14:56:13Z"
+    },
+    "en-model-studio-cosyvoice-tts-http-api": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/cosyvoice-tts-http-api",
+      "verified_at": "2026-11-20T04:19:42Z"
+    },
+    "en-model-studio-cosyvoice-v2": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/cosyvoice-v2",
+      "verified_at": "2026-11-20T03:13:42Z"
+    },
+    "en-model-studio-cosyvoice-v3-5-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/cosyvoice-v3-5-flash",
+      "verified_at": "2026-11-20T04:19:08Z"
+    },
+    "en-model-studio-cosyvoice-v3-5-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/cosyvoice-v3-5-plus",
+      "verified_at": "2026-11-20T03:12:20Z"
+    },
+    "en-model-studio-cosyvoice-v3-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/cosyvoice-v3-flash",
+      "verified_at": "2026-11-20T03:13:21Z"
+    },
+    "en-model-studio-cosyvoice-v3-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/cosyvoice-v3-plus",
+      "verified_at": "2026-11-20T03:13:01Z"
+    },
+    "en-model-studio-cosyvoice-voice-list": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/cosyvoice-voice-list",
+      "verified_at": "2026-11-20T04:24:48Z"
+    },
+    "en-model-studio-embedding-interfaces-compatible-with-openai": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/embedding-interfaces-compatible-with-openai",
+      "verified_at": "2026-11-20T03:27:03Z"
+    },
+    "en-model-studio-fun-asr": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/fun-asr",
+      "verified_at": "2026-11-20T03:04:50Z"
+    },
+    "en-model-studio-fun-asr-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/fun-asr-flash",
+      "verified_at": "2026-11-20T04:43:06Z"
+    },
+    "en-model-studio-fun-asr-flash-recorded-speech-recognition-http-api": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/fun-asr-flash-recorded-speech-recognition-http-api",
+      "verified_at": "2026-11-20T04:43:20Z"
+    },
+    "en-model-studio-fun-asr-recorded-speech-recognition-http-api": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/fun-asr-recorded-speech-recognition-http-api",
+      "verified_at": "2026-11-20T03:19:30Z"
+    },
+    "en-model-studio-happyhorse-1-0-i2v": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/happyhorse-1-0-i2v",
+      "verified_at": "2026-11-18T14:26:32Z"
+    },
+    "en-model-studio-happyhorse-1-0-r2v": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/happyhorse-1-0-r2v",
+      "verified_at": "2026-11-18T14:26:35Z"
+    },
+    "en-model-studio-happyhorse-1-0-t2v": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/happyhorse-1-0-t2v",
+      "verified_at": "2026-11-18T14:26:39Z"
+    },
+    "en-model-studio-happyhorse-1-0-video-edit": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/happyhorse-1-0-video-edit",
+      "verified_at": "2026-11-18T14:26:42Z"
+    },
+    "en-model-studio-happyhorse-1-1-i2v": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/happyhorse-1-1-i2v",
+      "verified_at": "2026-11-18T14:26:45Z"
+    },
+    "en-model-studio-happyhorse-1-1-r2v": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/happyhorse-1-1-r2v",
+      "verified_at": "2026-11-18T14:26:49Z"
+    },
+    "en-model-studio-happyhorse-1-1-t2v": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/happyhorse-1-1-t2v",
+      "verified_at": "2026-11-18T14:26:52Z"
+    },
+    "en-model-studio-image-erase-completion": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/image-erase-completion",
+      "verified_at": "2026-11-18T14:27:05Z"
+    },
+    "en-model-studio-legacy-image-to-video-api-reference": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/legacy-image-to-video-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "en-model-studio-legacy-image-to-video-by-first-and-last-frame-api-reference": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/legacy-image-to-video-by-first-and-last-frame-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "en-model-studio-legacy-wan-text-to-video-api-reference": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/legacy-wan-text-to-video-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "en-model-studio-legacy-wanx-vace-api-reference": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/legacy-wanx-vace-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "en-model-studio-model-pricing": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
+      "verified_at": "2026-11-20T04:45:17Z"
+    },
+    "en-model-studio-multimodal-embedding-api-reference": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/multimodal-embedding-api-reference",
+      "verified_at": "2026-11-20T03:26:42Z"
+    },
+    "en-model-studio-multimodal-embedding-v1": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/multimodal-embedding-v1",
+      "verified_at": "2026-11-20T03:17:07Z"
+    },
+    "en-model-studio-non-realtime-speech-recognition-user-guide": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/non-realtime-speech-recognition-user-guide",
+      "verified_at": "2026-11-20T04:43:49Z"
+    },
+    "en-model-studio-non-realtime-tts-user-guide": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/non-realtime-tts-user-guide",
+      "verified_at": "2026-11-20T04:21:10Z"
+    },
+    "en-model-studio-paraformer-8k-v2": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/paraformer-8k-v2",
+      "verified_at": "2026-11-20T03:10:38Z"
+    },
+    "en-model-studio-paraformer-recorded-speech-recognition-restful-api": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/paraformer-recorded-speech-recognition-restful-api",
+      "verified_at": "2026-11-20T03:21:34Z"
+    },
+    "en-model-studio-paraformer-v2": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/paraformer-v2",
+      "verified_at": "2026-11-20T03:04:50Z"
+    },
+    "en-model-studio-qwen-asr-api-reference": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-asr-api-reference",
+      "verified_at": "2026-11-20T03:20:53Z"
+    },
+    "en-model-studio-qwen-audio-3-0-asr-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-3-0-asr-flash",
+      "verified_at": "2026-11-20T03:04:49Z"
+    },
+    "en-model-studio-qwen-audio-3-0-asr-flash-filetrans": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-3-0-asr-flash-filetrans",
+      "verified_at": "2026-11-20T03:04:49Z"
+    },
+    "en-model-studio-qwen-audio-3-0-tts-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-3-0-tts-flash",
+      "verified_at": "2026-11-20T03:11:59Z"
+    },
+    "en-model-studio-qwen-audio-3-0-tts-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-3-0-tts-plus",
+      "verified_at": "2026-11-20T03:11:39Z"
+    },
+    "en-model-studio-qwen-audio-3-1-asr-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-3-1-asr-flash",
+      "verified_at": "2026-11-20T03:04:48Z"
+    },
+    "en-model-studio-qwen-audio-3-1-asr-flash-filetrans": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-3-1-asr-flash-filetrans",
+      "verified_at": "2026-11-20T03:04:48Z"
+    },
+    "en-model-studio-qwen-audio-3-1-tts-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-3-1-tts-flash",
+      "verified_at": "2026-11-20T03:11:19Z"
+    },
+    "en-model-studio-qwen-audio-3-1-tts-next": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-3-1-tts-next",
+      "verified_at": "2026-11-20T04:42:51Z"
+    },
+    "en-model-studio-qwen-audio-3-1-tts-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-3-1-tts-plus",
+      "verified_at": "2026-11-20T03:10:58Z"
+    },
+    "en-model-studio-qwen-audio-asr-filetrans-http-api": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-asr-filetrans-http-api",
+      "verified_at": "2026-11-20T03:18:29Z"
+    },
+    "en-model-studio-qwen-audio-asr-http-api": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-asr-http-api",
+      "verified_at": "2026-11-20T03:18:08Z"
+    },
+    "en-model-studio-qwen-audio-tts-http-api": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-tts-http-api",
+      "verified_at": "2026-11-20T03:22:15Z"
+    },
+    "en-model-studio-qwen-audio-tts-voice-list": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-tts-voice-list",
+      "verified_at": "2026-11-20T04:24:31Z"
+    },
+    "en-model-studio-qwen-doc-turbo": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-doc-turbo",
+      "verified_at": "2026-11-18T14:28:37Z"
+    },
+    "en-model-studio-qwen-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-flash",
+      "verified_at": "2026-11-18T14:28:40Z"
+    },
+    "en-model-studio-qwen-flash-character": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-flash-character",
+      "verified_at": "2026-11-18T14:28:47Z"
+    },
+    "en-model-studio-qwen-image-2-0": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-image-2-0",
+      "verified_at": "2026-11-18T14:28:54Z"
+    },
+    "en-model-studio-qwen-image-2-0-pro": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-image-2-0-pro",
+      "verified_at": "2026-11-18T14:29:00Z"
+    },
+    "en-model-studio-qwen-image-2-1-pro": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-image-2-1-pro",
+      "verified_at": "2026-11-18T14:29:13Z"
+    },
+    "en-model-studio-qwen-image-2-1-turbo": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-image-2-1-turbo",
+      "verified_at": "2026-11-18T14:29:17Z"
+    },
+    "en-model-studio-qwen-image-3-0": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-image-3-0",
+      "verified_at": "2026-11-18T14:29:20Z"
+    },
+    "en-model-studio-qwen-image-3-0-pro": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-image-3-0-pro",
+      "verified_at": "2026-11-18T14:29:23Z"
+    },
+    "en-model-studio-qwen-long": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-long",
+      "verified_at": "2026-11-18T14:29:27Z"
+    },
+    "en-model-studio-qwen-max": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-max",
+      "verified_at": "2026-11-18T14:29:37Z"
+    },
+    "en-model-studio-qwen-mt-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-mt-flash",
+      "verified_at": "2026-11-18T14:29:40Z"
+    },
+    "en-model-studio-qwen-mt-image": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-mt-image",
+      "verified_at": "2026-11-18T14:29:43Z"
+    },
+    "en-model-studio-qwen-mt-image-2-0": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-mt-image-2-0",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "en-model-studio-qwen-mt-lite": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-mt-lite",
+      "verified_at": "2026-11-18T14:29:50Z"
+    },
+    "en-model-studio-qwen-mt-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-mt-plus",
+      "verified_at": "2026-11-18T14:29:53Z"
+    },
+    "en-model-studio-qwen-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-plus",
+      "verified_at": "2026-11-18T14:30:00Z"
+    },
+    "en-model-studio-qwen-plus-character": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-plus-character",
+      "verified_at": "2026-11-18T14:30:23Z"
+    },
+    "en-model-studio-qwen-plus-character-ja": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-plus-character-ja",
+      "verified_at": "2026-11-18T14:30:26Z"
+    },
+    "en-model-studio-qwen-tts-api": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-tts-api",
+      "verified_at": "2026-11-20T04:19:58Z"
+    },
+    "en-model-studio-qwen-tts-voice-list": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-tts-voice-list",
+      "verified_at": "2026-11-20T04:18:52Z"
+    },
+    "en-model-studio-qwen-voice-enrollment": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-voice-enrollment",
+      "verified_at": "2026-11-20T03:14:23Z"
+    },
+    "en-model-studio-qwen3-5-122b-a10b": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-122b-a10b",
+      "verified_at": "2026-11-18T14:31:06Z"
+    },
+    "en-model-studio-qwen3-5-27b": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-27b",
+      "verified_at": "2026-11-18T14:31:09Z"
+    },
+    "en-model-studio-qwen3-5-35b-a3b": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-35b-a3b",
+      "verified_at": "2026-11-18T14:31:12Z"
+    },
+    "en-model-studio-qwen3-5-397b-a17b": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-397b-a17b",
+      "verified_at": "2026-11-18T14:31:16Z"
+    },
+    "en-model-studio-qwen3-5-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-flash",
+      "verified_at": "2026-11-18T14:31:19Z"
+    },
+    "en-model-studio-qwen3-5-ocr": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-ocr",
+      "verified_at": "2026-11-18T14:31:32Z"
+    },
+    "en-model-studio-qwen3-5-omni-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-omni-flash",
+      "verified_at": "2026-11-18T14:31:36Z"
+    },
+    "en-model-studio-qwen3-5-omni-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-omni-plus",
+      "verified_at": "2026-11-18T12:12:07Z"
+    },
+    "en-model-studio-qwen3-5-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-5-plus",
+      "verified_at": "2026-11-18T14:31:59Z"
+    },
+    "en-model-studio-qwen3-6-27b": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-27b",
+      "verified_at": "2026-11-18T14:32:08Z"
+    },
+    "en-model-studio-qwen3-6-35b-a3b": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-35b-a3b",
+      "verified_at": "2026-11-18T14:32:12Z"
+    },
+    "en-model-studio-qwen3-6-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-flash",
+      "verified_at": "2026-11-18T14:32:15Z"
+    },
+    "en-model-studio-qwen3-6-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-6-plus",
+      "verified_at": "2026-11-18T14:32:22Z"
+    },
+    "en-model-studio-qwen3-7-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-flash",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "en-model-studio-qwen3-7-max": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-max",
+      "verified_at": "2026-11-18T14:32:35Z"
+    },
+    "en-model-studio-qwen3-7-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-plus",
+      "verified_at": "2026-11-18T14:32:51Z"
+    },
+    "en-model-studio-qwen3-7-text-embedding": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-7-text-embedding",
+      "verified_at": "2026-11-20T03:15:24Z"
+    },
+    "en-model-studio-qwen3-8-2-4t-a95b": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-2-4t-a95b",
+      "verified_at": "2026-11-18T14:33:08Z"
+    },
+    "en-model-studio-qwen3-8-27b": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-27b",
+      "verified_at": "2026-11-18T14:33:11Z"
+    },
+    "en-model-studio-qwen3-8-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-flash",
+      "verified_at": "2026-11-18T14:33:14Z"
+    },
+    "en-model-studio-qwen3-8-max": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-max",
+      "verified_at": "2026-11-18T14:33:21Z"
+    },
+    "en-model-studio-qwen3-8-omni-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-8-omni-flash",
+      "verified_at": "2026-11-18T12:12:07Z"
+    },
+    "en-model-studio-qwen3-asr-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-asr-flash",
+      "verified_at": "2026-11-20T03:04:49Z"
+    },
+    "en-model-studio-qwen3-asr-flash-filetrans": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-asr-flash-filetrans",
+      "verified_at": "2026-11-20T03:04:50Z"
+    },
+    "en-model-studio-qwen3-coder-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-coder-flash",
+      "verified_at": "2026-11-18T14:33:37Z"
+    },
+    "en-model-studio-qwen3-omni-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-omni-flash",
+      "verified_at": "2026-11-18T14:33:50Z"
+    },
+    "en-model-studio-qwen3-tts-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-tts-flash",
+      "verified_at": "2026-11-20T04:19:25Z"
+    },
+    "en-model-studio-qwen3-vl-embedding": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-vl-embedding",
+      "verified_at": "2026-11-20T03:15:45Z"
+    },
+    "en-model-studio-qwen3-vl-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen3-vl-plus",
+      "verified_at": "2026-11-18T14:34:14Z"
+    },
+    "en-model-studio-qwen4-max": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+      "verified_at": "2026-11-18T12:12:07Z"
+    },
+    "en-model-studio-regions": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/regions",
+      "verified_at": "2026-11-18T14:56:10Z"
+    },
+    "en-model-studio-ssml-latex-user-guide": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/ssml-latex-user-guide",
+      "verified_at": "2026-11-20T04:21:27Z"
+    },
+    "en-model-studio-text-embedding-synchronous-api": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/text-embedding-synchronous-api",
+      "verified_at": "2026-11-20T03:26:01Z"
+    },
+    "en-model-studio-text-embedding-v3": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/text-embedding-v3",
+      "verified_at": "2026-11-20T03:16:26Z"
+    },
+    "en-model-studio-text-embedding-v4": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/text-embedding-v4",
+      "verified_at": "2026-11-20T03:16:05Z"
+    },
+    "en-model-studio-tongyi-embedding-vision-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/tongyi-embedding-vision-flash",
+      "verified_at": "2026-11-20T03:17:27Z"
+    },
+    "en-model-studio-tongyi-embedding-vision-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/tongyi-embedding-vision-plus",
+      "verified_at": "2026-11-20T03:17:48Z"
+    },
+    "en-model-studio-tongyi-intent-detect-v3": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/tongyi-intent-detect-v3",
+      "verified_at": "2026-11-18T14:34:50Z"
+    },
+    "en-model-studio-video-style-transform": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/video-style-transform",
+      "verified_at": "2026-11-18T14:35:00Z"
+    },
+    "en-model-studio-voice-clone-design-http-api": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/voice-clone-design-http-api",
+      "verified_at": "2026-11-20T03:24:39Z"
+    },
+    "en-model-studio-voice-cloning-user-guide": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/voice-cloning-user-guide",
+      "verified_at": "2026-11-20T03:25:20Z"
+    },
+    "en-model-studio-voice-design-api-references": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/voice-design-api-references",
+      "verified_at": "2026-11-20T03:24:59Z"
+    },
+    "en-model-studio-voice-design-user-guide": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/voice-design-user-guide",
+      "verified_at": "2026-11-20T03:25:41Z"
+    },
+    "en-model-studio-voice-enrollment": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/voice-enrollment",
+      "verified_at": "2026-11-20T03:14:02Z"
+    },
+    "en-model-studio-wan2-1-i2v-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-1-i2v-plus",
+      "verified_at": "2026-11-18T14:35:07Z"
+    },
+    "en-model-studio-wan2-1-i2v-turbo": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-1-i2v-turbo",
+      "verified_at": "2026-11-18T14:35:10Z"
+    },
+    "en-model-studio-wan2-1-kf2v-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-1-kf2v-plus",
+      "verified_at": "2026-11-18T14:35:13Z"
+    },
+    "en-model-studio-wan2-1-t2i-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-1-t2i-plus",
+      "verified_at": "2026-11-18T14:35:17Z"
+    },
+    "en-model-studio-wan2-1-t2i-turbo": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-1-t2i-turbo",
+      "verified_at": "2026-11-18T14:35:20Z"
+    },
+    "en-model-studio-wan2-1-t2v-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-1-t2v-plus",
+      "verified_at": "2026-11-18T14:35:23Z"
+    },
+    "en-model-studio-wan2-1-t2v-turbo": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-1-t2v-turbo",
+      "verified_at": "2026-11-18T14:35:26Z"
+    },
+    "en-model-studio-wan2-1-vace-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-1-vace-plus",
+      "verified_at": "2026-11-18T14:35:30Z"
+    },
+    "en-model-studio-wan2-2-animate-mix": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-2-animate-mix",
+      "verified_at": "2026-11-18T14:35:33Z"
+    },
+    "en-model-studio-wan2-2-animate-move": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-2-animate-move",
+      "verified_at": "2026-11-18T14:35:36Z"
+    },
+    "en-model-studio-wan2-2-i2v-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-2-i2v-flash",
+      "verified_at": "2026-11-18T14:35:40Z"
+    },
+    "en-model-studio-wan2-2-i2v-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-2-i2v-plus",
+      "verified_at": "2026-11-18T14:35:43Z"
+    },
+    "en-model-studio-wan2-2-kf2v-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-2-kf2v-flash",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "en-model-studio-wan2-2-s2v": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-2-s2v",
+      "verified_at": "2026-11-18T14:35:49Z"
+    },
+    "en-model-studio-wan2-2-t2i-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-2-t2i-flash",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "en-model-studio-wan2-2-t2i-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-2-t2i-plus",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "en-model-studio-wan2-2-t2v-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-2-t2v-plus",
+      "verified_at": "2026-11-18T14:36:03Z"
+    },
+    "en-model-studio-wan2-5-i2i": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-5-i2i",
+      "verified_at": "2026-11-18T14:36:06Z"
+    },
+    "en-model-studio-wan2-5-i2v": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-5-i2v",
+      "verified_at": "2026-11-18T14:36:13Z"
+    },
+    "en-model-studio-wan2-5-t2i": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-5-t2i",
+      "verified_at": "2026-11-18T14:36:19Z"
+    },
+    "en-model-studio-wan2-5-t2v": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-5-t2v",
+      "verified_at": "2026-11-18T14:36:26Z"
+    },
+    "en-model-studio-wan2-6-i2v": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-6-i2v",
+      "verified_at": "2026-11-18T14:36:32Z"
+    },
+    "en-model-studio-wan2-6-i2v-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-6-i2v-flash",
+      "verified_at": "2026-11-18T14:36:36Z"
+    },
+    "en-model-studio-wan2-6-image": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-6-image",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "en-model-studio-wan2-6-r2v": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-6-r2v",
+      "verified_at": "2026-11-18T14:36:42Z"
+    },
+    "en-model-studio-wan2-6-r2v-flash": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-6-r2v-flash",
+      "verified_at": "2026-11-18T14:36:46Z"
+    },
+    "en-model-studio-wan2-6-t2i": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-6-t2i",
+      "verified_at": "2026-11-18T14:36:49Z"
+    },
+    "en-model-studio-wan2-6-t2v": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-6-t2v",
+      "verified_at": "2026-11-18T14:36:52Z"
+    },
+    "en-model-studio-wan2-7-i2v": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-7-i2v",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "en-model-studio-wan2-7-image": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-7-image",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "en-model-studio-wan2-7-image-pro": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-7-image-pro",
+      "verified_at": "2026-11-18T14:37:05Z"
+    },
+    "en-model-studio-wan2-7-r2v": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-7-r2v",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "en-model-studio-wan2-7-t2v": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-7-t2v",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "en-model-studio-wan2-7-videoedit": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan2-7-videoedit",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "en-model-studio-wan3-0-video": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan3-0-video",
+      "verified_at": "2026-11-18T14:37:29Z"
+    },
+    "en-model-studio-wan3-0-video-prime": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wan3-0-video-prime",
+      "verified_at": "2026-11-18T14:37:32Z"
+    },
+    "en-model-studio-wanx2-0-t2i-turbo": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wanx2-0-t2i-turbo",
+      "verified_at": "2026-11-18T14:37:55Z"
+    },
+    "en-model-studio-wanx2-1-i2v-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wanx2-1-i2v-plus",
+      "verified_at": "2026-11-18T14:37:58Z"
+    },
+    "en-model-studio-wanx2-1-i2v-turbo": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wanx2-1-i2v-turbo",
+      "verified_at": "2026-11-18T14:38:02Z"
+    },
+    "en-model-studio-wanx2-1-imageedit": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wanx2-1-imageedit",
+      "verified_at": "2026-11-18T14:38:05Z"
+    },
+    "en-model-studio-wanx2-1-kf2v-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wanx2-1-kf2v-plus",
+      "verified_at": "2026-11-18T14:38:08Z"
+    },
+    "en-model-studio-wanx2-1-t2i-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wanx2-1-t2i-plus",
+      "verified_at": "2026-11-18T14:38:12Z"
+    },
+    "en-model-studio-wanx2-1-t2i-turbo": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wanx2-1-t2i-turbo",
+      "verified_at": "2026-11-18T14:38:15Z"
+    },
+    "en-model-studio-wanx2-1-t2v-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wanx2-1-t2v-plus",
+      "verified_at": "2026-11-18T14:38:18Z"
+    },
+    "en-model-studio-wanx2-1-t2v-turbo": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wanx2-1-t2v-turbo",
+      "verified_at": "2026-11-18T14:38:21Z"
+    },
+    "en-model-studio-wanx2-1-vace-plus": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/wanx2-1-vace-plus",
+      "verified_at": "2026-11-18T14:38:25Z"
+    },
+    "en-model-studio-web-extractor": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/web-extractor",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "en-model-studio-web-search": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/web-search",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "en-model-studio-z-image-turbo": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/z-image-turbo",
+      "verified_at": "2026-11-18T14:38:28Z"
+    },
+    "explicit-cache-qwen4": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4",
+      "verified_at": "2026-11-18T14:56:34Z"
+    },
+    "germany-frankfurt-global": {
+      "url": "https://help.aliyun.com/zh/model-studio/germany-frankfurt-global",
+      "verified_at": "2026-11-18T14:55:30Z"
+    },
+    "glm-5-3": {"url": "https://help.aliyun.com/zh/model-studio/glm-5-3", "verified_at": "2026-11-18T12:20:20Z"},
+    "gui-plus": {"url": "https://help.aliyun.com/zh/model-studio/gui-plus", "verified_at": "2026-11-18T14:24:17Z"},
+    "happyhorse-image-to-video-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/happyhorse-image-to-video-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "happyhorse-reference-to-video-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/happyhorse-reference-to-video-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "happyhorse-text-to-video-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/happyhorse-text-to-video-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "happyhorse-video-edit-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/happyhorse-video-edit-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "hong-kong-china-global": {
+      "url": "https://help.aliyun.com/zh/model-studio/hong-kong-china-global",
+      "verified_at": "2026-11-18T14:55:37Z"
+    },
+    "image-erase-completion-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/image-erase-completion-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "image-to-video-general-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/image-to-video-general-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "japan-tokyo-global": {
+      "url": "https://help.aliyun.com/zh/model-studio/japan-tokyo-global",
+      "verified_at": "2026-11-18T14:55:34Z"
+    },
+    "kimi-k3": {"url": "https://help.aliyun.com/zh/model-studio/kimi-k3", "verified_at": "2026-11-18T12:20:24Z"},
+    "kimi-k3-1-pro": {
+      "url": "https://help.aliyun.com/zh/model-studio/kimi-k3-1-pro",
+      "verified_at": "2026-11-18T12:12:08Z"
+    },
+    "legacy-wan-reference-to-video-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/legacy-wan-reference-to-video-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "machine-translation": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/machine-translation",
+      "verified_at": "2026-11-19T00:00:00Z"
+    },
+    "minimax-m3-1-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/minimax-m3-1-flash",
+      "verified_at": "2026-11-18T12:12:08Z"
+    },
+    "model-depreciation": {
+      "url": "https://help.aliyun.com/zh/model-studio/model-depreciation",
+      "verified_at": "2026-11-18T14:55:41Z"
+    },
+    "newly-released-models": {
+      "url": "https://help.aliyun.com/zh/model-studio/newly-released-models",
+      "verified_at": "2026-11-18T14:56:06Z"
+    },
+    "openai-compatible-batch-chat": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/openai-compatible-batch-chat",
+      "verified_at": "2026-11-18T14:56:30Z"
+    },
+    "qwen-api-via-openai-chat-completions": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen-api-via-openai-chat-completions",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "qwen-mt-image-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-mt-image-api",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "qwen-mt-uni": {"url": "https://help.aliyun.com/zh/model-studio/qwen-mt-uni", "verified_at": "2026-11-18T14:27:49Z"},
+    "qwen3-blob-main-readme.md": {
+      "url": "https://github.com/QwenLM/Qwen3/blob/main/README.md",
+      "verified_at": "2026-11-18T14:28:57Z"
+    },
+    "qwen3-coder-blob-main-readme.md": {
+      "url": "https://github.com/QwenLM/Qwen3-Coder/blob/main/README.md",
+      "verified_at": "2026-11-18T14:29:07Z"
+    },
+    "qwen3-vl-blob-main-readme.md": {
+      "url": "https://github.com/QwenLM/Qwen3-VL/blob/main/README.md",
+      "verified_at": "2026-11-18T14:29:09Z"
+    },
+    "role-play": {"url": "https://help.aliyun.com/zh/model-studio/role-play", "verified_at": "2026-11-18T14:55:59Z"},
+    "siliconflow-deepseek-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/siliconflow-deepseek-api",
+      "verified_at": "2026-11-18T14:49:26Z"
+    },
+    "singapore-regional-access-information": {
+      "url": "https://help.aliyun.com/zh/model-studio/singapore-regional-access-information",
+      "verified_at": "2026-11-18T14:55:23Z"
+    },
+    "text-to-video-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/text-to-video-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "text-to-video-guide": {
+      "url": "https://help.aliyun.com/zh/model-studio/text-to-video-guide",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "tongyi-xiaomi-analysis-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/tongyi-xiaomi-analysis-flash",
+      "verified_at": "2026-11-18T14:31:27Z"
+    },
+    "tongyi-xiaomi-analysis-pro": {
+      "url": "https://help.aliyun.com/zh/model-studio/tongyi-xiaomi-analysis-pro",
+      "verified_at": "2026-11-18T14:31:30Z"
+    },
+    "usa-virginia-global": {
+      "url": "https://help.aliyun.com/zh/model-studio/usa-virginia-global",
+      "verified_at": "2026-11-18T14:55:26Z"
+    },
+    "vary-region-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/vary-region-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "video-style-transform-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/video-style-transform-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "wan-animate-mix-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan-animate-mix-api",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "wan-animate-move-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan-animate-move-api",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "wan-s2v-api": {"url": "https://help.aliyun.com/zh/model-studio/wan-s2v-api", "verified_at": "2026-11-19T11:50:00Z"},
+    "wan-video-editing-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan-video-editing-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "wan-video-to-video-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan-video-to-video-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "wan2-5-image-edit-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-5-image-edit-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "wan3-video-generation-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan3-video-generation-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "wanx-image-edit-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/wanx-image-edit-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "wanx-poster-generation-v1": {
+      "url": "https://help.aliyun.com/zh/model-studio/wanx-poster-generation-v1",
+      "verified_at": "2026-11-18T14:34:18Z"
+    },
+    "wanx-sketch-to-image-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/wanx-sketch-to-image-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "wanx-sketch-to-image-lite": {
+      "url": "https://help.aliyun.com/zh/model-studio/wanx-sketch-to-image-lite",
+      "verified_at": "2026-11-18T14:34:21Z"
+    },
+    "wanx-style-repaint-v1": {
+      "url": "https://help.aliyun.com/zh/model-studio/wanx-style-repaint-v1",
+      "verified_at": "2026-11-18T14:34:25Z"
+    },
+    "wanx-v1": {"url": "https://help.aliyun.com/zh/model-studio/wanx-v1", "verified_at": "2026-11-18T14:34:28Z"},
+    "wanx-x-painting": {
+      "url": "https://help.aliyun.com/zh/model-studio/wanx-x-painting",
+      "verified_at": "2026-11-18T14:34:35Z"
+    },
+    "zh-kling-video-generation-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/kling-video-generation-api-reference",
+      "verified_at": "2026-11-18T20:32:50Z"
+    },
+    "zh-model-studio-audio-generation-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/audio-generation-api",
+      "verified_at": "2026-11-20T04:42:44Z"
+    },
+    "zh-model-studio-base-url": {
+      "url": "https://help.aliyun.com/zh/model-studio/base-url",
+      "verified_at": "2026-11-18T14:55:16Z"
+    },
+    "zh-model-studio-batch-interfaces-compatible-with-openai": {
+      "url": "https://help.aliyun.com/zh/model-studio/batch-interfaces-compatible-with-openai",
+      "verified_at": "2026-11-20T03:39:04Z"
+    },
+    "zh-model-studio-cosyvoice-tts-http-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/cosyvoice-tts-http-api",
+      "verified_at": "2026-11-20T04:19:50Z"
+    },
+    "zh-model-studio-cosyvoice-v2": {
+      "url": "https://help.aliyun.com/zh/model-studio/cosyvoice-v2",
+      "verified_at": "2026-11-20T03:13:52Z"
+    },
+    "zh-model-studio-cosyvoice-v3-5-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/cosyvoice-v3-5-flash",
+      "verified_at": "2026-11-20T04:19:17Z"
+    },
+    "zh-model-studio-cosyvoice-v3-5-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/cosyvoice-v3-5-plus",
+      "verified_at": "2026-11-20T03:12:30Z"
+    },
+    "zh-model-studio-cosyvoice-v3-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/cosyvoice-v3-flash",
+      "verified_at": "2026-11-20T03:13:32Z"
+    },
+    "zh-model-studio-cosyvoice-v3-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/cosyvoice-v3-plus",
+      "verified_at": "2026-11-20T03:13:11Z"
+    },
+    "zh-model-studio-cosyvoice-voice-list": {
+      "url": "https://help.aliyun.com/zh/model-studio/cosyvoice-voice-list",
+      "verified_at": "2026-11-20T04:24:56Z"
+    },
+    "zh-model-studio-embedding-interfaces-compatible-with-openai": {
+      "url": "https://help.aliyun.com/zh/model-studio/embedding-interfaces-compatible-with-openai",
+      "verified_at": "2026-11-20T03:27:13Z"
+    },
+    "zh-model-studio-fun-asr": {
+      "url": "https://help.aliyun.com/zh/model-studio/fun-asr",
+      "verified_at": "2026-11-20T03:04:50Z"
+    },
+    "zh-model-studio-fun-asr-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/fun-asr-flash",
+      "verified_at": "2026-11-20T04:43:13Z"
+    },
+    "zh-model-studio-fun-asr-flash-recorded-speech-recognition-http-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/fun-asr-flash-recorded-speech-recognition-http-api",
+      "verified_at": "2026-11-20T04:43:28Z"
+    },
+    "zh-model-studio-fun-asr-recorded-speech-recognition-http-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/fun-asr-recorded-speech-recognition-http-api",
+      "verified_at": "2026-11-20T03:19:41Z"
+    },
+    "zh-model-studio-happyhorse-1-0-i2v": {
+      "url": "https://help.aliyun.com/zh/model-studio/happyhorse-1-0-i2v",
+      "verified_at": "2026-11-18T14:24:24Z"
+    },
+    "zh-model-studio-happyhorse-1-0-r2v": {
+      "url": "https://help.aliyun.com/zh/model-studio/happyhorse-1-0-r2v",
+      "verified_at": "2026-11-18T14:24:27Z"
+    },
+    "zh-model-studio-happyhorse-1-0-t2v": {
+      "url": "https://help.aliyun.com/zh/model-studio/happyhorse-1-0-t2v",
+      "verified_at": "2026-11-18T14:24:31Z"
+    },
+    "zh-model-studio-happyhorse-1-0-video-edit": {
+      "url": "https://help.aliyun.com/zh/model-studio/happyhorse-1-0-video-edit",
+      "verified_at": "2026-11-18T14:24:34Z"
+    },
+    "zh-model-studio-happyhorse-1-1-i2v": {
+      "url": "https://help.aliyun.com/zh/model-studio/happyhorse-1-1-i2v",
+      "verified_at": "2026-11-18T14:24:38Z"
+    },
+    "zh-model-studio-happyhorse-1-1-r2v": {
+      "url": "https://help.aliyun.com/zh/model-studio/happyhorse-1-1-r2v",
+      "verified_at": "2026-11-18T14:24:41Z"
+    },
+    "zh-model-studio-happyhorse-1-1-t2v": {
+      "url": "https://help.aliyun.com/zh/model-studio/happyhorse-1-1-t2v",
+      "verified_at": "2026-11-18T14:24:45Z"
+    },
+    "zh-model-studio-image-erase-completion": {
+      "url": "https://help.aliyun.com/zh/model-studio/image-erase-completion",
+      "verified_at": "2026-11-18T14:24:59Z"
+    },
+    "zh-model-studio-legacy-image-to-video-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/legacy-image-to-video-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "zh-model-studio-legacy-image-to-video-by-first-and-last-frame-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/legacy-image-to-video-by-first-and-last-frame-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "zh-model-studio-legacy-wan-text-to-video-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/legacy-wan-text-to-video-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "zh-model-studio-legacy-wanx-vace-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/legacy-wanx-vace-api-reference",
+      "verified_at": "2026-11-18T16:24:23Z"
+    },
+    "zh-model-studio-minimax-synchronous-speech-synthesis-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/minimax-synchronous-speech-synthesis-api",
+      "verified_at": "2026-11-20T04:44:11Z"
+    },
+    "zh-model-studio-model-pricing": {
+      "url": "https://help.aliyun.com/zh/model-studio/model-pricing",
+      "verified_at": "2026-11-20T04:45:25Z"
+    },
+    "zh-model-studio-multimodal-embedding-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/multimodal-embedding-api-reference",
+      "verified_at": "2026-11-20T03:26:53Z"
+    },
+    "zh-model-studio-multimodal-embedding-v1": {
+      "url": "https://help.aliyun.com/zh/model-studio/multimodal-embedding-v1",
+      "verified_at": "2026-11-20T03:17:17Z"
+    },
+    "zh-model-studio-non-realtime-speech-recognition-user-guide": {
+      "url": "https://help.aliyun.com/zh/model-studio/non-realtime-speech-recognition-user-guide",
+      "verified_at": "2026-11-20T04:43:57Z"
+    },
+    "zh-model-studio-non-realtime-tts-user-guide": {
+      "url": "https://help.aliyun.com/zh/model-studio/non-realtime-tts-user-guide",
+      "verified_at": "2026-11-20T04:21:18Z"
+    },
+    "zh-model-studio-paraformer-8k-v2": {
+      "url": "https://help.aliyun.com/zh/model-studio/paraformer-8k-v2",
+      "verified_at": "2026-11-20T03:10:48Z"
+    },
+    "zh-model-studio-paraformer-recorded-speech-recognition-restful-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/paraformer-recorded-speech-recognition-restful-api",
+      "verified_at": "2026-11-20T03:21:44Z"
+    },
+    "zh-model-studio-paraformer-v2": {
+      "url": "https://help.aliyun.com/zh/model-studio/paraformer-v2",
+      "verified_at": "2026-11-20T03:04:50Z"
+    },
+    "zh-model-studio-qwen-asr-api-reference": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-asr-api-reference",
+      "verified_at": "2026-11-20T03:21:03Z"
+    },
+    "zh-model-studio-qwen-audio-3-0-asr-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-audio-3-0-asr-flash",
+      "verified_at": "2026-11-20T03:04:49Z"
+    },
+    "zh-model-studio-qwen-audio-3-0-asr-flash-filetrans": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-audio-3-0-asr-flash-filetrans",
+      "verified_at": "2026-11-20T03:04:49Z"
+    },
+    "zh-model-studio-qwen-audio-3-0-tts-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-audio-3-0-tts-flash",
+      "verified_at": "2026-11-20T03:12:10Z"
+    },
+    "zh-model-studio-qwen-audio-3-0-tts-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-audio-3-0-tts-plus",
+      "verified_at": "2026-11-20T03:11:49Z"
+    },
+    "zh-model-studio-qwen-audio-3-1-asr-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-asr-flash",
+      "verified_at": "2026-11-20T03:04:48Z"
+    },
+    "zh-model-studio-qwen-audio-3-1-asr-flash-filetrans": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-asr-flash-filetrans",
+      "verified_at": "2026-11-20T03:04:48Z"
+    },
+    "zh-model-studio-qwen-audio-3-1-tts-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-tts-flash",
+      "verified_at": "2026-11-20T03:11:29Z"
+    },
+    "zh-model-studio-qwen-audio-3-1-tts-next": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-tts-next",
+      "verified_at": "2026-11-20T04:42:59Z"
+    },
+    "zh-model-studio-qwen-audio-3-1-tts-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-audio-3-1-tts-plus",
+      "verified_at": "2026-11-20T03:11:08Z"
+    },
+    "zh-model-studio-qwen-audio-asr-filetrans-http-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-audio-asr-filetrans-http-api",
+      "verified_at": "2026-11-20T03:18:39Z"
+    },
+    "zh-model-studio-qwen-audio-asr-http-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-audio-asr-http-api",
+      "verified_at": "2026-11-20T03:18:19Z"
+    },
+    "zh-model-studio-qwen-audio-tts-http-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-audio-tts-http-api",
+      "verified_at": "2026-11-20T03:22:25Z"
+    },
+    "zh-model-studio-qwen-audio-tts-voice-list": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-audio-tts-voice-list",
+      "verified_at": "2026-11-20T04:24:39Z"
+    },
+    "zh-model-studio-qwen-doc-turbo": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-doc-turbo",
+      "verified_at": "2026-11-18T14:26:33Z"
+    },
+    "zh-model-studio-qwen-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-flash",
+      "verified_at": "2026-11-18T12:32:30Z"
+    },
+    "zh-model-studio-qwen-flash-character": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-flash-character",
+      "verified_at": "2026-11-18T14:26:39Z"
+    },
+    "zh-model-studio-qwen-image-2-0": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-image-2-0",
+      "verified_at": "2026-11-18T14:26:46Z"
+    },
+    "zh-model-studio-qwen-image-2-0-pro": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-image-2-0-pro",
+      "verified_at": "2026-11-18T14:26:53Z"
+    },
+    "zh-model-studio-qwen-image-2-1-pro": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-image-2-1-pro",
+      "verified_at": "2026-11-18T14:27:06Z"
+    },
+    "zh-model-studio-qwen-image-2-1-turbo": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-image-2-1-turbo",
+      "verified_at": "2026-11-18T14:27:10Z"
+    },
+    "zh-model-studio-qwen-image-3-0": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-image-3-0",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "zh-model-studio-qwen-image-3-0-pro": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-image-3-0-pro",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "zh-model-studio-qwen-long": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-long",
+      "verified_at": "2026-11-18T14:27:20Z"
+    },
+    "zh-model-studio-qwen-max": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-max",
+      "verified_at": "2026-11-18T12:32:21Z"
+    },
+    "zh-model-studio-qwen-mt-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-mt-flash",
+      "verified_at": "2026-11-18T14:27:31Z"
+    },
+    "zh-model-studio-qwen-mt-image": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-mt-image",
+      "verified_at": "2026-11-18T14:27:34Z"
+    },
+    "zh-model-studio-qwen-mt-image-2-0": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-mt-image-2-0",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "zh-model-studio-qwen-mt-lite": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-mt-lite",
+      "verified_at": "2026-11-18T14:27:41Z"
+    },
+    "zh-model-studio-qwen-mt-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-mt-plus",
+      "verified_at": "2026-11-18T14:27:45Z"
+    },
+    "zh-model-studio-qwen-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-plus",
+      "verified_at": "2026-11-18T12:32:26Z"
+    },
+    "zh-model-studio-qwen-plus-character": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-plus-character",
+      "verified_at": "2026-11-18T14:28:12Z"
+    },
+    "zh-model-studio-qwen-plus-character-ja": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-plus-character-ja",
+      "verified_at": "2026-11-18T14:28:15Z"
+    },
+    "zh-model-studio-qwen-tts-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-tts-api",
+      "verified_at": "2026-11-20T04:20:07Z"
+    },
+    "zh-model-studio-qwen-tts-voice-list": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-tts-voice-list",
+      "verified_at": "2026-11-20T04:19:00Z"
+    },
+    "zh-model-studio-qwen-voice-enrollment": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen-voice-enrollment",
+      "verified_at": "2026-11-20T03:14:33Z"
+    },
+    "zh-model-studio-qwen2-5-vl-embedding": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen2-5-vl-embedding",
+      "verified_at": "2026-11-20T03:33:55Z"
+    },
+    "zh-model-studio-qwen3-5-122b-a10b": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-5-122b-a10b",
+      "verified_at": "2026-11-18T12:33:07Z"
+    },
+    "zh-model-studio-qwen3-5-27b": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-5-27b",
+      "verified_at": "2026-11-18T12:33:11Z"
+    },
+    "zh-model-studio-qwen3-5-35b-a3b": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-5-35b-a3b",
+      "verified_at": "2026-11-18T12:33:16Z"
+    },
+    "zh-model-studio-qwen3-5-397b-a17b": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-5-397b-a17b",
+      "verified_at": "2026-11-18T12:33:02Z"
+    },
+    "zh-model-studio-qwen3-5-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-5-flash",
+      "verified_at": "2026-11-18T12:32:16Z"
+    },
+    "zh-model-studio-qwen3-5-ocr": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-5-ocr",
+      "verified_at": "2026-11-18T12:33:38Z"
+    },
+    "zh-model-studio-qwen3-5-omni-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-5-omni-flash",
+      "verified_at": "2026-11-18T12:33:20Z"
+    },
+    "zh-model-studio-qwen3-5-omni-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-5-omni-plus",
+      "verified_at": "2026-11-18T12:12:08Z"
+    },
+    "zh-model-studio-qwen3-5-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-5-plus",
+      "verified_at": "2026-11-18T12:32:12Z"
+    },
+    "zh-model-studio-qwen3-6-27b": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-6-27b",
+      "verified_at": "2026-11-18T12:32:58Z"
+    },
+    "zh-model-studio-qwen3-6-35b-a3b": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-6-35b-a3b",
+      "verified_at": "2026-11-18T12:32:53Z"
+    },
+    "zh-model-studio-qwen3-6-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-6-flash",
+      "verified_at": "2026-11-18T12:32:07Z"
+    },
+    "zh-model-studio-qwen3-6-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-6-plus",
+      "verified_at": "2026-11-18T12:32:03Z"
+    },
+    "zh-model-studio-qwen3-7-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-7-flash",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "zh-model-studio-qwen3-7-max": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-7-max",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "zh-model-studio-qwen3-7-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-7-plus",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "zh-model-studio-qwen3-7-text-embedding": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-7-text-embedding",
+      "verified_at": "2026-11-20T03:15:34Z"
+    },
+    "zh-model-studio-qwen3-7-text-embedding-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-7-text-embedding-flash",
+      "verified_at": "2026-11-20T03:34:57Z"
+    },
+    "zh-model-studio-qwen3-8-2-4t-a95b": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-8-2-4t-a95b",
+      "verified_at": "2026-11-18T12:32:44Z"
+    },
+    "zh-model-studio-qwen3-8-27b": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-8-27b",
+      "verified_at": "2026-11-18T12:32:49Z"
+    },
+    "zh-model-studio-qwen3-8-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-8-flash",
+      "verified_at": "2026-11-18T12:20:06Z"
+    },
+    "zh-model-studio-qwen3-8-max": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-8-max",
+      "verified_at": "2026-11-18T12:20:15Z"
+    },
+    "zh-model-studio-qwen3-8-omni-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-8-omni-flash",
+      "verified_at": "2026-11-18T12:12:08Z"
+    },
+    "zh-model-studio-qwen3-asr-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-asr-flash",
+      "verified_at": "2026-11-20T03:04:49Z"
+    },
+    "zh-model-studio-qwen3-asr-flash-filetrans": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-asr-flash-filetrans",
+      "verified_at": "2026-11-20T03:04:50Z"
+    },
+    "zh-model-studio-qwen3-coder-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-coder-flash",
+      "verified_at": "2026-11-18T12:32:35Z"
+    },
+    "zh-model-studio-qwen3-omni-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-omni-flash",
+      "verified_at": "2026-11-18T12:33:25Z"
+    },
+    "zh-model-studio-qwen3-tts-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-tts-flash",
+      "verified_at": "2026-11-20T04:19:33Z"
+    },
+    "zh-model-studio-qwen3-vl-embedding": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-vl-embedding",
+      "verified_at": "2026-11-20T03:15:55Z"
+    },
+    "zh-model-studio-qwen3-vl-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen3-vl-plus",
+      "verified_at": "2026-11-18T12:32:39Z"
+    },
+    "zh-model-studio-qwen4-max": {
+      "url": "https://help.aliyun.com/zh/model-studio/qwen4-max",
+      "verified_at": "2026-11-18T12:12:08Z"
+    },
+    "zh-model-studio-regions": {
+      "url": "https://help.aliyun.com/zh/model-studio/regions",
+      "verified_at": "2026-11-18T14:55:12Z"
+    },
+    "zh-model-studio-speech-02-hd": {
+      "url": "https://help.aliyun.com/zh/model-studio/speech-02-hd",
+      "verified_at": "2026-11-20T04:44:55Z"
+    },
+    "zh-model-studio-speech-02-turbo": {
+      "url": "https://help.aliyun.com/zh/model-studio/speech-02-turbo",
+      "verified_at": "2026-11-20T04:45:09Z"
+    },
+    "zh-model-studio-speech-2-8-hd": {
+      "url": "https://help.aliyun.com/zh/model-studio/speech-2-8-hd",
+      "verified_at": "2026-11-20T04:44:26Z"
+    },
+    "zh-model-studio-speech-2-8-turbo": {
+      "url": "https://help.aliyun.com/zh/model-studio/speech-2-8-turbo",
+      "verified_at": "2026-11-20T04:44:40Z"
+    },
+    "zh-model-studio-ssml-latex-user-guide": {
+      "url": "https://help.aliyun.com/zh/model-studio/ssml-latex-user-guide",
+      "verified_at": "2026-11-20T04:21:35Z"
+    },
+    "zh-model-studio-text-embedding-async-v1": {
+      "url": "https://help.aliyun.com/zh/model-studio/text-embedding-async-v1",
+      "verified_at": "2026-11-20T03:39:24Z"
+    },
+    "zh-model-studio-text-embedding-async-v2": {
+      "url": "https://help.aliyun.com/zh/model-studio/text-embedding-async-v2",
+      "verified_at": "2026-11-20T03:34:36Z"
+    },
+    "zh-model-studio-text-embedding-batch-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/text-embedding-batch-api",
+      "verified_at": "2026-11-20T03:26:32Z"
+    },
+    "zh-model-studio-text-embedding-synchronous-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/text-embedding-synchronous-api",
+      "verified_at": "2026-11-20T03:26:11Z"
+    },
+    "zh-model-studio-text-embedding-v1": {
+      "url": "https://help.aliyun.com/zh/model-studio/text-embedding-v1",
+      "verified_at": "2026-11-20T03:16:56Z"
+    },
+    "zh-model-studio-text-embedding-v2": {
+      "url": "https://help.aliyun.com/zh/model-studio/text-embedding-v2",
+      "verified_at": "2026-11-20T03:34:16Z"
+    },
+    "zh-model-studio-text-embedding-v3": {
+      "url": "https://help.aliyun.com/zh/model-studio/text-embedding-v3",
+      "verified_at": "2026-11-20T03:16:36Z"
+    },
+    "zh-model-studio-text-embedding-v4": {
+      "url": "https://help.aliyun.com/zh/model-studio/text-embedding-v4",
+      "verified_at": "2026-11-20T03:16:15Z"
+    },
+    "zh-model-studio-tongyi-embedding-vision-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/tongyi-embedding-vision-flash",
+      "verified_at": "2026-11-20T03:17:37Z"
+    },
+    "zh-model-studio-tongyi-embedding-vision-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/tongyi-embedding-vision-plus",
+      "verified_at": "2026-11-20T03:17:58Z"
+    },
+    "zh-model-studio-tongyi-intent-detect-v3": {
+      "url": "https://help.aliyun.com/zh/model-studio/tongyi-intent-detect-v3",
+      "verified_at": "2026-11-18T14:31:23Z"
+    },
+    "zh-model-studio-video-style-transform": {
+      "url": "https://help.aliyun.com/zh/model-studio/video-style-transform",
+      "verified_at": "2026-11-18T14:31:34Z"
+    },
+    "zh-model-studio-voice-clone-design-http-api": {
+      "url": "https://help.aliyun.com/zh/model-studio/voice-clone-design-http-api",
+      "verified_at": "2026-11-20T03:24:49Z"
+    },
+    "zh-model-studio-voice-cloning-user-guide": {
+      "url": "https://help.aliyun.com/zh/model-studio/voice-cloning-user-guide",
+      "verified_at": "2026-11-20T03:25:30Z"
+    },
+    "zh-model-studio-voice-design-user-guide": {
+      "url": "https://help.aliyun.com/zh/model-studio/voice-design-user-guide",
+      "verified_at": "2026-11-20T03:25:51Z"
+    },
+    "zh-model-studio-voice-enrollment": {
+      "url": "https://help.aliyun.com/zh/model-studio/voice-enrollment",
+      "verified_at": "2026-11-20T03:14:12Z"
+    },
+    "zh-model-studio-wan2-1-i2v-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-1-i2v-plus",
+      "verified_at": "2026-11-18T14:31:41Z"
+    },
+    "zh-model-studio-wan2-1-i2v-turbo": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-1-i2v-turbo",
+      "verified_at": "2026-11-18T14:31:45Z"
+    },
+    "zh-model-studio-wan2-1-kf2v-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-1-kf2v-plus",
+      "verified_at": "2026-11-18T14:31:48Z"
+    },
+    "zh-model-studio-wan2-1-t2i-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-1-t2i-plus",
+      "verified_at": "2026-11-18T14:31:52Z"
+    },
+    "zh-model-studio-wan2-1-t2i-turbo": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-1-t2i-turbo",
+      "verified_at": "2026-11-18T14:31:55Z"
+    },
+    "zh-model-studio-wan2-1-t2v-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-1-t2v-plus",
+      "verified_at": "2026-11-18T14:31:59Z"
+    },
+    "zh-model-studio-wan2-1-t2v-turbo": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-1-t2v-turbo",
+      "verified_at": "2026-11-18T14:32:02Z"
+    },
+    "zh-model-studio-wan2-1-vace-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-1-vace-plus",
+      "verified_at": "2026-11-18T14:32:06Z"
+    },
+    "zh-model-studio-wan2-2-animate-mix": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-2-animate-mix",
+      "verified_at": "2026-11-18T14:32:09Z"
+    },
+    "zh-model-studio-wan2-2-animate-move": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-2-animate-move",
+      "verified_at": "2026-11-18T14:32:13Z"
+    },
+    "zh-model-studio-wan2-2-i2v-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-2-i2v-flash",
+      "verified_at": "2026-11-18T14:32:16Z"
+    },
+    "zh-model-studio-wan2-2-i2v-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-2-i2v-plus",
+      "verified_at": "2026-11-18T14:32:20Z"
+    },
+    "zh-model-studio-wan2-2-kf2v-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-2-kf2v-flash",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "zh-model-studio-wan2-2-s2v": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-2-s2v",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "zh-model-studio-wan2-2-t2i-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-2-t2i-flash",
+      "verified_at": "2026-11-18T14:32:34Z"
+    },
+    "zh-model-studio-wan2-2-t2i-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-2-t2i-plus",
+      "verified_at": "2026-11-18T14:32:37Z"
+    },
+    "zh-model-studio-wan2-2-t2v-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-2-t2v-plus",
+      "verified_at": "2026-11-18T14:32:41Z"
+    },
+    "zh-model-studio-wan2-5-i2i": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-5-i2i",
+      "verified_at": "2026-11-18T14:32:44Z"
+    },
+    "zh-model-studio-wan2-5-i2v": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-5-i2v",
+      "verified_at": "2026-11-18T14:32:51Z"
+    },
+    "zh-model-studio-wan2-5-t2i": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-5-t2i",
+      "verified_at": "2026-11-18T14:32:58Z"
+    },
+    "zh-model-studio-wan2-5-t2v": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-5-t2v",
+      "verified_at": "2026-11-18T14:33:05Z"
+    },
+    "zh-model-studio-wan2-6-i2v": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-6-i2v",
+      "verified_at": "2026-11-18T14:33:12Z"
+    },
+    "zh-model-studio-wan2-6-i2v-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-6-i2v-flash",
+      "verified_at": "2026-11-18T14:33:15Z"
+    },
+    "zh-model-studio-wan2-6-image": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-6-image",
+      "verified_at": "2026-11-18T14:33:19Z"
+    },
+    "zh-model-studio-wan2-6-r2v": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-6-r2v",
+      "verified_at": "2026-11-18T14:33:22Z"
+    },
+    "zh-model-studio-wan2-6-r2v-flash": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-6-r2v-flash",
+      "verified_at": "2026-11-18T14:33:26Z"
+    },
+    "zh-model-studio-wan2-6-t2i": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-6-t2i",
+      "verified_at": "2026-11-18T14:33:30Z"
+    },
+    "zh-model-studio-wan2-6-t2v": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-6-t2v",
+      "verified_at": "2026-11-18T14:33:33Z"
+    },
+    "zh-model-studio-wan2-7-i2v": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-7-i2v",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "zh-model-studio-wan2-7-image": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-7-image",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "zh-model-studio-wan2-7-image-pro": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-7-image-pro",
+      "verified_at": "2026-11-18T14:33:47Z"
+    },
+    "zh-model-studio-wan2-7-r2v": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-7-r2v",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "zh-model-studio-wan2-7-t2v": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-7-t2v",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "zh-model-studio-wan2-7-videoedit": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan2-7-videoedit",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "zh-model-studio-wan3-0-video": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan3-0-video",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "zh-model-studio-wan3-0-video-prime": {
+      "url": "https://help.aliyun.com/zh/model-studio/wan3-0-video-prime",
+      "verified_at": "2026-11-19T11:50:00Z"
+    },
+    "zh-model-studio-wanx2-0-t2i-turbo": {
+      "url": "https://help.aliyun.com/zh/model-studio/wanx2-0-t2i-turbo",
+      "verified_at": "2026-11-18T14:34:39Z"
+    },
+    "zh-model-studio-wanx2-1-i2v-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/wanx2-1-i2v-plus",
+      "verified_at": "2026-11-18T14:34:42Z"
+    },
+    "zh-model-studio-wanx2-1-i2v-turbo": {
+      "url": "https://help.aliyun.com/zh/model-studio/wanx2-1-i2v-turbo",
+      "verified_at": "2026-11-18T14:34:46Z"
+    },
+    "zh-model-studio-wanx2-1-imageedit": {
+      "url": "https://help.aliyun.com/zh/model-studio/wanx2-1-imageedit",
+      "verified_at": "2026-11-18T14:34:50Z"
+    },
+    "zh-model-studio-wanx2-1-kf2v-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/wanx2-1-kf2v-plus",
+      "verified_at": "2026-11-18T14:34:53Z"
+    },
+    "zh-model-studio-wanx2-1-t2i-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/wanx2-1-t2i-plus",
+      "verified_at": "2026-11-18T14:34:57Z"
+    },
+    "zh-model-studio-wanx2-1-t2i-turbo": {
+      "url": "https://help.aliyun.com/zh/model-studio/wanx2-1-t2i-turbo",
+      "verified_at": "2026-11-18T14:35:00Z"
+    },
+    "zh-model-studio-wanx2-1-t2v-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/wanx2-1-t2v-plus",
+      "verified_at": "2026-11-18T14:35:04Z"
+    },
+    "zh-model-studio-wanx2-1-t2v-turbo": {
+      "url": "https://help.aliyun.com/zh/model-studio/wanx2-1-t2v-turbo",
+      "verified_at": "2026-11-18T14:35:07Z"
+    },
+    "zh-model-studio-wanx2-1-vace-plus": {
+      "url": "https://help.aliyun.com/zh/model-studio/wanx2-1-vace-plus",
+      "verified_at": "2026-11-18T14:35:11Z"
+    },
+    "zh-model-studio-web-extractor": {
+      "url": "https://help.aliyun.com/zh/model-studio/web-extractor",
+      "verified_at": "2026-11-18T14:55:48Z"
+    },
+    "zh-model-studio-web-search": {
+      "url": "https://help.aliyun.com/zh/model-studio/web-search",
+      "verified_at": "2026-11-18T14:55:44Z"
+    },
+    "zh-model-studio-z-image-turbo": {
+      "url": "https://help.aliyun.com/zh/model-studio/z-image-turbo",
+      "verified_at": "2026-11-18T14:35:14Z"
+    },
+    "zh-qwen-audio-3-0-tts-flash-base-voices-xlsx": {
+      "url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260723/thosjr/qwen-audio-3.0-tts-flash%E5%9F%BA%E7%A1%80%E9%9F%B3%E8%89%B2.xlsx",
+      "verified_at": "2026-11-20T04:26:20Z"
+    },
+    "zh-qwen-audio-3-0-tts-plus-base-voices-xlsx": {
+      "url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20260723/ydwqqz/qwen-audio-3.0-tts-plus%E5%9F%BA%E7%A1%80%E9%9F%B3%E8%89%B2.xlsx",
+      "verified_at": "2026-11-20T04:26:19Z"
+    }
+  }
+}

@@ -1,0 +1,298 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "kling-4.0",
+  "family": "kling-4.0",
+  "display_name": "Kling 4.0",
+  "description": "Kling's 4.0 video model (native 30 s generation, omni reference, keyframes); the same id names Kling Image 4.0 on the image generation API.",
+  "tasks": ["video_generation", "video_edit", "image_generation"],
+  "source": {"ref": "capability-video"},
+  "sources": [
+    {"ref": "video-4-0-t2v"},
+    {"ref": "video-4-0-i2v"},
+    {"ref": "video-4-0-omni"},
+    {"ref": "image-4-0"},
+    {"ref": "image-4-0-long"},
+    {"ref": "capability-image"},
+    {"ref": "pricing-image"},
+    {"ref": "pricing-image-cn"},
+    {"ref": "updates"},
+    {"ref": "capability-video-cn"},
+    {"ref": "pricing-video"},
+    {"ref": "pricing-video-cn"}
+  ],
+  "versioning": "moving",
+  "released_at": "2026-10-28",
+  "dialects": ["kling.videos", "kling.images"],
+  "modalities": {"input": ["text", "image", "video", "audio"], "output": ["video", "image"]},
+  "parameters": [
+    {
+      "name": "settings.resolution",
+      "key": "resolution",
+      "values": ["720p", "1080p", "1k", "2k", "4k", "8k"],
+      "priced": true,
+      "note": "kling.videos: 720p or 1080p (default 1080p); kling.images image-generation: 2k, 4k or 8k (default 2k); long-image-generation: 1k or 2k (default 1k)."
+    },
+    {
+      "name": "settings.aspect_ratio",
+      "key": "aspect_ratio",
+      "values": ["21:9", "16:9", "9:16", "1:1", "4:3", "3:4", "3:2", "2:3", "adaptive", "auto"],
+      "note": "kling.videos text-to-video: 21:9, 16:9, 9:16, 1:1, 4:3, 3:4, default 16:9; omni-video also adaptive, default adaptive; image-to-video takes none. kling.images image-generation: 16:9, 9:16, 1:1, 4:3, 3:4, 3:2, 2:3, 21:9 or auto, default auto."
+    },
+    {
+      "name": "settings.duration",
+      "key": "duration",
+      "min": "3",
+      "max": "30",
+      "integer": true,
+      "note": "No default: the prompt's duration, else 10 s (omni: else the base_video's)."
+    },
+    {
+      "name": "settings.audio",
+      "key": "audio",
+      "values": ["native", "original"],
+      "default": "native",
+      "note": "omni-video only: original keeps an input video's audio (base_video, else the first feature_video) and takes no voice references."
+    },
+    {"name": "settings.n", "key": "n", "min": "1", "max": "9", "default": "1", "integer": true},
+    {"name": "settings.result_type", "key": "result_type", "values": ["single", "series"], "default": "single"},
+    {"name": "settings.series_amount", "key": "series_amount", "default": "4", "note": "2 to 10, or auto."},
+    {
+      "name": "settings.skill",
+      "key": "skill",
+      "values": ["ecommerce", "webpage"],
+      "priced": true,
+      "note": "long-image-generation only, required."
+    },
+    {
+      "name": "settings.length",
+      "key": "length",
+      "values": ["short", "medium", "long"],
+      "default": "medium",
+      "priced": true,
+      "note": "long-image-generation, skill ecommerce only."
+    }
+  ],
+  "prices": [
+    {
+      "site": "intl",
+      "currency": "USD",
+      "tables": [
+        {
+          "keys": ["input_modalities", "input_video_seconds", "parameters.resolution"],
+          "columns": [{"meter": "video_out_seconds", "per": 1}, {"meter": "video_in_seconds", "per": 1}],
+          "rows": [
+            {"input_modalities": {"op": "lacks", "string": "video"}, "input_video_seconds": null, "parameters.resolution": "720p", "cells": [{"price": "0.157", "note": "1.0 Unit"}, null]},
+            {"input_modalities": {"op": "lacks", "string": "video"}, "input_video_seconds": null, "parameters.resolution": "1080p", "cells": [{"price": "0.235", "note": "1.5 Units"}, null]},
+            {"input_modalities": {"op": "has", "string": "video"}, "input_video_seconds": {"op": ">", "attr_value": "output_video_seconds"}, "parameters.resolution": "720p", "cells": [{"price": "0.094", "note": "0.6 Units"}, {"price": "0.094", "note": "0.6 Units"}]},
+            {"input_modalities": {"op": "has", "string": "video"}, "input_video_seconds": {"op": "<=", "attr_value": "output_video_seconds"}, "parameters.resolution": "720p", "cells": [{"price": "0.094", "note": "0.6 Units"}, null]},
+            {"input_modalities": {"op": "has", "string": "video"}, "input_video_seconds": {"op": ">", "attr_value": "output_video_seconds"}, "parameters.resolution": "1080p", "cells": [{"price": "0.141", "note": "0.9 Units"}, {"price": "0.141", "note": "0.9 Units"}]},
+            {"input_modalities": {"op": "has", "string": "video"}, "input_video_seconds": {"op": "<=", "attr_value": "output_video_seconds"}, "parameters.resolution": "1080p", "cells": [{"price": "0.141", "note": "0.9 Units"}, null]}
+          ]
+        },
+        {
+          "when": [{"attr": "operation", "op": "is", "string": "image-generation"}],
+          "keys": ["parameters.resolution"],
+          "columns": [{"meter": "images_out", "per": 1}],
+          "rows": [
+            {"parameters.resolution": "2k", "cells": [{"price": "0.063", "note": "16 Units"}]},
+            {"parameters.resolution": "4k", "cells": [{"price": "0.094", "note": "24 Units"}]},
+            {"parameters.resolution": "8k", "cells": [{"price": "0.157", "note": "40 Units"}]}
+          ]
+        },
+        {
+          "when": [
+            {"attr": "operation", "op": "is", "string": "long-image-generation"},
+            {"attr": "parameters.skill", "op": "is", "string": "webpage"}
+          ],
+          "keys": ["parameters.resolution"],
+          "columns": [{"meter": "images_out", "per": 1}],
+          "rows": [
+            {"parameters.resolution": "1k", "cells": [{"price": "0.549", "note": "140 Units"}]},
+            {"parameters.resolution": "2k", "cells": [{"price": "0.596", "note": "152 Units"}]}
+          ]
+        },
+        {
+          "when": [
+            {"attr": "operation", "op": "is", "string": "long-image-generation"},
+            {"attr": "parameters.skill", "op": "is", "string": "ecommerce"}
+          ],
+          "keys": ["parameters.length", "parameters.resolution"],
+          "columns": [{"meter": "images_out", "per": 1}],
+          "rows": [
+            {"parameters.length": "short", "parameters.resolution": "1k", "cells": [{"price": "0.235", "note": "60 Units"}]},
+            {"parameters.length": "short", "parameters.resolution": "2k", "cells": [{"price": "0.282", "note": "72 Units"}]},
+            {"parameters.length": "medium", "parameters.resolution": "1k", "cells": [{"price": "0.470", "note": "120 Units"}]},
+            {"parameters.length": "medium", "parameters.resolution": "2k", "cells": [{"price": "0.549", "note": "140 Units"}]},
+            {"parameters.length": "long", "parameters.resolution": "1k", "cells": [{"price": "0.784", "note": "200 Units"}]},
+            {"parameters.length": "long", "parameters.resolution": "2k", "cells": [{"price": "0.862", "note": "220 Units"}]}
+          ]
+        }
+      ],
+      "source": {"ref": "pricing-video"},
+      "rules": [
+        {
+          "meter": "images_in",
+          "price": "0.003",
+          "per": 1,
+          "when": [{"attr": "dialect", "op": "is", "string": "kling.images"}],
+          "note": "0.8 Units per reference image or reference element (1 reference element = 1 reference image)."
+        }
+      ],
+      "note": "Input videos are reference videos (feature_video, base_video) and video character elements; the task answer reports usage.output_duration and usage.input_duration. Cells are the balance price per second as printed; each cell note is the resource-pack units the same second draws, as printed beside it (\"1.0 Unit ($0.157) /s\"). Image prices (pricing-image): total = reference images and elements x input price + output images x output price; single images and series are priced alike.",
+      "adjustments": [
+        {
+          "factor": "2",
+          "meters": ["video_out_seconds"],
+          "when": [
+            {"attr": "input_modalities", "op": "has", "string": "video"},
+            {"attr": "input_video_seconds", "op": "<=", "attr_value": "output_video_seconds"}
+          ],
+          "note": "With an input video no longer than the output, the total duration billed is the output duration x 2."
+        }
+      ]
+    },
+    {
+      "site": "cn",
+      "currency": "CNY",
+      "tables": [
+        {
+          "keys": ["input_modalities", "input_video_seconds", "parameters.resolution"],
+          "columns": [{"meter": "video_out_seconds", "per": 1}, {"meter": "video_in_seconds", "per": 1}],
+          "rows": [
+            {"input_modalities": {"op": "lacks", "string": "video"}, "input_video_seconds": null, "parameters.resolution": "720p", "cells": [{"price": "1.0", "note": "1.0积分"}, null]},
+            {"input_modalities": {"op": "lacks", "string": "video"}, "input_video_seconds": null, "parameters.resolution": "1080p", "cells": [{"price": "1.5", "note": "1.5积分"}, null]},
+            {"input_modalities": {"op": "has", "string": "video"}, "input_video_seconds": {"op": ">", "attr_value": "output_video_seconds"}, "parameters.resolution": "720p", "cells": [{"price": "0.6", "note": "0.6积分"}, {"price": "0.6", "note": "0.6积分"}]},
+            {"input_modalities": {"op": "has", "string": "video"}, "input_video_seconds": {"op": "<=", "attr_value": "output_video_seconds"}, "parameters.resolution": "720p", "cells": [{"price": "0.6", "note": "0.6积分"}, null]},
+            {"input_modalities": {"op": "has", "string": "video"}, "input_video_seconds": {"op": ">", "attr_value": "output_video_seconds"}, "parameters.resolution": "1080p", "cells": [{"price": "0.9", "note": "0.9积分"}, {"price": "0.9", "note": "0.9积分"}]},
+            {"input_modalities": {"op": "has", "string": "video"}, "input_video_seconds": {"op": "<=", "attr_value": "output_video_seconds"}, "parameters.resolution": "1080p", "cells": [{"price": "0.9", "note": "0.9积分"}, null]}
+          ]
+        },
+        {
+          "when": [{"attr": "operation", "op": "is", "string": "image-generation"}],
+          "keys": ["parameters.resolution"],
+          "columns": [{"meter": "images_out", "per": 1}],
+          "rows": [
+            {"parameters.resolution": "2k", "cells": [{"price": "0.4", "note": "16积分"}]},
+            {"parameters.resolution": "4k", "cells": [{"price": "0.6", "note": "24积分"}]},
+            {"parameters.resolution": "8k", "cells": [{"price": "1", "note": "40积分"}]}
+          ]
+        },
+        {
+          "when": [
+            {"attr": "operation", "op": "is", "string": "long-image-generation"},
+            {"attr": "parameters.skill", "op": "is", "string": "webpage"}
+          ],
+          "keys": ["parameters.resolution"],
+          "columns": [{"meter": "images_out", "per": 1}],
+          "rows": [
+            {"parameters.resolution": "1k", "cells": [{"price": "3.5", "note": "140积分"}]},
+            {"parameters.resolution": "2k", "cells": [{"price": "3.8", "note": "152积分"}]}
+          ]
+        },
+        {
+          "when": [
+            {"attr": "operation", "op": "is", "string": "long-image-generation"},
+            {"attr": "parameters.skill", "op": "is", "string": "ecommerce"}
+          ],
+          "keys": ["parameters.length", "parameters.resolution"],
+          "columns": [{"meter": "images_out", "per": 1}],
+          "rows": [
+            {"parameters.length": "short", "parameters.resolution": "1k", "cells": [{"price": "1.5", "note": "60积分"}]},
+            {"parameters.length": "short", "parameters.resolution": "2k", "cells": [{"price": "1.8", "note": "72积分"}]},
+            {"parameters.length": "medium", "parameters.resolution": "1k", "cells": [{"price": "3", "note": "120积分"}]},
+            {"parameters.length": "medium", "parameters.resolution": "2k", "cells": [{"price": "3.5", "note": "140积分"}]},
+            {"parameters.length": "long", "parameters.resolution": "1k", "cells": [{"price": "5", "note": "200积分"}]},
+            {"parameters.length": "long", "parameters.resolution": "2k", "cells": [{"price": "5.5", "note": "220积分"}]}
+          ]
+        }
+      ],
+      "source": {"ref": "pricing-video-cn"},
+      "rules": [
+        {
+          "meter": "images_in",
+          "price": "0.02",
+          "per": 1,
+          "when": [{"attr": "dialect", "op": "is", "string": "kling.images"}],
+          "note": "0.8积分 per reference image or reference element (1 reference element = 1 reference image)."
+        }
+      ],
+      "note": "Input videos are reference videos (feature_video, base_video) and video character elements; the task answer reports usage.output_duration and usage.input_duration. Cells are the balance price per second as printed; each cell note is the resource-pack units (积分) the same second draws, as printed beside it (\"1.0积分（¥1.0）/秒\"). Image prices (pricing-image-cn) as on the international site.",
+      "adjustments": [
+        {
+          "factor": "2",
+          "meters": ["video_out_seconds"],
+          "when": [
+            {"attr": "input_modalities", "op": "has", "string": "video"},
+            {"attr": "input_video_seconds", "op": "<=", "attr_value": "output_video_seconds"}
+          ],
+          "note": "With an input video no longer than the output, the total duration billed is the output duration x 2."
+        }
+      ]
+    }
+  ],
+  "apis": [
+    {
+      "dialect": "kling.videos",
+      "modalities": {"input": ["text", "image", "video", "audio"], "output": ["video"]},
+      "video": {
+        "output_modes": [
+          {"input_type": "text", "resolution": "720p", "seconds_range": {"min": "3", "max": "30"}},
+          {"input_type": "text", "resolution": "1080p", "seconds_range": {"min": "3", "max": "30"}},
+          {"input_type": "image", "resolution": "720p", "seconds_range": {"min": "3", "max": "30"}},
+          {"input_type": "image", "resolution": "1080p", "seconds_range": {"min": "3", "max": "30"}},
+          {"input_type": "reference", "resolution": "720p", "seconds_range": {"min": "3", "max": "30"}},
+          {"input_type": "reference", "resolution": "1080p", "seconds_range": {"min": "3", "max": "30"}},
+          {"input_type": "video", "resolution": "720p", "seconds_range": {"min": "3", "max": "30"}},
+          {"input_type": "video", "resolution": "1080p", "seconds_range": {"min": "3", "max": "30"}}
+        ],
+        "frame_images": ["first_frame", "last_frame"],
+        "keyframes": {"max": 10},
+        "max_input_references": {"image": 10, "video": 5},
+        "source_video": true,
+        "generates_audio": true,
+        "max_prompt_characters": 26000,
+        "note": "Image-to-video takes first_frame, middle_frame and last_frame images (up to 10). Omni video takes up to 10 images, up to 5 videos (feature_video references and at most one base_video to edit; each and in total 3 to 30 s, .mp4 or .mov up to 300MB, 700 to 4553 px, at most 8294400 pixels, 2:5 to 5:2, 24 to 60 fps in, 24 fps out), up to 7 elements (at most 3 video character elements; elements plus videos at most 5) and up to 3 voices, at most 15 inputs in all. Images .jpg, .jpeg or .png, up to 30MB, at least 300 px, 2:5 to 5:2. Prompts: up to 26,000 English-only or 11,000 non-English-only characters (E/26000 + N/11000 <= 1 for mixed). Without settings.duration the model uses a duration the prompt states, else the base_video's rounded, else 10 s; without settings.aspect_ratio (or adaptive) one the prompt states, else base_video, keyframes, then feature_video, else 16:9.",
+        "sources": [{"ref": "video-4-0-i2v"}, {"ref": "video-4-0-omni"}]
+      }
+    },
+    {
+      "dialect": "kling.images",
+      "modalities": {"input": ["text", "image"], "output": ["image"]},
+      "image": {
+        "max_input_images": 10,
+        "max_prompt_characters": 50000,
+        "input_formats": ["jpg", "jpeg", "png"],
+        "max_input_size": "30 MB",
+        "outputs": [
+          {"resolution": "2k", "aspect_ratio": "16:9", "max_count": 9},
+          {"resolution": "2k", "aspect_ratio": "9:16", "max_count": 9},
+          {"resolution": "2k", "aspect_ratio": "1:1", "max_count": 9},
+          {"resolution": "2k", "aspect_ratio": "4:3", "max_count": 9},
+          {"resolution": "2k", "aspect_ratio": "3:4", "max_count": 9},
+          {"resolution": "2k", "aspect_ratio": "3:2", "max_count": 9},
+          {"resolution": "2k", "aspect_ratio": "2:3", "max_count": 9},
+          {"resolution": "2k", "aspect_ratio": "21:9", "max_count": 9},
+          {"resolution": "4k", "aspect_ratio": "16:9", "max_count": 9},
+          {"resolution": "4k", "aspect_ratio": "9:16", "max_count": 9},
+          {"resolution": "4k", "aspect_ratio": "1:1", "max_count": 9},
+          {"resolution": "4k", "aspect_ratio": "4:3", "max_count": 9},
+          {"resolution": "4k", "aspect_ratio": "3:4", "max_count": 9},
+          {"resolution": "4k", "aspect_ratio": "3:2", "max_count": 9},
+          {"resolution": "4k", "aspect_ratio": "2:3", "max_count": 9},
+          {"resolution": "4k", "aspect_ratio": "21:9", "max_count": 9},
+          {"resolution": "8k", "aspect_ratio": "16:9", "max_count": 9},
+          {"resolution": "8k", "aspect_ratio": "9:16", "max_count": 9},
+          {"resolution": "8k", "aspect_ratio": "1:1", "max_count": 9},
+          {"resolution": "8k", "aspect_ratio": "4:3", "max_count": 9},
+          {"resolution": "8k", "aspect_ratio": "3:4", "max_count": 9},
+          {"resolution": "8k", "aspect_ratio": "3:2", "max_count": 9},
+          {"resolution": "8k", "aspect_ratio": "2:3", "max_count": 9},
+          {"resolution": "8k", "aspect_ratio": "21:9", "max_count": 9}
+        ],
+        "note": "Single images: 1 to 9 (settings.n); a series: 2 to 10 or auto (settings.series_amount, default 4). Up to 10 reference images and elements combined, each image up to 30MB, at least 300 px, 2:5 to 5:2; aspect ratio auto (the default) lets the model choose. Prompts: up to 50,000 English-only or 21,000 non-English-only characters (E/50000 + N/21000 <= 1 for mixed). Long images (long-image-generation): one image per request, 1k or 2k, skill ecommerce (1 to 3 product images required; length short, medium or long) or webpage (prompt only, or a style_refer_image and a subject_refer_image), up to 166,000 English-only or 71,000 non-English-only prompt characters, no elements.",
+        "sources": [{"ref": "image-4-0"}, {"ref": "image-4-0-long"}, {"ref": "capability-image"}]
+      }
+    }
+  ],
+  "note": "Asynchronous: POST {operation}/{model} under the base URL starts a task; GET /tasks?task_ids={id} polls it and POST /tasks lists tasks. Generated videos are kept for 30 days. options.callback_url, options.external_task_id and options.watermark_info (a second, watermarked output) are taken by every operation; custom watermarks are not supported. Kling names the image side Kling Image 4.0 (released on the API 2026-11-17, updates page); both are served under the model id kling-4.0, the video side by kling.videos, the image side by kling.images."
+}
