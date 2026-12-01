@@ -81,8 +81,10 @@ func TestLargeEventsStreams(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		var skeleton []bool // by event, read as a skeleton
 		read := func(opts ...dialect.ReadOption) (facts []dialect.Facts, out []byte, datas []string, u neutral.Usage, st neutral.UsageStatus, large int) {
-			raw := a.NewRawStream(strings.NewReader(c.stream), append(opts, dialect.WithPatch(p))...)
+			skeleton = skeleton[:0]
+			raw := a.NewRawStream(strings.NewReader(c.stream), append(opts, dialect.WithPatch(p), dialect.WithKeyFacts())...)
 			var w bytes.Buffer
 			rw := a.(interface {
 				NewRawWriter(io.Writer) *dialect.RawWriter
@@ -97,6 +99,7 @@ func TestLargeEventsStreams(t *testing.T) {
 					}
 				}
 				data := raw.Event().Data
+				skeleton = append(skeleton, raw.Large() != nil)
 				if l := raw.Large(); l != nil {
 					large++
 					var b bytes.Buffer
@@ -135,6 +138,11 @@ func TestLargeEventsStreams(t *testing.T) {
 				wantFacts[i].Visible != gotFacts[i].Visible || !bytes.Equal(wantFacts[i].Model, gotFacts[i].Model) ||
 				!bytes.Equal(wantFacts[i].RawUsage, gotFacts[i].RawUsage) {
 				t.Errorf("%s event %d: %s", c.dialect, i, d)
+			}
+			// a skeleton's strings are in the store: its escapes are not known; the other events' are
+			w, g := wantFacts[i], gotFacts[i]
+			if skeleton[i] && g.KeysKnown || !skeleton[i] && (g.KeysKnown != w.KeysKnown || g.Escaped != w.Escaped || g.UsageKey != w.UsageKey) {
+				t.Errorf("%s event %d (skeleton %v): keys %v %v %v, want %v %v %v", c.dialect, i, skeleton[i], g.KeysKnown, g.Escaped, g.UsageKey, w.KeysKnown, w.Escaped, w.UsageKey)
 			}
 		}
 		if !sameCounts(gotU, wantU) || gotSt != wantSt || gotSt != neutral.UsageReported {

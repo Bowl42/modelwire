@@ -53,11 +53,18 @@ func (s *Reader) EnableLarge(l *wire.LargeEvents) {
 
 var dataField = []byte("data:")
 
+// enableLarge has events over l's threshold read as skeletons; l must not change while the reader is
+// used. What reads them is made with the first (startLarge): a stream without one allocates nothing for it.
 func (s *Reader) enableLarge(l *wire.LargeEvents) {
 	if l == nil || l.Store == nil {
 		return
 	}
-	cfg := *l
+	s.large = l
+}
+
+// largeConfig is the configuration events are read as skeletons by: l's, its defaults filled in.
+func (s *Reader) largeConfig() wire.LargeEvents {
+	cfg := *s.large
 	if cfg.Event <= 0 {
 		cfg.Event = wire.DefaultLargeEvent
 	}
@@ -67,16 +74,33 @@ func (s *Reader) enableLarge(l *wire.LargeEvents) {
 	// at most the reader's maximum, which would end the stream before the threshold is reached: the
 	// threshold is checked before the buffer grows, and the buffer grows no further than it
 	cfg.Event = max(min(cfg.Event, s.max), 1)
-	s.lg = &largeRead{cfg: cfg}
-	var r [8]byte
-	_, _ = rand.Read(r[:])
-	hex.Encode(s.lg.nonce[:], r[:])
-	s.lg.info = wire.Large{Store: cfg.Store, Nonce: s.lg.nonce[:]}
+	return cfg
+}
+
+// largeAt is the length an event is read as a skeleton from (largeConfig's Event).
+func (s *Reader) largeAt() int {
+	n := s.large.Event
+	if n <= 0 {
+		n = wire.DefaultLargeEvent
+	}
+	return max(min(n, s.max), 1)
 }
 
 // startLarge starts reading the event at s.off as a skeleton.
 func (s *Reader) startLarge() {
+	if s.lg == nil {
+		s.lg = &largeRead{cfg: s.largeConfig()}
+		s.lg.info = wire.Large{Store: s.lg.cfg.Store}
+	}
 	g := s.lg
+	if g.info.Nonce == nil {
+		// the stream's placeholders' nonce, made once it has a large event: a stream without one (most)
+		// draws no random bytes
+		var r [8]byte
+		_, _ = rand.Read(r[:])
+		hex.Encode(g.nonce[:], r[:])
+		g.info.Nonce = g.nonce[:]
+	}
 	g.active = true
 	g.skel, g.pieces = g.skel[:0], g.pieces[:0]
 	g.lineLen, g.lines, g.lineAt = 0, 0, 0

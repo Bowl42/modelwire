@@ -72,9 +72,11 @@ type Reader struct {
 	leave   bool // Next leaves a read with nothing buffered to its caller (wire.Parker)
 	// own: an event's Data is copied out for the caller to keep (decoders); otherwise it is valid until
 	// the next call
-	own   bool
-	known *Names // the event names of the API read, given by its codec
-	canon []byte // the canonical frame of the event returned last, when it needed one
+	own bool
+	// lastLarge: the event returned last was read as a skeleton
+	lastLarge bool
+	known     *Names // the event names of the API read, given by its codec
+	canon     []byte // the canonical frame of the event returned last, when it needed one
 	// cutN is where the event at off ends when Ready found it complete (0: not looked for since)
 	cutN int
 	// ln are the lines of the event at off that cut has found, relative to off (its first lines, up to
@@ -83,10 +85,10 @@ type Reader struct {
 	// grows counts the buffer's growths and transient is the largest old + new buffer size during one (both
 	// exist for the copy): for the package's tests of the buffer policy
 	grows, transient int
-	// lg reads events over a threshold as skeletons (large.go), lastLarge that the event returned last
-	// was one; nil where large events are not read so
-	lg        *largeRead
-	lastLarge bool
+	// large has events over its threshold read as skeletons (enableLarge; nil: none), by lg, made with the
+	// first such event (large.go)
+	large *wire.LargeEvents
+	lg    *largeRead
 }
 
 // line is a line of an event: its bytes are [start, end), the next line starts at next.
@@ -173,8 +175,10 @@ func (s *Reader) fill() bool {
 				return false
 			}
 			size := min(2*len(s.buf), s.max+initialBuffer)
-			if s.lg != nil && len(s.buf) < s.lg.cfg.Event {
-				size = min(size, s.lg.cfg.Event) // an event past the threshold is read as a skeleton
+			if s.large != nil {
+				if at := s.largeAt(); len(s.buf) < at {
+					size = min(size, at) // an event past the threshold is read as a skeleton
+				}
 			}
 			nb := s.pool.Lend(size)
 			copy(nb.B, s.buf[:s.end])
@@ -344,7 +348,7 @@ func (s *Reader) Next() (Event, error) {
 				s.release() // nothing but blank lines was left: the stream is over
 				return Event{}, s.err
 			}
-			if s.lg != nil && s.end-s.off >= s.lg.cfg.Event {
+			if s.large != nil && s.end-s.off >= s.largeAt() {
 				s.startLarge() // the event is read on as a skeleton, from its start
 				s.scan, s.lines, s.cutN = s.off, 0, 0
 				continue
