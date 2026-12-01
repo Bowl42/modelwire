@@ -24,4 +24,18 @@ type ImageBodyReader interface {
 	// itself when called before): every image with its fields but without its bytes (Media.Data nil),
 	// and the response's own fields, as DecodeResponse gives them.
 	Response() (*neutral.ImageResponse, error)
+	// Keys reads to the end as Response does and tells of the body's member names, its images' bytes
+	// aside.
+	Keys() (BodyKeys, error)
+}
+
+// BodyKeys tells of the member names of a body as it came (each image's base64 aside, which is a value).
+type BodyKeys struct {
+	// Escaped: a member name has an escape (\u0061 for a), so a reader comparing names as raw bytes
+	// misses it.
+	Escaped bool
+	// Duplicate: an object names a member twice (names compared unescaped), which readers take
+	// differently. The reader keeps the first data array of a body naming data twice, and the first
+	// bytes of an image naming b64_json twice, skipping the later ones.
+	Duplicate bool
 }
