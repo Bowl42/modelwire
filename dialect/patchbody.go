@@ -114,7 +114,7 @@ func (a *API[Req, Resp, E]) patchForm(contentType string, body []byte, p *patchc
 
 // formReads reads what the patch requires and captures of a multipart/form-data body, as of a JSON
 // body's top level: each a field, named once; a captured field's value is its bytes in the body.
-func (a *API[Req, Resp, E]) formReads(contentType string, body []byte, p *patchcore.Compiled) ([]patchcore.Captured, error) {
+func (a *API[Req, Resp, E]) formReads(contentType string, body []byte, p *patchcore.Compiled) (*[]patchcore.Captured, error) {
 	if p == nil || len(p.Requires) == 0 && len(p.Captures) == 0 {
 		return nil, nil
 	}
@@ -154,7 +154,10 @@ func (a *API[Req, Resp, E]) formReads(contentType string, body []byte, p *patchc
 			captured = append(captured, patchcore.Captured{Name: name, Value: f.Value})
 		}
 	}
-	return captured, nil
+	if captured == nil {
+		return nil, nil
+	}
+	return &captured, nil
 }
 
 var comma, colon = []byte(","), []byte(":")

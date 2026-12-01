@@ -248,14 +248,11 @@ func newPatch() (*Patch, []byte) {
 }
 
 func init() {
-	patchcore.Spliced = func(b body.Body, changes any, captured []patchcore.Captured) any {
+	patchcore.Spliced = func(b body.Body, changes any, captured *[]patchcore.Captured) any {
 		ch, _ := changes.([]Change)
-		s := &Spliced{b: b, changes: ch}
-		if captured != nil {
-			c := captured // a pointer: a body patched without captures (most) is no larger for them
-			s.captured = &c
-		}
-		return s
+		// captured is a pointer, into what patched the body: a body patched without captures (most) is no
+		// larger for them, and one with them allocates nothing more
+		return &Spliced{b: b, changes: ch, captured: captured}
 	}
 	patchcore.Of = func(p any) *patchcore.Compiled {
 		x, _ := p.(*Patch)
