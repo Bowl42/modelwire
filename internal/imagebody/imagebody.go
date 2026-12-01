@@ -8,10 +8,12 @@ import (
 	"bufio"
 	"bytes"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"math/bits"
 	"strconv"
 	"unicode/utf8"
 
@@ -108,7 +110,7 @@ func (b *reader) Next() (int, io.Reader, error) {
 	}
 	if b.str != nil {
 		// skip what the caller left of the image, then the item goes on after the string
-		if _, err := io.Copy(io.Discard, b.str); err != nil {
+		if _, err := io.Copy(io.Discard, b.data); err != nil { // decoded: bad base64 is an error unread too
 			return b.fail(err)
 		}
 		b.str, b.data = nil, nil
@@ -202,7 +204,7 @@ func (b *reader) Next() (int, io.Reader, error) {
 					b.hasBytes[i] = true
 					b.items[i] = append(b.items[i], member{key: key}) // its place, for the names after it
 					b.str = &stringReader{r: s.r}
-					b.data = base64.NewDecoder(base64.StdEncoding, b.str)
+					b.data = &decoded{base64.NewDecoder(base64.StdEncoding, b.str), b.str}
 					return i, b.data, nil
 				}
 			}
@@ -271,7 +273,7 @@ func (b *reader) Response() (*neutral.ImageResponse, error) {
 	})
 	r, err := b.decode(buf.Bytes(), b.hasBytes)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("%w: %w", wire.ErrMalformedBody, err)
 	}
 	b.resp = r
 	return r, nil
@@ -313,7 +315,7 @@ func (s *scanner) expect(want byte) error {
 		return err
 	}
 	if c != want {
-		return fmt.Errorf("got %q, want %q", c, want)
+		return malformed("got %q, want %q", c, want)
 	}
 	_, err = s.r.ReadByte()
 	return err
@@ -343,7 +345,7 @@ func (s *scanner) next(closing byte, first *bool) (bool, error) {
 func (s *scanner) end() error {
 	if _, err := s.peek(); err != io.EOF {
 		if err == nil {
-			err = errors.New("data after the object")
+			err = malformed("data after the object")
 		}
 		return err
 	}
@@ -358,7 +360,7 @@ func (s *scanner) key() (string, []byte, error) {
 	}
 	var k string
 	if err := json.Unmarshal(raw, &k); err != nil {
-		return "", nil, fmt.Errorf("member name: %w", err)
+		return "", nil, malformed("member name: %w", err)
 	}
 	return k, raw, s.expect(':')
 }
@@ -368,6 +370,9 @@ func (s *scanner) value() (json.RawMessage, error) {
 	c, err := s.peek()
 	if err != nil {
 		return nil, err
+	}
+	if c == '}' || c == ']' || c == ',' || c == ':' {
+		return nil, malformed("got %q, want a value", c)
 	}
 	var out []byte
 	depth, inString, escaped := 0, false, false
@@ -404,9 +409,68 @@ func (s *scanner) value() (json.RawMessage, error) {
 		}
 	}
 	if !json.Valid(out) {
-		return nil, fmt.Errorf("invalid value %.40q", out)
+		return nil, malformed("invalid value %.40q", out)
 	}
 	return out, nil
+}
+
+// malformed is an error of a body that is not JSON by its grammar (wire.ErrMalformedBody).
+func malformed(format string, args ...any) error {
+	return fmt.Errorf("%w: "+format, append([]any{wire.ErrMalformedBody}, args...)...)
+}
+
+// decoded is an image's bytes decoded from its base64 string s: base64 that is not is a malformed body,
+// as is a string ended within a group of four (which the decoder reports as cut short).
+type decoded struct {
+	r io.Reader
+	s *stringReader
+}
+
+func (d *decoded) Read(p []byte) (int, error) {
+	n, err := d.r.Read(p)
+	var bad base64.CorruptInputError
+	if errors.As(err, &bad) || err == io.ErrUnexpectedEOF && d.s.done && d.s.err == nil {
+		err = malformed("b64_json: %w", err)
+	}
+	return n, err
+}
+
+// cut is err of a read the body ended within: io.ErrUnexpectedEOF for its end, the reader's error as it
+// is otherwise.
+func cut(err error) error {
+	if err == io.EOF {
+		return io.ErrUnexpectedEOF
+	}
+	return err
+}
+
+const (
+	quotes      = 0x2222222222222222 // a quote in every byte
+	backslashes = 0x5c5c5c5c5c5c5c5c // a backslash in every byte
+	spaces      = 0x2020202020202020 // 0x20 in every byte
+	lows        = 0x0101010101010101
+	highs       = 0x8080808080808080
+)
+
+// stop is the index of the first byte in b that stops a string's plain run: a quote, a backslash, or a
+// control character (which JSON does not allow in a string); -1 where none does. Eight bytes at a time:
+// a word's lowest flagged byte is always a true one.
+func stop(b []byte) int {
+	i := 0
+	for ; i+8 <= len(b); i += 8 {
+		x := binary.LittleEndian.Uint64(b[i:])
+		q, k := x^quotes, x^backslashes
+		m := (q-lows)&^q | (k-lows)&^k | (x-spaces)&^x
+		if m &= highs; m != 0 {
+			return i + bits.TrailingZeros64(m)/8
+		}
+	}
+	for ; i < len(b); i++ {
+		if c := b[i]; c == '"' || c == '\\' || c < 0x20 {
+			return i
+		}
+	}
+	return -1
 }
 
 // stringReader yields the contents of a JSON string, escapes undone, up to its closing quote (read and
@@ -415,9 +479,21 @@ type stringReader struct {
 	r    *bufio.Reader
 	done bool
 	pend []byte // decoded bytes of an escape not yet returned
+	err  error  // the error reading ended with, given again by every later Read
 }
 
 func (s *stringReader) Read(p []byte) (int, error) {
+	if s.err != nil {
+		return 0, s.err
+	}
+	n, err := s.read(p)
+	if err != nil && err != io.EOF {
+		s.err = err
+	}
+	return n, err
+}
+
+func (s *stringReader) read(p []byte) (int, error) {
 	n := 0
 	for n < len(p) {
 		if len(s.pend) > 0 {
@@ -436,7 +512,7 @@ func (s *stringReader) Read(p []byte) (int, error) {
 			return n, err
 		}
 		buf, _ = s.r.Peek(s.r.Buffered())
-		i := bytes.IndexAny(buf, "\"\\")
+		i := stop(buf)
 		if i != 0 {
 			if i < 0 {
 				i = len(buf)
@@ -450,6 +526,9 @@ func (s *stringReader) Read(p []byte) (int, error) {
 		if c == '"' {
 			s.done = true
 			break
+		}
+		if c < 0x20 {
+			return n, malformed("control character %#x in a string", c)
 		}
 		e, err := s.escape()
 		if err != nil {
@@ -467,7 +546,7 @@ func (s *stringReader) Read(p []byte) (int, error) {
 func (s *stringReader) escape() ([]byte, error) {
 	c, err := s.r.ReadByte()
 	if err != nil {
-		return nil, io.ErrUnexpectedEOF
+		return nil, cut(err)
 	}
 	switch c {
 	case '"', '\\', '/':
@@ -485,13 +564,13 @@ func (s *stringReader) escape() ([]byte, error) {
 	case 'u':
 		var hex [4]byte
 		if _, err := io.ReadFull(s.r, hex[:]); err != nil {
-			return nil, io.ErrUnexpectedEOF
+			return nil, cut(err)
 		}
 		v, err := strconv.ParseUint(string(hex[:]), 16, 16)
 		if err != nil {
-			return nil, fmt.Errorf("escape \\u%s: %w", hex[:], err)
+			return nil, malformed("escape \\u%s: %w", hex[:], err)
 		}
 		return utf8.AppendRune(nil, rune(v)), nil
 	}
-	return nil, fmt.Errorf("invalid escape \\%c", c)
+	return nil, malformed("invalid escape \\%c", c)
 }

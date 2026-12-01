@@ -400,6 +400,12 @@ var ErrEventTooLarge = errors.New("stream event too large")
 // data is not the JSON the dialect writes (a scanner reports it so, or its JSON reading fails).
 var ErrMalformedEvent = errors.New("not an event of the dialect")
 
+// ErrMalformedBody is wrapped by the error of a body read as it arrives (ImageBodyReader) that is not
+// one its dialect sends: not JSON by its grammar (a control character or a bad escape in a string, a
+// value cut by another), an image's base64 not base64, or the rest not what the dialect's decoder reads.
+// A read error of the body's reader is not wrapped so; a body cut short is io.ErrUnexpectedEOF.
+var ErrMalformedBody = errors.New("not a body of the dialect")
+
 // DefaultMaxEvent is the largest stream event a reader accepts when not told otherwise: Amazon's
 // event-stream messages carry at most 16 MB, and no server-sent event of the APIs read here is larger.
 const DefaultMaxEvent = 16 << 20

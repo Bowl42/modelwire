@@ -1711,7 +1711,10 @@ What the dialects do, whatever the publisher:
   `openrouter.images`). An image with bad base64 fails at that image, the
   ones before it already given. `ImageBody.Keys` tells whether a member
   name in the body has an escape or an object names a member twice (the
-  base64 aside), for a caller that must not read the body again.
+  base64 aside), for a caller that must not read the body again. A body
+  that is not JSON by its grammar (a control character or a bad escape in a
+  string included), or whose base64 is not, fails wrapping
+  `dialect.ErrMalformedBody`; a failing reader's error is not wrapped so.
 - `openrouter.images` maps `response_format` to `Deliver`, and an image
   given by `url` to `Media.URL` (the response's `expires_at` stays in
   Extra).
