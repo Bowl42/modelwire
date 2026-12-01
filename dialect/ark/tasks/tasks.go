@@ -23,8 +23,8 @@
 //   - a draft_task item (the draft video a final one is made from) is a RoleSource video input without
 //     media, the item kept in its Extra.
 //
-// resolution is Resolution, ratio AspectRatio, duration Seconds (-1, "the model chooses", stays in
-// Extra), generate_audio Audio, seed Seed, safety_identifier User; the rest (frames, watermark,
+// resolution is Resolution, ratio AspectRatio, duration Seconds (-1, "the model chooses", AutoSeconds),
+// generate_audio Audio, seed Seed, safety_identifier User; the rest (frames, watermark,
 // output_format, camera_fixed, return_last_frame, draft, service_tier, callback_url,
 // execution_expires_after, priority, tools, reasoning_effort) stays in
 // Extra. The poll's status words map to job states (queued pending, succeeded completed, ...);
@@ -83,6 +83,10 @@ var (
 func (codec) RequestIDHeader() string { return "" }
 
 func (codec) Name() string { return Name }
+
+// AutoSeconds: duration -1 lets the model choose the length
+// (https://docs.volcengine.com/docs/zh/ark/create-video-generation-task-api.md; wire.AutoSeconds).
+func (codec) AutoSeconds() {}
 
 var roles = map[neutral.MediaRole]string{neutral.RoleFirstFrame: "first_frame", neutral.RoleLastFrame: "last_frame"}
 
@@ -228,6 +232,8 @@ func (codec) EncodeRequest(r *neutral.VideoRequest, opt wire.EncodeOptions) (*wi
 	}
 	if r.Seconds != nil {
 		b.Set("duration", json.RawMessage(strconv.FormatFloat(*r.Seconds, 'f', -1, 64)))
+	} else if r.AutoSeconds {
+		b.Set("duration", json.RawMessage("-1"))
 	}
 	if r.Audio != nil {
 		b.Set("generate_audio", *r.Audio)
@@ -326,13 +332,17 @@ func (codec) DecodeRequest(w *wire.Inbound) (*neutral.VideoRequest, error) {
 		r.Inputs = append(r.Inputs, in)
 	}
 	r.Resolution, r.AspectRatio, r.User = o.String("resolution"), o.String("ratio"), o.String("safety_identifier")
-	if raw, ok := o["duration"]; ok && string(raw) != "-1" {
+	if raw, ok := o["duration"]; ok {
 		var s float64
 		if err := json.Unmarshal(raw, &s); err != nil {
 			return nil, fmt.Errorf("%s: duration: %w", Name, err)
 		}
+		if s == -1 {
+			r.AutoSeconds = true
+		} else {
+			r.Seconds = &s
+		}
 		delete(o, "duration")
-		r.Seconds = &s
 	}
 	var audio *bool
 	if _, err := o.Take("generate_audio", &audio); err != nil {

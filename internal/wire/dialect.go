@@ -324,6 +324,11 @@ func (o EncodeOptions) As(own string) EncodeOptions {
 // own by the issue's action; a call's or result's namespace as lost.
 type NamespaceTools interface{ NamespaceTools() }
 
+// AutoSeconds is implemented by video codecs whose API lets the model choose the length
+// (neutral.VideoRequest.AutoSeconds). For any other video codec, package dialect reports it as
+// unrepresentable.
+type AutoSeconds interface{ AutoSeconds() }
+
 // ResponseOptions steer EncodeResponse and event encoders.
 type ResponseOptions struct {
 	// Model is the catalog model the response is served as, viewed for this dialect; with it the encoder
