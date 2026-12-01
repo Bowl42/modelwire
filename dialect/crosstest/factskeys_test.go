@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/Bowl42/modelwire/dialect"
+	"github.com/Bowl42/modelwire/internal/apis"
 	"github.com/Bowl42/modelwire/internal/wire"
 )
 
@@ -111,5 +112,59 @@ func TestFactsKeys(t *testing.T) {
 			}
 		}
 		plain.Release()
+	}
+}
+
+// The cases a caller relies on, each pinned: text with a newline or a quote escaped in an event taken for
+// a shape remembered; a key named usage written with an escape (escaped, so no usage key read); usage
+// deep in the event; a value that is "usage" (no key); a malformed event (not known).
+func TestFactsKeysCases(t *testing.T) {
+	a := chatAPI(t, "openai.chat_completions")
+	chunk := func(content string) string {
+		return `data: {"id":"c1","object":"chat.completion.chunk","created":1,"model":"m","choices":[{"index":0,"delta":{"content":"` + content + `"},"finish_reason":null}]}` + "\n\n"
+	}
+	var b strings.Builder
+	type want struct{ known, escaped, usage bool }
+	var wants []want
+	add := func(frame string, w want) { b.WriteString(frame); wants = append(wants, w) }
+	for i := range 12 { // past memoStart: the later ones are taken for the shape
+		add(chunk(fmt.Sprint("plain ", i)), want{true, false, false})
+	}
+	add(chunk(`line\nbreak`), want{true, true, false})
+	add(chunk(`say \"hi\"`), want{true, true, false})
+	add(chunk(`a \"usage\":1`), want{true, true, false})
+	add(chunk("plain again"), want{true, false, false})
+	add(`data: {"id":"c1","object":"chat.completion.chunk","created":1,"model":"m","choices":[],"\u0075sage":{"prompt_tokens":1}}`+"\n\n", want{true, true, false})
+	add(`data: {"id":"c1","object":"chat.completion.chunk","created":1,"model":"m","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{}"},"x":{"y":{"usage" : 2}}}]},"finish_reason":null}]}`+"\n\n", want{true, false, true})
+	add(`data: {"id":"c1","object":"chat.completion.chunk","created":1,"model":"m","type":"usage","choices":[]}`+"\n\n", want{true, false, false})
+	add("data: {not json at all\n\n", want{false, false, false})
+	add("data: [DONE]\n\n", want{true, false, false})
+	p, err := wire.CodecOf[wire.Patcher]("openai.chat_completions")
+	if err != nil {
+		t.Fatal(err)
+	}
+	evs := rawEventsOf(t, p, []byte(b.String()))
+	if len(evs) != len(wants) {
+		t.Fatalf("%d events, want %d", len(evs), len(wants))
+	}
+	// taken for the shape remembered, and scanned in full: the same
+	for mode, opts := range map[string][]dialect.ReadOption{"memo": nil, "full scan": {apis.FullScan()}} {
+		sc, err := a.NewEventScanner(append(opts, dialect.WithPatch(benchPatch), dialect.WithKeyFacts(), dialect.WithForwardMalformed())...)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, ev := range rawEventsOf(t, p, []byte(b.String())) {
+			data := bytes.Clone(ev.Data)
+			_, err := sc.Scan(dialect.RawEvent(ev))
+			f := sc.Facts()
+			if err != nil && !f.Malformed {
+				t.Fatalf("%s %d: %v", mode, i, err)
+			}
+			got := want{f.KeysKnown, f.Escaped, f.UsageKey}
+			if got != wants[i] {
+				t.Errorf("%s %d: %+v, want %+v: %s", mode, i, got, wants[i], data)
+			}
+		}
+		sc.Release()
 	}
 }
