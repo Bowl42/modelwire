@@ -122,36 +122,9 @@ func memberKey(b []byte, i int) int {
 }
 
 // shortString skips the string at b[i] (its opening quote), returning where it ends; -1 where it does
-// not. Its first 64 bytes are read eight at a time for a quote or a backslash, which a key or a short value
-// ends within sooner than a byte search is set up; an escape skips the byte after it; a longer string's
-// rest goes to skipString's search.
+// not (skipString).
 func shortString(b []byte, i int) int {
-	j := i + 1
-	for limit := j + 64; j < limit; {
-		if j+8 > len(b) {
-			for ; j < len(b); j++ {
-				switch b[j] {
-				case '"':
-					return j + 1
-				case '\\':
-					j++
-				}
-			}
-			return -1
-		}
-		x := binary.LittleEndian.Uint64(b[j:])
-		m := zeroByte(x^quotes) | zeroByte(x^backslashes)
-		if m == 0 {
-			j += 8
-			continue
-		}
-		j += bits.TrailingZeros64(m) / 8
-		if b[j] == '"' {
-			return j + 1
-		}
-		j += 2 // an escape and the byte it escapes
-	}
-	k, err := skipString(b, j-1)
+	k, err := skipString(b, i)
 	if err != nil {
 		return -1
 	}
@@ -264,7 +237,36 @@ func Skip(b []byte, i int) (int, error) {
 // skipString returns the index just past the string that starts at b[i]: the next quote not escaped
 // (preceded by an even number of backslashes), found with a vectorized byte search.
 func skipString(b []byte, i int) (int, error) {
-	for j := i + 1; j <= len(b); {
+	// its first 64 bytes are read eight at a time for a quote or a backslash, which a key or a short
+	// value ends within sooner than a byte search is set up; an escape skips the byte after it (a quote is
+	// escaped where an odd run of backslashes is before it, as the search below reads it)
+	j := i + 1
+	for limit := j + 64; j < limit; {
+		if j+8 > len(b) {
+			for ; j < len(b); j++ {
+				switch b[j] {
+				case '"':
+					return j + 1, nil
+				case '\\':
+					j++
+				}
+			}
+			return 0, ErrSyntax
+		}
+		x := binary.LittleEndian.Uint64(b[j:])
+		m := zeroByte(x^quotes) | zeroByte(x^backslashes)
+		if m == 0 {
+			j += 8
+			continue
+		}
+		j += bits.TrailingZeros64(m) / 8
+		if b[j] == '"' {
+			return j + 1, nil
+		}
+		j += 2 // an escape and the byte it escapes
+	}
+	// a longer string's rest: the next quote not escaped
+	for j <= len(b) {
 		k := bytes.IndexByte(b[j:], '"')
 		if k < 0 {
 			return 0, ErrSyntax
@@ -379,6 +381,21 @@ func Find(b []byte, name string) (value []byte, ok bool) {
 		return nil, false
 	}
 	return v, ok
+}
+
+// Find2 is Find of two names in one pass over the object: each result is the one Find gives for its
+// name (the last member of the name, read before any syntax error).
+func Find2(b []byte, a, c string) (va []byte, oka bool, vc []byte, okc bool) {
+	_, _ = Each(b, 0, func(m Member) bool {
+		switch {
+		case m.Is(a):
+			va, oka = b[m.Start:m.End], true
+		case m.Is(c):
+			vc, okc = b[m.Start:m.End], true
+		}
+		return true
+	})
+	return va, oka, vc, okc
 }
 
 // Path returns the value at a path of member names, or ok false.

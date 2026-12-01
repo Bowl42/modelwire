@@ -48,8 +48,7 @@ type EventScanner struct {
 
 	cur      wire.RawEvent
 	orig     wire.RawEvent // cur as it came, where the patch or AddUsage changed it (origSet; Original)
-	origSet  bool
-	facts    wire.Scan // the current event's; its text spans where they are in cur
+	facts    wire.Scan     // the current event's; its text spans where they are in cur
 	usage    *neutral.Usage
 	usageErr error                                       // the first usage the stream could not read (UsageErr)
 	failed   *neutral.Error                              // the first error event's
@@ -71,6 +70,7 @@ type EventScanner struct {
 	// after it (wire.Scan.UsageAtEnd)
 	usageAtEnd bool
 	added      bool // AddUsage changed the current event
+	origSet    bool // orig is set
 
 	// waiting for the upstream (wait, resume): idle, between Idle and the next Scan; idleSince, when the
 	// wait began; waited, that the last wait was long (over wire.Waited)

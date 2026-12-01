@@ -536,7 +536,13 @@ func (s *Spec) WithStop(f func([]byte) (neutral.StopReason, wire.Span)) *Spec {
 //
 //go:noinline
 func StopAt(f *wire.Scan, d []byte, read func([]byte) neutral.StopReason, path ...string) {
-	if v, ok := jsonscan.Path(d, path...); ok {
+	v, ok := jsonscan.Path(d, path...)
+	StopIn(f, d, read, v, ok)
+}
+
+// StopIn is StopAt of a value v of d found already (ok), as jsonscan.Path finds it.
+func StopIn(f *wire.Scan, d []byte, read func([]byte) neutral.StopReason, v []byte, ok bool) {
+	if ok {
 		v = bytes.TrimSpace(v)
 		at := At(d, v)
 		f.SetStop(d, at, at+len(v), read)
@@ -545,7 +551,13 @@ func StopAt(f *wire.Scan, d []byte, read func([]byte) neutral.StopReason, path .
 
 // ModelAt spans in f the model a string member at path names in d (wire.Facts.Model), where it is one.
 func ModelAt(f *wire.Scan, d []byte, path ...string) {
-	if v, ok := jsonscan.Path(d, path...); ok {
+	v, ok := jsonscan.Path(d, path...)
+	ModelIn(f, d, v, ok)
+}
+
+// ModelIn is ModelAt of a value v of d found already (ok), as jsonscan.Path finds it.
+func ModelIn(f *wire.Scan, d []byte, v []byte, ok bool) {
+	if ok {
 		v = bytes.TrimSpace(v)
 		at := At(d, v)
 		f.SetModel(d, at, at+len(v))
