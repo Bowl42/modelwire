@@ -249,6 +249,43 @@ type topReads struct {
 	seen     int
 }
 
+// readingWalk is a walk for a patch that requires or captures, in one allocation with what it reads and
+// room for two captured members.
+type readingWalk struct {
+	w     reqWalk
+	reads topReads
+	room  [2]patchcore.Captured
+}
+
+// marks are a bit for each of a node's edits or children: in a word for up to 64 (always, in practice),
+// a list beyond.
+type marks struct {
+	bits uint64
+	more []bool
+}
+
+func newMarks(n int) marks {
+	if n > 64 {
+		return marks{more: make([]bool, n)}
+	}
+	return marks{}
+}
+
+func (m *marks) get(i int) bool {
+	if m.more != nil {
+		return m.more[i]
+	}
+	return m.bits&(1<<i) != 0
+}
+
+func (m *marks) set(i int) {
+	if m.more != nil {
+		m.more[i] = true
+		return
+	}
+	m.bits |= 1 << i
+}
+
 // maxRecorded is the length of the largest value a Change records (Before, After).
 const maxRecorded = 256
 
@@ -317,8 +354,17 @@ func (w *reqWalk) small(from, to int64) ([]byte, error) {
 
 // patchRequestJSON applies the patch's model, its request edits and EchoReasoning to the JSON object
 // body read from s, which starts at start.
-func patchRequestJSON(dialect string, s reqSrc, p *patchcore.Compiled, start int64) (ibody.Body, []patch.Change, []patchcore.Captured, error) {
-	w := &reqWalk{src: s, p: p, model: p.QuotedModel(), dialect: dialect}
+func patchRequestJSON(dialect string, s reqSrc, p *patchcore.Compiled, start int64) (ibody.Body, []patch.Change, *[]patchcore.Captured, error) {
+	var w *reqWalk
+	if p != nil && (len(p.Requires) > 0 || len(p.Captures) > 0) {
+		rw := &readingWalk{}
+		rw.reads.captured = rw.room[:0]
+		w = &rw.w
+		w.reads = &rw.reads
+	} else {
+		w = &reqWalk{}
+	}
+	w.src, w.p, w.model, w.dialect = s, p, p.QuotedModel(), dialect
 	w.s = &w.src
 	w.sp = splicer{s: w.s, segs: w.segRoom[:0]}
 	w.changes = w.chRoom[:0]
@@ -326,13 +372,10 @@ func patchRequestJSON(dialect string, s reqSrc, p *patchcore.Compiled, start int
 	if p != nil {
 		n = p.Request
 	}
-	if p != nil && (len(p.Requires) > 0 || len(p.Captures) > 0) {
-		w.reads = &topReads{}
-	}
 	if err := w.object(start, n, true, false); err != nil {
 		return ibody.Body{}, nil, nil, err
 	}
-	var captured []patchcore.Captured
+	var captured *[]patchcore.Captured // in the walk's allocation: none more for it
 	if r := w.reads; r != nil {
 		if r.seen != len(p.Requires) {
 			for i, name := range p.Requires {
@@ -341,7 +384,9 @@ func patchRequestJSON(dialect string, s reqSrc, p *patchcore.Compiled, start int
 				}
 			}
 		}
-		captured = r.captured
+		if len(r.captured) > 0 {
+			captured = &r.captured
+		}
 	}
 	if len(w.changes) == 0 {
 		return w.sp.body(), nil, captured, nil
@@ -397,13 +442,13 @@ func (w *reqWalk) object(start int64, n *patchcore.ReqNode, root, msg bool) erro
 	if firsts || msg && n != nil {
 		slot = w.sp.slot(start + 1)
 	}
-	var seen []bool // the node's edits whose member is present
-	if n != nil && len(n.Edits) > 0 {
-		seen = make([]bool, len(n.Edits))
+	var seen, seenChild marks // the node's edits whose member is present, its children's
+	if n != nil {
+		seen, seenChild = newMarks(len(n.Edits)), newMarks(len(n.Children))
 	}
-	var seenChild []bool
-	if n != nil && len(n.Children) > 0 {
-		seenChild = make([]bool, len(n.Children))
+	children := 0
+	if n != nil {
+		children = len(n.Children)
 	}
 	var ec echo
 	kept := 0
@@ -431,13 +476,13 @@ func (w *reqWalk) object(start int64, n *patchcore.ReqNode, root, msg bool) erro
 				return err
 			}
 		}
-		for i := range seenChild {
+		for i := range children {
 			if n.Children[i].Name == string(m.key) && n.Children[i].Name != "*" {
-				if seenChild[i] {
+				if seenChild.get(i) {
 					// the patch edits below it: which of the two a reader takes is not the patch's to say
 					return fmt.Errorf("%s: %s: the object names %s twice", w.dialect, w.placeOr("the body"), m.key)
 				}
-				seenChild[i] = true
+				seenChild.set(i)
 			}
 		}
 		if n.Deletes(m.key) {
@@ -459,7 +504,7 @@ func (w *reqWalk) object(start int64, n *patchcore.ReqNode, root, msg bool) erro
 			w.sp.splice(delFrom, m.from)
 			delFrom = -1
 		}
-		if err := w.member(n, &m, root, seen); err != nil {
+		if err := w.member(n, &m, root, &seen); err != nil {
 			return err
 		}
 		kept++
@@ -474,44 +519,68 @@ func (w *reqWalk) object(start int64, n *patchcore.ReqNode, root, msg bool) erro
 	if delFrom >= 0 {
 		w.sp.splice(delFrom, prevEnd)
 	}
-	// what is added: the sets and adds of members absent, and the objects their absent members' nodes make
-	var first, last [][]byte
+	// what is added: the sets and adds of members absent, and the objects their absent members' nodes
+	// make, comma-separated, those that go first apart from those that go last; each list built in one
+	// buffer, sized before it is written
+	var first, last []byte
+	nFirst, nLast := 0, 0
 	if n != nil {
+		sizeFirst, sizeLast := 1, 0 // the comma after the first ones
 		for i, e := range n.Edits {
-			if seen[i] || e.Op != patchcore.ReqSet && e.Op != patchcore.ReqAdd {
-				continue
-			}
-			w.record("add", e.Name, -1, nil, e.Value)
-			kv := member(e.Quoted, e.Value)
-			if e.First {
-				first = append(first, kv)
-			} else {
-				last = append(last, kv)
+			if !seen.get(i) && (e.Op == patchcore.ReqSet || e.Op == patchcore.ReqAdd) {
+				if size := len(e.Quoted) + len(e.Value) + 2; e.First {
+					sizeFirst += size
+				} else {
+					sizeLast += size
+				}
 			}
 		}
 		for i, ch := range n.Children {
-			if seenChild[i] || !n.Makes(ch) {
+			if !seenChild.get(i) && n.Makes(ch) {
+				if size := len(ch.Name) + len(ch.Create) + 4; ch.CreatesFirst() { // Quote may make it longer
+					sizeFirst += size
+				} else {
+					sizeLast += size
+				}
+			}
+		}
+		add := func(toFirst bool, quoted []byte, name string, value []byte) {
+			list, count, size := &last, &nLast, sizeLast
+			if toFirst {
+				list, count, size = &first, &nFirst, sizeFirst
+			}
+			if *list == nil {
+				*list = make([]byte, 0, size)
+			}
+			if *count > 0 || !toFirst && kept > 0 { // a first member's comma, where nothing is kept, is its own
+				*list = append(*list, ',')
+			}
+			if quoted != nil {
+				*list = append(*list, quoted...)
+			} else {
+				*list = patchcore.Quote(*list, name)
+			}
+			*list = append(append(*list, ':'), value...)
+			*count++
+		}
+		for i, e := range n.Edits {
+			if seen.get(i) || e.Op != patchcore.ReqSet && e.Op != patchcore.ReqAdd {
+				continue
+			}
+			w.record("add", e.Name, -1, nil, e.Value)
+			add(e.First, e.Quoted, "", e.Value)
+		}
+		for i, ch := range n.Children {
+			if seenChild.get(i) || !n.Makes(ch) {
 				continue
 			}
 			w.record("add", ch.Name, -1, nil, ch.Create)
-			kv := member(patchcore.Quote(nil, ch.Name), ch.Create)
-			if ch.CreatesFirst() {
-				first = append(first, kv)
-			} else {
-				last = append(last, kv)
-			}
+			add(ch.CreatesFirst(), nil, ch.Name, ch.Create)
 		}
 	}
-	if len(last) > 0 {
+	if nLast > 0 {
 		close := it.close(w.s, start, lastEnd)
-		var b []byte
-		for i, kv := range last {
-			if i > 0 || kept > 0 { // a first member's comma, where nothing is kept, is its own
-				b = append(b, ',')
-			}
-			b = append(b, kv...)
-		}
-		w.sp.splice(close, close, b)
+		w.sp.splice(close, close, last)
 	}
 	var echoed []byte
 	if msg && ec.assistant && !ec.has && w.p.Echoes() {
@@ -520,21 +589,15 @@ func (w *reqWalk) object(start int64, n *patchcore.ReqNode, root, msg bool) erro
 			return err
 		}
 	}
-	if len(first) > 0 || echoed != nil {
-		var b []byte
-		for i, kv := range first {
-			if i > 0 {
-				b = append(b, ',')
-			}
-			b = append(b, kv...)
-		}
+	if nFirst > 0 || echoed != nil {
+		b := first
 		if echoed != nil {
-			if len(first) > 0 {
+			if nFirst > 0 {
 				b = append(b, ',')
 			}
 			b = append(b, echoed...)
 		}
-		if kept > 0 || len(last) > 0 {
+		if kept > 0 || nLast > 0 {
 			b = append(b, ',')
 		}
 		if slot >= 0 {
@@ -548,7 +611,7 @@ func (w *reqWalk) object(start int64, n *patchcore.ReqNode, root, msg bool) erro
 }
 
 // member applies a node's edits to a member that is not deleted, and descends into its value.
-func (w *reqWalk) member(n *patchcore.ReqNode, m *reqMember, root bool, seen []bool) error {
+func (w *reqWalk) member(n *patchcore.ReqNode, m *reqMember, root bool, seen *marks) error {
 	if to := n.Renamed(m.key); to != nil {
 		w.record("rename", string(m.key), -1, patchcore.Quote(nil, string(m.key)), to)
 		w.sp.splice(m.from, m.from+int64(quotedLen(w.s, m)), to)
@@ -556,11 +619,11 @@ func (w *reqWalk) member(n *patchcore.ReqNode, m *reqMember, root bool, seen []b
 	if n != nil {
 		for i := range n.Edits {
 			if e := &n.Edits[i]; e.Name == string(m.key) && (e.Op == patchcore.ReqSet || e.Op == patchcore.ReqAdd || e.Op == patchcore.ReqReplace) {
-				if seen[i] {
+				if seen.get(i) {
 					// which of the two a reader takes is not the patch's to say: one edited may be one ignored
 					return fmt.Errorf("%s: %s: the object names %s twice", w.dialect, w.placeOr("the body"), e.Name)
 				}
-				seen[i] = true
+				seen.set(i)
 			}
 		}
 	}
