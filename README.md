@@ -2958,9 +2958,11 @@ request only in its model is compiled once per route and bound to each
 request's model by `p.WithModel(id)`, in one small allocation (the other
 edits shared, not compiled again): `route.WithModel(served)` patches exactly
 as `patch.New(patch.Model(served), ...)` would; being immutable, a bound
-patch can be kept per model and reused. Patching a JSON request in memory
-is one allocation: the result, the walk and what `Require` and `Capture`
-read (`BenchmarkPatchConversation`, `BenchmarkPatchRequestReads`). The options: `patch.Model`,
+patch can be kept per model and reused. Patching a JSON request is one
+allocation of at most 512 bytes, two where `Capture` captures (the walk is
+on the stack; `BenchmarkPatchConversation`, `BenchmarkPatchRequestReads`);
+`Spliced.Changes` is not kept by it but made by patching the body again,
+recording, each time it is called. The options: `patch.Model`,
 `patch.ID` (a `patch.Mapper` of response, item and tool call ids),
 `patch.Set`, `patch.SetIfAbsent` (added only where the object lacks the
 member; one present, null too, keeps its value), `patch.Rename` and
@@ -3203,8 +3205,8 @@ rec := a.Close()
 
 A request is either one the dialect made (`Request.HTTP`, from `NewRequest`)
 or a body as bytes forwarded in its own dialect (`Path`, `Body` or
-`BodyAt`, `ContentType`), with `Patch` applied to it; `Record.Changes` says
-what the patch changed. The caller's headers (`Target.Header`) win over the
+`BodyAt`, `ContentType`), with `Patch` applied to it; `Record.Changes()`
+says what the patch changed (made when asked). The caller's headers (`Target.Header`) win over the
 dialect's of the same name (`upstream.Dialect.Headers`, `CallerHeaders`),
 which fill in the rest; a connection's own headers (hop-by-hop and those
 `Connection` names, `Host`, `Content-Length`, `Content-Encoding`,

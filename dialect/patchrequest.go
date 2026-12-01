@@ -179,16 +179,25 @@ func (it *reqElements) err() error {
 // the order of the body. A slot is a place bytes are written at once what goes there is known (an
 // object's first members, after its members are read).
 type splicer struct {
-	s    *reqSrc
+	b    []byte      // the body in memory, or
+	src  io.ReaderAt // read through src, size bytes
+	size int64
 	segs []ibody.Segment
 	last int64 // src[:last] is in segs
 }
 
-func (sp *splicer) own(from, to int64) ibody.Segment {
-	if sp.s.w != nil {
-		return ibody.At(sp.s.src, from, to-from)
+func newSplicer(s reqSrc, segs []ibody.Segment) splicer {
+	if s.w != nil {
+		return splicer{src: s.src, size: s.size, segs: segs}
 	}
-	return ibody.Raw(sp.s.b[from:to])
+	return splicer{b: s.b, size: int64(len(s.b)), segs: segs}
+}
+
+func (sp *splicer) own(from, to int64) ibody.Segment {
+	if sp.src != nil {
+		return ibody.At(sp.src, from, to-from)
+	}
+	return ibody.Raw(sp.b[from:to])
 }
 
 func (sp *splicer) splice(start, end int64, with ...[]byte) {
@@ -209,11 +218,7 @@ func (sp *splicer) slot(p int64) int {
 func (sp *splicer) fill(i int, b []byte) { sp.segs[i] = ibody.Raw(b) }
 
 func (sp *splicer) body() ibody.Body {
-	end := int64(len(sp.s.b))
-	if sp.s.w != nil {
-		end = sp.s.size
-	}
-	return ibody.New(append(sp.segs, sp.own(sp.last, end))...)
+	return ibody.New(append(sp.segs, sp.own(sp.last, sp.size))...)
 }
 
 // pathSeg is a place in the body: a member's name, or an element's index (name "").
@@ -222,46 +227,57 @@ type pathSeg struct {
 	index int
 }
 
-// reqWalk applies a patch's request edits to a body, in one pass over it. It is one allocation, with
-// room for the segments and changes of a few edits.
+// reqWalk applies a patch's request edits to a body, in one pass over it. It lives on the stack of
+// patchRequestJSON; what outlives it (the segments and the bytes it adds) is in the result's allocation.
+//
+// It holds no pointer into itself or into another stack variable, so that it stays on the stack: the
+// escape analysis takes a pointer stored in what a callee may leak for one that escapes.
 type reqWalk struct {
-	src       reqSrc
-	s         *reqSrc // &src
-	sp        splicer
-	segRoom   [8]ibody.Segment
-	chRoom    [2]patch.Change
-	p         *patchcore.Compiled
-	model     []byte
-	dialect   string
-	path      []pathSeg
+	src     reqSrc
+	sp      splicer
+	p       *patchcore.Compiled
+	model   []byte
+	dialect string
+	path    []pathSeg
+	// changes are recorded only where asked (recording): Spliced.Changes walks the body again for them
 	changes   []patch.Change
+	recording bool
 	seenModel bool
-	// reads is what Require and Capture read of the body's top level; nil for a patch with neither
-	reads *topReads
-	// addFree is what is left of the walk's room for the members it adds (walkAlloc.adds)
+	// reads is what Require and Capture read of the body's top level, where reading (a patch with either)
+	reads   topReads
+	reading bool
+	// addFree is what is left of the result's room for the members the walk adds (splicedAlloc.adds)
 	addFree []byte
 }
 
-// topReads is what Require and Capture read of a body's top level: the members captured, and a bit for
-// each required member the body has, by place in Compiled.Requires, seen counting them.
+// topReads is what Require and Capture read of a body's top level: the members captured (allocated at
+// the first), and a bit for each required member the body has, by place in Compiled.Requires, seen
+// counting them.
 type topReads struct {
-	captured []patchcore.Captured
+	captured *capturedAlloc
 	required uint64
 	seen     int
 }
 
-// walkAlloc is a walk in one allocation with the result and room for what it writes and reads: the
-// members it adds (addRoom bytes in all), what Require and Capture read (two captured members), and the
-// Spliced returned, which points into it.
-type walkAlloc struct {
-	w     reqWalk
-	reads topReads
-	room  [2]patchcore.Captured
-	out   patch.Spliced
-	adds  [addRoom]byte
+// splicedAlloc is a patched request in one allocation of at most 512 bytes (a size class whose objects
+// need no header, much cheaper to allocate than the next): the Spliced returned, what its Changes walks
+// again, and room for its segments and the members it adds (addRoom bytes in all), which spill to
+// allocations of their own past it.
+type splicedAlloc struct {
+	out  patch.Spliced
+	redo patchcore.Redo
+	segs [8]ibody.Segment
+	adds [addRoom]byte
 }
 
-const addRoom = 96
+const addRoom = 64
+
+// capturedAlloc is the members a patch captured, in an allocation of their own: a patch without captures
+// (most) is no larger for them.
+type capturedAlloc struct {
+	list []patchcore.Captured
+	room [2]patchcore.Captured
+}
 
 // buffer is room for size bytes the walk adds: in the walk's own allocation while it lasts.
 func (w *reqWalk) buffer(size int) []byte {
@@ -306,6 +322,9 @@ func (m *marks) set(i int) {
 const maxRecorded = 256
 
 func (w *reqWalk) record(op string, last string, index int, before, after []byte) {
+	if !w.recording {
+		return
+	}
 	if len(before) > maxRecorded {
 		before = nil
 	}
@@ -316,10 +335,14 @@ func (w *reqWalk) record(op string, last string, index int, before, after []byte
 }
 
 func (w *reqWalk) add(op string, last string, index int, before, after []byte) {
+	w.changes = append(w.changes, patch.Change{Op: op, Path: w.pathTo(last, index), Before: before, After: after})
+}
+
+// pathTo is the path walked to and then to last (a member's name) or index (an element's), as a Change
+// names it.
+func (w *reqWalk) pathTo(last string, index int) string {
 	if len(w.path) == 0 && index < 0 {
-		// a member of the body's top: its name is the path
-		w.changes = append(w.changes, patch.Change{Op: op, Path: last, Before: before, After: after})
-		return
+		return last // a member of the body's top: its name is the path
 	}
 	var b strings.Builder
 	write := func(s pathSeg) {
@@ -340,7 +363,7 @@ func (w *reqWalk) add(op string, last string, index int, before, after []byte) {
 	if last != "" || index >= 0 {
 		write(pathSeg{name: last, index: index})
 	}
-	w.changes = append(w.changes, patch.Change{Op: op, Path: b.String(), Before: before, After: after})
+	return b.String()
 }
 
 // placeOr is the path walked to (place), or top at the body's top level.
@@ -352,35 +375,37 @@ func (w *reqWalk) placeOr(top string) string {
 }
 
 // place is the path walked to, as a Change names it.
-func (w *reqWalk) place() string {
-	n := len(w.changes)
-	w.add("", "", -1, nil, nil)
-	p := w.changes[n].Path
-	w.changes = w.changes[:n]
-	return p
-}
+func (w *reqWalk) place() string { return w.pathTo("", -1) }
 
-// small is src[from:to] where it is a value a Change records; nil where it is longer.
+// small is src[from:to] where it is a value a Change records; nil where it is longer, or where the walk
+// records none.
 func (w *reqWalk) small(from, to int64) ([]byte, error) {
-	if to-from > maxRecorded {
+	if !w.recording || to-from > maxRecorded {
 		return nil, nil
 	}
-	return w.s.value(from, to)
+	return w.src.value(from, to)
 }
 
 // patchRequestJSON applies the patch's model, its request edits and EchoReasoning to the JSON object
-// body read from s, which starts at start. The result, what reads it and the walk are one allocation.
+// body read from s, which starts at start. The walk is on the stack; the result is one allocation (two
+// with captures), and records no changes: its Changes walks the body again (redoChanges).
 func patchRequestJSON(dialect string, s reqSrc, p *patchcore.Compiled, start int64) (*patch.Spliced, error) {
-	a := &walkAlloc{}
-	w := &a.w
-	if p != nil && (len(p.Requires) > 0 || len(p.Captures) > 0) {
-		a.reads.captured = a.room[:0]
-		w.reads = &a.reads
+	a := &splicedAlloc{}
+	var w reqWalk
+	captured, err := w.walk(dialect, s, p, start, a)
+	if err != nil {
+		return nil, err
 	}
+	a.redo = patchcore.Redo{Dialect: dialect, Patch: p, Body: s.b, Src: s.src, Size: s.size, Start: start}
+	patchcore.Spliced(&a.out, w.sp.body(), &a.redo, captured)
+	return &a.out, nil
+}
+
+// walk walks the body into a (its segments and added bytes), giving what the patch captured.
+func (w *reqWalk) walk(dialect string, s reqSrc, p *patchcore.Compiled, start int64, a *splicedAlloc) (*[]patchcore.Captured, error) {
+	w.reading = p != nil && (len(p.Requires) > 0 || len(p.Captures) > 0)
 	w.src, w.p, w.model, w.dialect = s, p, p.QuotedModel(), dialect
-	w.s = &w.src
-	w.sp = splicer{s: w.s, segs: w.segRoom[:0]}
-	w.changes = w.chRoom[:0]
+	w.sp = newSplicer(s, a.segs[:0])
 	w.addFree = a.adds[:]
 	var n *patchcore.ReqNode
 	if p != nil {
@@ -389,32 +414,46 @@ func patchRequestJSON(dialect string, s reqSrc, p *patchcore.Compiled, start int
 	if err := w.object(start, n, true, false); err != nil {
 		return nil, err
 	}
-	var captured *[]patchcore.Captured // in the walk's allocation: none more for it
-	if r := w.reads; r != nil {
-		if r.seen != len(p.Requires) {
-			for i, name := range p.Requires {
-				if r.required&(1<<i) == 0 {
-					return nil, fmt.Errorf("%s: the body names no %s", dialect, name)
-				}
+	if !w.reading {
+		return nil, nil
+	}
+	r := &w.reads
+	if r.seen != len(p.Requires) {
+		for i, name := range p.Requires {
+			if r.required&(1<<i) == 0 {
+				return nil, fmt.Errorf("%s: the body names no %s", dialect, name)
 			}
 		}
-		if len(r.captured) > 0 {
-			captured = &r.captured
-		}
 	}
-	var changes *[]patch.Change
-	if len(w.changes) > 0 {
-		changes = &w.changes
+	if r.captured == nil {
+		return nil, nil
 	}
-	patchcore.Spliced(&a.out, w.sp.body(), changes, captured)
-	w.src.w = nil // the window goes back to its pool; the result, in this allocation, does not keep it
-	return &a.out, nil
+	return &r.captured.list, nil
 }
+
+// redoChanges walks the body of r again, recording the changes the patch makes to it (Spliced.Changes).
+func redoChanges(r *patchcore.Redo) any {
+	s := reqSrc{b: r.Body, src: r.Src, size: r.Size}
+	if r.Src != nil {
+		s.w = jsonscan.NewWindow(r.Src, r.Size)
+		defer s.w.Release()
+	}
+	w := reqWalk{recording: true}
+	if _, err := w.walk(r.Dialect, s, r.Patch, r.Start, new(splicedAlloc)); err != nil {
+		return []patch.Change(nil) // the body is the one patched: a source read through src that now fails
+	}
+	if len(w.changes) == 0 {
+		return []patch.Change(nil)
+	}
+	return append([]patch.Change(nil), w.changes...)
+}
+
+func init() { patchcore.Changes = redoChanges }
 
 // top reads, of a member of the body's top level, what Require and Capture ask: whether it is required,
 // and its value where it is captured; a captured member named twice is an error.
 func (w *reqWalk) top(m *reqMember) error {
-	r := w.reads
+	r := &w.reads
 	for i, name := range w.p.Requires {
 		if !m.is(name) {
 			continue
@@ -429,16 +468,20 @@ func (w *reqWalk) top(m *reqMember) error {
 		if !m.is(name) {
 			continue
 		}
-		for _, c := range r.captured {
+		if r.captured == nil {
+			r.captured = &capturedAlloc{}
+			r.captured.list = r.captured.room[:0]
+		}
+		for _, c := range r.captured.list {
 			if c.Name == name {
 				return fmt.Errorf("%s: the body names %s twice", w.dialect, name)
 			}
 		}
-		v, err := w.s.value(m.start, m.end)
+		v, err := w.src.value(m.start, m.end)
 		if err != nil {
 			return err
 		}
-		r.captured = append(r.captured, patchcore.Captured{Name: name, Value: v})
+		r.captured.list = append(r.captured.list, patchcore.Captured{Name: name, Value: v})
 	}
 	return nil
 }
@@ -470,7 +513,7 @@ func (w *reqWalk) object(start int64, n *patchcore.ReqNode, root, msg bool) erro
 	var ec echo
 	kept := 0
 	prevEnd, delFrom, lastEnd := int64(-1), int64(-1), int64(-1)
-	it := w.s.members(start)
+	it := w.src.members(start)
 	for {
 		m, ok := it.next()
 		if !ok {
@@ -483,7 +526,7 @@ func (w *reqWalk) object(start int64, n *patchcore.ReqNode, root, msg bool) erro
 			}
 			w.seenModel = true
 		}
-		if root && w.reads != nil {
+		if root && w.reading {
 			if err := w.top(&m); err != nil {
 				return err
 			}
@@ -596,7 +639,7 @@ func (w *reqWalk) object(start int64, n *patchcore.ReqNode, root, msg bool) erro
 		}
 	}
 	if nLast > 0 {
-		close := it.close(w.s, start, lastEnd)
+		close := it.close(&w.src, start, lastEnd)
 		w.sp.splice(close, close, last)
 	}
 	var echoed []byte
@@ -631,7 +674,7 @@ func (w *reqWalk) object(start int64, n *patchcore.ReqNode, root, msg bool) erro
 func (w *reqWalk) member(n *patchcore.ReqNode, m *reqMember, root bool, seen *marks) error {
 	if to := n.Renamed(m.key); to != nil {
 		w.record("rename", string(m.key), -1, patchcore.Quote(nil, string(m.key)), to)
-		w.sp.splice(m.from, m.from+int64(quotedLen(w.s, m)), to)
+		w.sp.splice(m.from, m.from+int64(quotedLen(&w.src, m)), to)
 	}
 	if n != nil {
 		for i := range n.Edits {
@@ -649,7 +692,7 @@ func (w *reqWalk) member(n *patchcore.ReqNode, m *reqMember, root bool, seen *ma
 		same := m.end-m.start == int64(len(e.Value)) // a value of another length is another value, unread
 		if same || m.end-m.start <= maxRecorded {
 			var err error
-			if before, err = w.s.value(m.start, m.end); err != nil {
+			if before, err = w.src.value(m.start, m.end); err != nil {
 				return err
 			}
 			same = same && bytes.Equal(before, e.Value)
@@ -673,7 +716,7 @@ func (w *reqWalk) member(n *patchcore.ReqNode, m *reqMember, root bool, seen *ma
 			w.sp.splice(m.start, m.end, w.model)
 			return nil
 		}
-		v, err := w.s.value(m.start, m.end)
+		v, err := w.src.value(m.start, m.end)
 		if err != nil {
 			return err
 		}
@@ -684,12 +727,12 @@ func (w *reqWalk) member(n *patchcore.ReqNode, m *reqMember, root bool, seen *ma
 		return nil
 	}
 	child := n.MemberChild(string(m.key))
-	echoes := root && w.p.Echoes() && m.is("messages") && w.s.mayHold(m.start, m.end, "reasoning")
+	echoes := root && w.p.Echoes() && m.is("messages") && w.src.mayHold(m.start, m.end, "reasoning")
 	dels := n.DeletesValues(m.key)
 	if child == nil && !echoes && !dels {
 		return nil
 	}
-	c, err := w.s.byteAt(m.start)
+	c, err := w.src.byteAt(m.start)
 	if err != nil {
 		return err
 	}
@@ -723,7 +766,7 @@ func (w *reqWalk) member(n *patchcore.ReqNode, m *reqMember, root bool, seen *ma
 // array walks the array member of parent (name) spanning from start: its elements DeleteValue deletes
 // are deleted; the others take the edits of each element's node (star) and, msgs, EchoReasoning.
 func (w *reqWalk) array(start int64, parent *patchcore.ReqNode, name []byte, star *patchcore.ReqNode, msgs bool) error {
-	it := w.s.elements(start)
+	it := w.src.elements(start)
 	dels := parent.DeletesValues(name)
 	kept := 0
 	prevEnd, delFrom := int64(-1), int64(-1)
@@ -733,7 +776,7 @@ func (w *reqWalk) array(start int64, parent *patchcore.ReqNode, name []byte, sta
 			break
 		}
 		if dels {
-			v, err := w.s.value(es, ee)
+			v, err := w.src.value(es, ee)
 			if err != nil {
 				return err
 			}
@@ -758,7 +801,7 @@ func (w *reqWalk) array(start int64, parent *patchcore.ReqNode, name []byte, sta
 			delFrom = -1
 		}
 		if star != nil || msgs {
-			c, err := w.s.byteAt(es)
+			c, err := w.src.byteAt(es)
 			if err != nil {
 				return err
 			}
@@ -797,7 +840,7 @@ func (w *reqWalk) readEcho(ec *echo, m *reqMember) error {
 	case m.is("role"):
 		ec.assistant = false
 		if m.end-m.start == int64(len(assistantRole)) {
-			v, err := w.s.value(m.start, m.end)
+			v, err := w.src.value(m.start, m.end)
 			if err != nil {
 				return err
 			}
@@ -808,7 +851,7 @@ func (w *reqWalk) readEcho(ec *echo, m *reqMember) error {
 	case m.is("reasoning_details"):
 		ec.details = [2]int64{m.start, m.end}
 	case m.is("reasoning") && m.end-m.start > 1:
-		c, err := w.s.byteAt(m.start)
+		c, err := w.src.byteAt(m.start)
 		if err != nil {
 			return err
 		}
@@ -824,14 +867,14 @@ func (w *reqWalk) readEcho(ec *echo, m *reqMember) error {
 func (w *reqWalk) echoed(ec *echo) ([]byte, error) {
 	var s string
 	if ec.details[1] > ec.details[0] {
-		b, err := w.s.value(ec.details[0], ec.details[1])
+		b, err := w.src.value(ec.details[0], ec.details[1])
 		if err != nil {
 			return nil, err
 		}
 		s = detailsText(b)
 	}
 	if s == "" && ec.text[1] > ec.text[0] {
-		b, err := w.s.value(ec.text[0], ec.text[1])
+		b, err := w.src.value(ec.text[0], ec.text[1])
 		if err != nil {
 			return nil, err
 		}

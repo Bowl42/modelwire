@@ -13,3 +13,11 @@ func TestRawStreamSizeClass(t *testing.T) {
 		t.Errorf("RawStream is %d bytes, over the 1536-byte size class", n)
 	}
 }
+
+// A JSON request patched is one splicedAlloc: it stays within 512 bytes, the largest size class whose
+// objects with pointers need no header, the next costing about half as much again to allocate.
+func TestSplicedAllocSizeClass(t *testing.T) {
+	if n := unsafe.Sizeof(splicedAlloc{}); n > 512 {
+		t.Errorf("splicedAlloc is %d bytes, over 512", n)
+	}
+}

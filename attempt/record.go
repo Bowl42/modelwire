@@ -53,8 +53,18 @@ type Record struct {
 	// or relay's: Target.RequestIDHeaders), the retry delay, rate limits.
 	Meta neutral.Meta
 
-	// Changes are what the request patch changed (patch.Spliced.Changes).
-	Changes []patch.Change
+	// patched is the body the request patch made, for Changes.
+	patched *patch.Spliced
+}
+
+// Changes are what the request patch changed (patch.Spliced.Changes): made when asked, by patching the
+// body again, so that an attempt whose changes no one reads does not pay for them. The body (Request.Body
+// or BodyAt) must be unchanged when it is called.
+func (r *Record) Changes() []patch.Change {
+	if r.patched == nil {
+		return nil
+	}
+	return r.patched.Changes()
 }
 
 // Outcome is how one HTTP attempt ended.
