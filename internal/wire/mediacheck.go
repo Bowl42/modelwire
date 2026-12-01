@@ -109,6 +109,9 @@ func CheckVideo(dialectName string, r *neutral.VideoRequest, opt EncodeOptions, 
 				}
 			}
 		}
+		if r.AutoSeconds && v.AutoDuration != nil && !*v.AutoDuration {
+			f.unsup("auto_seconds", "video.auto_duration", ImpactChangesGenerationControl, "%s does not choose the length itself", m.ID)
+		}
 		if mode := videoModes(v, r); len(mode) > 0 {
 			if r.Resolution != "" && !anyMode(mode, func(x catalog.VideoMode) bool {
 				return x.Resolution == "" || strings.EqualFold(x.Resolution, r.Resolution)
@@ -128,8 +131,17 @@ func CheckVideo(dialectName string, r *neutral.VideoRequest, opt EncodeOptions, 
 			f.unsup("seconds", "parameters.duration", ImpactRemovesSetting, "%s does not take %s seconds", m.ID, s)
 		}
 	}
+	// a length left to the model is duration -1 on the APIs that take it (wire.AutoSeconds): a model whose
+	// duration values are listed without it does not take it
+	duration := mediaField{"seconds", r.Seconds != nil}
+	if r.AutoSeconds && r.Seconds == nil {
+		duration = mediaField{"auto_seconds", true}
+		if f.rejects("duration", "-1") {
+			f.unsup("auto_seconds", "parameters.duration", ImpactChangesGenerationControl, "%s does not choose the length itself", m.ID)
+		}
+	}
 	f.fields(map[string]mediaField{
-		"duration":       {"seconds", r.Seconds != nil},
+		"duration":       duration,
 		"resolution":     {"resolution", r.Resolution != ""},
 		"aspect_ratio":   {"aspect_ratio", r.AspectRatio != ""},
 		"size":           {"size", r.Size != ""},

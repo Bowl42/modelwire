@@ -95,6 +95,7 @@ func (a *API[Req, Resp, E]) Check(s *Snapshot[Req], opts ...CheckOption) (*Check
 	d := wire.Diagnosis{Check: true}
 	a.codec.CheckRequest(s.req, c.enc, &d)
 	namespaceIssues(a.codec, s.req, &d)
+	videoIssues(a.codec, s.req, &d)
 	if c.src != nil {
 		if err := a.compareDefaults(s.req, &c, &d); err != nil {
 			return nil, err

@@ -40,6 +40,7 @@ func (a *API[Req, Resp, E]) NewRequest(ctx context.Context, req *Req, opts ...Re
 	var d wire.Diagnosis
 	a.codec.CheckRequest(req, c.enc, &d)
 	namespaceIssues(a.codec, req, &d)
+	videoIssues(a.codec, req, &d)
 	if len(d.Issues) > 0 {
 		var refused []Issue
 		for _, is := range d.Issues {

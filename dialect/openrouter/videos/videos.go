@@ -57,6 +57,12 @@ var (
 
 func (codec) RequestIDHeader() string { return "" }
 
+// AutoSeconds: duration -1 lets the provider choose the length, "e.g. following an input video", on the
+// models that list -1 in supported_durations
+// (https://openrouter.ai/docs/api/api-reference/video-generation/create-videos, read 2026-12-01;
+// wire.AutoSeconds).
+func (codec) AutoSeconds() {}
+
 func (codec) Name() string { return Name }
 
 func part(kind string, m neutral.Media) json.RawMessage {
@@ -94,8 +100,39 @@ func (codec) CheckRequest(r *neutral.VideoRequest, opt wire.EncodeOptions, d *wi
 			Message: "OpenRouter takes whole seconds",
 			Actions: []wire.Action{wire.Set("round_down", wire.ImpactChangesGenerationControl, "seconds", float64(int(*r.Seconds)))}})
 	}
+	if r.AspectRatio != "" && !aspectRatios[r.AspectRatio] {
+		d.Add(wire.Unrep("aspect_ratio_unrepresentable", "aspect_ratio", wire.ImpactRemovesSetting,
+			"OpenRouter takes the aspect ratios 16:9, 9:16, 1:1, 4:3, 3:4, 3:2, 2:3, 21:9, 9:21, 2:1 and 5:2, not %q", r.AspectRatio))
+	}
 	if d.Checking() {
+		framesWithReferences(r, d)
 		wire.CheckVideo(Name, r, opt, d)
+	}
+}
+
+// aspectRatios are the aspect ratios the request schema allows
+// (https://openrouter.ai/docs/api/api-reference/video-generation/create-videos, read 2026-12-01): one
+// that another API takes ("adaptive", Ark's ratio that follows the inputs) has no place here.
+var aspectRatios = map[string]bool{"16:9": true, "9:16": true, "1:1": true, "4:3": true, "3:4": true, "3:2": true,
+	"2:3": true, "21:9": true, "9:21": true, "2:1": true, "5:2": true}
+
+// framesWithReferences reports frame images given with references: "Combining frame_images with
+// input_references is provider-specific: some models reject the combination" (the same page). Whether
+// the model does is not known: the issue is Undecided, and offers no action, which inputs to keep being
+// the caller's.
+func framesWithReferences(r *neutral.VideoRequest, d *wire.Diagnosis) {
+	frames, refs := false, false
+	for _, in := range r.Inputs {
+		switch in.Role {
+		case neutral.RoleFirstFrame, neutral.RoleLastFrame:
+			frames = true
+		case neutral.RoleReference:
+			refs = true
+		}
+	}
+	if frames && refs {
+		d.Add(wire.Issue{Code: "frames_with_references", Kind: wire.Undecided, Scope: wire.ScopeModel, Path: "inputs",
+			Message: "frame images with references: some models reject the combination, as OpenRouter says"})
 	}
 }
 
@@ -138,6 +175,8 @@ func (codec) EncodeRequest(r *neutral.VideoRequest, opt wire.EncodeOptions) (*wi
 	}
 	if r.Seconds != nil {
 		b.Set("duration", json.RawMessage(strconv.FormatFloat(*r.Seconds, 'f', -1, 64)))
+	} else if r.AutoSeconds {
+		b.Set("duration", json.RawMessage("-1"))
 	}
 	if r.Audio != nil {
 		b.Set("generate_audio", *r.Audio)
@@ -190,6 +229,8 @@ func (codec) DecodeRequest(w *wire.Inbound) (*neutral.VideoRequest, error) {
 	var dur int
 	if ok, err := o.Take("duration", &dur); err != nil {
 		return nil, err
+	} else if ok && dur == -1 {
+		r.AutoSeconds = true
 	} else if ok {
 		s := float64(dur)
 		r.Seconds = &s

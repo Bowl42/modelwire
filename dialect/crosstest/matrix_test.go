@@ -73,6 +73,9 @@ func encodeFixed[Req, Resp any](c wire.Endpoint[Req, Resp], req *Req, opt wire.E
 	for round := 0; ; round++ {
 		d := &wire.Diagnosis{Check: true}
 		c.CheckRequest(fixed, opt, d)
+		if vr, ok := any(fixed).(*neutral.VideoRequest); ok {
+			wire.VideoIssues(c, vr, d) // as package dialect adds them
+		}
 		for _, n := range d.Notes {
 			covers = append(covers, wire.Issue{Code: n.Code, Path: n.Path, Message: n.Message})
 		}

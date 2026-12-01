@@ -350,11 +350,17 @@ func richVideoRequest() *neutral.VideoRequest {
 		Output: &neutral.Media{URL: "s3://bucket/out/"}, User: "u-1", Extra: neutral.Extra{"xai.videos": {"x_mode": raw(`"fun"`)}}}
 }
 
+// autoVideoRequest leaves the length to the model (Ark's sample edit_request.json takes it through the
+// matrix, as duration -1).
+func autoVideoRequest() *neutral.VideoRequest {
+	return &neutral.VideoRequest{Model: "m", Prompt: "a cat walks", AutoSeconds: true}
+}
+
 // Every field of the neutral media request types is set in their fixtures (the media answers are the
 // codecs' own samples).
 func TestMediaFixturesSetEveryField(t *testing.T) {
 	want, got := map[string]bool{}, map[string]bool{}
-	for _, x := range []any{richImageRequest(), richVideoRequest()} {
+	for _, x := range []any{richImageRequest(), richVideoRequest(), autoVideoRequest()} {
 		allFields(reflect.TypeOf(x), want)
 		setFields(reflect.ValueOf(x), got)
 	}

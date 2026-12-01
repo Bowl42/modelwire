@@ -843,7 +843,10 @@ of the mode's own; `follows_input_tolerance` (`{duration: {below,
 above}}`): how far the output may fall short of or exceed it, as an edit
 up to 0.4 s shorter than its source), `output_encodings` (`{when, container,
 video_codecs, audio_codecs, pixel_format, bit_depth, audio_channels}`),
-`last_frame` (`{formats, size, field, watermarked}`)) and `audio`
+`last_frame` (`{formats, size, field, watermarked}`), `auto_duration` (the
+model may choose the length itself: a request's `AutoSeconds`, sent as
+`duration` -1 where the API takes it, OpenRouter's and Ark's, and refused by
+the others)) and `audio`
 (`max_input_duration`, `max_input_sizes`). Input forms are `base64`,
 `url`, `file_id`, `object_storage` (`tos://`), `asset_id`
 (`asset://`) and `upload` (a file part of a multipart request).

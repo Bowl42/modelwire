@@ -210,8 +210,11 @@ type VideoRequest struct {
 	// Inputs are the source video, frame and keyframe images, and references (images, videos, audio,
 	// voices).
 	Inputs []MediaInput `json:"inputs,omitempty"`
-	// Seconds is the length to generate (for extend, the added length).
+	// Seconds is the length to generate (for extend, the added length). AutoSeconds leaves the length to
+	// the model, which may follow an input video (OpenRouter's and Ark's duration -1); Seconds is then
+	// nil.
 	Seconds     *float64 `json:"seconds,omitempty"`
+	AutoSeconds bool     `json:"auto_seconds,omitempty"`
 	AspectRatio string   `json:"aspect_ratio,omitempty"`
 	Resolution  string   `json:"resolution,omitempty"`
 	Size        string   `json:"size,omitempty"`
