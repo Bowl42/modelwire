@@ -5,6 +5,7 @@ import (
 	"io"
 	"strings"
 
+	ibody "github.com/Bowl42/modelwire/internal/body"
 	"github.com/Bowl42/modelwire/internal/form"
 	"github.com/Bowl42/modelwire/internal/jsonscan"
 	"github.com/Bowl42/modelwire/internal/patchcore"
@@ -24,7 +25,9 @@ func (a *API[Req, Resp, E]) PatchBody(dst, body []byte, p *patch.Patch) ([]byte,
 // body has one, and the edits of kind patch.Request change the top-level object; in a multipart/form-data
 // body the model field's value takes it (patchForm). The result is spliced: what the patch does not
 // change is the body's own bytes, not copied, and body is never written. A body naming model twice is
-// refused, as Inbound refuses it.
+// refused, as Inbound refuses it; so is an object naming twice a member that Set, SetIfAbsent or Replace
+// edits (a reader may take the one not edited), a body without a member the patch requires (patch.Require),
+// and one naming twice a member it captures (patch.Capture), whose values the result gives back.
 func (a *API[Req, Resp, E]) PatchRequest(contentType string, body []byte, pp *patch.Patch) (*patch.Spliced, error) {
 	p := patchcore.Of(pp)
 	if err := p.Err(); err != nil {
@@ -37,11 +40,11 @@ func (a *API[Req, Resp, E]) PatchRequest(contentType string, body []byte, pp *pa
 	if start >= int64(len(body)) || body[start] != '{' {
 		return nil, fmt.Errorf("%s: the request body is not a JSON object: %w", a.info.name, jsonscan.ErrSyntax)
 	}
-	out, changes, err := patchRequestJSON(a.info.name, reqSrc{b: body}, p, start)
+	out, changes, captured, err := patchRequestJSON(a.info.name, reqSrc{b: body}, p, start)
 	if err != nil {
 		return nil, err
 	}
-	return patchcore.Spliced(out, changes).(*patch.Spliced), nil
+	return patchcore.Spliced(out, changes, captured).(*patch.Spliced), nil
 }
 
 // PatchRequestAt applies a patch to a request body of the dialect read through src, its size bytes from
@@ -70,11 +73,11 @@ func (a *API[Req, Resp, E]) PatchRequestAt(contentType string, src io.ReaderAt, 
 		}
 		return nil, fmt.Errorf("%s: the request body is not a JSON object: %w", a.info.name, err)
 	}
-	out, changes, err := patchRequestJSON(a.info.name, reqSrc{w: w, src: src, size: size}, p, start)
+	out, changes, captured, err := patchRequestJSON(a.info.name, reqSrc{w: w, src: src, size: size}, p, start)
 	if err != nil {
 		return nil, err
 	}
-	return patchcore.Spliced(out, changes).(*patch.Spliced), nil
+	return patchcore.Spliced(out, changes, captured).(*patch.Spliced), nil
 }
 
 var assistantRole = []byte(`"assistant"`)
@@ -87,9 +90,13 @@ func (a *API[Req, Resp, E]) patchForm(contentType string, body []byte, p *patchc
 	if p != nil && p.Request != nil {
 		return nil, fmt.Errorf("%s: a multipart body takes no member edits, only the model", a.info.name)
 	}
+	captured, err := a.formReads(contentType, body, p)
+	if err != nil {
+		return nil, err
+	}
 	id := p.ModelID()
 	if id == "" {
-		return patch.NewSpliced(body), nil
+		return patchcore.Spliced(ibody.Bytes(body), nil, captured).(*patch.Spliced), nil
 	}
 	value := []byte(id)
 	if q := p.QuotedModel(); len(q) == len(id)+2 {
@@ -100,9 +107,54 @@ func (a *API[Req, Resp, E]) patchForm(contentType string, body []byte, p *patchc
 		return nil, fmt.Errorf("%s: %w", a.info.name, err)
 	}
 	if !found {
-		return patch.NewSpliced(body), nil
+		return patchcore.Spliced(ibody.Bytes(body), nil, captured).(*patch.Spliced), nil
 	}
-	return patchcore.Spliced(out, []patch.Change{{Op: "model", Path: "model", After: p.QuotedModel()}}).(*patch.Spliced), nil
+	return patchcore.Spliced(out, []patch.Change{{Op: "model", Path: "model", After: p.QuotedModel()}}, captured).(*patch.Spliced), nil
+}
+
+// formReads reads what the patch requires and captures of a multipart/form-data body, as of a JSON
+// body's top level: each a field, named once; a captured field's value is its bytes in the body.
+func (a *API[Req, Resp, E]) formReads(contentType string, body []byte, p *patchcore.Compiled) ([]patchcore.Captured, error) {
+	if p == nil || len(p.Requires) == 0 && len(p.Captures) == 0 {
+		return nil, nil
+	}
+	var buf [16]form.Part
+	parts, err := form.ScanAny(buf[:0], contentType, body, form.Limits{})
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", a.info.name, err)
+	}
+	field := func(name string) (*form.Part, error) {
+		var at *form.Part
+		for i := range parts {
+			if parts[i].Is(name) {
+				if at != nil {
+					return nil, fmt.Errorf("%s: the body names %s twice", a.info.name, name)
+				}
+				at = &parts[i]
+			}
+		}
+		return at, nil
+	}
+	for _, name := range p.Requires {
+		f, err := field(name)
+		if err != nil {
+			return nil, err
+		}
+		if f == nil {
+			return nil, fmt.Errorf("%s: the body names no %s", a.info.name, name)
+		}
+	}
+	var captured []patchcore.Captured
+	for _, name := range p.Captures {
+		f, err := field(name)
+		if err != nil {
+			return nil, err
+		}
+		if f != nil {
+			captured = append(captured, patchcore.Captured{Name: name, Value: f.Value})
+		}
+	}
+	return captured, nil
 }
 
 var comma, colon = []byte(","), []byte(":")
