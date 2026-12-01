@@ -91,3 +91,18 @@ func BenchmarkPatchConversation(b *testing.B) {
 		})
 	}
 }
+
+// BenchmarkPatchConversationFixed is BenchmarkPatchConversation's cost apart from the body's size: the
+// same patch on a request with no messages to skip, the model bound ahead.
+func BenchmarkPatchConversationFixed(b *testing.B) {
+	a, _ := dialect.Lookup[*dialect.Chat]("openai.chat_completions")
+	p := patch.New(patch.Require("model"), patch.Set(patch.Request, "stream", []byte("true")).First(),
+		patch.SetIfAbsent(patch.Request, "stream_options", []byte(`{"include_usage":true}`)).First()).WithModel("gpt-y")
+	body := []byte(`{"model":"gpt-x","stream":true,"messages":[]}`)
+	b.ReportAllocs()
+	for b.Loop() {
+		if _, err := p.Request(a, "application/json", body); err != nil {
+			b.Fatal(err)
+		}
+	}
+}

@@ -286,8 +286,8 @@ func TestRequestPatchedAndHeaders(t *testing.T) {
 	if hdr.Get("X-Vendor") != "v" || len(hdr["X-Both"]) != 1 || hdr.Get("X-Both") != "caller" || hdr.Get("Content-Type") != "application/json" || hdr.Get("X-Signed") != "yes" {
 		t.Fatalf("headers %v", hdr)
 	}
-	if len(rec.Changes) != 1 || rec.Changes[0].Op != "model" {
-		t.Fatalf("changes %+v", rec.Changes)
+	if ch := rec.Changes(); len(ch) != 1 || ch[0].Op != "model" {
+		t.Fatalf("changes %+v", ch)
 	}
 }
 

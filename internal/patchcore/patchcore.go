@@ -3,6 +3,8 @@
 package patchcore
 
 import (
+	"io"
+
 	"unicode/utf8"
 
 	"github.com/Bowl42/modelwire/internal/body"
@@ -11,11 +13,27 @@ import (
 // Of returns the compiled form of a *patch.Patch; nil for a nil patch. Package patch sets it.
 var Of func(p any) *Compiled
 
-// Spliced returns a *patch.Spliced of a body, the changes made to it (a *[]patch.Change, or nil) and the
-// members captured from it (Compiled.Captures), so that patching code builds its segments once; it is
-// dst (a *patch.Spliced) where that is not nil, room for it in the patching code's own allocation.
-// Package patch sets it.
+// Spliced returns a *patch.Spliced of a body, the changes made to it and the members captured from it
+// (Compiled.Captures), so that patching code builds its segments once; it is dst (a *patch.Spliced)
+// where that is not nil, room for it in the patching code's own allocation. changes is a *[]patch.Change,
+// a *Redo (the changes made again when asked, by Changes), or nil. Package patch sets it.
 var Spliced func(dst any, b body.Body, changes any, captured *[]Captured) any
+
+// Redo is what a JSON request was patched from, for its changes to be made again (Changes): the
+// dialect's name, the patch, and the body, in memory (Body) or read through Src, Size bytes, its object
+// starting at Start.
+type Redo struct {
+	Dialect string
+	Patch   *Compiled
+	Body    []byte
+	Src     io.ReaderAt
+	Size    int64
+	Start   int64
+}
+
+// Changes patches the body of r again, recording what it changes (a []patch.Change). Package dialect sets
+// it.
+var Changes func(r *Redo) any
 
 // Captured is a member of a request body's top level, as it came (patch.Capture).
 type Captured struct {

@@ -255,11 +255,13 @@ func init() {
 		if s == nil {
 			s = new(Spliced)
 		}
-		var ch []Change
-		if c, _ := changes.(*[]Change); c != nil {
-			ch = *c
+		*s = Spliced{b: b, captured: captured}
+		switch c := changes.(type) {
+		case *[]Change:
+			s.changes = *c
+		case *patchcore.Redo:
+			s.redo = c
 		}
-		*s = Spliced{b: b, changes: ch, captured: captured}
 		return s
 	}
 	patchcore.Of = func(p any) *patchcore.Compiled {
@@ -572,12 +574,21 @@ func (p *Patch) RequestAt(d Bodies, contentType string, src io.ReaderAt, size in
 type Spliced struct {
 	b        body.Body
 	changes  []Change
+	redo     *patchcore.Redo // a JSON request's: Changes patches it again, recording
 	captured *[]patchcore.Captured
 }
 
 // Changes are the changes the patch made to the body, an object's in the order of its members, then
-// what is added to it (first or last alike); none where it changed nothing.
-func (s *Spliced) Changes() []Change { return s.changes[:len(s.changes):len(s.changes)] }
+// what is added to it (first or last alike); none where it changed nothing. A JSON request's are not kept
+// by Request and RequestAt (patching is cheaper so): each call patches the body again to list them (a
+// RequestAt source is read again), so call it once and keep what it gives, while the body is unchanged
+// (as it must be while the result is read); none where the source then fails to read.
+func (s *Spliced) Changes() []Change {
+	if s.redo != nil {
+		return patchcore.Changes(s.redo).([]Change)
+	}
+	return s.changes[:len(s.changes):len(s.changes)]
+}
 
 // Captured is the value, as it came (before the patch), of a member of the body's top level the patch
 // captures (Capture), and whether the body has it. A body read in memory (Request) gives a part of its

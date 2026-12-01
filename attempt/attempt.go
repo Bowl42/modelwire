@@ -95,7 +95,7 @@ type Request struct {
 	BodyAt io.ReaderAt
 	Size   int64
 	// Patch is applied to the body before it is sent (patch.Patch.Request); what it changed is
-	// Record.Changes.
+	// Record.Changes().
 	Patch *patch.Patch
 
 	// Stream reads the answer as a stream (the caller asked for one); else as a whole answer.
@@ -299,7 +299,7 @@ func (a *Attempt) fromBytes(api API, t Target, r Request) (*http.Request, error)
 	if err != nil {
 		return nil, err
 	}
-	a.rec.Changes = body.Changes()
+	a.rec.patched = body
 	method := r.Method
 	if method == "" {
 		method = http.MethodPost
