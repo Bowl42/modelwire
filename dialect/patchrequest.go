@@ -236,9 +236,10 @@ type reqWalk struct {
 	path      []pathSeg
 	changes   []patch.Change
 	seenModel bool
-	// reads is what Require and Capture read of the body's top level; nil for a patch with neither (most),
-	// which the walk then allocates no room for
+	// reads is what Require and Capture read of the body's top level; nil for a patch with neither
 	reads *topReads
+	// addFree is what is left of the walk's room for the members it adds (walkAlloc.adds)
+	addFree []byte
 }
 
 // topReads is what Require and Capture read of a body's top level: the members captured, and a bit for
@@ -249,12 +250,27 @@ type topReads struct {
 	seen     int
 }
 
-// readingWalk is a walk for a patch that requires or captures, in one allocation with what it reads and
-// room for two captured members.
-type readingWalk struct {
+// walkAlloc is a walk in one allocation with the result and room for what it writes and reads: the
+// members it adds (addRoom bytes in all), what Require and Capture read (two captured members), and the
+// Spliced returned, which points into it.
+type walkAlloc struct {
 	w     reqWalk
 	reads topReads
 	room  [2]patchcore.Captured
+	out   patch.Spliced
+	adds  [addRoom]byte
+}
+
+const addRoom = 96
+
+// buffer is room for size bytes the walk adds: in the walk's own allocation while it lasts.
+func (w *reqWalk) buffer(size int) []byte {
+	if size <= len(w.addFree) {
+		b := w.addFree[:0:size]
+		w.addFree = w.addFree[size:]
+		return b
+	}
+	return make([]byte, 0, size)
 }
 
 // marks are a bit for each of a node's edits or children: in a word for up to 64 (always, in practice),
@@ -353,34 +369,32 @@ func (w *reqWalk) small(from, to int64) ([]byte, error) {
 }
 
 // patchRequestJSON applies the patch's model, its request edits and EchoReasoning to the JSON object
-// body read from s, which starts at start.
-func patchRequestJSON(dialect string, s reqSrc, p *patchcore.Compiled, start int64) (ibody.Body, []patch.Change, *[]patchcore.Captured, error) {
-	var w *reqWalk
+// body read from s, which starts at start. The result, what reads it and the walk are one allocation.
+func patchRequestJSON(dialect string, s reqSrc, p *patchcore.Compiled, start int64) (*patch.Spliced, error) {
+	a := &walkAlloc{}
+	w := &a.w
 	if p != nil && (len(p.Requires) > 0 || len(p.Captures) > 0) {
-		rw := &readingWalk{}
-		rw.reads.captured = rw.room[:0]
-		w = &rw.w
-		w.reads = &rw.reads
-	} else {
-		w = &reqWalk{}
+		a.reads.captured = a.room[:0]
+		w.reads = &a.reads
 	}
 	w.src, w.p, w.model, w.dialect = s, p, p.QuotedModel(), dialect
 	w.s = &w.src
 	w.sp = splicer{s: w.s, segs: w.segRoom[:0]}
 	w.changes = w.chRoom[:0]
+	w.addFree = a.adds[:]
 	var n *patchcore.ReqNode
 	if p != nil {
 		n = p.Request
 	}
 	if err := w.object(start, n, true, false); err != nil {
-		return ibody.Body{}, nil, nil, err
+		return nil, err
 	}
 	var captured *[]patchcore.Captured // in the walk's allocation: none more for it
 	if r := w.reads; r != nil {
 		if r.seen != len(p.Requires) {
 			for i, name := range p.Requires {
 				if r.required&(1<<i) == 0 {
-					return ibody.Body{}, nil, nil, fmt.Errorf("%s: the body names no %s", dialect, name)
+					return nil, fmt.Errorf("%s: the body names no %s", dialect, name)
 				}
 			}
 		}
@@ -388,10 +402,13 @@ func patchRequestJSON(dialect string, s reqSrc, p *patchcore.Compiled, start int
 			captured = &r.captured
 		}
 	}
-	if len(w.changes) == 0 {
-		return w.sp.body(), nil, captured, nil
+	var changes *[]patch.Change
+	if len(w.changes) > 0 {
+		changes = &w.changes
 	}
-	return w.sp.body(), w.changes, captured, nil
+	patchcore.Spliced(&a.out, w.sp.body(), changes, captured)
+	w.src.w = nil // the window goes back to its pool; the result, in this allocation, does not keep it
+	return &a.out, nil
 }
 
 // top reads, of a member of the body's top level, what Require and Capture ask: whether it is required,
@@ -550,7 +567,7 @@ func (w *reqWalk) object(start int64, n *patchcore.ReqNode, root, msg bool) erro
 				list, count, size = &first, &nFirst, sizeFirst
 			}
 			if *list == nil {
-				*list = make([]byte, 0, size)
+				*list = w.buffer(size)
 			}
 			if *count > 0 || !toFirst && kept > 0 { // a first member's comma, where nothing is kept, is its own
 				*list = append(*list, ',')

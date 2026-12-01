@@ -248,11 +248,19 @@ func newPatch() (*Patch, []byte) {
 }
 
 func init() {
-	patchcore.Spliced = func(b body.Body, changes any, captured *[]patchcore.Captured) any {
-		ch, _ := changes.([]Change)
-		// captured is a pointer, into what patched the body: a body patched without captures (most) is no
-		// larger for them, and one with them allocates nothing more
-		return &Spliced{b: b, changes: ch, captured: captured}
+	patchcore.Spliced = func(dst any, b body.Body, changes any, captured *[]patchcore.Captured) any {
+		// dst is room for the result in what patched the body, or nil; changes and captured are pointers
+		// into it too, or nil, so that none of them is an allocation of its own
+		s, _ := dst.(*Spliced)
+		if s == nil {
+			s = new(Spliced)
+		}
+		var ch []Change
+		if c, _ := changes.(*[]Change); c != nil {
+			ch = *c
+		}
+		*s = Spliced{b: b, changes: ch, captured: captured}
+		return s
 	}
 	patchcore.Of = func(p any) *patchcore.Compiled {
 		x, _ := p.(*Patch)
@@ -569,7 +577,7 @@ type Spliced struct {
 
 // Changes are the changes the patch made to the body, an object's in the order of its members, then
 // what is added to it (first or last alike); none where it changed nothing.
-func (s *Spliced) Changes() []Change { return s.changes }
+func (s *Spliced) Changes() []Change { return s.changes[:len(s.changes):len(s.changes)] }
 
 // Captured is the value, as it came (before the patch), of a member of the body's top level the patch
 // captures (Capture), and whether the body has it. A body read in memory (Request) gives a part of its

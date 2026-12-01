@@ -2,11 +2,12 @@ package jsonscan
 
 import (
 	"bytes"
+	"strconv"
 	"strings"
 	"testing"
 )
 
-// skipStringByQuotes is the search skipString does past its first 64 bytes, over the whole string: the
+// skipStringByQuotes is the search skipString does past its first 16 bytes, over the whole string: the
 // next quote with an even run of backslashes before it.
 func skipStringByQuotes(b []byte, i int) (int, error) {
 	for j := i + 1; j <= len(b); {
@@ -28,7 +29,7 @@ func skipStringByQuotes(b []byte, i int) (int, error) {
 }
 
 // skipString's eight-at-a-time head ends a string where the search by quotes does, for every string of
-// quotes, backslashes and letters up to 11 bytes, and for such strings placed across the 64-byte head's
+// quotes, backslashes and letters up to 11 bytes, and for such strings placed across the 16-byte head's
 // end and the eight-byte words' edges.
 func TestSkipStringAsByQuotes(t *testing.T) {
 	check := func(b []byte) {
@@ -51,7 +52,7 @@ func TestSkipStringAsByQuotes(t *testing.T) {
 		}
 	}
 	walk(nil, 11)
-	for pad := 50; pad <= 80; pad++ {
+	for pad := 0; pad <= 80; pad++ {
 		for _, tail := range []string{`"`, `\\"`, `\\\\"`, `\\\\\\"x"`, `\\`, `a\\`, `\\\\`, ``, `\\"\\\\"`} {
 			check([]byte(`"` + strings.Repeat("a", pad) + tail))
 			check([]byte(`"` + strings.Repeat(`\\\\`, pad/2) + tail))
@@ -62,7 +63,7 @@ func TestSkipStringAsByQuotes(t *testing.T) {
 // Odd runs of backslashes at the head's end (an escaped quote, a lone trailing backslash), escaped quotes
 // across it, and a string further in, its opening quote after other bytes.
 func TestSkipStringAtTheHeadsEnd(t *testing.T) {
-	for pad := 50; pad <= 80; pad++ {
+	for pad := 0; pad <= 80; pad++ {
 		for _, tail := range []string{`\"x"`, `\\\"x"`, `\\\\"`, `\"`, `a\"`, `\"\`, `\`, `a\`} {
 			for _, body := range []string{strings.Repeat("a", pad), strings.Repeat(`\"`, pad/2), strings.Repeat(`\\`, pad/2)} {
 				b := []byte(`"` + body + tail)
@@ -93,5 +94,21 @@ func TestFind2AsFind(t *testing.T) {
 		if string(va) != string(wa) || oka != wka || string(vc) != string(wc) || okc != wkc {
 			t.Errorf("%s: %q %v %q %v, want %q %v %q %v", b, va, oka, vc, okc, wa, wka, wc, wkc)
 		}
+	}
+}
+
+// BenchmarkSkipString skips strings of the lengths a request and a stream hold: keys and short values,
+// a sentence, a long message.
+func BenchmarkSkipString(b *testing.B) {
+	for _, n := range []int{4, 12, 40, 200, 700, 4000} {
+		s := []byte(`"` + strings.Repeat("é", n/2) + `"`)
+		b.Run(strconv.Itoa(n), func(b *testing.B) {
+			b.SetBytes(int64(len(s)))
+			for b.Loop() {
+				if end, err := skipString(s, 0); err != nil || end != len(s) {
+					b.Fatal(end, err)
+				}
+			}
+		})
 	}
 }
