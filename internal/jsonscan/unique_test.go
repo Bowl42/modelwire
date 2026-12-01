@@ -64,3 +64,22 @@ func BenchmarkUniqueMembers(b *testing.B) {
 		}
 	}
 }
+
+// EscapedNames tells an escape in a name from one in a value, at any depth.
+func TestEscapedNames(t *testing.T) {
+	for _, c := range []struct {
+		b    string
+		want bool
+	}{
+		{`{"a":1}`, false},
+		{`{"a":"x\"y"}`, false},
+		{`["\/"]`, false},
+		{`{"a\/b":1}`, true},
+		{`{"a":[{"b":{"c\n" : 2}}]}`, true},
+		{`{"a":"\\","b":1}`, false},
+	} {
+		if got := EscapedNames([]byte(c.b)); got != c.want {
+			t.Errorf("%s: %v", c.b, got)
+		}
+	}
+}

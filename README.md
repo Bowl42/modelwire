@@ -1707,7 +1707,14 @@ What the dialects do, whatever the publisher:
   its own listing in OpenRouter's shape from neutral values.
 - `API.ReadImages` reads a whole image response as it arrives, each inline
   image's bytes decoded from `b64_json` while they are read, so a response
-  of tens of megabytes is never held whole (OpenAI-compatible images).
+  of tens of megabytes is never held whole (OpenAI-compatible images and
+  `openrouter.images`). An image with bad base64 fails at that image, the
+  ones before it already given. `ImageBody.Keys` tells whether a member
+  name in the body has an escape or an object names a member twice (the
+  base64 aside), for a caller that must not read the body again.
+- `openrouter.images` maps `response_format` to `Deliver`, and an image
+  given by `url` to `Media.URL` (the response's `expires_at` stays in
+  Extra).
 - `dialect.WithReasoningField` writes every reasoning part of a Chat
   Completions response or stream in one field (`reasoning_content`,
   `reasoning` or `reasoning_details`), whatever field it came in.

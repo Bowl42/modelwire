@@ -1,6 +1,10 @@
 // Package images is the codec of OpenRouter's image generation API, openrouter.images (POST /images under
-// https://openrouter.ai/api/v1), with its server-sent event stream. Source (checked 2026-11-18): the
-// OpenAPI document https://openrouter.ai/docs/openapi/openapi.yaml (its images operation and examples).
+// https://openrouter.ai/api/v1), with its server-sent event stream. Source (checked 2026-12-02): the
+// OpenAPI document https://openrouter.ai/docs/openapi/openapi.yaml (its images operation, the
+// ImageGenerationRequest and ImageGenerationResponse schemas, and examples). A request's response_format
+// (b64_json, the default, or url) is Deliver; an image comes back as b64_json, or as a signed url for a
+// url request (Media.URL; expires_at, the earliest expiry, kept in Extra). OpenRouter falls back to
+// b64_json where it cannot issue a URL (streams, zero data retention, storage unavailable).
 package images
 
 import (
@@ -18,6 +22,8 @@ import (
 	"github.com/Bowl42/modelwire/dialect/openrouter/internal/orusage"
 	"github.com/Bowl42/modelwire/internal/apierror"
 	"github.com/Bowl42/modelwire/internal/dataurl"
+	"github.com/Bowl42/modelwire/internal/imagebody"
+	"github.com/Bowl42/modelwire/internal/jsonscan"
 	"github.com/Bowl42/modelwire/internal/mediawire"
 	"github.com/Bowl42/modelwire/internal/peek"
 	"github.com/Bowl42/modelwire/internal/ratelimit"
@@ -36,7 +42,7 @@ const (
 var Images = apis.New[neutral.ImageRequest, neutral.ImageResponse, neutral.ImageEvent](codec{})
 
 // codec is the openrouter.images codec. Input images are input_references (the source images and
-// references alike) and an optional markup overlay; images come back inline.
+// references alike) and an optional markup overlay; images come back inline or by URL.
 type codec struct{}
 
 // DecodeUsage reads a usage object as the response and stream decoders do (orusage.Read;
@@ -88,13 +94,10 @@ func (codec) CheckRequest(r *neutral.ImageRequest, opt wire.EncodeOptions, d *wi
 		}
 		wire.UnsentMedia(d, func() string { return wire.InputPath(i) }, "an OpenRouter input image", &in.Media, "data", "url", "mime_type")
 	}
-	if r.Deliver == neutral.DeliverData {
-		wire.AsAsked(d, "deliver", "OpenRouter answers with the images' data")
-	}
 	for _, f := range []struct {
 		path string
 		set  bool
-	}{{"deferred", r.Deferred}, {"deliver", r.Deliver == neutral.DeliverURL}, {"moderation", r.Moderation != ""}, {"partial_images", r.PartialImages != nil}} {
+	}{{"deferred", r.Deferred}, {"moderation", r.Moderation != ""}, {"partial_images", r.PartialImages != nil}} {
 		if f.set {
 			d.Add(wire.Unrep("field_unrepresentable", f.path, wire.ImpactRemovesSetting, "OpenRouter image generation does not take it"))
 		}
@@ -148,6 +151,12 @@ func (codec) EncodeRequest(r *neutral.ImageRequest, opt wire.EncodeOptions) (*wi
 	}
 	if r.Seed != nil {
 		b.Set("seed", *r.Seed)
+	}
+	switch r.Deliver {
+	case neutral.DeliverData:
+		b.Set("response_format", "b64_json")
+	case neutral.DeliverURL:
+		b.Set("response_format", "url")
 	}
 	if r.Stream {
 		b.Set("stream", true)
@@ -211,6 +220,16 @@ func (codec) DecodeRequest(w *wire.Inbound) (*neutral.ImageRequest, error) {
 	if _, err := o.Take("stream", &r.Stream); err != nil {
 		return nil, err
 	}
+	if raw, ok := o["response_format"]; ok {
+		switch f, _ := jsonscan.String(raw); f {
+		case "b64_json":
+			r.Deliver = neutral.DeliverData
+			delete(o, "response_format")
+		case "url":
+			r.Deliver = neutral.DeliverURL
+			delete(o, "response_format")
+		}
+	}
 	mediawire.Keep(&r.Extra, Name, o.Rest())
 	return r, nil
 }
@@ -224,19 +243,32 @@ func (codec) PeekAt(src io.ReaderAt, size int64) (wire.Peek, error) {
 	return peek.At(src, size, true)
 }
 
+// readImage reads an image: its bytes (b64_json), or the signed URL OpenRouter stored it at (url, for a
+// response_format url request), and its media type.
 func readImage(o wirejson.Object) (neutral.Image, error) {
-	img := neutral.Image{}
-	b, err := base64.StdEncoding.DecodeString(o.String("b64_json"))
-	if err != nil {
-		return img, fmt.Errorf("b64_json: %w", err)
+	img := neutral.Image{Media: neutral.Media{MIMEType: o.String("media_type"), URL: o.String("url")}}
+	if b64, ok := o.TakeRaw("b64_json"); ok && !jsonscan.IsNull(b64) {
+		var s string
+		if err := json.Unmarshal(b64, &s); err != nil {
+			return img, fmt.Errorf("b64_json: %w", err)
+		}
+		b, err := base64.StdEncoding.DecodeString(s)
+		if err != nil {
+			return img, fmt.Errorf("b64_json: %w", err)
+		}
+		img.Media.Data = b
 	}
-	img.Media = neutral.Media{Data: b, MIMEType: o.String("media_type")}
 	mediawire.Keep(&img.Extra, Name, o.Rest())
 	return img, nil
 }
 
 func writeImage(b *wirejson.Builder, img neutral.Image) {
-	b.Set("b64_json", base64.StdEncoding.EncodeToString(img.Media.Data))
+	if img.Media.Data != nil || img.Media.URL == "" {
+		b.Set("b64_json", base64.StdEncoding.EncodeToString(img.Media.Data))
+	}
+	if img.Media.URL != "" {
+		b.Set("url", img.Media.URL)
+	}
 	if img.Media.MIMEType != "" {
 		b.Set("media_type", img.Media.MIMEType)
 	}
@@ -381,7 +413,8 @@ func (d *decoder) Next() (neutral.ImageEvent, error) {
 	default:
 		return e, fmt.Errorf("%s: unknown event %q", Name, typ)
 	}
-	if _, ok := o["b64_json"]; ok {
+	_, b64 := o["b64_json"]
+	if _, url := o["url"]; b64 || url {
 		img, err := readImage(o)
 		if err != nil {
 			return e, err
@@ -461,3 +494,15 @@ func (d *decoder) Buffered() int { return d.r.Buffered() }
 // Ready reports whether Next returns without reading: only once the stream is done (an image event may
 // follow comments and markers Next reads past, so a buffered event does not tell).
 func (d *decoder) Ready() bool { return d.done }
+
+var _ wire.ImageBodies = codec{}
+
+// NewImageBodyReader reads a response body as it arrives (internal/imagebody): the b64_json of each
+// image is decoded while it is read, so neither the body nor an image is ever held whole, and an image
+// whose base64 is bad fails at that image, those before it given. Response decodes the rest as
+// DecodeResponse does.
+func (c codec) NewImageBodyReader(r io.Reader) wire.ImageBodyReader {
+	return imagebody.New(r, Name, func(body []byte, _ []bool) (*neutral.ImageResponse, error) {
+		return c.DecodeResponse(wire.JSONResponse(body))
+	})
+}

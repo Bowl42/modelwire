@@ -77,5 +77,12 @@ func (b *ImageBody) Err() error { return b.err }
 // bytes (Media.Data nil), and the response's own fields.
 func (b *ImageBody) Response() (*neutral.ImageResponse, error) { return b.r.Response() }
 
+// Keys reads the body to its end, as Response does, and tells of its member names: whether one has an
+// escape, and whether an object names a member twice. The images' base64 is not looked at.
+func (b *ImageBody) Keys() (BodyKeys, error) { return b.r.Keys() }
+
+// BodyKeys tells of the member names of a body as it came (ImageBody.Keys).
+type BodyKeys = wire.BodyKeys
+
 // Close closes the body.
 func (b *ImageBody) Close() error { return b.body.Close() }

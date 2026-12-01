@@ -81,6 +81,28 @@ func UniqueMembers(b []byte) error {
 	return nil
 }
 
+// EscapedNames reports whether b, valid JSON, names a member with an escape in the name.
+func EscapedNames(b []byte) bool {
+	if bytes.IndexByte(b, '\\') < 0 {
+		return false
+	}
+	for i := 0; i < len(b); i++ {
+		if b[i] != '"' {
+			continue
+		}
+		end, err := skipString(b, i)
+		if err != nil {
+			return false
+		}
+		j := end - 1 // the closing quote
+		if k := SkipSpace(b, end); k < len(b) && b[k] == ':' && bytes.IndexByte(b[i+1:j], '\\') >= 0 {
+			return true
+		}
+		i = j
+	}
+	return false
+}
+
 // unescaped is a member name, the text of b between its quotes, unescaped.
 func unescaped(b []byte, s, e int32) string {
 	if bytes.IndexByte(b[s:e], '\\') < 0 {
