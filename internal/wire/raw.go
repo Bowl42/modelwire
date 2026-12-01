@@ -164,8 +164,6 @@ type Scan struct {
 	Facts
 	// Usage is the stream's usage so far when the event carries usage (else nil).
 	Usage *neutral.Usage
-	// Failed: the event reports an error (the stream reads it into Facts.Error).
-	Failed bool
 	// ModelAt spans, in Data, the text of the string naming the model the API answers with, as written
 	// (between the quotes); zero (End 0) where the event names none (the stream reads it into Facts.Model).
 	ModelAt Span
@@ -200,6 +198,8 @@ type Scan struct {
 	// carrying usage again (its terminal event, or the end of input once Complete): Chat Completions'
 	// last usage may come on a chunk whose choice is still open, then [DONE].
 	UsageAtEnd bool
+	// Failed: the event reports an error (the stream reads it into Facts.Error).
+	Failed bool
 }
 
 // MaxNoise is the number of noise spans Scan holds.
@@ -393,6 +393,10 @@ type Facts struct {
 	// (dialect.RawStream.AddUsage may add to it), read or not (UsageErr).
 	Usage      bool
 	FinalUsage bool
+	// Terminal: the dialect's stream ends with the event; Complete: the input may end after it without
+	// having been cut short (a dialect whose terminal marker is optional, once a finish reason came).
+	Terminal bool
+	Complete bool
 	// UsageErr is why the usage the event carries (RawUsage) cannot be read at all: its usage member is
 	// not an object, or not JSON. Usage is then false; the event's other facts are whole (a metering
 	// field the dialect cannot read never fails the event that carries it). Nil where the event carries
@@ -404,10 +408,6 @@ type Facts struct {
 	// read as counts never make one. Nil where every count the event stated was read. The stream's own
 	// is dialect.EventScanner.UsageCountErr, which a later event may read again.
 	UsageCountErr error
-	// Terminal: the dialect's stream ends with the event; Complete: the input may end after it without
-	// having been cut short (a dialect whose terminal marker is optional, once a finish reason came).
-	Terminal bool
-	Complete bool
 	// Error is the error the event reports (an error event, an exception, a failed response), read from
 	// its bytes by the dialect's own error reading: kind, status where the dialect gives one, type, code,
 	// message and, where the dialect documents the case, Reason (ReasonModeration for a content

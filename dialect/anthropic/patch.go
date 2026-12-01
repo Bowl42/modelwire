@@ -120,11 +120,16 @@ func scanEvent(ev wire.RawEvent, usage *neutral.Usage, info *wire.Scan) error {
 	case "ping":
 		info.Heartbeat = true
 	case "message_start":
-		patch.ModelAt(info, d, "message", "model")
-		if raw, ok := jsonscan.Path(d, "message", "usage"); ok && !jsonscan.IsNull(raw) {
+		// the message's model and usage in one pass over it (each as jsonscan.Path finds it)
+		var model, raw []byte
+		var hasModel, ok bool
+		if m, found := jsonscan.Find(d, "message"); found {
+			model, hasModel, raw, ok = jsonscan.Find2(m, "model", "usage")
+		}
+		patch.ModelIn(info, d, model, hasModel)
+		if ok && !jsonscan.IsNull(raw) {
 			u, _, err := decodeUsage(raw)
 			takeUsage(info, d, raw, usage, u, err) // unreadable, it is the event's UsageErr
-
 		}
 	case "content_block_start":
 		b, _ := jsonscan.Find(d, "content_block")
@@ -200,14 +205,20 @@ func scanEvent(ev wire.RawEvent, usage *neutral.Usage, info *wire.Scan) error {
 			}
 		}
 	case "message_delta":
-		if raw, ok := jsonscan.Find(d, "usage"); ok && !jsonscan.IsNull(raw) {
+		// its usage and delta in one pass over it (each as jsonscan.Find finds it)
+		raw, ok, delta, hasDelta := jsonscan.Find2(d, "usage", "delta")
+		if ok && !jsonscan.IsNull(raw) {
 			// the event's own counts, merged into the stream's usage (streamUsage, as the decoder
 			// merges them); unreadable, they are the event's UsageErr
 			u, _, err := decodeUsage(raw)
 			takeUsage(info, d, raw, usage, u, err)
 			info.FinalUsage = true
 		}
-		patch.StopAt(info, d, stopWord, "delta", "stop_reason")
+		var stop []byte
+		if hasDelta {
+			stop, hasDelta = jsonscan.Find(delta, "stop_reason")
+		}
+		patch.StopIn(info, d, stopWord, stop, hasDelta)
 	case "message_stop":
 		info.Terminal = true
 	case "error":
