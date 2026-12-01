@@ -125,6 +125,13 @@ var ErrEventTooLarge = wire.ErrEventTooLarge
 // be applied (WithForwardMalformed: forwarded unpatched; WithSkipBadEvents: the report decides).
 var ErrMalformedEvent = wire.ErrMalformedEvent
 
+// ErrMalformedBody is wrapped by the error of an image body read as it arrives (ReadImages) that is not
+// one its dialect sends: a control character or a bad escape in a string, base64 that is not, JSON
+// that is not, or the rest not what the dialect decodes. An error of the body's own reading is not
+// wrapped so (a body cut short is io.ErrUnexpectedEOF), so that a caller tells the answer's fault from
+// its own.
+var ErrMalformedBody = wire.ErrMalformedBody
+
 // DefaultMaxEvent is the largest stream event a stream reader accepts without WithMaxEvent: Amazon's
 // event-stream messages carry at most 16 MB, and no server-sent event of the APIs read here is larger.
 const DefaultMaxEvent = 16 << 20

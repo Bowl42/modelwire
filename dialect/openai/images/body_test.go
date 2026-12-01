@@ -50,7 +50,7 @@ func TestImageBodyReader(t *testing.T) {
 
 // Images left unread are skipped; images given by URL are not returned; escapes in the base64 are undone.
 func TestImageBodyReaderSkips(t *testing.T) {
-	body := `{"created":1,"data":[{"revised_prompt":"a \"b\"","b64_json":"aGVs\/bG8=","x":[1,{"y":"}"}]},{"url":"https://example.com/i.png"},
+	body := `{"created":1,"data":[{"revised_prompt":"a \"b\"","b64_json":"aGVs\/A==","x":[1,{"y":"}"}]},{"url":"https://example.com/i.png"},
 		{"b64_json":"d29y\nbGQ="}],"output_format":"jpeg"}`
 	br := codec{}.NewImageBodyReader(strings.NewReader(body))
 	i, _, err := br.Next()
