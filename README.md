@@ -2728,6 +2728,13 @@ name; not a server tool's), and `Facts.NameOnly` an event visible by that
 name alone, its arguments not begun: a client that times the first content
 takes the first arguments, while one that asks whether anything was shown
 takes the name (`TestToolCallNameOnly`).
+With `dialect.WithKeyFacts()`, `Facts.Escaped` says the event's data as it
+came has an escape (a backslash, which JSON has only in strings), and where
+it has none `Facts.UsageKey` that a member at any depth is named `usage`
+(`Facts.KeysKnown`: both were read; not for a comment, a malformed event, raw
+media or a skeleton): a caller that leaves an event with neither as it is
+asks for them instead of searching each event itself, and an event of a
+shape remembered is read in its holes only.
 `Facts.Stop` says why the answer stopped, on the event that says so, read as
 the decoder reads it (`StopMaxTokens`, `StopContentFilter`, ...), and
 `Facts.StopDetail` is the dialect's own word as written (a finish reason, a

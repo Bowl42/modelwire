@@ -71,6 +71,7 @@ type EventScanner struct {
 	usageAtEnd bool
 	added      bool // AddUsage changed the current event
 	origSet    bool // orig is set
+	keys       bool // WithKeyFacts: Facts.KeysKnown, Escaped and UsageKey are read
 
 	// waiting for the upstream (wait, resume): idle, between Idle and the next Scan; idleSince, when the
 	// wait began; waited, that the last wait was long (over wire.Waited)
@@ -107,7 +108,7 @@ func (a *API[Req, Resp, E]) initScanner(s *EventScanner, c readConfig) error {
 		return c.patch.Err()
 	}
 	*s = EventScanner{name: a.info.name, p: a.patcher, rf: a.reframer, sc: a.patcher, errs: a,
-		patch: c.patch, empty: patchcore.Of(c.patch).Empty(), noMemo: c.fullScan, rawMalformed: c.rawMalformed,
+		patch: c.patch, empty: patchcore.Of(c.patch).Empty(), noMemo: c.flags&readFullScan != 0, rawMalformed: c.flags&readRawMalformed != 0, keys: c.flags&readKeys != 0,
 		buf: scratch{pool: c.pool}, addBuf: scratch{pool: c.pool}}
 	if ss, ok := a.patcher.(wire.StreamScanners); ok {
 		s.ss = ss.NewStreamScanner()
@@ -323,6 +324,9 @@ func (s *EventScanner) take(ev *wire.RawEvent) error {
 //go:noinline
 func (s *EventScanner) replay(sh *shape, ev *wire.RawEvent) {
 	sh.facts.into(&s.facts)
+	if s.keys {
+		s.facts.KeysKnown, s.facts.Escaped, s.facts.UsageKey = sh.keys(ev.Data)
+	}
 	s.facts.Usage, s.facts.Error = nil, nil
 	s.facts.Model, s.facts.StopDetail = sh.model(), sh.stopDetail()
 	s.complete = s.complete || sh.facts.complete
@@ -366,6 +370,10 @@ func (s *EventScanner) observe(ev *wire.RawEvent) (*neutral.Usage, error) {
 		// scan read): nothing of it is taken, its usage least of all. A comment and a raw byte stream's
 		// chunk are no JSON by their framing; a sentinel ([DONE]) is shaped as one.
 		return nil, s.notJSON(ev.Data)
+	}
+	if s.keys && !ev.Comment && sc.MediaEncoding != "raw" {
+		sc.KeysKnown = true
+		sc.Escaped, sc.UsageKey = rawKeys(ev.Data)
 	}
 	usage := sc.Usage
 	sc.Visible = sc.Shows || sc.Media.End > sc.Media.Start || visibleSpans(ev.Data, sc.Text[:sc.Texts], sc.MoreText)
@@ -946,7 +954,7 @@ func (a *API[Req, Resp, E]) newRawStream(r io.Reader, c readConfig) *RawStream {
 	if cl, ok := r.(io.Closer); ok {
 		s.body = cl
 	}
-	s.skip, s.report = c.skip, c.skipReport
+	s.skip, s.report = c.flags&readSkip != 0, c.skipReport
 	if s.err = a.initScanner(&s.sc, c); s.err == nil {
 		s.r = a.patcher.NewRawReader(waitingReader{r, &s.sc}, wire.Buffers{MaxEvent: c.maxEvent, Pool: c.pool, Large: c.large},
 			c.streamContext(c.header))
@@ -1022,6 +1030,11 @@ func (s *RawStream) step() int {
 		s.readFailed(err)
 		return stepEnd
 	case s.take(ev):
+		if s.large != nil {
+			// a skeleton: its strings are in the store, their escapes unread
+			f := &s.sc.facts
+			f.KeysKnown, f.Escaped, f.UsageKey = false, false, false
+		}
 		return stepEvent
 	}
 	return stepDropped

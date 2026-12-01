@@ -397,6 +397,15 @@ type Facts struct {
 	// having been cut short (a dialect whose terminal marker is optional, once a finish reason came).
 	Terminal bool
 	Complete bool
+	// KeysKnown: Escaped and UsageKey were read (dialect.WithKeyFacts), from the event's data as it
+	// came; false (and they say nothing) without it, and for an event whose data was not read as JSON: a
+	// comment, a malformed event, a raw media chunk, an event read as a skeleton (WithLargeEvents), whose
+	// strings are elsewhere. Escaped: the data
+	// has a backslash, which JSON has only in strings: a key or a value is written with an escape.
+	// UsageKey, where Escaped is false (else false): an object at some depth has a member whose key is
+	// written "usage" (the string, then white space or none, then a colon); without escapes, no string
+	// holds those bytes, so this is exact.
+	KeysKnown, Escaped, UsageKey bool
 	// UsageErr is why the usage the event carries (RawUsage) cannot be read at all: its usage member is
 	// not an object, or not JSON. Usage is then false; the event's other facts are whole (a metering
 	// field the dialect cannot read never fails the event that carries it). Nil where the event carries

@@ -55,18 +55,28 @@ type encodeConfig struct {
 	src *DefaultContext
 }
 
+// readFlags are the read options that switch something on.
+type readFlags uint8
+
+const (
+	readSkip         readFlags = 1 << iota // WithSkipBadEvents: drop an event that fails (else it ends the stream)
+	readFullScan                           // every event scanned and patched in full (fullScan)
+	readRawMalformed                       // WithForwardMalformed
+	readKeys                               // WithKeyFacts
+)
+
 type readConfig struct {
 	maxBody  int64
 	patch    *patch.Patch
 	maxEvent int
 	pool     wire.BufferPool
 	large    *wire.LargeEvents // WithLargeEvents
-	// WithSkipBadEvents: drop an event that fails (else it ends the stream), reported to skipReport
-	skip       bool
+	// flags are the options that only switch something on, in one byte: the config is passed by value
+	// from option to option, and each field more is copied each time (and on arm64 takes it out of the
+	// argument registers)
+	flags readFlags
+	// WithSkipBadEvents (readSkip): the report of an event dropped
 	skipReport func(*SkippedEvent)
-	fullScan   bool
-	// rawMalformed: WithForwardMalformed
-	rawMalformed bool
 	// the request a stream answers (ForRequest), the framing it asked for, and the model (WithModel)
 	request any
 	framing neutral.StreamFraming
@@ -303,7 +313,18 @@ func WithForwardMalformed() ReadOption { return forwardMalformed{} }
 
 type forwardMalformed struct{}
 
-func (forwardMalformed) applyRead(c readConfig) readConfig { c.rawMalformed = true; return c }
+func (forwardMalformed) applyRead(c readConfig) readConfig { c.flags |= readRawMalformed; return c }
+
+// WithKeyFacts has a stream read, of each event, Facts.Escaped and Facts.UsageKey (Facts.KeysKnown
+// where read): whether its data, as it came, has an escape, and where not, a member named usage at any
+// depth. A caller that would search each event for them itself (to leave an event with neither as it is)
+// asks for them here, where an event of a shape remembered is read in its holes only. Without it they are
+// not read (KeysKnown false).
+func WithKeyFacts() ReadOption { return keyFacts{} }
+
+type keyFacts struct{}
+
+func (keyFacts) applyRead(c readConfig) readConfig { c.flags |= readKeys; return c }
 
 // SkippedEvent is an event a stream could not take (WithSkipBadEvents), and what becomes of it.
 type SkippedEvent struct {
@@ -324,7 +345,7 @@ type SkippedEvent struct {
 type skipOption struct{ report func(*SkippedEvent) }
 
 func (o skipOption) applyRead(c readConfig) readConfig {
-	c.skip, c.skipReport = true, o.report
+	c.flags, c.skipReport = c.flags|readSkip, o.report
 	return c
 }
 
@@ -333,7 +354,7 @@ func (o skipOption) applyRead(c readConfig) readConfig {
 // (apis.FullScan).
 type fullScan struct{}
 
-func (fullScan) applyRead(c readConfig) readConfig { c.fullScan = true; return c }
+func (fullScan) applyRead(c readConfig) readConfig { c.flags |= readFullScan; return c }
 
 // readOptions applies read options over the defaults.
 func readOptions(opts []ReadOption) readConfig {

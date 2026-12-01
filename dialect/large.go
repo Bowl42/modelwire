@@ -51,18 +51,19 @@ const (
 // arrays and lines, raw audio) read every event whole, up to WithMaxEvent. AssembleRaw takes no stream
 // read with it.
 func WithLargeEvents(store SpillStore, event, str int) ReadOption {
-	return largeEvents{wire.LargeEvents{Store: store, Event: event, String: str}}
+	return &largeEvents{wire.LargeEvents{Store: store, Event: event, String: str}}
 }
 
+// largeEvents is WithLargeEvents's option: the readers take its configuration, which never changes, as
+// it is.
 type largeEvents struct{ l wire.LargeEvents }
 
-func (o largeEvents) applyRead(c readConfig) readConfig {
+func (o *largeEvents) applyRead(c readConfig) readConfig {
 	if o.l.Store == nil {
 		c.large = nil
 		return c
 	}
-	l := o.l
-	c.large = &l
+	c.large = &o.l
 	return c
 }
 

@@ -18,7 +18,8 @@ import (
 // each hole between them filled: the text and a noise hole by a string's text, up to the first quote not
 // escaped (the text not empty); a number hole by a run of digits. What follows each hole is matched as
 // the fixed bytes it must be, so structure smuggled into a string ("a","error":{...) cannot pass for
-// text. No fact depends on what the holes hold, and no patch changes them.
+// text. No fact depends on what the holes hold but Escaped (WithKeyFacts), read in the string holes of
+// each event (shape.keys), and no patch changes them.
 
 const (
 	// maxShapes is the number of shapes a stream remembers.
@@ -164,9 +165,12 @@ type shape struct {
 // it (Facts.Visible) is decided again on its own text.
 type shapeFacts struct {
 	heartbeat, content, answer, complete, reasoning, reasoningStart, shows, toolCall bool
-	texts                                                                            uint8
-	model, stopDetail                                                                [2]int32
-	stop                                                                             neutral.StopReason
+	// keysKnown, escaped, usageKey: what decides Facts.KeysKnown, Escaped and UsageKey for an event of the
+	// shape (keysOf): escaped of its bytes outside the holes
+	keysKnown, escaped, usageKey bool
+	texts                        uint8
+	model, stopDetail            [2]int32
+	stop                         neutral.StopReason
 }
 
 func compactFacts(f *wire.Scan) shapeFacts {
@@ -340,6 +344,7 @@ func (m *shapeSet) keep(raw, ev wire.RawEvent, holes []hole, f *wire.Scan, empty
 	m.last, m.next = m.next, (m.next+1)%maxShapes
 	m.used = min(m.used+1, maxShapes)
 	sh.name, sh.n, sh.text, sh.facts, sh.changes = raw.Name, len(holes), text, compactFacts(f), changes
+	sh.facts.keysKnown, sh.facts.escaped, sh.facts.usageKey = keysOf(raw.Data, holes, f)
 	copy(sh.holes[:], holes)
 	n := len(raw.Data)
 	if changes {
