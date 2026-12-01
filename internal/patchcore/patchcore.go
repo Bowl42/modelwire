@@ -11,10 +11,11 @@ import (
 // Of returns the compiled form of a *patch.Patch; nil for a nil patch. Package patch sets it.
 var Of func(p any) *Compiled
 
-// Spliced returns a *patch.Spliced of a body, the changes made to it (a []patch.Change, or nil) and the
-// members captured from it (Compiled.Captures), so that patching code builds its segments once. Package
-// patch sets it.
-var Spliced func(b body.Body, changes any, captured *[]Captured) any
+// Spliced returns a *patch.Spliced of a body, the changes made to it (a *[]patch.Change, or nil) and the
+// members captured from it (Compiled.Captures), so that patching code builds its segments once; it is
+// dst (a *patch.Spliced) where that is not nil, room for it in the patching code's own allocation.
+// Package patch sets it.
+var Spliced func(dst any, b body.Body, changes any, captured *[]Captured) any
 
 // Captured is a member of a request body's top level, as it came (patch.Capture).
 type Captured struct {

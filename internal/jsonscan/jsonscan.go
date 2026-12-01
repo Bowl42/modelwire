@@ -237,11 +237,12 @@ func Skip(b []byte, i int) (int, error) {
 // skipString returns the index just past the string that starts at b[i]: the next quote not escaped
 // (preceded by an even number of backslashes), found with a vectorized byte search.
 func skipString(b []byte, i int) (int, error) {
-	// its first 64 bytes are read eight at a time for a quote or a backslash, which a key or a short
-	// value ends within sooner than a byte search is set up; an escape skips the byte after it (a quote is
-	// escaped where an odd run of backslashes is before it, as the search below reads it)
+	// its first 16 bytes are read eight at a time for a quote or a backslash, which a key or a short
+	// value ends within sooner than a byte search is set up; a longer string is left to the search, which
+	// overtakes the word loop well before 64 bytes. An escape skips the byte after it (a quote is escaped
+	// where an odd run of backslashes is before it, as the search below reads it)
 	j := i + 1
-	for limit := j + 64; j < limit; {
+	for limit := j + 16; j < limit; {
 		if j+8 > len(b) {
 			for ; j < len(b); j++ {
 				switch b[j] {

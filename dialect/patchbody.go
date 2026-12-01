@@ -40,11 +40,7 @@ func (a *API[Req, Resp, E]) PatchRequest(contentType string, body []byte, pp *pa
 	if start >= int64(len(body)) || body[start] != '{' {
 		return nil, fmt.Errorf("%s: the request body is not a JSON object: %w", a.info.name, jsonscan.ErrSyntax)
 	}
-	out, changes, captured, err := patchRequestJSON(a.info.name, reqSrc{b: body}, p, start)
-	if err != nil {
-		return nil, err
-	}
-	return patchcore.Spliced(out, changes, captured).(*patch.Spliced), nil
+	return patchRequestJSON(a.info.name, reqSrc{b: body}, p, start)
 }
 
 // PatchRequestAt applies a patch to a request body of the dialect read through src, its size bytes from
@@ -73,11 +69,7 @@ func (a *API[Req, Resp, E]) PatchRequestAt(contentType string, src io.ReaderAt, 
 		}
 		return nil, fmt.Errorf("%s: the request body is not a JSON object: %w", a.info.name, err)
 	}
-	out, changes, captured, err := patchRequestJSON(a.info.name, reqSrc{w: w, src: src, size: size}, p, start)
-	if err != nil {
-		return nil, err
-	}
-	return patchcore.Spliced(out, changes, captured).(*patch.Spliced), nil
+	return patchRequestJSON(a.info.name, reqSrc{w: w, src: src, size: size}, p, start)
 }
 
 var assistantRole = []byte(`"assistant"`)
@@ -96,7 +88,7 @@ func (a *API[Req, Resp, E]) patchForm(contentType string, body []byte, p *patchc
 	}
 	id := p.ModelID()
 	if id == "" {
-		return patchcore.Spliced(ibody.Bytes(body), nil, captured).(*patch.Spliced), nil
+		return patchcore.Spliced(nil, ibody.Bytes(body), nil, captured).(*patch.Spliced), nil
 	}
 	value := []byte(id)
 	if q := p.QuotedModel(); len(q) == len(id)+2 {
@@ -107,9 +99,9 @@ func (a *API[Req, Resp, E]) patchForm(contentType string, body []byte, p *patchc
 		return nil, fmt.Errorf("%s: %w", a.info.name, err)
 	}
 	if !found {
-		return patchcore.Spliced(ibody.Bytes(body), nil, captured).(*patch.Spliced), nil
+		return patchcore.Spliced(nil, ibody.Bytes(body), nil, captured).(*patch.Spliced), nil
 	}
-	return patchcore.Spliced(out, []patch.Change{{Op: "model", Path: "model", After: p.QuotedModel()}}, captured).(*patch.Spliced), nil
+	return patchcore.Spliced(nil, out, &[]patch.Change{{Op: "model", Path: "model", After: p.QuotedModel()}}, captured).(*patch.Spliced), nil
 }
 
 // formReads reads what the patch requires and captures of a multipart/form-data body, as of a JSON
