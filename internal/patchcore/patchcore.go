@@ -11,9 +11,16 @@ import (
 // Of returns the compiled form of a *patch.Patch; nil for a nil patch. Package patch sets it.
 var Of func(p any) *Compiled
 
-// Spliced returns a *patch.Spliced of a body and the changes made to it (a []patch.Change, or nil), so
-// that patching code builds its segments once. Package patch sets it.
-var Spliced func(b body.Body, changes any) any
+// Spliced returns a *patch.Spliced of a body, the changes made to it (a []patch.Change, or nil) and the
+// members captured from it (Compiled.Captures), so that patching code builds its segments once. Package
+// patch sets it.
+var Spliced func(b body.Body, changes any, captured []Captured) any
+
+// Captured is a member of a request body's top level, as it came (patch.Capture).
+type Captured struct {
+	Name  string
+	Value []byte
+}
 
 // Mapper maps ids (patch.Mapper).
 type Mapper interface {
@@ -45,7 +52,16 @@ type Compiled struct {
 	Kinds []KindEdits
 	// Request is the edits of a request body (patch.Request), by place; nil when none.
 	Request *ReqNode
-	Error   error
+	// Requires and Captures are the members a request body's top level must have (patch.Require) and
+	// those whose values a patch gives back as they came (patch.Capture).
+	Requires, Captures []string
+	Error              error
+}
+
+// RequestEmpty reports whether the patch does nothing to a request body: it changes nothing, and
+// requires and captures no member.
+func (c *Compiled) RequestEmpty() bool {
+	return c.Empty() && (c == nil || len(c.Requires) == 0 && len(c.Captures) == 0)
 }
 
 // KindEdits are the edits of one kind of object (a patch.Kind).

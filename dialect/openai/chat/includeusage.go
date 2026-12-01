@@ -17,9 +17,14 @@ import "github.com/Bowl42/modelwire/patch"
 //
 //	patch.Set(patch.Request, "include_usage", []byte("true")).In("stream_options")
 //
-// The reference says of stream_options "Only set this when you set stream: true", and the patch adds it to
-// any body: the caller applies it to streamed requests only; whether a compatible API takes the member is the caller's to know (the catalog's
-// request fields, Check's stream_usage_unsupported).
+// To leave a stream_options the client sent as it is, adding one only where it sent none, use
+// SetIfAbsent of the whole member at the top level instead:
+//
+//	patch.SetIfAbsent(patch.Request, "stream_options", []byte(`{"include_usage":true}`))
+//
+// The reference says of stream_options "Only set this when you set stream: true", and the patch adds it
+// to any body: the caller applies it to streamed requests only; whether a compatible API takes the member
+// is the caller's to know (the catalog's request fields, Check's stream_usage_unsupported).
 func IncludeUsage() patch.Option { return includeUsage }
 
 var includeUsage = patch.SetIfAbsent(patch.Request, "include_usage", []byte("true")).In("stream_options")

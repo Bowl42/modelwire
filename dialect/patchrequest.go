@@ -236,6 +236,17 @@ type reqWalk struct {
 	path      []pathSeg
 	changes   []patch.Change
 	seenModel bool
+	// reads is what Require and Capture read of the body's top level; nil for a patch with neither (most),
+	// which the walk then allocates no room for
+	reads *topReads
+}
+
+// topReads is what Require and Capture read of a body's top level: the members captured, and a bit for
+// each required member the body has, by place in Compiled.Requires, seen counting them.
+type topReads struct {
+	captured []patchcore.Captured
+	required uint64
+	seen     int
 }
 
 // maxRecorded is the length of the largest value a Change records (Before, After).
@@ -279,6 +290,14 @@ func (w *reqWalk) add(op string, last string, index int, before, after []byte) {
 	w.changes = append(w.changes, patch.Change{Op: op, Path: b.String(), Before: before, After: after})
 }
 
+// placeOr is the path walked to (place), or top at the body's top level.
+func (w *reqWalk) placeOr(top string) string {
+	if len(w.path) == 0 {
+		return top
+	}
+	return w.place()
+}
+
 // place is the path walked to, as a Change names it.
 func (w *reqWalk) place() string {
 	n := len(w.changes)
@@ -298,7 +317,7 @@ func (w *reqWalk) small(from, to int64) ([]byte, error) {
 
 // patchRequestJSON applies the patch's model, its request edits and EchoReasoning to the JSON object
 // body read from s, which starts at start.
-func patchRequestJSON(dialect string, s reqSrc, p *patchcore.Compiled, start int64) (ibody.Body, []patch.Change, error) {
+func patchRequestJSON(dialect string, s reqSrc, p *patchcore.Compiled, start int64) (ibody.Body, []patch.Change, []patchcore.Captured, error) {
 	w := &reqWalk{src: s, p: p, model: p.QuotedModel(), dialect: dialect}
 	w.s = &w.src
 	w.sp = splicer{s: w.s, segs: w.segRoom[:0]}
@@ -307,13 +326,59 @@ func patchRequestJSON(dialect string, s reqSrc, p *patchcore.Compiled, start int
 	if p != nil {
 		n = p.Request
 	}
+	if p != nil && (len(p.Requires) > 0 || len(p.Captures) > 0) {
+		w.reads = &topReads{}
+	}
 	if err := w.object(start, n, true, false); err != nil {
-		return ibody.Body{}, nil, err
+		return ibody.Body{}, nil, nil, err
+	}
+	var captured []patchcore.Captured
+	if r := w.reads; r != nil {
+		if r.seen != len(p.Requires) {
+			for i, name := range p.Requires {
+				if r.required&(1<<i) == 0 {
+					return ibody.Body{}, nil, nil, fmt.Errorf("%s: the body names no %s", dialect, name)
+				}
+			}
+		}
+		captured = r.captured
 	}
 	if len(w.changes) == 0 {
-		return w.sp.body(), nil, nil
+		return w.sp.body(), nil, captured, nil
 	}
-	return w.sp.body(), w.changes, nil
+	return w.sp.body(), w.changes, captured, nil
+}
+
+// top reads, of a member of the body's top level, what Require and Capture ask: whether it is required,
+// and its value where it is captured; a captured member named twice is an error.
+func (w *reqWalk) top(m *reqMember) error {
+	r := w.reads
+	for i, name := range w.p.Requires {
+		if !m.is(name) {
+			continue
+		}
+		if r.required&(1<<i) != 0 {
+			return fmt.Errorf("%s: the body names %s twice", w.dialect, name)
+		}
+		r.required |= 1 << i
+		r.seen++
+	}
+	for _, name := range w.p.Captures {
+		if !m.is(name) {
+			continue
+		}
+		for _, c := range r.captured {
+			if c.Name == name {
+				return fmt.Errorf("%s: the body names %s twice", w.dialect, name)
+			}
+		}
+		v, err := w.s.value(m.start, m.end)
+		if err != nil {
+			return err
+		}
+		r.captured = append(r.captured, patchcore.Captured{Name: name, Value: v})
+	}
+	return nil
 }
 
 // echo is what an assistant message of the history needs for EchoReasoning, gathered as its members are
@@ -356,6 +421,11 @@ func (w *reqWalk) object(start int64, n *patchcore.ReqNode, root, msg bool) erro
 			}
 			w.seenModel = true
 		}
+		if root && w.reads != nil {
+			if err := w.top(&m); err != nil {
+				return err
+			}
+		}
 		if msg {
 			if err := w.readEcho(&ec, &m); err != nil {
 				return err
@@ -363,6 +433,10 @@ func (w *reqWalk) object(start int64, n *patchcore.ReqNode, root, msg bool) erro
 		}
 		for i := range seenChild {
 			if n.Children[i].Name == string(m.key) && n.Children[i].Name != "*" {
+				if seenChild[i] {
+					// the patch edits below it: which of the two a reader takes is not the patch's to say
+					return fmt.Errorf("%s: %s: the object names %s twice", w.dialect, w.placeOr("the body"), m.key)
+				}
 				seenChild[i] = true
 			}
 		}
@@ -482,6 +556,10 @@ func (w *reqWalk) member(n *patchcore.ReqNode, m *reqMember, root bool, seen []b
 	if n != nil {
 		for i := range n.Edits {
 			if e := &n.Edits[i]; e.Name == string(m.key) && (e.Op == patchcore.ReqSet || e.Op == patchcore.ReqAdd || e.Op == patchcore.ReqReplace) {
+				if seen[i] {
+					// which of the two a reader takes is not the patch's to say: one edited may be one ignored
+					return fmt.Errorf("%s: %s: the object names %s twice", w.dialect, w.placeOr("the body"), e.Name)
+				}
 				seen[i] = true
 			}
 		}

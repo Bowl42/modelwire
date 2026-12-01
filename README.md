@@ -2976,7 +2976,13 @@ is left as it is. `patch.Replace` sets a member only where present, and
 value (strings compared unescaped). `option.First()` puts a member it adds
 first in its object rather than last. `Spliced.Changes()` lists what the
 patch changed (op, path, the values before and after where at most 256
-bytes); it is empty where nothing changed. `openaicompat.IncludeThoughts`
+bytes); it is empty where nothing changed. `patch.Require(name)` refuses a
+body whose top level has no such member (a model the patch is to write),
+and `patch.Capture(name)` gives back a top-level member's value as it came,
+read in the same pass (`Spliced.Captured(name)`): a caller need not scan the
+body itself. An object naming twice a member that `Set`, `SetIfAbsent` or
+`Replace` edits, or a body naming a captured member twice, is refused: a
+reader may take the one not edited. `openaicompat.IncludeThoughts`
 (`dialect/google/openaicompat`) asks the Gemini API's OpenAI compatibility
 layer for thought summaries (`extra_body.google.thinking_config.include_thoughts`),
 and `chat.IncludeUsage` asks a forwarded Chat Completions stream for its

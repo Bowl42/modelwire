@@ -22,6 +22,7 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"slices"
 
 	"github.com/Bowl42/modelwire/internal/body"
 	"github.com/Bowl42/modelwire/internal/patchcore"
@@ -92,6 +93,8 @@ const (
 	optJoin
 	optReplace
 	optDeleteValue
+	optRequire
+	optCapture
 )
 
 // Model replaces the model id a body or event names, wherever it names it (in a request body: the
@@ -196,6 +199,16 @@ func MirrorReasoning() Option { return Option{op: optMirror} }
 // message without reasoning text, or with reasoning_content, is not touched.
 func EchoReasoning() Option { return Option{op: optEcho} }
 
+// Require has a request body's patch (Patch.Request) refuse a body whose top level has no member of the
+// name: a model the patch is to write, say (Model writes it where the body has one, and adds none). A
+// member named twice is refused as one edited twice is.
+func Require(member string) Option { return Option{op: optRequire, kind: Request, name: member} }
+
+// Capture has a request body's patch give back the value of a member of the body's top level as it came
+// (Spliced.Captured), read in the same pass as the patch's edits: what a caller would otherwise scan the
+// body for. A member named twice is refused: which of the two a reader takes is not the patch's to say.
+func Capture(member string) Option { return Option{op: optCapture, kind: Request, name: member} }
+
 // Join is the options given, as one (a value made once serves every patch: openrouter.Unstamp).
 func Join(opts ...Option) Option {
 	n := 0
@@ -235,9 +248,14 @@ func newPatch() (*Patch, []byte) {
 }
 
 func init() {
-	patchcore.Spliced = func(b body.Body, changes any) any {
+	patchcore.Spliced = func(b body.Body, changes any, captured []patchcore.Captured) any {
 		ch, _ := changes.([]Change)
-		return &Spliced{b: b, changes: ch}
+		s := &Spliced{b: b, changes: ch}
+		if captured != nil {
+			c := captured // a pointer: a body patched without captures (most) is no larger for them
+			s.captured = &c
+		}
+		return s
 	}
 	patchcore.Of = func(p any) *patchcore.Compiled {
 		x, _ := p.(*Patch)
@@ -364,7 +382,7 @@ func countEdit(kinds []kindCount, o *Option) []kindCount {
 func (b *builder) apply(o *Option) {
 	c := b.c
 	switch o.op {
-	case optModel, optID, optStandard, optMirror, optEcho:
+	case optModel, optID, optStandard, optMirror, optEcho, optRequire, optCapture:
 		if o.path != nil || o.first {
 			c.Error = errors.New("patch: In and First apply to member edits (Set, SetIfAbsent, Replace, Rename, Delete, DeleteValue)")
 		}
@@ -380,6 +398,19 @@ func (b *builder) apply(o *Option) {
 		c.Mirror = true
 	case optEcho:
 		c.Echo = true
+	case optRequire:
+		if slices.Contains(c.Requires, o.name) {
+			return // given twice, required once
+		}
+		if len(c.Requires) == 64 {
+			c.Error = errors.New("patch: more than 64 members required")
+			return
+		}
+		c.Requires = append(c.Requires, o.name)
+	case optCapture:
+		if !slices.Contains(c.Captures, o.name) {
+			c.Captures = append(c.Captures, o.name)
+		}
 	case optSet, optRename, optDelete, optReplace, optDeleteValue:
 		if (o.op == optReplace || o.op == optDeleteValue) && o.value == nil {
 			c.Error = errors.New("patch: Replace and DeleteValue take a value: " + string(o.kind) + "." + o.name)
@@ -509,7 +540,7 @@ func (p *Patch) Body(d Bodies, dst, body []byte) ([]byte, error) {
 // The result is spliced, not copied: it reads the body's own bytes where the patch changes nothing, so
 // the body must not change while it is read.
 func (p *Patch) Request(d Bodies, contentType string, body []byte) (*Spliced, error) {
-	if p.compiled().Empty() {
+	if p.compiled().RequestEmpty() {
 		return NewSpliced(body), nil
 	}
 	return d.PatchRequest(contentType, body, p)
@@ -523,7 +554,7 @@ func (p *Patch) Request(d Bodies, contentType string, body []byte) (*Spliced, er
 // be called concurrently (each Reader of the result reads it). A multipart/form-data body is an error
 // wrapping errors.ErrUnsupported.
 func (p *Patch) RequestAt(d Bodies, contentType string, src io.ReaderAt, size int64) (*Spliced, error) {
-	if p.compiled().Empty() {
+	if p.compiled().RequestEmpty() {
 		return &Spliced{b: body.New(body.At(src, 0, size))}, nil
 	}
 	return d.PatchRequestAt(contentType, src, size, p)
@@ -534,13 +565,29 @@ func (p *Patch) RequestAt(d Bodies, contentType string, src io.ReaderAt, size in
 // an *http.Request's GetBody too. It aliases the body it was patched from, which must not change while
 // it is read.
 type Spliced struct {
-	b       body.Body
-	changes []Change
+	b        body.Body
+	changes  []Change
+	captured *[]patchcore.Captured
 }
 
 // Changes are the changes the patch made to the body, an object's in the order of its members, then
 // what is added to it (first or last alike); none where it changed nothing.
 func (s *Spliced) Changes() []Change { return s.changes }
+
+// Captured is the value, as it came (before the patch), of a member of the body's top level the patch
+// captures (Capture), and whether the body has it. A body read in memory (Request) gives a part of its
+// own bytes; one read through an io.ReaderAt (RequestAt), a copy.
+func (s *Spliced) Captured(name string) ([]byte, bool) {
+	if s.captured == nil {
+		return nil, false
+	}
+	for _, c := range *s.captured {
+		if c.Name == name {
+			return c.Value, true
+		}
+	}
+	return nil, false
+}
 
 // Change is a change a patch made to a request body.
 type Change struct {

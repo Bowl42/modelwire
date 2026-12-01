@@ -218,6 +218,11 @@ func isBChar(c byte) bool {
 	return false
 }
 
+// ScanAny is Scan letting every field name repeat: for a caller that checks the names it reads itself.
+func ScanAny(dst []Part, contentType string, b []byte, lim Limits) ([]Part, error) {
+	return Scan(dst, contentType, b, Options{Limits: lim, anyRepeats: true})
+}
+
 // maxDelimiter is the longest delimiter: CRLF "--" and 70 bchars.
 const maxDelimiter = 4 + 70
 
