@@ -2442,6 +2442,10 @@ file's `Data` is a slice of it). Jobs are polled with `NewPoll` and `ReadRespons
 with `NewResult` where a poll answers only the state (fal's queue),
 cancelled with `NewCancel` and `ReadCancelled`, listed with `NewList` and
 `ReadJobs`, and downloaded with `NewContent` where the API serves them.
+`DecodeJobStart` reads of the answer starting a job only its id and status
+(`openrouter.videos`, `ark.tasks`), so that a member the start does not
+need keeps nothing from the id; an OpenRouter video poll whose `usage` is
+not one gives the job without usage, the block kept in Extra.
 Nothing retries and nothing hides an error: an error status is a
 `*neutral.Error` with the status, the response's `Meta` and `Raw`, the
 body as it came whatever its media type (JSON, plain text, an HTML error

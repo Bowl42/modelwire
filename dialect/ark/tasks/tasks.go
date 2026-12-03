@@ -395,6 +395,11 @@ var wireStatuses = map[neutral.JobStatus]string{neutral.JobPending: "queued", ne
 	neutral.JobCompleted: "succeeded", neutral.JobFailed: "failed", neutral.JobCancelled: "cancelled",
 	neutral.JobExpired: "expired"}
 
+var _ wire.JobStarts = codec{}
+
+// JobStart reads the id and status of the answer starting a task (wire.JobStart).
+func (codec) JobStart(body []byte) (*neutral.Job, error) { return wire.JobStart(Name, body, statuses) }
+
 // DecodeResponse reads a task's start ({"id"}) or a poll's answer.
 func (c codec) DecodeResponse(w *wire.Response) (*neutral.VideoJob, error) {
 	if w.Status >= 400 {

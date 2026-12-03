@@ -311,6 +311,11 @@ var statuses = map[string]neutral.JobStatus{"pending": neutral.JobPending, "in_p
 var wireStatuses = map[neutral.JobStatus]string{neutral.JobPending: "pending", neutral.JobRunning: "in_progress",
 	neutral.JobCompleted: "completed", neutral.JobFailed: "failed", neutral.JobCancelled: "cancelled", neutral.JobExpired: "expired"}
 
+var _ wire.JobStarts = codec{}
+
+// JobStart reads the id and status of the answer starting a job (wire.JobStart).
+func (codec) JobStart(body []byte) (*neutral.Job, error) { return wire.JobStart(Name, body, statuses) }
+
 // DecodeResponse reads a job: its outputs are the unsigned_urls (they need the API key); the signed urls
 // and polling_url stay in Extra.
 func (c codec) DecodeResponse(w *wire.Response) (*neutral.VideoJob, error) {
@@ -341,11 +346,12 @@ func (c codec) DecodeResponse(w *wire.Response) (*neutral.VideoJob, error) {
 	if urls != nil && len(urls) == 0 {
 		mediawire.SetMark(&j.Extra, Name, "unsigned_urls", "empty")
 	}
-	if raw, ok := o.TakeRaw("usage"); ok {
-		if j.Usage, err = orusage.Read(raw, Name); err != nil {
-			return nil, err
+	if raw, ok := o["usage"]; ok {
+		// a usage that is not one is no usage: the job's state and outputs stand, the block kept as it came
+		if u, err := orusage.Read(raw, Name); err == nil {
+			delete(o, "usage")
+			j.Usage, u.Raw = u, raw
 		}
-		j.Usage.Raw = raw
 	}
 	mediawire.Keep(&j.Extra, Name, o.Rest())
 	return j, nil
@@ -396,7 +402,7 @@ func (c codec) encodeResponse(j *neutral.VideoJob, opt wire.ResponseOptions) (*w
 	}
 	b.Merge(x)
 	resp := wire.JSONResponse(b.Bytes())
-	if j.Status == neutral.JobPending && len(j.Videos) == 0 && j.Usage == nil {
+	if _, kept := x["usage"]; j.Status == neutral.JobPending && len(j.Videos) == 0 && j.Usage == nil && !kept {
 		resp.Status = 202 // the answer to the request that starts the job
 	}
 	return resp, nil
