@@ -32,9 +32,21 @@ type Record struct {
 	// Limits.MaxErrorBody), the error object of a 2xx body, or a stream's error event. Nil otherwise.
 	Error *neutral.Error
 	// Cause is what ended the attempt on this side: a transport error (dial, TLS, a failed read), one
-	// of the timeout errors (ErrFirstByteTimeout, ...), the caller's context's cause, ErrClosed, or why
-	// the request could not be built or the answer read. errors.Is sees through it.
+	// of the timeout errors (ErrFirstByteTimeout, ...), the caller's context's cause, ErrClosed, why
+	// the request could not be built or the answer read, or the error of a part the caller gave (Local).
+	// It is the error as it came, wrapped only with %w: errors.Is and errors.As see through it to the
+	// caller's own errors.
 	Cause error
+	// Phase is where the attempt was when it ended: building the request (the dialect, the patch),
+	// signing it, sending it (until the response headers), or reading the answer.
+	Phase Phase
+	// Local says the attempt failed in a part the caller gave, not on the wire nor at the upstream: its
+	// Signer, its BodyAt (a read failing, or the source shorter than Size), the store of
+	// dialect.WithLargeEvents (dialect.ErrStore). The body of an *http.Request given (Request.HTTP) is
+	// the caller's own reader, not watched: its error is in Cause (errors.As finds it), the attempt a
+	// connect_error. Cause is that part's error; the Verdict is class
+	// local, fault caller, whatever the Outcome (a request_error, a connect_error, a bad_response).
+	Local bool
 
 	// Start is when the attempt began; Headers when the response headers came; FirstEvent when the
 	// first event of a stream was read; FirstContent when the first content came (the first content
@@ -74,6 +86,16 @@ func (r *Record) Changes() []patch.Change {
 	}
 	return r.patched.Changes()
 }
+
+// Phase is a step of an attempt (Record.Phase).
+type Phase string
+
+const (
+	PhaseBuild Phase = "build"
+	PhaseSign  Phase = "sign"
+	PhaseSend  Phase = "send"
+	PhaseRead  Phase = "read"
+)
 
 // ResponseInfo is a response's head as it came (Record.Response).
 type ResponseInfo struct {
@@ -170,6 +192,8 @@ const (
 	ClassRedirectRefused Class = "redirect_refused"
 	// ClassRequestBuild: the request could not be patched, signed or made.
 	ClassRequestBuild Class = "request_build"
+	// ClassLocal: a part the caller gave failed (Record.Local).
+	ClassLocal Class = "local"
 	// ClassOther: none of these (mostly a 4xx no dialect reading places).
 	ClassOther Class = "other"
 )
@@ -339,4 +363,5 @@ var (
 	redirected = Verdict{Class: ClassRedirectRefused, Basis: BasisStatus, Fault: FaultTarget, Retry: RetryCannot}
 	notBuilt   = Verdict{Class: ClassRequestBuild, Basis: BasisAttempt, Fault: FaultCaller, Retry: RetryCannot}
 	aborted    = Verdict{Fault: FaultCaller, Retry: RetryUnknown}
+	local      = Verdict{Class: ClassLocal, Basis: BasisAttempt, Fault: FaultCaller, Retry: RetryUnknown}
 )

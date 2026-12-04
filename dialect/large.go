@@ -25,6 +25,10 @@ var ErrBadPlaceholder = wire.ErrBadPlaceholder
 // piece a section of it).
 type SpillStore = wire.SpillStore
 
+// ErrStore is wrapped, with the store's own error, by the error of a SpillStore failing (a piece opened,
+// written, closed or read back): the caller's store, not the answer, failed.
+var ErrStore = wire.ErrStore
+
 // Defaults of WithLargeEvents.
 const (
 	DefaultLargeEvent  = wire.DefaultLargeEvent  // an event over 1 MB is read as a skeleton
