@@ -1,6 +1,7 @@
 package attempt
 
 import (
+	"net/http"
 	"time"
 
 	"github.com/Bowl42/modelwire/internal/wire"
@@ -20,6 +21,13 @@ type Record struct {
 	// Status is the HTTP status as received, never rewritten (a 2xx body that is an error keeps its
 	// 2xx); 0 where no response came.
 	Status int
+	// Response is the response's head as it came, its headers not copied nor filtered; nil where no
+	// response came. A caller forwarding headers picks those it forwards: the upstream's
+	// Content-Length and hop-by-hop headers are not those of a body patched (dialect.WithPatch).
+	Response *ResponseInfo
+	// Streamed says the answer was read as a stream (Request.Stream, or its Content-Type where
+	// Request.ReadAs is ReadByContentType); false for a whole answer and where none was read.
+	Streamed bool
 	// Error is the upstream's error as it came: an error response's body (read up to
 	// Limits.MaxErrorBody), the error object of a 2xx body, or a stream's error event. Nil otherwise.
 	Error *neutral.Error
@@ -67,11 +75,20 @@ func (r *Record) Changes() []patch.Change {
 	return r.patched.Changes()
 }
 
-// Outcome is how one HTTP attempt ended.
+// ResponseInfo is a response's head as it came (Record.Response).
+type ResponseInfo struct {
+	Status int
+	Header http.Header
+	// ContentLength is the response's (http.Response.ContentLength): -1 where it is not known.
+	ContentLength int64
+}
+
+// Outcome is how one HTTP attempt ended. "2xx" below is an answer read: a 2xx, or a status
+// Target.OK takes.
 type Outcome string
 
 const (
-	// Completed: a 2xx answer read to its end: a stream to its terminal event (or where its dialect lets
+	// Completed: an answer (a 2xx, or a status Target.OK takes) read to its end: a stream to its terminal event (or where its dialect lets
 	// it end, after a finish reason) with no error event, a whole answer of the dialect.
 	Completed Outcome = "completed"
 	// Cut: a 2xx stream ended before its end, the upstream closing it (Class cut) or a read failing
@@ -79,7 +96,8 @@ const (
 	Cut Outcome = "cut"
 	// StreamError: a 2xx stream carried an error event (Error); the attempt reads nothing after it.
 	StreamError Outcome = "stream_error"
-	// HTTPError: a status that is neither 2xx nor a redirect (301, 302, 303, 307, 308); Error is its body.
+	// HTTPError: a status that is not an answer to read (2xx, or as Target.OK says) nor a redirect
+	// refused; Error is its body.
 	HTTPError Outcome = "http_error"
 	// ResponseError: a 2xx whole answer whose body is the dialect's error object (Error), Status kept as
 	// it came.
@@ -98,7 +116,8 @@ const (
 	// caller closed a stream before its end.
 	Aborted Outcome = "aborted"
 	// RequestError: the attempt failed before anything was sent (the patch, signing, the request), or a
-	// redirect (301, 302, 303, 307, 308) was refused (Class redirect_refused, Status the redirect's).
+	// redirect (301, 302, 303, 307, 308) was refused, by the attempt (Target.Redirects RefuseRedirects)
+	// or by the client's CheckRedirect (Class redirect_refused, Status the redirect's).
 	RequestError Outcome = "request_error"
 )
 

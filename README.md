@@ -3221,7 +3221,17 @@ cannot forward its answers so, or an answer patch in error, fails before
 anything is sent (`dialect.API.CheckForward`). The client is the caller's, copied to refuse
 redirects: a redirect (301, 302, 303, 307, 308) is the answer
 (`request_error`, class `redirect_refused`;
-`Location` is not kept, as it may carry a key). `Record.Meta.RequestID` is
+`Location` is not kept, as it may carry a key), unless `Target.Redirects`
+is `ClientRedirects`, which follows them as the client does. Every 2xx is an
+answer to read, or those `Target.OK` takes; another status is an
+`http_error`. The answer is read as a stream where `Request.Stream` asks,
+or, with `Request.ReadAs: ReadByContentType`, where its `Content-Type` is a
+stream framing (`text/event-stream`, AWS's event stream), whatever the
+request asked; `Record.Streamed` says which, and `Record.Response` holds the
+response's status, headers (as they came, not copied) and length, for a
+caller that forwards them. A stream's usage so far is its reader's after
+each `Next` (`a.Stream().Usage()`, and the event's own facts in
+`Facts()`); `Record.Usage` is the last of it. `Record.Meta.RequestID` is
 the dialect's request id header, else the first of
 `Target.RequestIDHeaders` present: by default those of routers and relays
 that speak other publishers' dialects (OpenRouter's `X-Generation-Id`,
@@ -3244,7 +3254,7 @@ caller's context ending is `aborted`, even where a limit ran out with it.
 | `completed` | a 2xx answer read to its end with no error; `Stop` says why it stopped (`max_tokens` and `content_filter` included) |
 | `cut` | a 2xx stream ended before its end: the upstream closed it (class `cut`) or a read failed (class `network`); or a whole body's read failed |
 | `stream_error` | a 2xx stream carried an error event; nothing is read after it |
-| `http_error` | an error status; `Error` is its body, read up to `MaxErrorBody` (16 KiB) |
+| `http_error` | a status that is not an answer to read (not 2xx, or not one `Target.OK` takes); `Error` is its body, read up to `MaxErrorBody` (16 KiB) |
 | `response_error` | a 2xx whole answer whose body is the dialect's error object; `Status` stays the 2xx |
 | `bad_response` | a 2xx answer that is not the dialect's: not its framing or JSON, no event at all, an unreadable event, a body over the read bound |
 | `connect_error` | no headers: DNS, connecting, TLS, a reset |
