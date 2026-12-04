@@ -126,6 +126,7 @@ type fakeClock struct {
 	mu     sync.Mutex
 	now    time.Time
 	timers []time.Duration
+	resets []time.Duration
 }
 
 func (c *fakeClock) Now() time.Time { return c.now }
@@ -134,15 +135,22 @@ func (c *fakeClock) AfterFunc(d time.Duration, f func()) attempt.Timer {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	c.timers = append(c.timers, d)
-	return fakeTimer{}
+	return &fakeTimer{c}
 }
 
-type fakeTimer struct{}
+// fakeTimer tells its clock what it is set for.
+type fakeTimer struct{ c *fakeClock }
 
-func (fakeTimer) Stop() bool               { return true }
-func (fakeTimer) Reset(time.Duration) bool { return true }
+func (*fakeTimer) Stop() bool { return true }
 
-// The record's times and the limits' timers are the Clock's.
+func (t *fakeTimer) Reset(d time.Duration) bool {
+	t.c.mu.Lock()
+	defer t.c.mu.Unlock()
+	t.c.resets = append(t.c.resets, d)
+	return true
+}
+
+// The record's times and the limits' timer are the Clock's: one timer, set for the earliest limit.
 func TestClock(t *testing.T) {
 	tg := serve(t, chatName, func(w http.ResponseWriter, r *http.Request) { sse(w, chatStream) })
 	c := &fakeClock{now: time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)}
@@ -150,8 +158,8 @@ func TestClock(t *testing.T) {
 	if rec.Outcome != attempt.Completed || !rec.Start.Equal(c.now) || !rec.End.Equal(c.now) || !rec.FirstEvent.Equal(c.now) {
 		t.Fatalf("%+v", rec)
 	}
-	if len(c.timers) != 2 || c.timers[0] != time.Hour || c.timers[1] != time.Minute {
-		t.Errorf("timers %v", c.timers)
+	if len(c.timers) != 1 || c.timers[0] != time.Hour || len(c.resets) == 0 || c.resets[0] != time.Minute {
+		t.Errorf("timers %v, set again %v", c.timers, c.resets)
 	}
 }
 

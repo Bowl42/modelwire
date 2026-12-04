@@ -29,6 +29,7 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -262,7 +263,9 @@ type Limits struct {
 	MaxErrorBody int64
 }
 
-// Clock is a source of time and timers (Limits.Clock), for a caller that keeps its own (a test's).
+// Clock is a source of time and timers (Limits.Clock), for a caller that keeps its own (a test's). Now is
+// called from its timers' functions too, and must not run behind them: a timer set for d runs where Now
+// has moved d on (the time package's monotonic reading does), else the limit it is for does not run out.
 type Clock interface {
 	Now() time.Time
 	AfterFunc(d time.Duration, f func()) Timer
@@ -316,16 +319,26 @@ type Attempt struct {
 	ctx    context.Context
 	cancel context.CancelCauseFunc
 	clk    Clock
-	// the limits' clocks, nil where the limit is zero or done with
+	// the limits' clocks (in clocks), nil where the limit is zero or done with
 	firstByte, firstContent, idle, firstEvent, wholeLimit *clock
-	answered                                              bool // the answer has started (Think done)
-	body                                                  *watched
-	raw                                                   *dialect.RawStream
-	whole                                                 *dialect.RawResponse
-	failed                                                *neutral.Error // a stream's error event
-	terminal                                              bool           // the stream's last event was its terminal one
-	over                                                  bool
-	phase                                                 Phase
+	clocks                                                [nClocks]clock
+	// timer is the one timer of all the clocks, made with the first; armed is what it is set for (the
+	// earliest clock's due, in ns from base, and its index + 1, packed: armedAt), 0 for nothing, read
+	// by the timer's goroutine
+	timer Timer
+	armed atomic.Uint64
+	base  time.Time
+	// resp and bodyW are Record.Response and body, kept here: an attempt allocates them with itself
+	resp     ResponseInfo
+	bodyW    watched
+	answered bool // the answer has started (Think done)
+	body     *watched
+	raw      *dialect.RawStream
+	whole    *dialect.RawResponse
+	failed   *neutral.Error // a stream's error event
+	terminal bool           // the stream's last event was its terminal one
+	over     bool
+	phase    Phase
 	// sourceErr is the first error of the caller's body source (BodyAt, an *http.Request's body), read
 	// by the transport's goroutines too
 	sourceErr atomic.Pointer[error]
@@ -341,11 +354,12 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 		a.clk = realClock{}
 	}
 	a.rec.Start = a.clk.Now()
+	a.base = a.rec.Start
 	a.ctx, a.cancel = context.WithCancelCause(ctx)
-	a.firstByte = a.clock(l.FirstByte, ErrFirstByteTimeout)
-	a.firstContent = a.clock(l.FirstContent, ErrFirstContentTimeout)
-	a.firstEvent = a.clock(l.FirstEvent, ErrFirstEventTimeout)
-	a.wholeLimit = a.clock(l.Whole, ErrWholeTimeout)
+	a.firstByte = a.clock(l.FirstByte, clockFirstByte)
+	a.firstContent = a.clock(l.FirstContent, clockFirstContent)
+	a.firstEvent = a.clock(l.FirstEvent, clockFirstEvent)
+	a.wholeLimit = a.clock(l.Whole, clockWhole)
 	api, req, err := a.request(t, r, opts)
 	if err != nil {
 		if le, ok := err.(*localError); ok {
@@ -362,8 +376,7 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 	}
 	a.phase = PhaseSend
 	resp, err := client(t.Client, t.Redirects).Do(req)
-	a.firstByte.stop()
-	a.firstByte = nil
+	a.stopClock(&a.firstByte)
 	if e := a.sourceErr.Load(); e != nil && err != nil && resp == nil && a.ctx.Err() == nil && errors.Is(err, *e) {
 		// the send failed reading the caller's body source
 		a.end(ConnectError, local, *e)
@@ -374,7 +387,8 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 		// a redirect the client's CheckRedirect refused: the response came, its body closed
 		a.rec.Headers = a.clk.Now()
 		a.rec.Status = resp.StatusCode
-		a.rec.Response = &ResponseInfo{Status: resp.StatusCode, Header: resp.Header, ContentLength: resp.ContentLength}
+		a.resp = ResponseInfo{Status: resp.StatusCode, Header: resp.Header, ContentLength: resp.ContentLength}
+		a.rec.Response = &a.resp
 		if r.OnHeaders != nil {
 			r.OnHeaders(*a.rec.Response)
 		}
@@ -388,7 +402,8 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 	a.phase = PhaseRead
 	a.rec.Headers = a.clk.Now()
 	a.rec.Status = resp.StatusCode
-	a.rec.Response = &ResponseInfo{Status: resp.StatusCode, Header: resp.Header, ContentLength: resp.ContentLength}
+	a.resp = ResponseInfo{Status: resp.StatusCode, Header: resp.Header, ContentLength: resp.ContentLength}
+	a.rec.Response = &a.resp
 	if r.OnHeaders != nil {
 		r.OnHeaders(*a.rec.Response)
 	}
@@ -404,7 +419,8 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 			}
 		}
 	}
-	a.body = &watched{r: resp.Body}
+	a.bodyW = watched{r: resp.Body}
+	a.body = &a.bodyW
 	resp.Body = a.body
 	ok := t.OK
 	if ok == nil {
@@ -477,7 +493,7 @@ func (a *Attempt) startIdle() {
 	if a.lim.Think > 0 && !a.answered {
 		d = a.lim.Think
 	}
-	a.idle = a.clock(d, ErrIdleTimeout)
+	a.idle = a.clock(d, clockIdle)
 }
 
 // watchBody runs the idle limit over the reads of a body read whole (none with StreamIdleOnly).
@@ -485,7 +501,7 @@ func (a *Attempt) watchBody() {
 	if a.lim.StreamIdleOnly {
 		return
 	}
-	if a.idle = a.clock(a.lim.Idle, ErrIdleTimeout); a.idle != nil {
+	if a.idle = a.clock(a.lim.Idle, clockIdle); a.idle != nil {
 		a.body.idle = a.idle
 	}
 }
@@ -747,8 +763,7 @@ func (a *Attempt) saw() {
 	}
 	if content && a.rec.FirstContent.IsZero() {
 		a.rec.FirstContent = now
-		a.firstContent.stop()
-		a.firstContent = nil
+		a.stopClock(&a.firstContent)
 	}
 	if !a.lim.HeldCounts {
 		a.firstContent.pause(now)
@@ -929,9 +944,11 @@ func (a *Attempt) end(o Outcome, v Verdict, cause error) {
 		v, a.rec.Local = local, true
 	}
 	a.rec.Outcome, a.rec.Verdict, a.rec.Cause, a.rec.Phase = o, v, cause, a.phase
-	for _, c := range []**clock{&a.firstByte, &a.firstContent, &a.idle, &a.firstEvent, &a.wholeLimit} {
-		a.stopClock(c)
+	a.firstByte, a.firstContent, a.idle, a.firstEvent, a.wholeLimit = nil, nil, nil, nil, nil
+	for i := range a.clocks {
+		a.clocks[i].on = false
 	}
+	a.arm()
 	a.rec.Terminal = a.terminal
 	if a.body != nil {
 		a.body.idle = nil
@@ -951,11 +968,21 @@ func (a *Attempt) end(o Outcome, v Verdict, cause error) {
 //
 //go:noinline
 func (a *Attempt) drain() {
-	cancel := a.cancel
-	t := a.clk.AfterFunc(a.lim.DrainWait, func() { cancel(errDrained) })
-	_, _ = io.Copy(io.Discard, io.LimitReader(a.body.r, a.lim.DrainBytes))
-	t.Stop()
+	c := a.clock(a.lim.DrainWait, clockDrain)
+	buf := drainBufs.Get().(*[2048]byte)
+	for left := a.lim.DrainBytes; left > 0; {
+		n, err := a.body.r.Read(buf[:min(left, int64(len(buf)))])
+		left -= int64(n)
+		if err != nil {
+			break
+		}
+	}
+	drainBufs.Put(buf)
+	a.stopClock(&c)
 }
+
+// drainBufs are the buffers drains read into.
+var drainBufs = sync.Pool{New: func() any { return new([2048]byte) }}
 
 // endInterrupted ends an attempt whose sending or reading failed with err: aborted where the caller's
 // context ended, a timeout where a limit ran out, else o (with v).
@@ -980,35 +1007,53 @@ func (a *Attempt) endInterrupted(err error, o Outcome, v Verdict) {
 	}
 }
 
-// clock is a limit's timer, which cancels the attempt when it runs out; it can be held (pause) and
-// started again with what was left (resume). Its methods take a nil clock (no limit) as doing nothing.
+// The clocks of an attempt, by index in Attempt.clocks, and the cause each cancels it with.
+const (
+	clockFirstByte = iota
+	clockFirstContent
+	clockIdle
+	clockFirstEvent
+	clockWhole
+	clockDrain
+	nClocks
+)
+
+var clockCauses = [nClocks]error{ErrFirstByteTimeout, ErrFirstContentTimeout, ErrIdleTimeout, ErrFirstEventTimeout, ErrWholeTimeout, errDrained}
+
+// clock is a limit, which cancels the attempt when it runs out; it can be held (pause) and started
+// again with what was left (resume). Its methods take a nil clock (no limit) as doing nothing. The
+// clocks share their attempt's one timer, set for the earliest of them running (Attempt.arm): each
+// method that moves a clock sets it again.
 type clock struct {
-	clk     Clock
-	t       Timer
+	a       *Attempt
 	d, left time.Duration
 	due     time.Time
 	running bool
+	on      bool // not stopped
 }
 
-// clock starts a limit of d that cancels the attempt with cause; nil where d is zero.
-func (a *Attempt) clock(d time.Duration, cause error) *clock {
+// clock starts the limit i of d; nil where d is zero.
+func (a *Attempt) clock(d time.Duration, i int) *clock {
 	if d <= 0 {
 		return nil
 	}
-	cancel := a.cancel
-	return &clock{clk: a.clk, t: a.clk.AfterFunc(d, func() { cancel(cause) }), d: d, due: a.clk.Now().Add(d), running: true}
+	c := &a.clocks[i]
+	*c = clock{a: a, d: d, due: a.clk.Now().Add(d), running: true, on: true}
+	a.arm()
+	return c
 }
 
 func (c *clock) stop() {
-	if c != nil {
-		c.t.Stop()
+	if c != nil && c.on {
+		c.on = false
+		c.a.arm()
 	}
 }
 
 func (c *clock) pause(now time.Time) {
 	if c != nil && c.running {
-		c.t.Stop()
 		c.left, c.running = c.due.Sub(now), false
+		c.a.arm()
 	}
 }
 
@@ -1021,17 +1066,62 @@ func (c *clock) full() {
 
 func (c *clock) resume(now time.Time) {
 	if c != nil && !c.running {
-		c.t.Reset(max(c.left, 0))
-		c.due, c.running = now.Add(c.left), true
+		c.due, c.running = now.Add(max(c.left, 0)), true
+		c.a.arm()
 	}
 }
 
 // renew starts a running clock's whole limit again.
 func (c *clock) renew() {
 	if c != nil {
-		c.t.Reset(c.d)
-		c.due = c.clk.Now().Add(c.d)
+		c.due = c.a.clk.Now().Add(c.d)
+		c.a.arm()
 	}
+}
+
+// arm sets the timer for the earliest clock running, or stops it where none is; nothing where it is set
+// for that already.
+func (a *Attempt) arm() {
+	best := -1
+	for i := range a.clocks {
+		if c := &a.clocks[i]; c.on && c.running && (best < 0 || c.due.Before(a.clocks[best].due)) {
+			best = i
+		}
+	}
+	if best < 0 {
+		if a.armed.Load() != 0 {
+			a.armed.Store(0)
+			a.timer.Stop()
+		}
+		return
+	}
+	due := a.clocks[best].due
+	p := armedAt(due.Sub(a.base), best)
+	if p == a.armed.Load() {
+		return
+	}
+	a.armed.Store(p)
+	d := max(due.Sub(a.clk.Now()), 0)
+	if a.timer == nil {
+		a.timer = a.clk.AfterFunc(d, a.fire)
+		return
+	}
+	a.timer.Reset(d)
+}
+
+// armedAt packs a clock's due (from the attempt's base) and its index for Attempt.armed.
+func armedAt(due time.Duration, i int) uint64 {
+	return uint64(min(max(due, 0), 1<<55-1))<<8 | uint64(i+1)
+}
+
+// fire is the timer's: it cancels the attempt with the cause of the clock it is set for, where that
+// clock's due has come (else the timer was set again since, for later, and runs again then).
+func (a *Attempt) fire() {
+	p := a.armed.Load()
+	if p == 0 || a.clk.Now().Sub(a.base) < time.Duration(p>>8) {
+		return
+	}
+	a.cancel(clockCauses[p&0xff-1])
 }
 
 // localError is an error of a part the caller gave, as request returns it.

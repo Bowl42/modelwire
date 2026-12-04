@@ -2745,6 +2745,12 @@ name; not a server tool's), and `Facts.NameOnly` an event visible by that
 name alone, its arguments not begun: a client that times the first content
 takes the first arguments, while one that asks whether anything was shown
 takes the name (`TestToolCallNameOnly`).
+With `dialect.WithEOFTail()`, a server-sent events stream whose body ends
+cleanly inside its last line (`data: [DONE]` or a usage chunk with no line
+end after it) has that line read as the end of its event, scanned as any
+other; without it such an event is not one. A failed read, or a body the
+caller stops reading, never gives such an event.
+
 With `dialect.WithKeyFacts()`, `Facts.Escaped` says the event's data as it
 came has an escape (a backslash, which JSON has only in strings), and where
 it has none `Facts.UsageKey` that a member at any depth is named `usage`

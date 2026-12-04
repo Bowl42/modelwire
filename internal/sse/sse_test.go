@@ -340,3 +340,25 @@ func TestBufferHighWater(t *testing.T) {
 		t.Errorf("Close kept the buffer")
 	}
 }
+
+// A frame cut inside its last line, taken whole (EOFTail), is written with the blank line that ends it.
+func TestRawWriterEndsTail(t *testing.T) {
+	r := NewRawEvents(strings.NewReader("data: a\n\ndata: [DONE]"), wire.Buffers{EOFTail: true}, nil)
+	var out bytes.Buffer
+	w := NewRawWriter(&out)
+	for {
+		ev, err := r.Next()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := w.Write(ev); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if out.String() != "data: a\n\ndata: [DONE]\n\n" {
+		t.Fatalf("%q", out.String())
+	}
+}

@@ -63,6 +63,7 @@ const (
 	readFullScan                           // every event scanned and patched in full (fullScan)
 	readRawMalformed                       // WithForwardMalformed
 	readKeys                               // WithKeyFacts
+	readEOFTail                            // WithEOFTail
 )
 
 type readConfig struct {
@@ -310,6 +311,18 @@ func WithSkipBadEvents(report func(*SkippedEvent)) ReadOption {
 // unpatched forward can carry what the patch exists to remove (an upstream's cost, its provider): ask
 // for it only where the patch removes nothing.
 func WithForwardMalformed() ReadOption { return forwardMalformed{} }
+
+// WithEOFTail has ReadRaw and NewRawStream take a server-sent events stream's last line, where the
+// body ends cleanly (io.EOF) inside it, for the end of the event it is in: the event (data: [DONE], a
+// usage chunk an upstream sends with no line end after it) is read and scanned as any other, its data
+// its dialect's to tell well formed or not. Without it such an event is not one: the stream ends before
+// it (ErrTruncated where it had not ended). A body whose read fails, or that the caller stops reading,
+// gives no such event either way: only a clean end does. Other framings are not read otherwise.
+func WithEOFTail() ReadOption { return eofTail{} }
+
+type eofTail struct{}
+
+func (eofTail) applyRead(c readConfig) readConfig { c.flags |= readEOFTail; return c }
 
 type forwardMalformed struct{}
 

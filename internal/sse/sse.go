@@ -725,11 +725,16 @@ type RawWriter struct{ w Writer }
 
 func NewRawWriter(w io.Writer) *RawWriter { return &RawWriter{w: Writer{w: w}} }
 
-// Write writes a wire event: its frame, or a comment, or an event with its name, id and data.
+// Write writes a wire event: its frame, or a comment, or an event with its name, id and data. A frame
+// the end of its input cut inside its last line (wire.Buffers.EOFTail) is ended with the blank line it
+// lacks, so that what follows it is an event of its own.
 func (r *RawWriter) Write(ev wire.RawEvent) error {
 	switch {
 	case ev.Frame != nil:
 		_, err := r.w.w.Write(ev.Frame)
+		if f := ev.Frame; err == nil && len(f) > 0 && f[len(f)-1] != '\n' && f[len(f)-1] != '\r' {
+			_, err = io.WriteString(r.w.w, "\n\n")
+		}
 		return err
 	case ev.Comment:
 		return r.w.Comment(string(ev.Data))
@@ -754,14 +759,16 @@ func NewRawEvents(r io.Reader, b wire.Buffers, known *Names) *RawEvents {
 func (r *RawEvents) Large() *wire.Large { return r.r.Large() }
 
 // Next returns the next event. An event the end of input cut inside a line is not one: the input
-// ends before it (io.EOF), for the caller to tell a truncation; one whose lines are whole but that lacks
-// the blank line after them is returned (servers that end a stream without it are common).
+// ends before it (io.EOF), for the caller to tell a truncation, unless Buffers.EOFTail takes the line
+// for whole (only at the input's clean end: a failed read gives no partial event); one whose lines are
+// whole but that lacks the blank line after them is returned (servers that end a stream without it are
+// common).
 func (r *RawEvents) Next() (wire.RawEvent, error) {
 	ev, err := r.r.Next()
 	if err == wire.ErrPark {
 		return wire.RawEvent{}, err
 	}
-	if err == nil && r.r.Partial() {
+	if err == nil && r.r.Partial() && !r.r.pool.EOFTail {
 		if f := ev.Frame; len(f) == 0 || f[len(f)-1] != '\n' && f[len(f)-1] != '\r' {
 			return wire.RawEvent{}, io.EOF
 		}

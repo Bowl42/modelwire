@@ -974,7 +974,8 @@ func (a *API[Req, Resp, E]) newRawStream(r io.Reader, c readConfig) *RawStream {
 	}
 	s.skip, s.report = c.flags&readSkip != 0, c.skipReport
 	if s.err = a.initScanner(&s.sc, c); s.err == nil {
-		s.r = a.patcher.NewRawReader(waitingReader{r, &s.sc}, wire.Buffers{MaxEvent: c.maxEvent, Pool: c.pool, Large: c.large},
+		s.r = a.patcher.NewRawReader(waitingReader{r, &s.sc}, wire.Buffers{MaxEvent: c.maxEvent, Pool: c.pool, Large: c.large,
+			EOFTail: c.flags&readEOFTail != 0},
 			c.streamContext(c.header))
 		if lr, ok := s.r.(wire.LargeReader); ok && c.large != nil {
 			s.lr = lr

@@ -124,6 +124,9 @@ type Buffers struct {
 	// Large has the readers that can read events over its threshold as skeletons (LargeReader); nil:
 	// every event is read whole, up to MaxEvent
 	Large *LargeEvents
+	// EOFTail has a server-sent events reader take a last line the input's clean end (io.EOF) cuts for
+	// the end of its event (dialect.WithEOFTail)
+	EOFTail bool
 }
 
 // BufferPool lends stream readers their buffers (dialect.WithBufferPool). Get returns a buffer of
