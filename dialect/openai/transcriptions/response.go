@@ -23,8 +23,14 @@ const (
 	markBody     = "body"     // "text": the answer was a text body (text, srt or vtt)
 	markLanguage = "language" // "string": the language came as verbose_json's language string
 	markIDString = "id"       // on a segment: "string" for an id of digits written as a string
-	markNoType   = "type"     // on usage: "none" for a usage without a type member (OpenRouter)
 )
+
+// The marks of a usage this dialect read (neutral.Usage.Marks): usageNo(i), requiredUsage's member i of
+// the usage's kind left out (written again without it, not reported); usageNoType, no type member
+// (OpenRouter's).
+const usageNoType uint32 = 1 << 31
+
+func usageNo(i int) uint32 { return 1 << i }
 
 // isJSON reports whether a response body is JSON: its Content-Type says so, or, without one, it is an
 // object.
@@ -279,16 +285,16 @@ func (c codec) decodeUsage(raw []byte) (*neutral.Usage, error) {
 	u := &neutral.Usage{Raw: raw}
 	t, typed := o["type"]
 	if !typed {
-		mediawire.SetMark(&u.Extra, name, markNoType, "none")
+		u.Marks.Set(name, usageNoType)
 	}
 	// a count that is no count is left out and kept as it came (written back so), named in Unread
 	// (null too: no count of 0, written back so)
 	if typed {
 		// a member the usage's kind requires that the usage leaves out is marked, so that it is not
 		// reported when the usage is written again (requiredUsage)
-		for _, m := range requiredUsage(string(t)) {
+		for i, m := range requiredUsage(string(t)) {
 			if _, ok := o[m]; !ok {
-				u.Extra.Set(name, "@no_"+m, json.RawMessage("true"))
+				u.Marks.Set(name, usageNo(i))
 			}
 		}
 	}
@@ -420,11 +426,11 @@ var (
 
 // unstated reports, to opt (wire.UsageUnstated), the members the usage written (has says which it has)
 // lacks of those its kind typ requires (requiredUsage), but those the usage it was read from left out
-// (its @no_ marks); the error is the first refused, for a stream encoder to return.
-func unstated(opt wire.ResponseOptions, kept map[string]json.RawMessage, typ string, has func(string) bool) error {
+// (its usageNo marks, of the dialect name); the error is the first refused, for a stream encoder to return.
+func unstated(opt wire.ResponseOptions, kept map[string]json.RawMessage, marks neutral.UsageMarks, name, typ string, has func(string) bool) error {
 	var lost error
-	for _, m := range requiredUsage(typ) {
-		if !has(m) && kept[m] == nil && kept["@no_"+m] == nil {
+	for i, m := range requiredUsage(typ) {
+		if !has(m) && kept[m] == nil && !marks.Has(name, usageNo(i)) {
 			if err := wire.UsageUnstated(opt, "usage."+m); err != nil && lost == nil {
 				lost = err
 			}
@@ -445,7 +451,7 @@ func (c codec) encodeUsage(u *neutral.Usage, opt wire.ResponseOptions) json.RawM
 	in, out := u.States(neutral.CountOf(neutral.UsageInputTokens)), u.States(neutral.CountOf(neutral.UsageOutputTokens))
 	tokens := in || out || u.Unstated(neutral.CountOf(neutral.UsageInputTokens)) || u.Unstated(neutral.CountOf(neutral.UsageOutputTokens))
 	extra := u.Extra.Of(name)
-	if mark(u.Extra, name, markNoType) != "none" {
+	if !u.Marks.Has(name, usageNoType) {
 		switch {
 		case extra["type"] != nil:
 			b.Set("type", extra["type"])
@@ -498,12 +504,12 @@ func (c codec) encodeUsage(u *neutral.Usage, opt wire.ResponseOptions) json.RawM
 	if t, ok := extra["total_tokens"]; ok {
 		b.Set("total_tokens", t)
 	}
-	if mark(u.Extra, name, markNoType) != "none" {
+	if !u.Marks.Has(name, usageNoType) {
 		switch t, _ := b.Get("type"); {
 		case t == nil:
 			_ = wire.UsageUnstated(opt, "usage.type") // a usage stating neither kind's counts; refused from opt.Diag
 		default:
-			_ = unstated(opt, extra, string(t), b.Has)
+			_ = unstated(opt, extra, u.Marks, name, string(t), b.Has)
 		}
 	}
 	b.Merge(extra)

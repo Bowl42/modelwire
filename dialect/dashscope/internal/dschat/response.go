@@ -292,7 +292,7 @@ func (c *Codec) decodeUsage(raw json.RawMessage) (*neutral.Usage, error) {
 	take(o, "output_tokens", &u.OutputTokens, neutral.CountOf(neutral.UsageOutputTokens))
 	total, hasTotal := o.TakeRaw("total_tokens")
 	if !hasTotal {
-		c.setMark(&u.Extra, "total", "-")
+		u.Marks.Set(c.name, UsageNoTotalTokens)
 	}
 	// cache reads: under prompt_tokens_details, or at the top where a region reports them there; the
 	// details' count, read or not, over the top's
@@ -571,7 +571,7 @@ func (c *Codec) encodeUsage(u *neutral.Usage) json.RawMessage {
 	var b wirejson.Builder
 	setN(&b, "input_tokens", u.InputTokens, neutral.CountOf(neutral.UsageInputTokens))
 	setN(&b, "output_tokens", u.OutputTokens, neutral.CountOf(neutral.UsageOutputTokens))
-	if c.mark(x, "total") == "" {
+	if !u.Marks.Has(c.name, UsageNoTotalTokens) {
 		// their sum, where both are stated and the usage has no count unread; else as it came, if it did
 		if raw := x.Of(c.name)["total_tokens"]; raw != nil {
 			b.Set("total_tokens", raw)

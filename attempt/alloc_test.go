@@ -102,9 +102,9 @@ func TestAttemptAllocs(t *testing.T) {
 		stream, streamed, release bool
 		max                       float64
 	}{
-		{true, true, false, 23}, {false, false, false, 22}, {false, true, false, 23},
+		{true, true, false, 16}, {false, false, false, 16}, {false, true, false, 16},
 		// released, an attempt has again its timer, stream reader and body buffer
-		{true, true, true, 19}, {false, false, true, 18}, {false, true, true, 19},
+		{true, true, true, 12}, {false, false, true, 12}, {false, true, true, 12},
 	} {
 		r := testing.Benchmark(func(b *testing.B) { benchMode(b, tc.stream, tc.streamed, tc.release) })
 		if got := float64(r.AllocsPerOp()); got > tc.max {

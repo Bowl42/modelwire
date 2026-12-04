@@ -36,8 +36,8 @@
 //   - on a response: "@text_format" (result_format text: output.text), "@choices" (choices after the
 //     first), "@choice" and "@message" (their fields the neutral form does not model), "@output" (the
 //     rest of output);
-//   - on usage: "@present" (the optional counters the API sent, so zeros come back), "@total" (no
-//     total_tokens).
+//   - on usage: "@present" (the optional counters the API sent, so zeros come back); a usage without
+//     total_tokens is marked in its Marks (UsageNoTotalTokens).
 package dschat
 
 import (
@@ -91,6 +91,10 @@ func (c *Codec) NewEventEncoder(w io.Writer, opt wire.ResponseOptions, d wire.St
 }
 
 func (c *Codec) mark(x neutral.Extra, key string) string { return mediawire.Mark(x, c.name, key) }
+
+// UsageNoTotalTokens is the mark (neutral.Usage.Marks, of the codec's dialect) of a usage that came
+// without total_tokens: not written again.
+const UsageNoTotalTokens uint32 = 1
 
 func (c *Codec) setMark(x *neutral.Extra, key, v string) { mediawire.SetMark(x, c.name, key, v) }
 

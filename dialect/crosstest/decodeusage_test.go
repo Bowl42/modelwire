@@ -674,9 +674,10 @@ func edited(t *testing.T, raw []byte, path []any, quote bool) []byte {
 	return b
 }
 
-// counts is a usage's counts: all but what it keeps as it came (Extra, Raw) and the charge it reports.
+// counts is a usage's counts: all but what it keeps as it came (Extra, Raw), what its dialect noted of it
+// (Marks) and the charge it reports.
 func counts(u neutral.Usage) neutral.Usage {
-	u.Extra, u.Raw, u.Cost = nil, nil, nil
+	u.Extra, u.Raw, u.Cost, u.Marks = nil, nil, nil, neutral.UsageMarks{}
 	return u
 }
 

@@ -1983,7 +1983,12 @@ httpReq, notes, err := api.NewRequest(ctx, fixed, dialect.WithModel(m),
   in its dialect never loses one: it states its members or carries them as
   they came. Encoders decide by `neutral.Usage.States`: a scalar count is
   stated where it is Reported, whatever it holds (`Reported` is the one
-  record of what was stated: a usage a program makes sets it). The
+  record of what was stated: a usage a program makes sets it). What a
+  dialect notes of a usage it read beyond its counts (a member the upstream
+  left out, such as Chat Completions' details objects: no breakdown
+  reported, which is not a breakdown of 0) is in `Usage.Marks`, its own
+  bits (`chat.UsageNoPromptTokensDetails`, ...), read by its own encoder
+  only. The
   gateway decides before it starts writing. A stream writer checks the parts
   so far as each part starts, takes its first text, or ends with more, so a
   loss across parts (a second text joined to the first) is refused before

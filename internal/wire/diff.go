@@ -41,9 +41,9 @@ var Ignored = map[reflect.Type]map[string]bool{
 	reflect.TypeOf(neutral.EmbeddingResponse{}):     {"origin": true},
 	// what is known of a voice beside its id (provenance, whether an account made it) is no wire's to send
 	reflect.TypeOf(neutral.VoiceRef{}): {"origin": true, "provider": true, "site": true, "custom": true},
-	// what the wire stated (and what of it no reader could read) and how many calls a usage adds up
-	// describe the report, not its counts: each dialect states its own
-	reflect.TypeOf(neutral.Usage{}): {"reported": true, "calls": true, "input_split": true, "unread": true},
+	// what the wire stated (and what of it no reader could read, what its dialect noted of it) and how
+	// many calls a usage adds up describe the report, not its counts: each dialect states its own
+	reflect.TypeOf(neutral.Usage{}): {"reported": true, "calls": true, "input_split": true, "unread": true, "marks": true},
 }
 
 var extraType = reflect.TypeOf(neutral.Extra{})

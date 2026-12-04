@@ -736,7 +736,7 @@ func decodeUsage(raw json.RawMessage) (*neutral.Usage, error) {
 	total, hasTotal := o["totalTokens"]
 	for i, ok := range [...]bool{present[0], present[1], hasTotal} {
 		if !ok {
-			o["@no_"+requiredUsage[i]] = json.RawMessage("true")
+			u.Marks.Set(ConverseName, usageNo(i))
 		}
 	}
 	u.Reported = 0 // set below, the input by its parts
@@ -912,13 +912,17 @@ func encodeCacheDetails(m map[string]int) json.RawMessage {
 // response lists it without saying (API_runtime_Converse.html, checked 2026-11-22).
 var requiredUsage = [...]string{"inputTokens", "outputTokens", "totalTokens"}
 
+// usageNo is the mark (neutral.Usage.Marks) of requiredUsage[i] left out by the answer the usage was read
+// from: written again without it.
+func usageNo(i int) uint32 { return 1 << i }
+
 // encodeUsage writes the usage object. A count is written where the usage states it
 // (neutral.Usage.States): one it does not state is no count of 0. One that came as no count, or as null,
 // is written as it came (kept in Extra, b.Merge). inputTokens, the input neither read from nor written to
 // the cache, is written where the input and the cache counts are stated and it is not negative;
 // cacheWriteInputTokens, the sum of the writes, where none of them is unstated; totalTokens where the
 // input and output are stated and no count was unread. A required member the usage does not state, and
-// that its own answer did not leave out (an @no_ mark) or carry raw, is left out and reported
+// that its own answer did not leave out (its usageNo mark) or carry raw, is left out and reported
 // (wire.UsageUnstated): the error, where the caller does not allow it.
 func encodeUsage(u *neutral.Usage, opt wire.ResponseOptions) (json.RawMessage, error) {
 	if u == nil {
@@ -944,9 +948,9 @@ func encodeUsage(u *neutral.Usage, opt wire.ResponseOptions) (json.RawMessage, e
 		b.Set("totalTokens", u.InputTokens+u.OutputTokens)
 	}
 	var lost error
-	for _, m := range requiredUsage {
+	for i, m := range requiredUsage {
 		_, kept := extra[m]
-		if !b.Has(m) && !kept && extra["@no_"+m] == nil {
+		if !b.Has(m) && !kept && !u.Marks.Has(ConverseName, usageNo(i)) {
 			if err := wire.UsageUnstated(opt, "usage."+m); err != nil && lost == nil {
 				lost = err
 			}

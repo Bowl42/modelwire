@@ -27,8 +27,9 @@
 //   - usage: output_tokens are OutputTokens; generated_images count as the images_out meter, input_images
 //     as images_in; tool_usage.web_search as the web_search tool use.
 //
-// codec bookkeeping in Extra (never sent): "@images" "list" when one image came as a list; "@total" "-"
-// when usage had no total_tokens; "@partial" on an error event that was image_generation.partial_failed.
+// codec bookkeeping in Extra (never sent): "@images" "list" when one image came as a list; "@partial" on
+// an error event that was image_generation.partial_failed. A usage whose total_tokens came as null is
+// marked in its Marks (usageNoTotalTokens).
 package images
 
 import (
@@ -70,6 +71,10 @@ var (
 	_ wire.ImageCodec   = codec{}
 	_ wire.ImageStreams = codec{}
 )
+
+// usageNoTotalTokens is the mark (neutral.Usage.Marks, of Name) of a usage whose total_tokens came as
+// null: not written again as a sum.
+const usageNoTotalTokens uint32 = 1
 
 func (codec) RequestIDHeader() string { return "" }
 
@@ -295,7 +300,7 @@ func readUsage(raw json.RawMessage) (*neutral.Usage, error) {
 	case !ok:
 	case !stated:
 		delete(o, "total_tokens")
-		mediawire.SetMark(&u.Extra, Name, "total", "-")
+		u.Marks.Set(Name, usageNoTotalTokens)
 	case t != u.InputTokens+u.OutputTokens || len(u.Unread) > 0 || !u.Reported.Has(neutral.UsageOutputTokens):
 		// kept where writeUsage would not make it again
 		delete(o, "total_tokens")
@@ -327,7 +332,7 @@ func writeUsage(u *neutral.Usage) json.RawMessage {
 	}
 	if t, ok := u.Extra.Of(Name)["total_tokens"]; ok {
 		b.Set("total_tokens", t)
-	} else if mediawire.Mark(u.Extra, Name, "total") != "-" && len(u.Unread) == 0 && hasOut && (hasIn || u.InputTokens == 0) {
+	} else if !u.Marks.Has(Name, usageNoTotalTokens) && len(u.Unread) == 0 && hasOut && (hasIn || u.InputTokens == 0) {
 		b.Set("total_tokens", in+out)
 	}
 	if t := arkusage.WriteTools(u.ToolUses, u.Extra.Of(Name)["@tool_usage"]); t != nil {

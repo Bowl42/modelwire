@@ -17,6 +17,27 @@ import (
 // Currency is the unit OpenRouter reports cost in: its credits.
 const Currency = "credits"
 
+// The marks of a usage Read reads (neutral.Usage.Marks, of the dialect): the member the usage left out,
+// written again without it, not reported.
+const (
+	NoPromptTokens uint32 = 1 << iota
+	NoCompletionTokens
+	NoTotalTokens
+)
+
+// noMember is the mark of the member m left out; 0 for a member with none.
+func noMember(m string) uint32 {
+	switch m {
+	case "prompt_tokens":
+		return NoPromptTokens
+	case "completion_tokens":
+		return NoCompletionTokens
+	case "total_tokens":
+		return NoTotalTokens
+	}
+	return 0
+}
+
 // Read reads {"prompt_tokens", "completion_tokens", "total_tokens", "prompt_tokens_details",
 // "completion_tokens_details", "cost", ...}; any field may be absent (a video's usage has only cost). The
 // details' counts the neutral form holds are cached_tokens, cache_write_tokens, reasoning_tokens and
@@ -50,7 +71,7 @@ func Read(raw json.RawMessage, dialect string) (*neutral.Usage, error) {
 		f    neutral.UsageFields
 	}{{"prompt_tokens", &u.InputTokens, neutral.UsageInputTokens}, {"completion_tokens", &u.OutputTokens, neutral.UsageOutputTokens}} {
 		if _, ok := o[m.name]; !ok {
-			mediawire.SetMark(&u.Extra, dialect, "no_"+m.name, "-")
+			u.Marks.Set(dialect, noMember(m.name))
 		} else if !jsonscan.IsNull(o[m.name]) {
 			count(u, o, "", m.name, m.n, neutral.CountOf(m.f))
 		}
@@ -127,7 +148,7 @@ func Read(raw json.RawMessage, dialect string) (*neutral.Usage, error) {
 	switch t, stated, ok := jsonscan.Count(o["total_tokens"]); {
 	case !ok:
 	case o["total_tokens"] == nil:
-		mediawire.SetMark(&u.Extra, dialect, "tokens", "-")
+		u.Marks.Set(dialect, NoTotalTokens)
 	case !stated: // null: stays as it came
 	case t != u.InputTokens+u.OutputTokens || len(u.Unread) > 0 ||
 		!u.Reported.Has(neutral.UsageInputTokens) || !u.Reported.Has(neutral.UsageOutputTokens):
@@ -183,16 +204,12 @@ func Write(u *neutral.Usage, dialect string, required []string, opt wire.Respons
 	}
 	if t, ok := x["total_tokens"]; ok {
 		b.Set("total_tokens", t)
-	} else if mediawire.Mark(u.Extra, dialect, "tokens") != "-" && in && out && len(u.Unread) == 0 {
+	} else if !u.Marks.Has(dialect, NoTotalTokens) && in && out && len(u.Unread) == 0 {
 		b.Set("total_tokens", u.InputTokens+u.OutputTokens)
 	}
 	var err error
 	for _, m := range required {
-		mark := "no_" + m
-		if m == "total_tokens" {
-			mark = "tokens"
-		}
-		if b.Has(m) || mediawire.Mark(u.Extra, dialect, mark) == "-" {
+		if b.Has(m) || u.Marks.Has(dialect, noMember(m)) {
 			continue
 		}
 		if e := wire.UsageUnstated(opt, "usage."+m); err == nil {

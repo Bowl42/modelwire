@@ -13,7 +13,7 @@ package neutral
 // report stated is reported. Unread is a's counts that b does not read again (b states the count, and
 // does not name it unread: a later report of a stream restating it), then b's: a count no later report
 // states stays unread, and a count b names unread is left out (not Reported, no key, no charge) whatever
-// a gave for it. Cost, Extra and Raw take b's where b has them. Either may be nil;
+// a gave for it. Cost, Extra and Raw take b's where b has them; Marks of one dialect are both's. Either may be nil;
 // the result is a new value; maps only one side has are shared with it, not copied.
 func Merge(a, b *Usage) *Usage {
 	if a == nil && b == nil {
@@ -93,6 +93,7 @@ func (u *Usage) MergeFrom(b *Usage) {
 	if len(b.Extra) > 0 {
 		u.Extra = mergeExtra(mergeExtra(nil, u.Extra), b.Extra)
 	}
+	u.Marks.merge(b.Marks)
 }
 
 func mergeMax(a, b map[string]int) map[string]int {

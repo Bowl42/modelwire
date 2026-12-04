@@ -40,6 +40,14 @@ func ReadTokens(raw json.RawMessage, origin string) (*neutral.Usage, error) {
 	return u, nil
 }
 
+// The marks of a usage TakeTokens reads (neutral.Usage.Marks, of origin): the count it left out, or sent
+// as null, not written again.
+const (
+	NoInputTokens uint32 = 1 << iota
+	NoOutputTokens
+	NoTotalTokens
+)
+
 // TakeTokens takes a usage object's token counts from o into u: in all input, out all output, and
 // total_tokens. A total that is not their sum, and counts left out (or null), are kept in the usage's
 // Extra (under origin) so PutTokens writes the object as it came. A count that is not one (a string, a
@@ -50,12 +58,13 @@ func TakeTokens(o wirejson.Object, u *neutral.Usage, origin, in, out string) {
 		name string
 		v    *int
 		bit  neutral.UsageFields
-	}{{in, &u.InputTokens, neutral.UsageInputTokens}, {out, &u.OutputTokens, neutral.UsageOutputTokens}} {
+		no   uint32
+	}{{in, &u.InputTokens, neutral.UsageInputTokens, NoInputTokens}, {out, &u.OutputTokens, neutral.UsageOutputTokens, NoOutputTokens}} {
 		v, ok := o[f.name]
 		switch {
 		case !ok || jsonscan.IsNull(v):
 			delete(o, f.name)
-			mediawire.SetMark(&u.Extra, origin, f.name, "-")
+			u.Marks.Set(origin, f.no)
 		case wire.ReadCount(u, f.name, v, f.v, neutral.CountOf(f.bit)): // stated, a zero too
 			delete(o, f.name)
 		}
@@ -64,7 +73,7 @@ func TakeTokens(o wirejson.Object, u *neutral.Usage, origin, in, out string) {
 	switch {
 	case !ok || jsonscan.IsNull(v):
 		delete(o, "total_tokens")
-		mediawire.SetMark(&u.Extra, origin, "total_tokens", "-")
+		u.Marks.Set(origin, NoTotalTokens)
 	default:
 		if total, stated, ok := jsonscan.Count(v); ok && stated {
 			delete(o, "total_tokens")
@@ -99,7 +108,7 @@ func PutTokens(b *wirejson.Builder, u *neutral.Usage, x map[string]json.RawMessa
 	stated := func(n int, f neutral.UsageFields) bool { return n >= 0 && u.States(neutral.CountOf(f)) }
 	if t, ok := x["total_tokens"]; ok {
 		b.Set("total_tokens", t)
-	} else if len(u.Unread) == 0 && mediawire.Mark(u.Extra, origin, "total_tokens") != "-" &&
+	} else if len(u.Unread) == 0 && !u.Marks.Has(origin, NoTotalTokens) &&
 		stated(u.InputTokens, neutral.UsageInputTokens) && stated(u.OutputTokens, neutral.UsageOutputTokens) {
 		b.Set("total_tokens", u.InputTokens+u.OutputTokens)
 	}

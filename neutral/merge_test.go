@@ -30,3 +30,29 @@ func TestMergeInputBasis(t *testing.T) {
 		t.Errorf("%+v, want the 17 cached tokens", u)
 	}
 }
+
+// Marks of one dialect add up across reports; another dialect's replace them; none leave them.
+func TestMergeMarks(t *testing.T) {
+	a := &Usage{Marks: UsageMarks{Of: "x", Bits: 1}}
+	if m := Merge(a, &Usage{Marks: UsageMarks{Of: "x", Bits: 2}}).Marks; m != (UsageMarks{Of: "x", Bits: 3}) {
+		t.Errorf("one dialect: %+v", m)
+	}
+	if m := Merge(a, &Usage{}).Marks; m != a.Marks {
+		t.Errorf("none: %+v", m)
+	}
+	if m := Merge(a, &Usage{Marks: UsageMarks{Of: "y", Bits: 4}}).Marks; m != (UsageMarks{Of: "y", Bits: 4}) {
+		t.Errorf("another: %+v", m)
+	}
+	if !a.Marks.Has("x", 1) || a.Marks.Has("y", 1) || a.Marks.Has("x", 2) {
+		t.Error("Has")
+	}
+	var m UsageMarks
+	m.Set("x", 1)
+	m.Set("y", 2)
+	if m != (UsageMarks{Of: "y", Bits: 2}) {
+		t.Errorf("Set: %+v", m)
+	}
+	if s := Sum(a, a); s.Marks != (UsageMarks{}) {
+		t.Errorf("Sum: %+v", s.Marks)
+	}
+}

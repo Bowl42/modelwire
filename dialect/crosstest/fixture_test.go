@@ -288,8 +288,9 @@ func allFields(t reflect.Type, out map[string]bool) {
 func TestFixturesSetEveryField(t *testing.T) {
 	want, got := map[string]bool{}, map[string]bool{}
 	// a usage whose scalar counts could not be read (the rich response states every scalar count): one
-	// written as none, one stated twice and unconfirmed
+	// written as none, one stated twice and unconfirmed; its input left out (a dialect's mark)
 	partial := &neutral.Usage{OutputTokens: 5, Reported: neutral.UsageOutputTokens,
+		Marks: neutral.UsageMarks{Of: "openai.chat_completions", Bits: 1},
 		Unread: []neutral.UnreadCount{{Name: "x_count", Value: raw(`"7"`), Count: neutral.CountOf(neutral.UsageInputTokens)},
 			{Name: "y_count", Value: raw(`4`), Count: neutral.CountOf(neutral.UsageCacheReadTokens), Unconfirmed: "z_count"}}}
 	// namespace tools are one dialect's (namespace_test.go): the matrix's fixtures have none

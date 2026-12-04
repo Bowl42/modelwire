@@ -631,9 +631,9 @@ func decodeUsage(raw json.RawMessage) (*neutral.Usage, error) {
 	}
 	// a required member the answer leaves out (DashScope states only the total) is marked, so that it is
 	// not reported when the answer is written again (requiredUsage)
-	for i, m := range requiredUsage {
+	for i := range requiredUsage {
 		if !has[i] {
-			u.Extra.Set(Name, "@no_"+m, json.RawMessage("true"))
+			u.Marks.Set(Name, usageNo(i))
 		}
 	}
 	mediawire.Keep(&u.Extra, Name, o.Rest())
@@ -698,11 +698,15 @@ func modalityTokens(u *neutral.Usage, d json.RawMessage) json.RawMessage {
 // required, and its prompt_tokens and total_tokens, integers; checked 2026-11-22).
 var requiredUsage = [...]string{"prompt_tokens", "total_tokens"}
 
+// usageNo is the mark (neutral.Usage.Marks) of requiredUsage[i] left out by the answer the usage was read
+// from: written again without it.
+func usageNo(i int) uint32 { return 1 << i }
+
 // encodeUsage writes prompt_tokens, completion_tokens (each where the usage states it: neutral.Usage.States),
 // prompt_tokens_details (the modalities' counts, then its members kept), total_tokens (the total kept,
 // else their sum where the input is stated, the output is not unread and nothing is), cost (credits), then
 // Extra: a count that came as no count is there as it came, never written as 0. A required member it
-// writes no value for, that the answer it was read from did not leave out (its @no_ mark), is left out and
+// writes no value for, that the answer it was read from did not leave out (its usageNo mark), is left out and
 // reported (wire.UsageUnstated).
 func encodeUsage(u *neutral.Usage, opt wire.ResponseOptions) json.RawMessage {
 	var b wirejson.Builder
@@ -742,8 +746,8 @@ func encodeUsage(u *neutral.Usage, opt wire.ResponseOptions) json.RawMessage {
 		}
 		b.Set("total_tokens", total)
 	}
-	for _, m := range requiredUsage {
-		if _, kept := extra[m]; !b.Has(m) && !kept && extra["@no_"+m] == nil {
+	for i, m := range requiredUsage {
+		if _, kept := extra[m]; !b.Has(m) && !kept && !u.Marks.Has(Name, usageNo(i)) {
 			_ = wire.UsageUnstated(opt, "usage."+m) // refused from opt.Diag
 		}
 	}

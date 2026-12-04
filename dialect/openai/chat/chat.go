@@ -33,10 +33,9 @@
 //     the neutral form does not model, and the other choices, whole.
 //   - "@field", "@detail" and "@raw" on a reasoning part: the message field it came in, and a
 //     reasoning_details block's other fields (or the whole block, of a type this package does not know).
-//   - "@prompt_cache", "@no_prompt_tokens_details" and "@no_completion_tokens_details" on usage: DeepSeek's
-//     cache counts came and agree with the neutral counts; a details object did not come.
-//   - "@no_prompt_tokens", "@no_completion_tokens" and "@no_total_tokens" on usage: a compatible API left
-//     the count out (a count it did not state is not written again as 0).
+//
+// What a usage read leaves out is noted in its Marks, not in Extra: UsageNoPromptTokens and the other
+// UsageNo marks, UsagePromptCache.
 package chat
 
 import (

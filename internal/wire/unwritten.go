@@ -149,10 +149,11 @@ func unwrittenUsage(u *neutral.Usage, origin string, opt ResponseOptions, mine f
 			continue // most counts are: no path is made for them
 		}
 		name, _, _ := strings.Cut(t.Field(i).Tag.Get("json"), ",")
-		// Raw (json "-") is what the usage was read from, not usage to write; Reported and InputSplit are
+		// Raw (json "-") is what the usage was read from, not usage to write, Marks a dialect's notes of
+		// how; Reported and InputSplit are
 		// what the wire it was read from stated, not counts: each dialect's wire states its own; Unread are
 		// counts that wire stated and no reader could read, which no writer has a count to write for
-		if name == "extra" || name == "-" || name == "reported" || name == "input_split" || name == "unread" {
+		if name == "extra" || name == "marks" || name == "-" || name == "reported" || name == "input_split" || name == "unread" {
 			continue
 		}
 		path := "usage." + name

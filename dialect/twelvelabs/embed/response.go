@@ -51,6 +51,13 @@ var usageOrder = []string{memberTruncated, "truncation_reason"}
 // usage's Extra as it came).
 const memberTruncated = "truncated"
 
+// The marks of a usage this dialect read (neutral.Usage.Marks, of Name): input_tokens or truncated left
+// out, though the schema requires them: written again without them, no loss.
+const (
+	usageNoInputTokens uint32 = 1 << iota
+	usageNoTruncated
+)
+
 // Task states.
 var statuses = [...]struct {
 	wire   string
@@ -272,7 +279,7 @@ func readUsage(raw []byte) (*neutral.Usage, error) {
 	switch t, ok := o.TakeRaw(memberInputTokens); {
 	case !ok:
 		// left out, though the schema requires it: written again without it, no loss (usageObject)
-		u.Extra.Set(Name, "@no_"+memberInputTokens, json.RawMessage("true"))
+		u.Marks.Set(Name, usageNoInputTokens)
 	case jsonscan.IsNull(t):
 		o[memberInputTokens] = t // kept as it came
 	default:
@@ -282,7 +289,7 @@ func readUsage(raw []byte) (*neutral.Usage, error) {
 	}
 	if _, ok := o[memberTruncated]; !ok {
 		// left out, though the schema requires it: written again without it, no loss (usageObject)
-		u.Extra.Set(Name, "@no_"+memberTruncated, json.RawMessage("true"))
+		u.Marks.Set(Name, usageNoTruncated)
 	}
 	mediawire.Keep(&u.Extra, Name, o.Rest())
 	return u, nil
@@ -389,13 +396,13 @@ func usageObject(u *neutral.Usage, opt wire.ResponseOptions) json.RawMessage {
 			}
 		}
 		w.close('}')
-	} else if _, raw := x[memberInputTokens]; !raw && x["@no_"+memberInputTokens] == nil && statesCounts(u) {
+	} else if _, raw := x[memberInputTokens]; !raw && !u.Marks.Has(Name, usageNoInputTokens) && statesCounts(u) {
 		_ = wire.UsageUnstated(opt, "usage."+memberInputTokens) // EncodeResponse refuses from the Diag
 	}
 	w.ordered(x, usageOrder, skip...)
 	w.close('}')
 	due := len(w.buf) > 2 || statesCounts(u)
-	if due && x[memberTruncated] == nil && x["@no_"+memberTruncated] == nil {
+	if due && x[memberTruncated] == nil && !u.Marks.Has(Name, usageNoTruncated) {
 		_ = wire.UsageUnstated(opt, "usage."+memberTruncated) // EncodeResponse refuses from the Diag
 	}
 	if len(w.buf) == 2 {
