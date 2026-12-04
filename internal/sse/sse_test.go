@@ -133,6 +133,18 @@ func TestLimitsAndErrors(t *testing.T) {
 	if _, err := r.Next(); !errors.Is(err, boom) {
 		t.Fatalf("%v", err)
 	}
+	// half a comment line before a failed read is no heartbeat; at the input's end it is one
+	r = NewFrameReader(io.MultiReader(strings.NewReader("data: a\n\n: pi"), iotest.ErrReader(boom)), wire.Buffers{})
+	if ev, err := r.Next(); err != nil || string(ev.Data) != "a" {
+		t.Fatalf("%q %v", ev.Data, err)
+	}
+	if ev, err := r.Next(); !errors.Is(err, boom) {
+		t.Fatalf("%q %v", ev.Frame, err)
+	}
+	r = NewFrameReader(strings.NewReader(": ping"), wire.Buffers{})
+	if ev, err := r.Next(); err != nil || string(ev.Frame) != ": ping" {
+		t.Fatalf("%q %v", ev.Frame, err)
+	}
 }
 
 // Buffered counts what is read and not yet returned; a reader keeps one small buffer and allocates

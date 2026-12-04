@@ -281,6 +281,9 @@ func (s *Reader) cut(eof bool) (n int, complete, ok bool) {
 			return next, true, true
 		case s.lines == 0 && b[s.scan] == ':': // a comment outside an event: an event of its own
 			s.scan = next
+			if next == end && s.err != io.EOF {
+				return s.scan, false, true // cut by a failed read, not ended: not one
+			}
 			if e, n, ok := lineAt(b, next, false); ok && e == next { // with the blank line after it
 				s.scan = n
 			}

@@ -239,6 +239,14 @@ type Limits struct {
 	// ContentArgs makes a tool call content only once its arguments begin (its name alone is not), for
 	// FirstContent and IdleOn Content. Record.Visible counts the name all the same.
 	ContentArgs bool
+	// FinishBuffered has a stream whose caller's context ended (the caller's, not a limit's) go on
+	// yielding the events already read whole into its buffer, their usage and terminal event counted as
+	// ever, and end where the next would need the body read: the body is not read again once the context
+	// ended, whether the next event is incomplete in the buffer or a bad one skipped leaves the buffer
+	// short. The stream then ends aborted, the context's cause its Cause, with the usage, Terminal and
+	// error event the buffer held; or completed, where the buffer held its end (its terminal event, or
+	// a clean end of the body). Either way it is not drained. Without it the stream ends at the next Next.
+	FinishBuffered bool
 	// DrainBytes and DrainWait, both set, have a stream that completed read what is left of its body
 	// after its terminal event, up to DrainBytes bytes (as the transport gives them: decoded where it
 	// decompressed the body) and for DrainWait at most (on Clock), before the
@@ -686,7 +694,7 @@ func (a *Attempt) Next() bool {
 	}
 	if a.failed == nil {
 		a.resume()
-		if !a.terminal && a.ctx.Err() != nil {
+		if !a.terminal && a.ctx.Err() != nil && !a.buffersOnly() {
 			a.heldOut()
 			return false
 		}
@@ -697,6 +705,19 @@ func (a *Attempt) Next() bool {
 	}
 	a.finish()
 	return false
+}
+
+// buffersOnly says whether a stream whose context ended goes on with the events it holds whole
+// (Limits.FinishBuffered: the caller's context ended), its body read no more. Apart from Next, whose
+// frame is under a stream's.
+//
+//go:noinline
+func (a *Attempt) buffersOnly() bool {
+	if !a.lim.FinishBuffered || a.parent.Err() == nil {
+		return false
+	}
+	a.body.shut = true
+	return true
 }
 
 // heldOut ends a stream whose limit ran out, or whose caller's context ended, while the caller held an
@@ -828,6 +849,12 @@ func (a *Attempt) finish() {
 	s := a.raw
 	a.rec.Usage, a.rec.UsageStatus = s.Usage(), s.UsageStatus()
 	err := s.Err()
+	if a.body.shut && (err != nil || a.failed != nil) {
+		// the caller's context ended, and the events buffered are given (FinishBuffered), short of the end
+		a.rec.Error = a.failed
+		a.endInterrupted(context.Cause(a.ctx), Aborted, aborted)
+		return
+	}
 	switch {
 	case a.failed != nil:
 		a.rec.Error = a.failed
@@ -875,13 +902,14 @@ func (a *Attempt) Abort(err error) *Record {
 }
 
 // Close ends the attempt and gives its final record: a stream not read to its end is aborted (Cause
-// ErrClosed), unless its terminal event was read.
+// ErrClosed, or the caller's context's cause where it gave its buffered events: FinishBuffered), unless
+// its terminal event was read.
 func (a *Attempt) Close() *Record {
 	if a.over {
 		return &a.rec
 	}
 	if a.raw != nil {
-		if a.terminal || a.failed != nil {
+		if a.terminal || a.failed != nil || a.body.shut {
 			a.finish()
 			return &a.rec
 		}
@@ -910,7 +938,7 @@ func (a *Attempt) end(o Outcome, v Verdict, cause error) {
 		a.rec.BodyRead = a.body.n
 	}
 	if a.raw != nil {
-		if o == Completed && a.lim.DrainBytes > 0 && a.lim.DrainWait > 0 {
+		if o == Completed && a.lim.DrainBytes > 0 && a.lim.DrainWait > 0 && !a.body.shut {
 			a.drain()
 		}
 		a.raw.Close()
@@ -1044,9 +1072,16 @@ type watched struct {
 	err  error
 	idle *clock
 	n    int64 // bytes read
+	shut bool  // read no more (Limits.FinishBuffered)
 }
 
+// errShut is a read of a body read no more (Limits.FinishBuffered): never seen in a record.
+var errShut = errors.New("attempt: the body is read no more")
+
 func (w *watched) Read(p []byte) (int, error) {
+	if w.shut {
+		return 0, errShut
+	}
 	n, err := w.r.Read(p)
 	if n > 0 {
 		w.n += int64(n)
