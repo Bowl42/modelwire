@@ -1,0 +1,81 @@
+package dialect_test
+
+import (
+	"io"
+	"net/http"
+	"strings"
+	"testing"
+
+	"github.com/Bowl42/modelwire/dialect"
+	"github.com/Bowl42/modelwire/dialect/openai/chat"
+)
+
+type chatRaw struct{ r dialect.RawResponse }
+
+type chatStreamTo struct{ s dialect.RawStream }
+
+const (
+	toBodyA = `{"id":"a","object":"chat.completion","created":1,"model":"model-a","choices":[{"index":0,"message":{"role":"assistant","content":"hello there"},"finish_reason":"stop"}],"usage":{"prompt_tokens":3,"completion_tokens":2,"total_tokens":5}}`
+	toBodyB = `{"id":"b","object":"chat.completion","created":1,"model":"b","choices":[{"index":0,"message":{"role":"assistant","content":"hi"},"finish_reason":"length"}],"usage":{"prompt_tokens":7,"completion_tokens":1,"total_tokens":8}}`
+)
+
+func wholeResp(body string, known bool) *http.Response {
+	n := int64(-1)
+	if known {
+		n = int64(len(body))
+	}
+	return &http.Response{StatusCode: 200, ContentLength: n, Header: http.Header{"Content-Type": {"application/json"}},
+		Body: io.NopCloser(strings.NewReader(body))}
+}
+
+// ReadRawResponseTo reads an answer into one read before, in its body's buffer where it is enough: the
+// answer is the new one's alone.
+func TestReadRawResponseTo(t *testing.T) {
+	for _, known := range []bool{true, false} {
+		var r = new(chatRaw)
+		if err := chat.Completions.ReadRawResponseTo(&r.r, wholeResp(toBodyA, known)); err != nil {
+			t.Fatal(err)
+		}
+		first := &r.r.Body()[0]
+		if err := chat.Completions.ReadRawResponseTo(&r.r, wholeResp(toBodyB, known)); err != nil {
+			t.Fatal(err)
+		}
+		if string(r.r.Body()) != toBodyB || string(r.r.Model()) != "b" || r.r.Stop() != "max_tokens" || r.r.Usage().InputTokens != 7 {
+			t.Fatalf("known %v: %s %s %s %+v", known, r.r.Body(), r.r.Model(), r.r.Stop(), r.r.Usage())
+		}
+		if &r.r.Body()[0] != first {
+			t.Errorf("known %v: the body's buffer is not read into again", known)
+		}
+		// a body that is not the dialect's
+		if err := chat.Completions.ReadRawResponseTo(&r.r, wholeResp(`<html>`, known)); err == nil {
+			t.Fatal("not an answer")
+		}
+		if err := chat.Completions.ReadRawResponseTo(&r.r, wholeResp(toBodyA, known)); err != nil || string(r.r.Model()) != "model-a" {
+			t.Fatalf("%v %s", err, r.r.Model())
+		}
+	}
+}
+
+// ReadRawTo reads a stream into one read and closed before, its reader read with again.
+func TestReadRawTo(t *testing.T) {
+	streams := []string{
+		`data: {"id":"c","object":"chat.completion.chunk","created":1,"model":"m1","choices":[{"index":0,"delta":{"content":"a"},"finish_reason":"stop"}],"usage":{"prompt_tokens":3,"completion_tokens":1,"total_tokens":4}}` + "\n\ndata: [DONE]\n\n",
+		`data: {"id":"c","object":"chat.completion.chunk","created":1,"model":"m2","choices":[{"index":0,"delta":{"content":"b"},"finish_reason":null}]}` + "\n\n" +
+			`data: {"id":"c","object":"chat.completion.chunk","created":1,"model":"m2","choices":[],"usage":{"prompt_tokens":9,"completion_tokens":2,"total_tokens":11}}` + "\n\n" + "data: [DONE]\n\n",
+	}
+	var s chatStreamTo
+	for round := range 3 {
+		for i, body := range streams {
+			chat.Completions.ReadRawTo(&s.s, &http.Response{StatusCode: 200, Header: http.Header{"Content-Type": {"text/event-stream"}},
+				Body: io.NopCloser(strings.NewReader(body))})
+			n := 0
+			for s.s.Next() {
+				n++
+			}
+			if s.s.Err() != nil || n != 2+i || s.s.Usage().InputTokens != []int{3, 9}[i] {
+				t.Fatalf("round %d stream %d: %d events, %v, %+v", round, i, n, s.s.Err(), s.s.Usage())
+			}
+			s.s.Close()
+		}
+	}
+}

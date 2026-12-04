@@ -755,6 +755,13 @@ func NewRawEvents(r io.Reader, b wire.Buffers, known *Names) *RawEvents {
 	return e
 }
 
+// Reuse has r, closed, read in as NewRawEvents makes a reader with the same names (its known).
+func (r *RawEvents) Reuse(in io.Reader, b wire.Buffers) {
+	known := r.r.known
+	r.r = Reader{r: in, max: wire.MaxEventOf(b.MaxEvent), pool: b, known: known}
+	r.r.enableLarge(b.Large)
+}
+
 // Large is the skeleton of the event Next returned last (wire.LargeReader).
 func (r *RawEvents) Large() *wire.Large { return r.r.Large() }
 

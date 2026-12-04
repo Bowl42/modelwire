@@ -887,8 +887,10 @@ func (s *EventScanner) idle() {
 // scanned or patched ends the stream with that error, or, with WithSkipBadEvents, is dropped and counted
 // (Skipped), and the stream reads on.
 type RawStream struct {
-	sc     EventScanner
-	body   io.Closer
+	sc EventScanner
+	// in is the stream's input (closed by Close where it is an io.Closer), read through the stream
+	// (rawInput)
+	in     io.Reader
 	r      wire.RawReader
 	parker wire.Parker // r, where it leaves its waiting reads to Next
 	err    error
@@ -907,6 +909,8 @@ type RawStream struct {
 	lev   LargeEvent
 	// largeSet: the stream was read with WithLargeEvents (AssembleRaw refuses it)
 	largeSet bool
+	// of is the dialect the stream was read in (ReadRawTo reuses its reader in it)
+	of *info
 }
 
 // maxSkipReasons is how many of the errors of dropped events a RawStream keeps (Skipped).
@@ -919,12 +923,23 @@ const maxSkipReasons = 8
 // WithSkipBadEvents, ForRequest (where the dialect frames streams in several ways, the request's framing
 // chooses the reader's, else the Content-Type).
 func (a *API[Req, Resp, E]) ReadRaw(resp *http.Response, opts ...ReadOption) *RawStream {
+	s := new(RawStream)
+	a.ReadRawTo(s, resp, opts...)
+	return s
+}
+
+// ReadRawTo is ReadRaw reading into s, the zero RawStream or one read before, closed and Reusable, for a
+// caller that reads many: what s held is given up, and its reader is read with again where the stream is
+// of the same dialect and the dialect's reader can be (wire.RawReaderReuser). Nothing s held before (its
+// events, Usage) may be used after.
+func (a *API[Req, Resp, E]) ReadRawTo(s *RawStream, resp *http.Response, opts ...ReadOption) {
 	if !ok2xx(resp.StatusCode) {
-		return &RawStream{body: resp.Body, err: a.ReadError(resp, opts...)}
+		*s = RawStream{in: resp.Body, err: a.ReadError(resp, opts...)}
+		return
 	}
 	c := readOptions(opts)
 	c.header = resp.Header
-	return a.newRawStream(resp.Body, c)
+	a.initRawStream(s, resp.Body, c)
 }
 
 // CheckForward reports whether the dialect forwards its answers as they came, read with opts: its streams
@@ -968,15 +983,25 @@ func (a *API[Req, Resp, E]) NewRawStream(r io.Reader, opts ...ReadOption) *RawSt
 }
 
 func (a *API[Req, Resp, E]) newRawStream(r io.Reader, c readConfig) *RawStream {
-	s := &RawStream{}
-	if cl, ok := r.(io.Closer); ok {
-		s.body = cl
-	}
+	s := new(RawStream)
+	a.initRawStream(s, r, c)
+	return s
+}
+
+// initRawStream starts s reading r, its reader reused where it can be (ReadRawTo).
+func (a *API[Req, Resp, E]) initRawStream(s *RawStream, r io.Reader, c readConfig) {
+	old, oldOf := s.r, s.of
+	*s = RawStream{in: r, of: a.info}
 	s.skip, s.report = c.flags&readSkip != 0, c.skipReport
 	if s.err = a.initScanner(&s.sc, c); s.err == nil {
-		s.r = a.patcher.NewRawReader(waitingReader{r, &s.sc}, wire.Buffers{MaxEvent: c.maxEvent, Pool: c.pool, Large: c.large,
-			EOFTail: c.flags&readEOFTail != 0},
-			c.streamContext(c.header))
+		b := wire.Buffers{MaxEvent: c.maxEvent, Pool: c.pool, Large: c.large, EOFTail: c.flags&readEOFTail != 0}
+		sc := c.streamContext(c.header)
+		in := (*rawInput)(s)
+		if ru, ok := a.patcher.(wire.RawReaderReuser); ok && old != nil && oldOf == a.info && ru.ReuseRawReader(old, in, b, sc) {
+			s.r = old
+		} else {
+			s.r = a.patcher.NewRawReader(in, b, sc)
+		}
 		if lr, ok := s.r.(wire.LargeReader); ok && c.large != nil {
 			s.lr = lr
 		}
@@ -986,20 +1011,16 @@ func (a *API[Req, Resp, E]) newRawStream(r io.Reader, c readConfig) *RawStream {
 			s.parker = p
 		}
 	}
-	return s
 }
 
-// waitingReader is a stream's input: before each read of it, which may wait for the network, the stream
-// gives back its build buffers (a reader reads its input only within Next, when the event before is no
-// longer valid).
-type waitingReader struct {
-	r  io.Reader
-	sc *EventScanner
-}
+// rawInput is a stream's input as its reader reads it: before each read, which may wait for the network,
+// the stream gives back its build buffers (a reader reads its input only within Next, when the event
+// before is no longer valid).
+type rawInput RawStream
 
-func (w waitingReader) Read(p []byte) (int, error) {
+func (w *rawInput) Read(p []byte) (int, error) {
 	w.sc.idle()
-	return w.r.Read(p)
+	return w.in.Read(p)
 }
 
 // Next reads the next wire event, scans and patches it; false at the end of the stream (Err tells
@@ -1226,13 +1247,17 @@ func (s *RawStream) Ready() bool {
 	return ready(s.r)
 }
 
+// Reusable reports whether a stream closed may be read into again (ReadRawTo): for a short time after its
+// Close, where it parked holding buffers, the library's reaper of idle buffers may still look at it.
+func (s *RawStream) Reusable() bool { return !s.sc.listed.Load() }
+
 // Close closes the body and gives up the stream's buffers; the current event is not valid after.
 func (s *RawStream) Close() error {
 	s.finish()
-	if s.body == nil {
-		return nil
+	if c, ok := s.in.(io.Closer); ok {
+		return c.Close()
 	}
-	return s.body.Close()
+	return nil
 }
 
 // RawWriter writes wire events of a dialect to a caller: an event's Frame as it is, or the event framed
@@ -1286,32 +1311,57 @@ type RawResponse struct {
 // ScanResponse (a 2xx body that is not the dialect's is an error wrapping ErrNotDialectBody). An error
 // status is a *neutral.Error.
 func (a *API[Req, Resp, E]) ReadRawResponse(resp *http.Response, opts ...ReadOption) (*RawResponse, error) {
+	r := new(RawResponse)
+	if err := a.readRawResponse(r, resp, opts); err != nil {
+		return nil, err
+	}
+	return r, nil
+}
+
+// ReadRawResponseTo is ReadRawResponse reading into r, a response read before (or the zero RawResponse),
+// for a caller that reads many: what r held is given up, and its body's buffer is read into again where
+// it is enough. r is the answer where the error is nil; nothing r held before (its Body, Model, Usage)
+// may be used after, nor the Body (and Large) of a BodyError it returned before, which is r's buffer.
+func (a *API[Req, Resp, E]) ReadRawResponseTo(r *RawResponse, resp *http.Response, opts ...ReadOption) error {
+	return a.readRawResponse(r, resp, opts)
+}
+
+func (a *API[Req, Resp, E]) readRawResponse(r *RawResponse, resp *http.Response, opts []ReadOption) error {
 	c := readOptions(opts)
 	if !ok2xx(resp.StatusCode) {
-		return nil, a.ReadError(resp, opts...)
+		return a.ReadError(resp, opts...)
 	}
 	if a.bodies == nil {
 		resp.Body.Close()
-		return nil, unsupported(a.info.name, "forwarding responses")
+		return unsupported(a.info.name, "forwarding responses")
 	}
-	body, large, err := readBodyLarge(resp, c.maxBody, c.large)
+	body, large, err := readBodyLarge(resp, c.maxBody, c.large, r.orig)
 	if err != nil {
-		return nil, fmt.Errorf("%s: reading the response: %w", a.info.name, err)
+		return fmt.Errorf("%s: reading the response: %w", a.info.name, err)
 	}
-	r, err := a.ScanResponse(body, opts...)
-	switch be := (*BodyError)(nil); {
-	case r != nil:
-		r.status = resp.StatusCode
-		if large != nil {
-			r.large = &LargeBody{r: r, l: large}
-		}
-	case errors.As(err, &be):
-		be.Status = resp.StatusCode
+	if err := a.scanResponse(r, body, c); err != nil {
+		bodyErrorOf(err, resp.StatusCode, large)
+		return err
+	}
+	r.status = resp.StatusCode
+	if large != nil {
+		r.large = &LargeBody{r: r, l: large}
+	}
+	return nil
+}
+
+// bodyErrorOf gives the BodyError err is of the response's status, and its skeleton's pieces where it
+// was read as one. Apart from the read, whose frame would keep its target.
+//
+//go:noinline
+func bodyErrorOf(err error, status int, large *wire.Large) {
+	var be *BodyError
+	if errors.As(err, &be) {
+		be.Status = status
 		if large != nil {
 			be.large = &LargeBody{body: be.Body, l: large}
 		}
 	}
-	return r, err
 }
 
 // ScanResponse reads a whole answer the caller holds (body, of a 2xx response): its usage and the model
@@ -1321,15 +1371,24 @@ func (a *API[Req, Resp, E]) ReadRawResponse(resp *http.Response, opts ...ReadOpt
 // answer) is a *BodyError wrapping ErrNotDialectBody, told in the same scan that reads the usage: a body
 // with no usage is told from one that is not the dialect's.
 func (a *API[Req, Resp, E]) ScanResponse(body []byte, opts ...ReadOption) (*RawResponse, error) {
-	c := readOptions(opts)
+	r := new(RawResponse)
+	if err := a.scanResponse(r, body, readOptions(opts)); err != nil {
+		return nil, err
+	}
+	return r, nil
+}
+
+// scanResponse is ScanResponse into r.
+func (a *API[Req, Resp, E]) scanResponse(r *RawResponse, body []byte, c readConfig) error {
 	if a.bodies == nil {
-		return nil, unsupported(a.info.name, "forwarding responses")
+		return unsupported(a.info.name, "forwarding responses")
 	}
 	bs, err := a.bodies.ScanBody(body)
 	if err != nil {
-		return nil, &BodyError{Status: http.StatusOK, Body: body, err: fmt.Errorf("%s: reading the response: %w", a.info.name, err)}
+		*r = RawResponse{orig: body} // its buffer, for a later read into r
+		return &BodyError{Status: http.StatusOK, Body: body, err: fmt.Errorf("%s: reading the response: %w", a.info.name, err)}
 	}
-	r := &RawResponse{p: a.bodies, orig: body, body: body, usage: bs.Usage, usageErr: bs.UsageErr, unread: bs.UnreadUsage,
+	*r = RawResponse{p: a.bodies, orig: body, body: body, usage: bs.Usage, usageErr: bs.UsageErr, unread: bs.UnreadUsage,
 		status: http.StatusOK}
 	if m := bs.Model; m.End > m.Start && m.End <= len(body) {
 		r.model = body[m.Start:m.End:m.End]
@@ -1343,10 +1402,10 @@ func (a *API[Req, Resp, E]) ScanResponse(body []byte, opts ...ReadOption) (*RawR
 	}
 	if !patchcore.Of(c.patch).Empty() {
 		if r.body, err = a.bodies.PatchBody(nil, body, c.patch, nil); err != nil {
-			return nil, err
+			return err
 		}
 	}
-	return r, nil
+	return nil
 }
 
 // BodyError is the error ScanResponse and ReadRawResponse return for a 2xx body that is not an answer of
