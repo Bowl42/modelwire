@@ -3220,9 +3220,12 @@ for a.Next() {
 rec := a.Close()
 ```
 
-A request is either one the dialect made (`Request.HTTP`, from `NewRequest`)
-or a body as bytes forwarded in its own dialect (`Path`, `Body` or
-`BodyAt`, `ContentType`), with `Patch` applied to it; `Record.Changes()`
+A request is one the dialect made (`Request.HTTP`, from `NewRequest`), one
+the caller builds within the limits (`Request.Build`, called with the
+attempt's context after the limits start, its request sent as it is: no
+header or signature added, so no `Signer`; its error is the caller's,
+`Local` in `PhaseBuild`), or a body as bytes forwarded in its own dialect
+(`Path`, `Body` or `BodyAt`, `ContentType`), with `Patch` applied to it; `Record.Changes()`
 says what the patch changed (made when asked). The caller's headers (`Target.Header`) win over the
 dialect's of the same name (`upstream.Dialect.Headers`, `CallerHeaders`),
 which fill in the rest; a connection's own headers (hop-by-hop and those
@@ -3238,9 +3241,11 @@ redirects: a redirect (301, 302, 303, 307, 308) is the answer
 is `ClientRedirects`, which follows them as the client does. Every 2xx is an
 answer to read, or those `Target.OK` takes; another status is an
 `http_error`. The answer is read as a stream where `Request.Stream` asks,
-or, with `Request.ReadAs: ReadByContentType`, where its `Content-Type` is a
-stream framing (`text/event-stream`, AWS's event stream), whatever the
-request asked; `Record.Streamed` says which, and `Record.Response` holds the
+or, with `Request.ReadAs: ReadByContentType`, where its `Content-Type` is
+the framing of the dialect's streams (`dialect.API.IsStream`:
+`text/event-stream`, or AWS's event stream for Bedrock's), whatever the
+request asked; `ReadWholeByContentType` reads a stream asked for as a
+stream whatever came, and decides so only for a whole answer asked for; `Record.Streamed` says which, and `Record.Response` holds the
 response's status, headers (as they came, not copied) and length, for a
 caller that forwards them. A stream's usage so far is its reader's after
 each `Next` (`a.Stream().Usage()`, and the event's own facts in
@@ -3255,7 +3260,10 @@ new-api's and one-api's `X-Oneapi-Request-Id`).
 `FirstByte` to the headers; `FirstEvent` to a stream's first event, a
 heartbeat included; `FirstContent` to the first content event, which may
 run out before the headers; `Whole` to a whole answer read in full, never
-renewed (a stream's headers stop it); `Idle` between events, renewed by any
+renewed (a stream's headers stop it); with `KeepFirst`, neither
+`FirstEvent` nor `Whole` stops at the headers: each runs until a stream's
+first event or a body read in full, so a caller sets the one its request
+asked for and it bounds the start of whatever answer comes; `Idle` between events, renewed by any
 event or, with `IdleOn: Content`, by content only, so heartbeats alone run
 out. `Think` is the idle limit before the answer starts and `Idle` the one
 after: the answer starts at the first event with `Facts.Answer`, or, with
@@ -3268,8 +3276,12 @@ still while the caller holds an event (from `Next` returning it to the next
 `Next`), so a slow client is not counted against the upstream, unless
 `HeldCounts`: then they run on, and a limit that runs out while the caller
 holds an event ends the attempt at the next `Next`, events already read
-not given. An error
-status's headers stop `FirstContent`; `Idle` then bounds its body. The
+not given. `Think` and `Idle` run from a stream's headers, or, with
+`IdleFromFirstEvent`, from its first event. An error
+status's headers stop `FirstContent`; `Idle` then bounds its body, as it
+does a whole answer's reads, unless `StreamIdleOnly` keeps it to streams
+(an error body is then bounded by `KeepFirst`'s limits, or by the caller's
+context alone). The
 caller's context ending is `aborted`, even where a limit ran out with it.
 
 | Outcome | When |

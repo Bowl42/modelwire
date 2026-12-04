@@ -943,6 +943,24 @@ func (a *API[Req, Resp, E]) CheckForward(stream bool, opts ...ReadOption) error 
 	return nil
 }
 
+// IsStream reports whether a response's Content-Type is the framing of the dialect's streams of events
+// (its codec's, as written for a caller who asked for events): text/event-stream for most dialects,
+// application/vnd.amazon.eventstream for Bedrock's. False for a dialect that never streams, and for
+// streams framed otherwise: as one JSON array or JSON objects (application/json, which a whole answer is
+// too), or as raw audio, which a whole answer of audio is too.
+func (a *API[Req, Resp, E]) IsStream(h http.Header) bool {
+	if a.streams == nil {
+		return false
+	}
+	want := a.streams.StreamContentType(wire.Events)
+	ct := h.Get(wire.HeaderContentType)
+	if i := strings.IndexByte(ct, ';'); i >= 0 {
+		ct = ct[:i]
+	}
+	ct = strings.TrimSpace(ct)
+	return ct != "" && strings.EqualFold(ct, want) && !strings.EqualFold(ct, "application/json")
+}
+
 // NewRawStream reads a stream in the dialect's framing from any reader (a body the caller stored or
 // spilled, a test's bytes), as ReadRaw reads a response's; Close closes r when it is an io.Closer.
 func (a *API[Req, Resp, E]) NewRawStream(r io.Reader, opts ...ReadOption) *RawStream {

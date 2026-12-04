@@ -63,6 +63,51 @@ func TestReadByContentType(t *testing.T) {
 	}
 }
 
+// ReadByContentType takes only the dialect's own stream framing for a stream: Chat Completions' is
+// server-sent events, and an AWS event stream's Content-Type is read whole, failing as no answer.
+func TestReadByContentTypeDialectFraming(t *testing.T) {
+	tg := serve(t, chatName, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/vnd.amazon.eventstream")
+		io.WriteString(w, chatStream)
+	})
+	for _, mode := range []attempt.ReadMode{attempt.ReadByContentType, attempt.ReadWholeByContentType} {
+		whole := attempt.Request{Path: "chat/completions", Body: []byte(`{"model":"m"}`), ReadAs: mode}
+		rec := drain(attempt.Send(context.Background(), tg, whole, attempt.Limits{}))
+		if rec.Outcome != attempt.BadResponse || rec.Streamed {
+			t.Fatalf("%d: %+v", mode, rec)
+		}
+	}
+}
+
+// ReadWholeByContentType reads a stream asked for as one, whatever came (a whole answer then fails as
+// the stream it is not), and a whole answer asked for as the Content-Type says.
+func TestReadWholeByContentType(t *testing.T) {
+	tg := serve(t, chatName, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("sse") != "" {
+			sse(w, chatStream)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, chatBody)
+	})
+	stream := attempt.Request{Path: "chat/completions", Body: []byte(`{"model":"m","stream":true}`), Stream: true, ReadAs: attempt.ReadWholeByContentType}
+	if rec := drain(attempt.Send(context.Background(), tg, stream, attempt.Limits{})); rec.Outcome == attempt.Completed || !rec.Streamed || rec.Fault != attempt.FaultUpstream {
+		t.Fatalf("a whole answer to a stream asked for: %+v", rec)
+	}
+	stream.Path += "?sse=1"
+	if rec := drain(attempt.Send(context.Background(), tg, stream, attempt.Limits{})); rec.Outcome != attempt.Completed || !rec.Streamed {
+		t.Fatalf("a stream: %+v", rec)
+	}
+	whole := attempt.Request{Path: "chat/completions?sse=1", Body: []byte(`{"model":"m"}`), ReadAs: attempt.ReadWholeByContentType}
+	if rec := drain(attempt.Send(context.Background(), tg, whole, attempt.Limits{})); rec.Outcome != attempt.Completed || !rec.Streamed || rec.Events != 4 {
+		t.Fatalf("a stream not asked for: %+v", rec)
+	}
+	whole.Path = "chat/completions"
+	if rec := drain(attempt.Send(context.Background(), tg, whole, attempt.Limits{})); rec.Outcome != attempt.Completed || rec.Streamed {
+		t.Fatalf("a whole answer: %+v", rec)
+	}
+}
+
 // Target.OK narrows the answers read: a 2xx it does not take is an HTTPError, its body an error's.
 func TestOnlyOK(t *testing.T) {
 	tg := serve(t, chatName, func(w http.ResponseWriter, r *http.Request) {

@@ -26,7 +26,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"mime"
 	"net/http"
 	"slices"
 	"strings"
@@ -47,6 +46,7 @@ type API interface {
 	dialect.Dialect
 	patch.Bodies
 	CheckForward(stream bool, opts ...dialect.ReadOption) error
+	IsStream(h http.Header) bool
 	ReadRaw(resp *http.Response, opts ...dialect.ReadOption) *dialect.RawStream
 	ReadRawResponse(resp *http.Response, opts ...dialect.ReadOption) (*dialect.RawResponse, error)
 }
@@ -108,12 +108,21 @@ func RouterRequestIDHeaders() []string { return slices.Clone(routerRequestIDs) }
 
 var routerRequestIDs = []string{"X-Generation-Id", "X-Oneapi-Request-Id"}
 
-// Request is what an attempt sends: an *http.Request made by the dialect (dialect.API.NewRequest), or a
-// body as bytes (a client's request forwarded in its own dialect), with the patch applied to it.
+// Request is what an attempt sends: an *http.Request made by the dialect (dialect.API.NewRequest), one
+// the caller builds within the attempt's limits (Build), or a body as bytes (a client's request forwarded
+// in its own dialect), with the patch applied to it.
 type Request struct {
 	// HTTP is a request the dialect made; the attempt sends a copy of it with its own context, signed.
 	// Patch must be nil with it.
 	HTTP *http.Request
+	// Build makes the request where the caller makes it itself (preparing the body, its own headers,
+	// signing): Send calls it once, after the limits started, so that the time it takes counts against
+	// them, and sends what it returns as it is, no header, body or signature of the attempt's added
+	// (Target.Signer must be nil). It is given the attempt's context: the request is to be made with it
+	// (http.NewRequestWithContext), for the limits to cancel it. Its error ends the attempt in
+	// PhaseBuild, kept as the Cause: a RequestError of the caller's (Local), unless a limit ran out or
+	// the caller's context ended meanwhile. HTTP, Body, BodyAt and Patch must be unset with it.
+	Build func(ctx context.Context) (*http.Request, error)
 
 	// Method (POST where empty) and Path, relative to the dialect's base URL (query included), of a
 	// request given as bytes; ContentType is its body's (the caller's Content-Type header where empty,
@@ -141,15 +150,20 @@ const (
 	// ReadAsAsked reads it as Request.Stream says.
 	ReadAsAsked ReadMode = iota
 	// ReadByContentType reads it as the answer's Content-Type says, whatever Request.Stream asked: a
-	// stream where it is the dialect's stream framing (text/event-stream, or AWS's
-	// application/vnd.amazon.eventstream), else whole (an upstream that ignored the stream flag). A
-	// stream framed as one JSON array (Gemini's streamGenerateContent without alt=sse) is
+	// stream where it is the framing of the dialect's streams (dialect.API.IsStream: text/event-stream,
+	// or application/vnd.amazon.eventstream for Bedrock's), else whole (an upstream that ignored the
+	// stream flag). A stream framed as one JSON array (Gemini's streamGenerateContent without alt=sse) is
 	// application/json, and so read whole: ask for server-sent events. Record.Streamed tells which.
 	ReadByContentType
+	// ReadWholeByContentType reads a stream asked for as a stream, whatever the Content-Type (an answer
+	// that is not one fails as a stream that is not), and a whole answer asked for as ReadByContentType
+	// does: as a stream where the upstream streamed it anyway.
+	ReadWholeByContentType
 )
 
 // Limits bound an attempt's waits; zero is no bound. Each runs apart from the others, and those from
-// the start run from Send's call: building, patching and signing the request are within them. FirstContent,
+// the start run from Send's call: building (Request.Build), patching and signing the request are within
+// them. FirstContent,
 // Think and Idle count only the attempt's own waits unless HeldCounts: they stand still while the
 // caller holds an event (between Next returning it and the next call to Next), so a slow client is not
 // counted against the upstream.
@@ -161,20 +175,35 @@ type Limits struct {
 	// upstream's queue).
 	FirstByte time.Duration
 	// FirstEvent runs from the start to a stream's first event, a heartbeat included; an answer read
-	// whole, or an error status, stops it at its headers.
+	// whole, or an error status, stops it at its headers (unless KeepFirst).
 	FirstEvent time.Duration
 	// Whole runs from the start to a whole answer read in full, never renewed (Idle renewing on the
 	// body's bytes does not lengthen it): the total of an answer read whole. A stream's headers stop it,
-	// as do an error status's.
+	// as do an error status's (unless KeepFirst).
 	Whole time.Duration
+	// KeepFirst keeps FirstEvent and Whole past the headers, whatever the answer turns out to be: each
+	// runs until a stream's first event, or until a body read whole (an answer's, an error status's) is
+	// read in full. A caller that bounds the start of an attempt by what it asked for sets the one limit
+	// of its request (FirstEvent for a stream, Whole for a whole answer), which then bounds whichever
+	// answer comes, read as the response says (Request.ReadAs), from the same start.
+	KeepFirst bool
 	// FirstContent runs from the start to the first content: a stream's first content event (see
 	// ContentArgs), a whole answer's body read in full. It may run out before the headers come;
 	// heartbeats do not count. An error status's headers stop it.
 	FirstContent time.Duration
-	// Idle runs between a stream's events (IdleOn says which count), from the headers; for a whole
-	// answer or an error status's body, between the reads of the body that bring bytes.
+	// Idle runs between a stream's events (IdleOn says which count), from the headers (from the first
+	// event with IdleFromFirstEvent); for a whole answer or an error status's body, between the reads of
+	// the body that bring bytes (none with StreamIdleOnly).
 	Idle   time.Duration
 	IdleOn IdleBasis
+	// IdleFromFirstEvent starts a stream's Think (or Idle) at its first event, not at its headers: until
+	// that event the limits from the start alone bound it (FirstEvent, FirstContent).
+	IdleFromFirstEvent bool
+	// StreamIdleOnly keeps Idle and Think to streams: a body read whole, an answer's or an error
+	// status's, is bounded by the limits from the start alone (Whole, or FirstEvent with KeepFirst).
+	// Without KeepFirst an error status's headers stop those, and its body is then bounded by the
+	// caller's context only.
+	StreamIdleOnly bool
 	// Think is a stream's idle limit before its answer starts, Idle the one after (zero: Idle
 	// throughout). The answer starts at the first event with Facts.Answer, or, with ManualAnswer, only
 	// where the caller says (Attempt.Answered); either way once, never back.
@@ -339,8 +368,10 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 		a.end(RequestError, redirected, nil)
 	case !ok(s):
 		a.stopClock(&a.firstContent)
-		a.stopClock(&a.firstEvent)
-		a.stopClock(&a.wholeLimit)
+		if !l.KeepFirst {
+			a.stopClock(&a.firstEvent)
+			a.stopClock(&a.wholeLimit)
+		}
 		a.watchBody()
 		max := l.MaxErrorBody
 		if max <= 0 {
@@ -358,8 +389,8 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 		a.end(HTTPError, Classify(e), nil)
 	default:
 		stream := r.Stream
-		if r.ReadAs == ReadByContentType {
-			stream = streamed(resp.Header)
+		if r.ReadAs == ReadByContentType || r.ReadAs == ReadWholeByContentType && !r.Stream {
+			stream = api.IsStream(resp.Header)
 			if stream != r.Stream {
 				if err := api.CheckForward(stream, opts...); err != nil {
 					resp.Body.Close()
@@ -370,16 +401,18 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 		}
 		a.rec.Streamed = stream
 		if stream {
-			a.stopClock(&a.wholeLimit)
-			d := l.Idle
-			if l.Think > 0 {
-				d = l.Think
+			if !l.KeepFirst {
+				a.stopClock(&a.wholeLimit)
 			}
-			a.idle = a.clock(d, ErrIdleTimeout)
+			if !l.IdleFromFirstEvent {
+				a.startIdle()
+			}
 			a.raw = api.ReadRaw(resp, opts...)
 			a.hold() // until Next
 		} else {
-			a.stopClock(&a.firstEvent)
+			if !l.KeepFirst {
+				a.stopClock(&a.firstEvent)
+			}
 			a.watchBody()
 			a.readWhole(api, resp, opts)
 		}
@@ -389,14 +422,20 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 
 func is2xx(s int) bool { return s >= 200 && s <= 299 }
 
-// streamed reports whether the answer's Content-Type is a stream framing a dialect reads (ReadByContentType).
-func streamed(h http.Header) bool {
-	mt, _, _ := mime.ParseMediaType(h.Get("Content-Type"))
-	return mt == "text/event-stream" || mt == "application/vnd.amazon.eventstream"
+// startIdle starts a stream's idle limit: Think until the answer starts where there is one, else Idle.
+func (a *Attempt) startIdle() {
+	d := a.lim.Idle
+	if a.lim.Think > 0 && !a.answered {
+		d = a.lim.Think
+	}
+	a.idle = a.clock(d, ErrIdleTimeout)
 }
 
-// watchBody runs the idle limit over the reads of a body read whole.
+// watchBody runs the idle limit over the reads of a body read whole (none with StreamIdleOnly).
 func (a *Attempt) watchBody() {
+	if a.lim.StreamIdleOnly {
+		return
+	}
 	if a.idle = a.clock(a.lim.Idle, ErrIdleTimeout); a.idle != nil {
 		a.body.idle = a.idle
 	}
@@ -415,6 +454,10 @@ func (a *Attempt) request(t Target, r Request, opts []dialect.ReadOption) (API, 
 		return nil, nil, err
 	}
 	var req *http.Request
+	if r.Build != nil {
+		req, err = a.build(t, r)
+		return api, req, err
+	}
 	if r.HTTP != nil {
 		if r.Patch != nil {
 			return nil, nil, errors.New("attempt: a patch applies to a body given as bytes, not to an *http.Request")
@@ -433,6 +476,24 @@ func (a *Attempt) request(t Target, r Request, opts []dialect.ReadOption) (API, 
 		}
 	}
 	return api, req, nil
+}
+
+// build makes the request with the caller's Build, as it is.
+func (a *Attempt) build(t Target, r Request) (*http.Request, error) {
+	if r.HTTP != nil || r.Body != nil || r.BodyAt != nil || r.Patch != nil || t.Signer != nil {
+		return nil, errors.New("attempt: a request the caller builds is sent as built: no HTTP, Body, BodyAt, Patch or Signer with it")
+	}
+	req, err := r.Build(a.ctx)
+	if err == nil && req == nil {
+		err = errors.New("attempt: Build made no request")
+	}
+	if err != nil {
+		if a.ctx.Err() != nil {
+			return nil, err // the attempt's time ran out, or the caller's context ended
+		}
+		return nil, &localError{err}
+	}
+	return req, nil
 }
 
 // fromBytes makes the request of a body given as bytes, patched.
@@ -617,7 +678,7 @@ func (a *Attempt) saw() {
 	now := a.clk.Now()
 	if a.rec.Events == 1 {
 		a.rec.FirstEvent = now
-		a.stopClock(&a.firstEvent)
+		a.firstEvents()
 	}
 	content := f.Visible && !(a.lim.ContentArgs && f.NameOnly)
 	if f.Visible {
@@ -650,6 +711,18 @@ func (a *Attempt) saw() {
 	a.terminal = f.Terminal
 	if f.Error != nil {
 		a.failed = f.Error
+	}
+}
+
+// firstEvents ends the limits a stream's first event meets (FirstEvent, Whole with KeepFirst), and starts
+// its idle limit with IdleFromFirstEvent. Apart from saw, whose frame is under a stream's.
+//
+//go:noinline
+func (a *Attempt) firstEvents() {
+	a.stopClock(&a.firstEvent)
+	a.stopClock(&a.wholeLimit)
+	if a.lim.IdleFromFirstEvent {
+		a.startIdle()
 	}
 }
 
