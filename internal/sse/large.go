@@ -242,7 +242,7 @@ func (s *Reader) text(t []byte) error {
 	if g.w == nil {
 		w, ref, err := g.cfg.Store.Spill()
 		if err != nil {
-			return fmt.Errorf("sse: spilling a long string: %w", err)
+			return fmt.Errorf("sse: spilling a long string: %w: %w", wire.ErrStore, err)
 		}
 		g.w, g.ref, g.n = w, ref, 0
 		if err := s.spill(g.pend); err != nil {
@@ -263,7 +263,7 @@ func (s *Reader) spill(b []byte) error {
 	if err != nil {
 		g.w.Close()
 		g.w = nil
-		return fmt.Errorf("sse: spilling a long string: %w", err)
+		return fmt.Errorf("sse: spilling a long string: %w: %w", wire.ErrStore, err)
 	}
 	return nil
 }
@@ -277,7 +277,7 @@ func (s *Reader) endString(quote bool) error {
 		err := g.w.Close()
 		g.w = nil
 		if err != nil {
-			return fmt.Errorf("sse: spilling a long string: %w", err)
+			return fmt.Errorf("sse: spilling a long string: %w: %w", wire.ErrStore, err)
 		}
 		g.skel = g.info.Placeholder(g.skel, len(g.pieces))
 		g.pieces = append(g.pieces, wire.Piece{Ref: g.ref, Len: g.n})

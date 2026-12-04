@@ -3262,6 +3262,15 @@ caller's context ending is `aborted`, even where a limit ran out with it.
 | `aborted` | the caller's context ended, or the caller closed a stream before its end |
 | `request_error` | nothing could be sent (the patch, signing, the dialect), or a redirect was refused |
 
+`Record.Phase` says where the attempt was when it ended (`build`, `sign`,
+`send`, `read`), and `Record.Local` that it failed in a part the caller
+gave rather than on the wire or at the upstream: its `Signer`, its
+`BodyAt` (a read failing, or shorter than `Size`), the store of
+`WithLargeEvents` (whose errors wrap `dialect.ErrStore`); the verdict is
+then class `local`, fault `caller`. `Record.Cause` is the error as it came,
+wrapped only with `%w`, so `errors.Is` and `errors.As` find the caller's
+own errors through it.
+
 A failure's `Verdict` is evidence, not policy: `Class`, the `Basis` it rests
 on (`code`: the error's own type or code; `status`: the HTTP status alone;
 `transport`; `attempt`; none for an `other` that nothing places), whose `Fault` it is (`content`, `request`,

@@ -17,6 +17,10 @@ type SpillStore interface {
 	Open(ref uint64) (io.ReadCloser, error)
 }
 
+// ErrStore is wrapped by the error of a SpillStore (opening a piece, writing, closing or reading it back),
+// the error itself wrapped too: the caller's store failed, not the answer being read.
+var ErrStore = errors.New("the spill store failed")
+
 // LargeEvents has a stream reader read an event over Event bytes as a skeleton: the event's bytes as
 // they came, each string value of it over String bytes written to Store in its place (as written,
 // escapes and all) and a placeholder left where it was. The skeleton, not the event, is bounded by the
@@ -90,17 +94,28 @@ func (l *Large) Expand(w io.Writer, b, buf []byte) (int64, error) {
 		}
 		r, err := l.Store.Open(l.Pieces[idx].Ref)
 		if err != nil {
-			return n, fmt.Errorf("large event: reading back a spilled string: %w", err)
+			return n, fmt.Errorf("large event: reading back a spilled string: %w: %w", ErrStore, err)
 		}
-		c, err := io.CopyBuffer(w, io.LimitReader(r, l.Pieces[idx].Len), buf)
+		c, err := io.CopyBuffer(w, io.LimitReader(storeReader{r}, l.Pieces[idx].Len), buf)
 		n += c
 		r.Close()
 		if err == nil && c != l.Pieces[idx].Len {
-			err = fmt.Errorf("large event: a spilled string reads back %d of its %d bytes: %w", c, l.Pieces[idx].Len, io.ErrUnexpectedEOF)
+			err = fmt.Errorf("large event: a spilled string reads back %d of its %d bytes: %w: %w", c, l.Pieces[idx].Len, ErrStore, io.ErrUnexpectedEOF)
 		}
 		if err != nil {
 			return n, err
 		}
 		b = b[k+1:]
 	}
+}
+
+// storeReader reads a piece back from the store, its errors the store's (ErrStore).
+type storeReader struct{ r io.Reader }
+
+func (s storeReader) Read(p []byte) (int, error) {
+	n, err := s.r.Read(p)
+	if err != nil && err != io.EOF {
+		err = fmt.Errorf("large event: reading back a spilled string: %w: %w", ErrStore, err)
+	}
+	return n, err
 }

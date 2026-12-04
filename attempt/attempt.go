@@ -24,11 +24,13 @@ package attempt
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"mime"
 	"net/http"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/Bowl42/modelwire/auth"
@@ -211,6 +213,10 @@ type Attempt struct {
 	failed                        *neutral.Error // a stream's error event
 	terminal                      bool           // the stream's last event was its terminal one
 	over                          bool
+	phase                         Phase
+	// sourceErr is the first error of the caller's body source (BodyAt, an *http.Request's body), read
+	// by the transport's goroutines too
+	sourceErr atomic.Pointer[error]
 }
 
 // Send sends the request to the target and reads the answer's start: a whole answer in full, a stream
@@ -218,19 +224,35 @@ type Attempt struct {
 // opts are the dialect's read options (WithPatch for the answer, WithMaxEvent, WithMaxBody,
 // WithLargeEvents, ...). Close the attempt when done with it.
 func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.ReadOption) *Attempt {
-	a := &Attempt{lim: l, parent: ctx}
+	a := &Attempt{lim: l, parent: ctx, phase: PhaseBuild}
 	a.rec.Start = time.Now()
 	a.ctx, a.cancel = context.WithCancelCause(ctx)
 	a.firstByte = a.clock(l.FirstByte, ErrFirstByteTimeout)
 	a.firstContent = a.clock(l.FirstContent, ErrFirstContentTimeout)
 	api, req, err := a.request(t, r, opts)
 	if err != nil {
-		a.end(RequestError, notBuilt, err)
+		if le, ok := err.(*localError); ok {
+			a.end(RequestError, local, le.err)
+			a.rec.Local = true
+			return a
+		}
+		a.endInterrupted(err, RequestError, notBuilt) // a limit may have run out while it was built
 		return a
 	}
+	if a.ctx.Err() != nil {
+		a.endInterrupted(context.Cause(a.ctx), RequestError, notBuilt)
+		return a
+	}
+	a.phase = PhaseSend
 	resp, err := client(t.Client, t.Redirects).Do(req)
 	a.firstByte.stop()
 	a.firstByte = nil
+	if e := a.sourceErr.Load(); e != nil && err != nil && resp == nil && a.ctx.Err() == nil && errors.Is(err, *e) {
+		// the send failed reading the caller's body source
+		a.end(ConnectError, local, *e)
+		a.rec.Local = true
+		return a
+	}
 	if err != nil && resp != nil {
 		// a redirect the client's CheckRedirect refused: the response came, its body closed
 		a.rec.Headers = time.Now()
@@ -243,6 +265,7 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 		a.endInterrupted(err, ConnectError, network)
 		return a
 	}
+	a.phase = PhaseRead
 	a.rec.Headers = time.Now()
 	a.rec.Status = resp.StatusCode
 	a.rec.Response = &ResponseInfo{Status: resp.StatusCode, Header: resp.Header, ContentLength: resp.ContentLength}
@@ -348,8 +371,12 @@ func (a *Attempt) request(t Target, r Request, opts []dialect.ReadOption) (API, 
 		return nil, nil, err
 	}
 	if t.Signer != nil {
+		a.phase = PhaseSign
 		if err := t.Signer.Sign(req); err != nil {
-			return nil, nil, err
+			if a.ctx.Err() != nil {
+				return nil, nil, err // the attempt's time ran out, or the caller's context ended
+			}
+			return nil, nil, &localError{err}
 		}
 	}
 	return api, req, nil
@@ -371,7 +398,10 @@ func (a *Attempt) fromBytes(api API, t Target, r Request) (*http.Request, error)
 	var body *patch.Spliced
 	var err error
 	if r.BodyAt != nil {
-		body, err = p.RequestAt(api, ct, r.BodyAt, r.Size)
+		body, err = p.RequestAt(api, ct, sourceAt{r.BodyAt, r.Size, a}, r.Size)
+		if e := a.sourceErr.Load(); e != nil {
+			return nil, &localError{*e}
+		}
 	} else {
 		body, err = p.Request(api, ct, r.Body)
 	}
@@ -617,11 +647,15 @@ func (a *Attempt) Close() *Record {
 	return &a.rec
 }
 
-// end sets the outcome and stops the clocks.
+// end sets the outcome and stops the clocks. A failure in the caller's store (dialect.ErrStore) is the
+// caller's, whatever the read made of it.
 func (a *Attempt) end(o Outcome, v Verdict, cause error) {
 	a.over = true
 	a.rec.End = time.Now()
-	a.rec.Outcome, a.rec.Verdict, a.rec.Cause = o, v, cause
+	if o != Completed && o != Aborted && cause != nil && errors.Is(cause, dialect.ErrStore) {
+		v, a.rec.Local = local, true
+	}
+	a.rec.Outcome, a.rec.Verdict, a.rec.Cause, a.rec.Phase = o, v, cause, a.phase
 	for _, c := range []**clock{&a.firstByte, &a.firstContent, &a.idle} {
 		(*c).stop()
 		*c = nil
@@ -702,6 +736,37 @@ func (c *clock) renew() {
 		c.t.Reset(c.d)
 		c.due = time.Now().Add(c.d)
 	}
+}
+
+// localError is an error of a part the caller gave, as request returns it.
+type localError struct{ err error }
+
+func (e *localError) Error() string { return e.err.Error() }
+
+// noteSource keeps the first error of the caller's body source.
+func (a *Attempt) noteSource(err error) {
+	a.sourceErr.CompareAndSwap(nil, &err)
+}
+
+// sourceAt is the caller's BodyAt of size bytes, its errors noted as the caller's: a read failing, or
+// ending before size (a source shorter than the size given).
+type sourceAt struct {
+	r    io.ReaderAt
+	size int64
+	a    *Attempt
+}
+
+func (s sourceAt) ReadAt(p []byte, off int64) (int, error) {
+	n, err := s.r.ReadAt(p, off)
+	switch {
+	case err == nil:
+	case err != io.EOF:
+		s.a.noteSource(err)
+	case off+int64(n) < min(off+int64(len(p)), s.size):
+		err = fmt.Errorf("attempt: the body's source ends at %d of its %d bytes: %w", off+int64(n), s.size, io.ErrUnexpectedEOF)
+		s.a.noteSource(err)
+	}
+	return n, err
 }
 
 // watched is a response body that remembers the first error reading it (other than its end), and renews
