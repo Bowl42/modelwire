@@ -111,4 +111,49 @@ func TestAttemptAllocs(t *testing.T) {
 			t.Errorf("stream %v streamed %v released %v: %v allocs per attempt, more than %v", tc.stream, tc.streamed, tc.release, got, tc.max)
 		}
 	}
+	// an error status with a small body: read and decoded in three (the response, the error, its message)
+	for _, tc := range []struct {
+		release bool
+		max     float64
+	}{{false, 18}, {true, 14}} {
+		r := testing.Benchmark(func(b *testing.B) { benchError(b, tc.release) })
+		if got := float64(r.AllocsPerOp()); got > tc.max {
+			t.Errorf("error released %v: %v allocs per attempt, more than %v", tc.release, got, tc.max)
+		}
+	}
 }
+
+// benchError sends one request whose answer is a rate limit with a small error body of known length.
+func benchError(b *testing.B, release bool) {
+	const answer = `{"error":{"message":"rate limit"}}`
+	body := &memBody{}
+	resp := &http.Response{StatusCode: 429, Header: http.Header{"Content-Type": {"application/json"}}, ContentLength: int64(len(answer))}
+	tg := attempt.Target{
+		Client: &http.Client{Transport: roundTrip(func(r *http.Request) (*http.Response, error) {
+			body.Reset(answer)
+			resp.Body, resp.Request = body, r
+			return resp, nil
+		})},
+		Dialect:   &upstream.Dialect{Name: chatName, BaseURL: "http://upstream.invalid/v1"},
+		Redirects: attempt.ClientRedirects,
+	}
+	reqBody := strings.NewReader(`{"model":"m","messages":[]}`)
+	req := attempt.Request{Stream: true, Build: func(ctx context.Context) (*http.Request, error) {
+		reqBody.Seek(0, io.SeekStart)
+		return http.NewRequestWithContext(ctx, http.MethodPost, "http://upstream.invalid/v1/chat/completions", reqBody)
+	}}
+	lim := attempt.Limits{FirstEvent: time.Minute, KeepFirst: true, StreamIdleOnly: true}
+	b.ReportAllocs()
+	for b.Loop() {
+		a := attempt.Send(context.Background(), tg, req, lim)
+		if rec := a.Close(); rec.Outcome != attempt.HTTPError || rec.Error.Message != "rate limit" {
+			b.Fatal(rec.Outcome, rec.Cause)
+		}
+		if release {
+			a.Release()
+		}
+	}
+}
+
+func BenchmarkAttemptError(b *testing.B)         { benchError(b, false) }
+func BenchmarkAttemptErrorReleased(b *testing.B) { benchError(b, true) }

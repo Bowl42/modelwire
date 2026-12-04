@@ -3309,7 +3309,10 @@ before it, and nothing the drain meets changes it. A stream's body is
 closed before the attempt's context ends. A caller whose delivery failed
 gives the stream up with `Attempt.Abort(err)`: `aborted`, its `Cause` the
 caller's error, never drained, even where the terminal event was read
-(`Record.Terminal` says so). `Record.BodyRead` is how many bytes of the
+(`Record.Terminal` says so). A caller's own deadline (its first content
+late) cancels the attempt from any goroutine with `Attempt.Cancel(cause)`:
+only the attempt's context ends, and the attempt ends at its next step,
+`aborted` with that cause, unless a limit ran out first. `Record.BodyRead` is how many bytes of the
 body were read, a failed read's included, a drain's not. The
 caller's context ending is `aborted`, even where a limit ran out with it.
 A caller sending many can give each attempt back when done with it
@@ -3317,8 +3320,8 @@ A caller sending many can give each attempt back when done with it
 the dialect's can be reused: `wire.RawReaderReuser`) and its body buffer
 again, and allocates less; nothing of a released attempt (its `Record`, its
 stream and answer, their bytes) may be used after. The dialect's readers
-take a stream or an answer to read into the same way
-(`ReadRawTo`, `ReadRawResponseTo`); a stream closed is read into again once
+take a stream, an answer or an error's body to read into the same way
+(`ReadRawTo`, `ReadRawResponseTo`, `ReadErrorTo`); a stream closed is read into again once
 `Reusable` (the reaper of idle streams' buffers lets go of it shortly after
 its `Close`). An attempt whose limit ran out, whose body came from `BodyAt`,
 or with a `Clock` of the caller's is not used again.

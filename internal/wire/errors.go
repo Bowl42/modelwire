@@ -10,7 +10,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
+	"github.com/Bowl42/modelwire/internal/jsonscan"
 	"github.com/Bowl42/modelwire/neutral"
 )
 
@@ -84,19 +86,38 @@ func Until(h http.Header, t time.Time) time.Duration {
 // (not among known), each under its name with prefix (Origin's codec reads them back with KeptMembers).
 // Objects that do not parse keep nothing.
 func KeepMembers(e *neutral.Error, obj []byte, prefix string, known ...string) {
-	var m map[string]json.RawMessage
-	if json.Unmarshal(obj, &m) != nil {
+	if !IsObject(obj) {
 		return
 	}
-	for k, v := range m {
+	it := jsonscan.Open(obj)
+	for m, ok := it.Next(); ok; m, ok = it.Next() {
+		k := memberName(m)
 		skip := false
 		for _, x := range known {
 			skip = skip || x == k
 		}
 		if !skip {
-			e.Extra.Set(e.Origin, prefix+k, append(json.RawMessage(nil), v...))
+			// a member named twice is kept as it is last, as a decoder into a map takes it
+			e.Extra.Set(e.Origin, prefix+k, append(json.RawMessage(nil), obj[m.Start:m.End]...))
 		}
 	}
+}
+
+// IsObject reports whether b is one valid JSON object (white space around it allowed): what
+// encoding/json decodes into a map without an error, null aside.
+func IsObject(b []byte) bool {
+	i := jsonscan.SkipSpace(b, 0)
+	return i < len(b) && b[i] == '{' && json.Valid(b)
+}
+
+// memberName is a member's name as encoding/json decodes it (invalid UTF-8 as U+FFFD).
+func memberName(m jsonscan.Member) string {
+	if utf8.Valid(m.Key) {
+		return m.Name()
+	}
+	var s string
+	_ = json.Unmarshal(append(append([]byte{'"'}, m.Key...), '"'), &s)
+	return s
 }
 
 // KeptMembers returns the members KeepMembers kept with prefix for the dialect own, by name without the

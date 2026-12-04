@@ -79,3 +79,30 @@ func TestReadRawTo(t *testing.T) {
 		}
 	}
 }
+
+// ReadErrorTo reads an error's body into the buffer given where it is enough, and gives it back; the
+// error is ReadError's.
+func TestReadErrorTo(t *testing.T) {
+	body := `{"error":{"message":"rate limit","type":"rate_limit_error"}}`
+	for _, known := range []bool{true, false} {
+		resp := func(b string) *http.Response {
+			r := wholeResp(b, known)
+			r.StatusCode = 429
+			return r
+		}
+		e, buf := chat.Completions.ReadErrorTo(nil, resp(body), 0)
+		if e.Message != "rate limit" || string(e.Raw) != body || e.Status != 429 {
+			t.Fatalf("%+v", e)
+		}
+		first := &buf[0]
+		e, buf = chat.Completions.ReadErrorTo(buf, resp(`{"error":{"message":"busy"}}`), 1<<10)
+		if e.Message != "busy" || &buf[0] != first {
+			t.Fatalf("known %v: %+v, buffer reused %v", known, e, &buf[0] == first)
+		}
+		// over max: the head, truncated, as ReadError
+		e, _ = chat.Completions.ReadErrorTo(buf, resp(body), 10)
+		if !e.RawTruncated || len(e.Raw) != 10 {
+			t.Fatalf("known %v: %+v", known, e)
+		}
+	}
+}

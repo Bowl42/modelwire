@@ -334,11 +334,15 @@ func wireResponse(status int, h http.Header, body []byte) *wire.Response {
 // readHead reads an error response's body, at most max bytes, and closes it: the body whole, or, with
 // the error that kept it from being read whole (one wrapping ErrBodyTooLarge for a body over max, told by
 // Content-Length before reading where it is given; a failed read), the head that was read.
-func readHead(resp *http.Response, max int64) ([]byte, error) {
+func readHead(resp *http.Response, max int64, dst []byte) ([]byte, error) {
 	defer resp.Body.Close()
 	if n := resp.ContentLength; n > 0 {
 		over := n > max
-		b := make([]byte, min(n, max))
+		b := dst[:0]
+		if int64(cap(b)) < min(n, max) {
+			b = make([]byte, min(n, max))
+		}
+		b = b[:min(n, max)]
 		k, err := io.ReadFull(resp.Body, b)
 		switch {
 		case err != nil:
@@ -348,10 +352,10 @@ func readHead(resp *http.Response, max int64) ([]byte, error) {
 		}
 		return b, nil
 	}
-	b, err := io.ReadAll(io.LimitReader(resp.Body, max+1))
+	b, err := readUpTo(resp.Body, max+1, dst)
 	switch {
 	case err != nil:
-		return b, err
+		return b[:min(int64(len(b)), max)], err
 	case int64(len(b)) > max:
 		return b[:max:max], fmt.Errorf("%w: over %d bytes", ErrBodyTooLarge, max)
 	}
@@ -364,13 +368,25 @@ func readHead(resp *http.Response, max int64) ([]byte, error) {
 // (errors.Is(err, ErrBodyTooLarge) holds for one over the bound) and whose Raw is the head read, marked
 // RawTruncated.
 func (a *API[Req, Resp, E]) ReadError(resp *http.Response, opts ...ReadOption) *neutral.Error {
-	body, err := readHead(resp, readOptions(opts).maxBody)
+	e, _ := a.ReadErrorTo(nil, resp, readOptions(opts).maxBody)
+	return e
+}
+
+// ReadErrorTo is ReadError reading at most max bytes of the body (DefaultMaxBody where max is not
+// positive) into buf's room where it is enough (a
+// buffer read into before, given again), for a caller that reads many: it returns the buffer read into,
+// for the next. The error's Raw is that buffer: not to be used once the buffer is read into again.
+func (a *API[Req, Resp, E]) ReadErrorTo(buf []byte, resp *http.Response, max int64) (*neutral.Error, []byte) {
+	if max <= 0 {
+		max = DefaultMaxBody
+	}
+	body, err := readHead(resp, max, buf)
 	if err != nil {
 		return &neutral.Error{Kind: wire.KindOfStatus(resp.StatusCode), Status: resp.StatusCode, Origin: a.info.name,
 			Message: "reading the error response: " + err.Error(), Meta: a.Meta(resp.Header), Cause: err,
-			Raw: body, RawTruncated: true}
+			Raw: body, RawTruncated: true}, body
 	}
-	return a.DecodeError(resp.StatusCode, resp.Header, body)
+	return a.DecodeError(resp.StatusCode, resp.Header, body), body
 }
 
 // DecodeError reads an error response the caller holds (status, headers, body) into the dialect's
