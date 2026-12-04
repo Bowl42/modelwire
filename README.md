@@ -3281,7 +3281,12 @@ not given. `Think` and `Idle` run from a stream's headers, or, with
 status's headers stop `FirstContent`; `Idle` then bounds its body, as it
 does a whole answer's reads, unless `StreamIdleOnly` keeps it to streams
 (an error body is then bounded by `KeepFirst`'s limits, or by the caller's
-context alone). The
+context alone). With `DrainBytes` and `DrainWait`, a stream that completed
+has what is left of its body read after its terminal event, up to those
+bytes and that time, and discarded, so that the connection can be reused
+and what wraps the transport sees the body whole; the record is final
+before it, and nothing the drain meets changes it. A stream's body is
+closed before the attempt's context ends. The
 caller's context ending is `aborted`, even where a limit ran out with it.
 
 | Outcome | When |
