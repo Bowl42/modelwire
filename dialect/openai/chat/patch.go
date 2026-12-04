@@ -49,6 +49,15 @@ func (codec) NewRawReader(r io.Reader, buf wire.Buffers, sc wire.StreamContext) 
 
 func (codec) NewRawWriter(w io.Writer) wire.Writer { return sse.NewRawWriter(w) }
 
+// ReuseRawReader reads r with old, a reader NewRawReader made (wire.RawReaderReuser).
+func (codec) ReuseRawReader(old wire.RawReader, r io.Reader, buf wire.Buffers, sc wire.StreamContext) bool {
+	e, ok := old.(*sse.RawEvents)
+	if ok {
+		e.Reuse(r, buf)
+	}
+	return ok
+}
+
 // contentMembers are the delta members whose non-empty value is content.
 var contentMembers = []string{"content", "refusal", "tool_calls", fieldReasoningContent, fieldReasoning, fieldDetails, "audio"}
 

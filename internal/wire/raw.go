@@ -129,6 +129,14 @@ type Buffers struct {
 	EOFTail bool
 }
 
+// RawReaderReuser is implemented by patchers whose raw readers can read a stream again (a RawStream read
+// into again, dialect.API.ReadRawTo): ReuseRawReader has old, a reader its NewRawReader made, read r as
+// a new one made with b and sc would, and reports whether it could; old is closed (its buffers given
+// back) already.
+type RawReaderReuser interface {
+	ReuseRawReader(old RawReader, r io.Reader, b Buffers, sc StreamContext) bool
+}
+
 // BufferPool lends stream readers their buffers (dialect.WithBufferPool). Get returns a buffer of
 // length n, its contents any; Put takes back a buffer Get returned, which its reader no longer uses. Both
 // may be called from several goroutines at once (one per stream).

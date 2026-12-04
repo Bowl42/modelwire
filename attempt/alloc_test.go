@@ -26,9 +26,13 @@ func (nopStore) Open(uint64) (io.ReadCloser, error)     { return nil, io.ErrUnex
 
 // benchAttempt sends one request built by the caller and reads its answer, as a gateway does: limits,
 // a drain, read options apart for a stream and a whole answer, a writer of the events.
-func benchAttempt(b *testing.B, stream bool) {
+func benchAttempt(b *testing.B, stream bool) { benchMode(b, stream, stream, false) }
+
+// benchMode is benchAttempt where the answer may come otherwise than asked: a stream for a whole answer
+// asked for (collected).
+func benchMode(b *testing.B, stream, streamed, release bool) {
 	answer, ct := chatBody, "application/json"
-	if stream {
+	if streamed {
 		answer, ct = chatStream, "text/event-stream"
 	}
 	body := &memBody{}
@@ -60,7 +64,7 @@ func benchAttempt(b *testing.B, stream bool) {
 	b.ReportAllocs()
 	for b.Loop() {
 		a := attempt.Send(ctx, tg, req, lim)
-		if stream {
+		if streamed {
 			w := chat.Completions.NewRawWriter(io.Discard)
 			for a.Next() {
 				w.Write(a.Stream().Event())
@@ -69,26 +73,42 @@ func benchAttempt(b *testing.B, stream bool) {
 		if rec := a.Close(); rec.Outcome != attempt.Completed {
 			b.Fatal(rec.Outcome, rec.Cause)
 		}
+		if release {
+			a.Release()
+		}
 	}
 }
 
 func BenchmarkAttemptStream(b *testing.B) { benchAttempt(b, true) }
 func BenchmarkAttemptWhole(b *testing.B)  { benchAttempt(b, false) }
 
-// An attempt allocates no more than it did when last measured: net/http's request and client (8 of a
-// stream's), the attempt, its context and timer, the dialect's reader and its usage. A change that adds
+// BenchmarkAttemptCollect: a whole answer asked for, a stream come (ReadWholeByContentType).
+func BenchmarkAttemptCollect(b *testing.B) { benchMode(b, false, true, false) }
+
+// The same, each attempt released for the next (Release).
+func BenchmarkAttemptStreamReleased(b *testing.B)  { benchMode(b, true, true, true) }
+func BenchmarkAttemptWholeReleased(b *testing.B)   { benchMode(b, false, false, true) }
+func BenchmarkAttemptCollectReleased(b *testing.B) { benchMode(b, false, true, true) }
+
+// An attempt allocates no more than it did when last measured: net/http's request and client (9 of
+// them, the benchmark's request body included), the attempt, its context and timer, the dialect's
+// reader and its usage. A change that adds
 // to it is a change to look at, not a number to raise.
 func TestAttemptAllocs(t *testing.T) {
-	if testing.Short() {
+	if testing.Short() || raceOn {
 		t.Skip()
 	}
 	for _, tc := range []struct {
-		stream bool
-		max    float64
-	}{{true, 26}, {false, 25}} {
-		r := testing.Benchmark(func(b *testing.B) { benchAttempt(b, tc.stream) })
+		stream, streamed, release bool
+		max                       float64
+	}{
+		{true, true, false, 23}, {false, false, false, 22}, {false, true, false, 23},
+		// released, an attempt has again its timer, stream reader and body buffer
+		{true, true, true, 19}, {false, false, true, 18}, {false, true, true, 19},
+	} {
+		r := testing.Benchmark(func(b *testing.B) { benchMode(b, tc.stream, tc.streamed, tc.release) })
 		if got := float64(r.AllocsPerOp()); got > tc.max {
-			t.Errorf("stream %v: %v allocs per attempt, more than %v", tc.stream, got, tc.max)
+			t.Errorf("stream %v streamed %v released %v: %v allocs per attempt, more than %v", tc.stream, tc.streamed, tc.release, got, tc.max)
 		}
 	}
 }

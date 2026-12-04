@@ -48,8 +48,8 @@ type API interface {
 	patch.Bodies
 	CheckForward(stream bool, opts ...dialect.ReadOption) error
 	IsStream(h http.Header) bool
-	ReadRaw(resp *http.Response, opts ...dialect.ReadOption) *dialect.RawStream
-	ReadRawResponse(resp *http.Response, opts ...dialect.ReadOption) (*dialect.RawResponse, error)
+	ReadRawTo(s *dialect.RawStream, resp *http.Response, opts ...dialect.ReadOption)
+	ReadRawResponseTo(r *dialect.RawResponse, resp *http.Response, opts ...dialect.ReadOption) error
 }
 
 // Target is where an attempt goes.
@@ -313,6 +313,16 @@ var (
 
 // Attempt is one request sent and its answer being read.
 type Attempt struct {
+	state
+	// rawS, wholeS and modelBuf are raw, whole and Record.Model's room, kept here: an attempt allocates
+	// them with itself, and one released (Release) has them again, with the reader and buffers they hold
+	rawS     dialect.RawStream
+	wholeS   dialect.RawResponse
+	modelBuf [64]byte
+}
+
+// state is what an attempt is of one request: all of it made anew for each (reset).
+type state struct {
 	rec    Record
 	lim    Limits
 	parent context.Context
@@ -329,16 +339,20 @@ type Attempt struct {
 	armed atomic.Uint64
 	base  time.Time
 	// resp and bodyW are Record.Response and body, kept here: an attempt allocates them with itself
-	resp     ResponseInfo
-	bodyW    watched
-	answered bool // the answer has started (Think done)
-	body     *watched
-	raw      *dialect.RawStream
-	whole    *dialect.RawResponse
-	failed   *neutral.Error // a stream's error event
-	terminal bool           // the stream's last event was its terminal one
-	over     bool
-	phase    Phase
+	resp  ResponseInfo
+	bodyW watched
+	// fired: the timer ran out at least once (its function may still run); sourced: the request's body
+	// was read from the caller's BodyAt, which the transport may read after the attempt (sourceAt): either
+	// way the attempt is not released for another. released: Release was called
+	fired, sourced, released bool
+	answered                 bool // the answer has started (Think done)
+	body                     *watched
+	raw                      *dialect.RawStream
+	whole                    *dialect.RawResponse
+	failed                   *neutral.Error // a stream's error event
+	terminal                 bool           // the stream's last event was its terminal one
+	over                     bool
+	phase                    Phase
 	// sourceErr is the first error of the caller's body source (BodyAt, an *http.Request's body), read
 	// by the transport's goroutines too
 	sourceErr atomic.Pointer[error]
@@ -349,10 +363,8 @@ type Attempt struct {
 // opts are the dialect's read options (WithPatch for the answer, WithMaxEvent, WithMaxBody,
 // WithLargeEvents, ...). Close the attempt when done with it.
 func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.ReadOption) *Attempt {
-	a := &Attempt{lim: l, parent: ctx, phase: PhaseBuild, clk: l.Clock}
-	if a.clk == nil {
-		a.clk = realClock{}
-	}
+	a := attempts.Get().(*Attempt)
+	a.reset(l, ctx)
 	a.rec.Start = a.clk.Now()
 	a.base = a.rec.Start
 	a.ctx, a.cancel = context.WithCancelCause(ctx)
@@ -472,7 +484,11 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 			if !l.IdleFromFirstEvent {
 				a.startIdle()
 			}
-			a.raw = api.ReadRaw(resp, opts...)
+			a.raw = &a.rawS
+			if !a.raw.Reusable() {
+				a.raw = new(dialect.RawStream) // the one kept is not to be read into yet
+			}
+			api.ReadRawTo(a.raw, resp, opts...)
 			a.hold() // until Next
 		} else {
 			if !l.KeepFirst {
@@ -577,6 +593,7 @@ func (a *Attempt) fromBytes(api API, t Target, r Request) (*http.Request, error)
 	var body *patch.Spliced
 	var err error
 	if r.BodyAt != nil {
+		a.sourced = true
 		body, err = p.RequestAt(api, ct, sourceAt{r.BodyAt, r.Size, a}, r.Size)
 		if e := a.sourceErr.Load(); e != nil {
 			return nil, &localError{*e}
@@ -667,7 +684,8 @@ func client(c *http.Client, p RedirectPolicy) *http.Client {
 
 // readWhole reads a whole answer.
 func (a *Attempt) readWhole(api API, resp *http.Response, opts []dialect.ReadOption) {
-	r, err := api.ReadRawResponse(resp, opts...)
+	r := &a.wholeS
+	err := api.ReadRawResponseTo(r, resp, opts...)
 	if err == nil {
 		a.rec.FirstContent = a.clk.Now()
 		a.whole = r
@@ -782,6 +800,9 @@ func (a *Attempt) saw() {
 		a.rec.Stop = f.Stop
 	}
 	if f.Model != nil {
+		if a.rec.Model == nil {
+			a.rec.Model = a.modelBuf[:0] // a model's name, as long as most are, kept with the attempt
+		}
 		a.rec.Model = append(a.rec.Model[:0], f.Model...)
 	}
 	a.terminal = f.Terminal
@@ -914,6 +935,39 @@ func (a *Attempt) Abort(err error) *Record {
 	a.rec.Usage, a.rec.UsageStatus = a.raw.Usage(), a.raw.UsageStatus()
 	a.end(Aborted, aborted, err)
 	return &a.rec
+}
+
+// attempts are the attempts released (Release), for Send to use again.
+var attempts = sync.Pool{New: func() any { return new(Attempt) }}
+
+// reset makes a an attempt to send with l under ctx: all it was is gone but what it holds to be used
+// again (its stream reader and buffers, its timer where it is the time package's and never ran out).
+func (a *Attempt) reset(l Limits, ctx context.Context) {
+	timer := a.timer
+	if a.fired || a.clk != nil && a.clk != Clock(realClock{}) || l.Clock != nil {
+		timer = nil
+	}
+	a.state = state{lim: l, parent: ctx, phase: PhaseBuild, clk: l.Clock, timer: timer}
+	if a.clk == nil {
+		a.clk = realClock{}
+	}
+}
+
+// Release gives the attempt, closed (Close) where it is not, back for a later Send to use again, with
+// the buffers and the stream reader it holds: for a caller sending many, which then allocates less.
+// Nothing of it may be used after, by the caller or anything it gave it to: its Record (Usage, Model,
+// Response, Error), its Stream and Response and their bytes. Once only. An attempt not released is
+// collected as any value.
+func (a *Attempt) Release() {
+	if a.released {
+		return
+	}
+	a.Close()
+	a.released = true
+	if a.fired || a.sourced || a.timer != nil && a.clk != Clock(realClock{}) {
+		return // something may still reach it (the timer's function, the transport): not used again
+	}
+	attempts.Put(a)
 }
 
 // Close ends the attempt and gives its final record: a stream not read to its end is aborted (Cause
@@ -1088,16 +1142,19 @@ func (a *Attempt) arm() {
 			best = i
 		}
 	}
+	was := a.armed.Load()
 	if best < 0 {
-		if a.armed.Load() != 0 {
+		if was != 0 {
 			a.armed.Store(0)
-			a.timer.Stop()
+			if !a.timer.Stop() {
+				a.fired = true // it ran out, set
+			}
 		}
 		return
 	}
 	due := a.clocks[best].due
 	p := armedAt(due.Sub(a.base), best)
-	if p == a.armed.Load() {
+	if p == was {
 		return
 	}
 	a.armed.Store(p)
@@ -1106,7 +1163,9 @@ func (a *Attempt) arm() {
 		a.timer = a.clk.AfterFunc(d, a.fire)
 		return
 	}
-	a.timer.Reset(d)
+	if !a.timer.Reset(d) && was != 0 {
+		a.fired = true // it ran out, set
+	}
 }
 
 // armedAt packs a clock's due (from the attempt's base) and its index for Attempt.armed.

@@ -3307,6 +3307,16 @@ caller's error, never drained, even where the terminal event was read
 (`Record.Terminal` says so). `Record.BodyRead` is how many bytes of the
 body were read, a failed read's included, a drain's not. The
 caller's context ending is `aborted`, even where a limit ran out with it.
+A caller sending many can give each attempt back when done with it
+(`Attempt.Release`): a later `Send` has its timer, its stream reader (where
+the dialect's can be reused: `wire.RawReaderReuser`) and its body buffer
+again, and allocates less; nothing of a released attempt (its `Record`, its
+stream and answer, their bytes) may be used after. The dialect's readers
+take a stream or an answer to read into the same way
+(`ReadRawTo`, `ReadRawResponseTo`); a stream closed is read into again once
+`Reusable` (the reaper of idle streams' buffers lets go of it shortly after
+its `Close`). An attempt whose limit ran out, whose body came from `BodyAt`,
+or with a `Clock` of the caller's is not used again.
 
 | Outcome | When |
 |---|---|
