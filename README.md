@@ -3280,7 +3280,12 @@ still while the caller holds an event (from `Next` returning it to the next
 `Next`), so a slow client is not counted against the upstream, unless
 `HeldCounts`: then they run on, and a limit that runs out while the caller
 holds an event ends the attempt at the next `Next`, events already read
-not given. `Think` and `Idle` run from a stream's headers, or, with
+not given, unless `FinishBuffered`: where it is the caller's context that
+ended (not a limit), the events already read whole are still given, their
+usage and terminal event counted, and the stream ends where the next would
+need the body read, which is not read again: `completed` where the buffer
+held its end, else `aborted`; undrained either way.
+`Think` and `Idle` run from a stream's headers, or, with
 `IdleFromFirstEvent`, from its first event. An error
 status's headers stop `FirstContent`; `Idle` then bounds its body, as it
 does a whole answer's reads, unless `StreamIdleOnly` keeps it to streams
