@@ -217,6 +217,16 @@ type Limits struct {
 	// ContentArgs makes a tool call content only once its arguments begin (its name alone is not), for
 	// FirstContent and IdleOn Content. Record.Visible counts the name all the same.
 	ContentArgs bool
+	// DrainBytes and DrainWait, both set, have a stream that completed read what is left of its body
+	// after its terminal event, up to DrainBytes bytes (as the transport gives them: decoded where it
+	// decompressed the body) and for DrainWait at most (on Clock), before the
+	// attempt closes the body and ends its context: so that the connection can be reused, and what wraps
+	// the transport sees the body whole. What is read so is discarded: no event, usage or record of it.
+	// Its end (the body's end, a limit reached, a read failing, the caller's context ending) changes
+	// nothing of the record, which is final, its End the terminal event's read. A stream that did not
+	// complete (an error event, a failure, closed before its terminal event) is not drained.
+	DrainBytes int64
+	DrainWait  time.Duration
 	// MaxErrorBody is how much of an error response's body is read (16 KiB where zero); a longer one is
 	// kept as its head, Error.RawTruncated set.
 	MaxErrorBody int64
@@ -262,6 +272,8 @@ var (
 	ErrIdleTimeout         = errors.New("attempt: idle past the limit")
 	// ErrClosed: the caller closed a stream before its end.
 	ErrClosed = errors.New("attempt: closed before the answer's end")
+	// errDrained cancels a completed stream's drain at Limits.DrainWait.
+	errDrained = errors.New("attempt: drained long enough")
 	// errDone cancels an attempt's context once it is over.
 	errDone = errors.New("attempt: over")
 )
@@ -666,7 +678,6 @@ func (a *Attempt) Next() bool {
 func (a *Attempt) heldOut() {
 	a.rec.Usage, a.rec.UsageStatus = a.raw.Usage(), a.raw.UsageStatus()
 	a.endInterrupted(context.Cause(a.ctx), Aborted, aborted)
-	a.raw.Close()
 }
 
 // saw records the event Next read, and holds the clocks while the caller has it.
@@ -801,7 +812,6 @@ func (a *Attempt) finish() {
 	default:
 		a.end(BadResponse, badAnswer, err)
 	}
-	s.Close()
 }
 
 // Stream is the streamed answer's reader, for the current event (Event, Facts, Original, AddUsage) and
@@ -829,13 +839,13 @@ func (a *Attempt) Close() *Record {
 		}
 		a.rec.Usage, a.rec.UsageStatus = a.raw.Usage(), a.raw.UsageStatus()
 		a.end(Aborted, aborted, ErrClosed)
-		a.raw.Close()
 	}
 	return &a.rec
 }
 
-// end sets the outcome and stops the clocks. A failure in the caller's store (dialect.ErrStore) is the
-// caller's, whatever the read made of it.
+// end sets the outcome and stops the clocks; a stream's body is then drained where it completed
+// (Limits.DrainBytes) and closed, and the attempt's context ended last. A failure in the caller's store
+// (dialect.ErrStore) is the caller's, whatever the read made of it.
 func (a *Attempt) end(o Outcome, v Verdict, cause error) {
 	a.over = true
 	a.rec.End = a.clk.Now()
@@ -849,7 +859,24 @@ func (a *Attempt) end(o Outcome, v Verdict, cause error) {
 	if a.body != nil {
 		a.body.idle = nil
 	}
+	if a.raw != nil {
+		if o == Completed && a.lim.DrainBytes > 0 && a.lim.DrainWait > 0 {
+			a.drain()
+		}
+		a.raw.Close()
+	}
 	a.cancel(errDone)
+}
+
+// drain reads what is left of a completed stream's body, bounded (Limits.DrainBytes, DrainWait), and
+// discards it; the limits' clocks are stopped already. Apart from end, whose frame is under a stream's.
+//
+//go:noinline
+func (a *Attempt) drain() {
+	cancel := a.cancel
+	t := a.clk.AfterFunc(a.lim.DrainWait, func() { cancel(errDrained) })
+	_, _ = io.Copy(io.Discard, io.LimitReader(a.body.r, a.lim.DrainBytes))
+	t.Stop()
 }
 
 // endInterrupted ends an attempt whose sending or reading failed with err: aborted where the caller's
