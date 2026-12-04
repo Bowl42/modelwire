@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strconv"
 	"testing"
+	"time"
 
 	"github.com/Bowl42/modelwire/attempt"
 )
@@ -106,6 +107,112 @@ func TestReadWholeByContentType(t *testing.T) {
 	if rec := drain(attempt.Send(context.Background(), tg, whole, attempt.Limits{})); rec.Outcome != attempt.Completed || rec.Streamed {
 		t.Fatalf("a whole answer: %+v", rec)
 	}
+}
+
+// OnHeaders sees the final response's head before any of its body is read: a whole answer's, an error
+// status's, a refused redirect's.
+func TestOnHeaders(t *testing.T) {
+	c := newStepClock()
+	for _, tc := range []struct {
+		status int
+		ct     string
+		body   string
+		want   attempt.Outcome
+	}{
+		{200, "application/json", chatBody, attempt.Completed},
+		{400, "application/json", `{"error":{"message":"bad","type":"invalid_request_error"}}`, attempt.HTTPError},
+		{302, "text/plain", "", attempt.RequestError},
+		{200, "text/event-stream", chatStream, attempt.Completed},
+	} {
+		tg, body := drained(c, step{0, tc.body})
+		rt := tg.Client.Transport.(roundTrip)
+		tg.Client.Transport = roundTrip(func(r *http.Request) (*http.Response, error) {
+			resp, err := rt(r)
+			resp.StatusCode = tc.status
+			resp.Header.Set("Content-Type", tc.ct)
+			return resp, err
+		})
+		var seen []attempt.ResponseInfo
+		read := -1
+		r := attempt.Request{Path: "chat/completions", Body: []byte(`{"model":"m"}`), Stream: tc.ct == "text/event-stream",
+			OnHeaders: func(h attempt.ResponseInfo) { seen = append(seen, h); read = (*body).read }}
+		rec := drain(attempt.Send(context.Background(), tg, r, attempt.Limits{Clock: c}))
+		if rec.Outcome != tc.want || len(seen) != 1 || seen[0].Status != tc.status || seen[0].Header.Get("Content-Type") != tc.ct || read != 0 {
+			t.Fatalf("%d: %s %+v read %d", tc.status, rec.Outcome, seen, read)
+		}
+	}
+	// a redirect followed: the final response only
+	tg := serve(t, chatName, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/elsewhere" {
+			sse(w, chatStream)
+			return
+		}
+		http.Redirect(w, r, "/elsewhere", http.StatusTemporaryRedirect)
+	})
+	tg.Redirects = attempt.ClientRedirects
+	var statuses []int
+	r := streamReq
+	r.OnHeaders = func(h attempt.ResponseInfo) { statuses = append(statuses, h.Status) }
+	if rec := drain(attempt.Send(context.Background(), tg, r, attempt.Limits{})); rec.Outcome != attempt.Completed || len(statuses) != 1 || statuses[0] != 200 {
+		t.Fatalf("%s %v", rec.Outcome, statuses)
+	}
+}
+
+// BodyRead counts the body's bytes read, a failed read's too, a drain's not.
+func TestBodyRead(t *testing.T) {
+	c := newStepClock()
+	for _, tc := range []struct {
+		name string
+		ct   string
+		body string
+		cut  bool
+		want int64
+	}{
+		{"whole", "application/json", chatBody, false, int64(len(chatBody))},
+		{"whole cut at 0", "application/json", "", true, 0},
+		{"whole cut at 12", "application/json", chatBody[:12], true, 12},
+		{"stream", "text/event-stream", chatStream, false, int64(len(chatStream))},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			steps := []step{{0, tc.body}}
+			if tc.ct == "text/event-stream" {
+				steps = append(steps, step{0, tail}) // drained, not counted
+			}
+			tg, _ := drained(c, steps...)
+			rt := tg.Client.Transport.(roundTrip)
+			tg.Client.Transport = roundTrip(func(r *http.Request) (*http.Response, error) {
+				resp, err := rt(r)
+				resp.Header.Set("Content-Type", tc.ct)
+				if tc.cut {
+					resp.Body = &cutBody{resp.Body, int64(len(tc.body))}
+				}
+				return resp, err
+			})
+			r := attempt.Request{Path: "chat/completions", Body: []byte(`{"model":"m"}`), Stream: tc.ct == "text/event-stream"}
+			rec := drain(attempt.Send(context.Background(), tg, r, attempt.Limits{Clock: c, DrainBytes: 1 << 10, DrainWait: time.Second}))
+			if rec.BodyRead != tc.want || (tc.cut != (rec.Outcome == attempt.Cut)) {
+				t.Fatalf("%s %v read %d", rec.Outcome, rec.Cause, rec.BodyRead)
+			}
+		})
+	}
+}
+
+// cutBody gives n bytes of a body, then fails as a connection cut.
+type cutBody struct {
+	io.ReadCloser
+	n int64
+}
+
+func (b *cutBody) Read(p []byte) (int, error) {
+	if b.n == 0 {
+		return 0, io.ErrUnexpectedEOF
+	}
+	if int64(len(p)) > b.n {
+		p = p[:b.n]
+	}
+	n, err := b.ReadCloser.Read(p)
+	b.n -= int64(n)
+	return n, err
 }
 
 // Target.OK narrows the answers read: a 2xx it does not take is an HTTPError, its body an error's.

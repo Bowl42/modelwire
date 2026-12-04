@@ -25,8 +25,8 @@ type Record struct {
 	// response came. A caller forwarding headers picks those it forwards: the upstream's
 	// Content-Length and hop-by-hop headers are not those of a body patched (dialect.WithPatch).
 	Response *ResponseInfo
-	// Streamed says the answer was read as a stream (Request.Stream, or its Content-Type where
-	// Request.ReadAs is ReadByContentType); false for a whole answer and where none was read.
+	// Streamed says the answer was read as a stream (Request.Stream, or its Content-Type as
+	// Request.ReadAs says); false for a whole answer and where none was read.
 	Streamed bool
 	// Error is the upstream's error as it came: an error response's body (read up to
 	// Limits.MaxErrorBody), the error object of a 2xx body, or a stream's error event. Nil otherwise.
@@ -53,8 +53,15 @@ type Record struct {
 	// event of a stream, see Limits.ContentArgs; a whole answer's body read); End when the attempt
 	// ended. Zero where it did not happen.
 	Start, Headers, FirstEvent, FirstContent, End time.Time
-	// Events is the number of events a stream yielded.
-	Events int
+	// Events is the number of events a stream yielded; Terminal says the last of them was its terminal
+	// event (the stream complete as read, though the caller may have given it up: Attempt.Abort).
+	Events   int
+	Terminal bool
+	// BodyRead is how many bytes of the response's body were read (as the transport gave them: decoded
+	// where it decompressed the body), an answer's or an error's, whatever came of the read: a read that
+	// failed at 0 bytes is one that got nothing. A drain after a stream (Limits.DrainBytes) is not
+	// counted. Set when the attempt ends.
+	BodyRead int64
 	// Visible says the stream yielded an event a client sees as output (dialect.Facts.Visible: a tool
 	// call's name counts, whatever Limits.ContentArgs says). Streams only.
 	Visible bool

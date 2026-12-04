@@ -3245,7 +3245,11 @@ or, with `Request.ReadAs: ReadByContentType`, where its `Content-Type` is
 the framing of the dialect's streams (`dialect.API.IsStream`:
 `text/event-stream`, or AWS's event stream for Bedrock's), whatever the
 request asked; `ReadWholeByContentType` reads a stream asked for as a
-stream whatever came, and decides so only for a whole answer asked for; `Record.Streamed` says which, and `Record.Response` holds the
+stream whatever came, and decides so only for a whole answer asked for;
+`Request.StreamOpts` and `WholeOpts`, where set, are the read options of
+the way the answer is read, in place of `Send`'s (large events for a whole
+answer only, say), and `Request.OnHeaders` is called with the final
+response's head before any of its body is read; `Record.Streamed` says which, and `Record.Response` holds the
 response's status, headers (as they came, not copied) and length, for a
 caller that forwards them. A stream's usage so far is its reader's after
 each `Next` (`a.Stream().Usage()`, and the event's own facts in
@@ -3286,7 +3290,11 @@ has what is left of its body read after its terminal event, up to those
 bytes and that time, and discarded, so that the connection can be reused
 and what wraps the transport sees the body whole; the record is final
 before it, and nothing the drain meets changes it. A stream's body is
-closed before the attempt's context ends. The
+closed before the attempt's context ends. A caller whose delivery failed
+gives the stream up with `Attempt.Abort(err)`: `aborted`, its `Cause` the
+caller's error, never drained, even where the terminal event was read
+(`Record.Terminal` says so). `Record.BodyRead` is how many bytes of the
+body were read, a failed read's included, a drain's not. The
 caller's context ending is `aborted`, even where a limit ran out with it.
 
 | Outcome | When |

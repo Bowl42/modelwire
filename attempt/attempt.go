@@ -141,6 +141,28 @@ type Request struct {
 	// may decide by the answer instead.
 	Stream bool
 	ReadAs ReadMode
+	// StreamOpts and WholeOpts, where not nil, are the read options of an answer read as a stream and
+	// of one read whole, in place of Send's: for a caller whose options differ by how the answer is read
+	// (WithLargeEvents for a whole answer only), where ReadAs reads it otherwise than asked. Send's
+	// options remain those of an error status's body.
+	StreamOpts, WholeOpts []dialect.ReadOption
+	// OnHeaders, where set, is called once the final response's headers came (after any redirect
+	// followed), before any of its body is read, on Send's goroutine: an error status's and a refused
+	// redirect's alike (not one the client could not take as a response: a 3xx whose Location does not
+	// parse is a connect_error, with no response). It observes: the header is the response's own, not to be changed, and nothing it
+	// does changes the attempt.
+	OnHeaders func(ResponseInfo)
+}
+
+// readOpts are the read options of an answer read as a stream or whole (Request.StreamOpts, WholeOpts).
+func (r *Request) readOpts(stream bool, opts []dialect.ReadOption) []dialect.ReadOption {
+	switch {
+	case stream && r.StreamOpts != nil:
+		return r.StreamOpts
+	case !stream && r.WholeOpts != nil:
+		return r.WholeOpts
+	}
+	return opts
 }
 
 // ReadMode says how an attempt decides to read its answer as a stream or whole (Request.ReadAs).
@@ -345,6 +367,9 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 		a.rec.Headers = a.clk.Now()
 		a.rec.Status = resp.StatusCode
 		a.rec.Response = &ResponseInfo{Status: resp.StatusCode, Header: resp.Header, ContentLength: resp.ContentLength}
+		if r.OnHeaders != nil {
+			r.OnHeaders(*a.rec.Response)
+		}
 		a.end(RequestError, redirected, err)
 		return a
 	}
@@ -356,6 +381,9 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 	a.rec.Headers = a.clk.Now()
 	a.rec.Status = resp.StatusCode
 	a.rec.Response = &ResponseInfo{Status: resp.StatusCode, Header: resp.Header, ContentLength: resp.ContentLength}
+	if r.OnHeaders != nil {
+		r.OnHeaders(*a.rec.Response)
+	}
 	a.rec.Meta = api.Meta(resp.Header)
 	if a.rec.Meta.RequestID == "" {
 		hs := t.RequestIDHeaders
@@ -404,7 +432,7 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 		if r.ReadAs == ReadByContentType || r.ReadAs == ReadWholeByContentType && !r.Stream {
 			stream = api.IsStream(resp.Header)
 			if stream != r.Stream {
-				if err := api.CheckForward(stream, opts...); err != nil {
+				if err := api.CheckForward(stream, r.readOpts(stream, opts)...); err != nil {
 					resp.Body.Close()
 					a.end(BadResponse, badAnswer, err)
 					return a
@@ -412,6 +440,7 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 			}
 		}
 		a.rec.Streamed = stream
+		opts := r.readOpts(stream, opts)
 		if stream {
 			if !l.KeepFirst {
 				a.stopClock(&a.wholeLimit)
@@ -462,7 +491,7 @@ func (a *Attempt) request(t Target, r Request, opts []dialect.ReadOption) (API, 
 	if err != nil {
 		return nil, nil, err
 	}
-	if err := api.CheckForward(r.Stream, opts...); err != nil {
+	if err := api.CheckForward(r.Stream, r.readOpts(r.Stream, opts)...); err != nil {
 		return nil, nil, err
 	}
 	var req *http.Request
@@ -826,6 +855,25 @@ func (a *Attempt) Response() *dialect.RawResponse { return a.whole }
 // Record is the attempt's record so far: final once Next returned false, or Close was called.
 func (a *Attempt) Record() *Record { return &a.rec }
 
+// Abort ends the attempt where the caller gives it up (its delivery failed: a write to its client, a
+// plugin), and gives its final record: a stream is aborted, its Cause err (ErrClosed where nil, kept as
+// it is for errors.Is and errors.As), even where its terminal event was read (Record.Terminal tells),
+// and never drained. An error event read is kept (Record.Error). The caller's giving up is what is
+// recorded: a limit that ran out, or the caller's context that ended, while it held the event is not.
+// Nothing where the attempt is over already: the record is final.
+func (a *Attempt) Abort(err error) *Record {
+	if a.over || a.raw == nil {
+		return &a.rec
+	}
+	if err == nil {
+		err = ErrClosed
+	}
+	a.rec.Error = a.failed
+	a.rec.Usage, a.rec.UsageStatus = a.raw.Usage(), a.raw.UsageStatus()
+	a.end(Aborted, aborted, err)
+	return &a.rec
+}
+
 // Close ends the attempt and gives its final record: a stream not read to its end is aborted (Cause
 // ErrClosed), unless its terminal event was read.
 func (a *Attempt) Close() *Record {
@@ -856,8 +904,10 @@ func (a *Attempt) end(o Outcome, v Verdict, cause error) {
 	for _, c := range []**clock{&a.firstByte, &a.firstContent, &a.idle, &a.firstEvent, &a.wholeLimit} {
 		a.stopClock(c)
 	}
+	a.rec.Terminal = a.terminal
 	if a.body != nil {
 		a.body.idle = nil
+		a.rec.BodyRead = a.body.n
 	}
 	if a.raw != nil {
 		if o == Completed && a.lim.DrainBytes > 0 && a.lim.DrainWait > 0 {
@@ -987,17 +1037,19 @@ func (s sourceAt) ReadAt(p []byte, off int64) (int, error) {
 	return n, err
 }
 
-// watched is a response body that remembers the first error reading it (other than its end), and renews
-// the idle clock after each read that brings bytes.
+// watched is a response body that remembers the first error reading it (other than its end), counts
+// the bytes read, and renews the idle clock after each read that brings bytes.
 type watched struct {
 	r    io.ReadCloser
 	err  error
 	idle *clock
+	n    int64 // bytes read
 }
 
 func (w *watched) Read(p []byte) (int, error) {
 	n, err := w.r.Read(p)
 	if n > 0 {
+		w.n += int64(n)
 		w.idle.renew()
 	}
 	if err != nil && err != io.EOF && w.err == nil {
