@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
-	"io"
 
 	"github.com/Bowl42/modelwire/internal/wire"
 )
@@ -35,12 +34,8 @@ type largeRead struct {
 	// line right after it (afterComment)
 	endCR, comment, afterComment bool
 	inStr, esc                   bool
-	lineAt                       int    // where the line being read starts in skel
-	pend                         []byte // the string's text so far, up to the threshold, not spilled
-	w                            io.WriteCloser
-	ref                          uint64
-	n                            int64 // the bytes written to w
-	pieces                       []wire.Piece
+	lineAt                       int // where the line being read starts in skel
+	sp                           wire.Spiller
 }
 
 // EnableLarge has a reader that reads without copying (NewFrameReader) read events over l's threshold as
@@ -91,6 +86,7 @@ func (s *Reader) startLarge() {
 	if s.lg == nil {
 		s.lg = &largeRead{cfg: s.largeConfig()}
 		s.lg.info = wire.Large{Store: s.lg.cfg.Store}
+		s.lg.sp = wire.Spiller{Store: s.lg.cfg.Store, String: s.lg.cfg.String, Info: &s.lg.info}
 	}
 	g := s.lg
 	if g.info.Nonce == nil {
@@ -102,10 +98,10 @@ func (s *Reader) startLarge() {
 		g.info.Nonce = g.nonce[:]
 	}
 	g.active = true
-	g.skel, g.pieces = g.skel[:0], g.pieces[:0]
+	g.skel = g.skel[:0]
+	g.sp.Reset()
 	g.lineLen, g.lines, g.lineAt = 0, 0, 0
 	g.cr, g.endCR, g.comment, g.afterComment, g.inStr, g.esc = false, false, false, false, false, false
-	g.pend = g.pend[:0]
 }
 
 // feed takes b, the event's next bytes, into the skeleton; n is how many it took (all of them, unless
@@ -234,36 +230,8 @@ func (s *Reader) feed(b []byte) (n int, done bool, err error) {
 
 // text takes a piece of a string's text: kept while the string is short, spilled once it is long.
 func (s *Reader) text(t []byte) error {
-	g := s.lg
-	if g.w == nil && len(g.pend)+len(t) <= g.cfg.String {
-		g.pend = append(g.pend, t...)
-		return nil
-	}
-	if g.w == nil {
-		w, ref, err := g.cfg.Store.Spill()
-		if err != nil {
-			return fmt.Errorf("sse: spilling a long string: %w: %w", wire.ErrStore, err)
-		}
-		g.w, g.ref, g.n = w, ref, 0
-		if err := s.spill(g.pend); err != nil {
-			return err
-		}
-		g.pend = g.pend[:0]
-	}
-	return s.spill(t)
-}
-
-func (s *Reader) spill(b []byte) error {
-	g := s.lg
-	m, err := g.w.Write(b)
-	g.n += int64(m)
-	if err == nil && m < len(b) {
-		err = io.ErrShortWrite
-	}
-	if err != nil {
-		g.w.Close()
-		g.w = nil
-		return fmt.Errorf("sse: spilling a long string: %w: %w", wire.ErrStore, err)
+	if err := s.lg.sp.Text(t); err != nil {
+		return fmt.Errorf("sse: %w", err)
 	}
 	return nil
 }
@@ -273,17 +241,9 @@ func (s *Reader) spill(b []byte) error {
 func (s *Reader) endString(quote bool) error {
 	g := s.lg
 	g.inStr, g.esc = false, false
-	if g.w != nil {
-		err := g.w.Close()
-		g.w = nil
-		if err != nil {
-			return fmt.Errorf("sse: spilling a long string: %w: %w", wire.ErrStore, err)
-		}
-		g.skel = g.info.Placeholder(g.skel, len(g.pieces))
-		g.pieces = append(g.pieces, wire.Piece{Ref: g.ref, Len: g.n})
-	} else {
-		g.skel = append(g.skel, g.pend...)
-		g.pend = g.pend[:0]
+	var err error
+	if g.skel, err = g.sp.End(g.skel); err != nil {
+		return fmt.Errorf("sse: %w", err)
 	}
 	if quote {
 		g.skel = append(g.skel, '"')
@@ -293,7 +253,7 @@ func (s *Reader) endString(quote bool) error {
 
 // bounded refuses a skeleton over the reader's maximum event size.
 func (s *Reader) bounded() error {
-	if len(s.lg.skel)+len(s.lg.pend) > s.max {
+	if len(s.lg.skel)+s.lg.sp.Pending() > s.max {
 		return fmt.Errorf("sse: the skeleton of a large event is over %d bytes: %w", s.max, wire.ErrEventTooLarge)
 	}
 	return nil
@@ -313,7 +273,7 @@ func (s *Reader) stopLarge() ([]byte, error) {
 	if err := s.bounded(); err != nil {
 		return nil, err
 	}
-	g.info.Pieces = g.pieces
+	g.info.Pieces = g.sp.Pieces
 	return g.skel, nil
 }
 
@@ -321,9 +281,6 @@ func (s *Reader) stopLarge() ([]byte, error) {
 func (s *Reader) abortLarge() {
 	g := s.lg
 	g.active = false
-	if g.w != nil {
-		g.w.Close()
-		g.w = nil
-	}
+	g.sp.Abort()
 	g.info.Pieces = nil
 }

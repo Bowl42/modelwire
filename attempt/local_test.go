@@ -134,3 +134,16 @@ func TestLocalNotForTimeouts(t *testing.T) {
 		t.Fatalf("%q %v %q %v", rec.Outcome, rec.Local, rec.Phase, rec.Cause)
 	}
 }
+
+// A whole answer read as a skeleton whose store fails is the caller's failure.
+func TestLocalStoreWhole(t *testing.T) {
+	long := strings.Repeat("x", 4<<10)
+	body := strings.Replace(chatBody, `"hi"`, `"`+long+`"`, 1)
+	tg := serve(t, chatName, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		io.WriteString(w, body)
+	})
+	rec := attempt.Send(context.Background(), tg, attempt.Request{Path: "chat/completions", Body: []byte(`{"model":"m"}`)}, attempt.Limits{},
+		dialect.WithLargeEvents(failingStore{}, 1<<10, 1<<10)).Close()
+	local(t, rec, attempt.BadResponse, attempt.PhaseRead, "spill")
+}

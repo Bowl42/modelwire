@@ -1245,8 +1245,10 @@ func (w *RawWriter) Write(ev *RawEvent) error {
 }
 
 // RawResponse is an upstream's whole answer, patched and not decoded, with what its bytes as they came
-// said of it.
+// said of it. One read as a skeleton (WithLargeEvents: Large is not nil) holds placeholders where its long
+// strings were: it is written by Large().WriteTo only, never by its Body.
 type RawResponse struct {
+	large      *LargeBody // a body read as a skeleton; nil for one read whole
 	p          wire.BodyPatcher
 	orig       []byte // the body as it came
 	body       []byte
@@ -1273,7 +1275,7 @@ func (a *API[Req, Resp, E]) ReadRawResponse(resp *http.Response, opts ...ReadOpt
 		resp.Body.Close()
 		return nil, unsupported(a.info.name, "forwarding responses")
 	}
-	body, err := readBody(resp, c.maxBody)
+	body, large, err := readBodyLarge(resp, c.maxBody, c.large)
 	if err != nil {
 		return nil, fmt.Errorf("%s: reading the response: %w", a.info.name, err)
 	}
@@ -1281,8 +1283,14 @@ func (a *API[Req, Resp, E]) ReadRawResponse(resp *http.Response, opts ...ReadOpt
 	switch be := (*BodyError)(nil); {
 	case r != nil:
 		r.status = resp.StatusCode
+		if large != nil {
+			r.large = &LargeBody{r: r, l: large}
+		}
 	case errors.As(err, &be):
 		be.Status = resp.StatusCode
+		if large != nil {
+			be.large = &LargeBody{body: be.Body, l: large}
+		}
 	}
 	return r, err
 }
@@ -1328,9 +1336,16 @@ func (a *API[Req, Resp, E]) ScanResponse(body []byte, opts ...ReadOption) (*RawR
 type BodyError struct {
 	// Status is the response's status (200 from ScanResponse, which is not given one).
 	Status int
-	Body   []byte
-	err    error
+	// Body is the body; a skeleton where Large is not nil (ReadRawResponse with WithLargeEvents), to be
+	// written by Large().WriteTo, never as it is.
+	Body  []byte
+	err   error
+	large *LargeBody
 }
+
+// Large is the body's LargeBody where it was read as a skeleton (WithLargeEvents), else nil: its WriteTo
+// writes the body with its long strings put back.
+func (e *BodyError) Large() *LargeBody { return e.large }
 
 func (e *BodyError) Error() string { return e.err.Error() }
 
@@ -1340,8 +1355,54 @@ func (e *BodyError) Unwrap() error { return e.err }
 // Status is the response's status.
 func (r *RawResponse) Status() int { return r.status }
 
-// Body is the response body, patched.
+// Body is the response body, patched. Where Large is not nil it is the skeleton, its long strings
+// placeholders: write it with Large().WriteTo, never as it is.
 func (r *RawResponse) Body() []byte { return r.body }
+
+// LargeBody is a RawResponse read as a skeleton (WithLargeEvents): its long strings in the store, a
+// placeholder in the body where each was.
+type LargeBody struct {
+	r    *RawResponse // the response whose body (patched) it writes; nil for a BodyError's
+	body []byte       // a BodyError's body
+	l    *wire.Large
+	buf  []byte
+}
+
+// Large is the response's LargeBody where it was read as a skeleton (WithLargeEvents, a body over the
+// threshold with a string over the string threshold), else nil.
+func (r *RawResponse) Large() *LargeBody { return r.large }
+
+// Pieces is the number of the body's strings in the store.
+func (b *LargeBody) Pieces() int { return len(b.l.Pieces) }
+
+// Size is the length of the body's strings in the store, as written.
+func (b *LargeBody) Size() int64 {
+	var n int64
+	for _, p := range b.l.Pieces {
+		n += p.Len
+	}
+	return n
+}
+
+// WriteTo writes the body as it is to be written (patched, with what AddUsage added) with each
+// placeholder replaced by its string, read back from the store: the body's bytes as they came where
+// nothing patched them. It holds no more than the skeleton and a copy buffer; the store must keep the
+// pieces until it is done.
+func (b *LargeBody) WriteTo(w io.Writer) (int64, error) {
+	if b.r != nil {
+		return b.Expand(w, b.r.body)
+	}
+	return b.Expand(w, b.body)
+}
+
+// Expand writes p to w with each placeholder of the body replaced by its string, read back from the
+// store, as LargeEvent.Expand does for an event's.
+func (b *LargeBody) Expand(w io.Writer, p []byte) (int64, error) {
+	if b.buf == nil {
+		b.buf = make([]byte, 32<<10)
+	}
+	return b.l.Expand(w, p, b.buf)
+}
 
 // Usage is the response's usage, as it came; zero when it has none. Its Raw is RawUsage.
 func (r *RawResponse) Usage() neutral.Usage {
