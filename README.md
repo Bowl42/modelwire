@@ -3091,9 +3091,22 @@ exception is a blank line right after a comment line: as without the
 option, it belongs to the comment's event only when it was read with it.
 Events under the threshold are read as before, at no cost.
 
+The same option reads a whole answer (`ReadRawResponse`) whose JSON body
+is over `event` bytes as a skeleton too, as it arrives: the body is never
+held whole, its strings over `str` bytes go to the store, and
+`WithMaxBody` bounds the skeleton rather than the body. Its facts and
+`WithPatch` are the skeleton's; `RawResponse.Large()` returns its
+`LargeBody`, whose `WriteTo` writes the body with its strings put back.
+Its `Body()` is then the skeleton, which is not to be written as it is. A
+body at most `event` bytes is read as before, with the same allocations,
+and a body ending short of its `Content-Length` is `io.ErrUnexpectedEOF`
+either way (`TestLargeBody`).
+
 `store` is a `dialect.SpillStore`: `Spill()` opens a piece and names it,
 and `Open(ref)` reads it back. A temporary file per stream, unlinked once
-created, serves.
+created, serves. Its failures wrap `dialect.ErrStore` (an attempt records
+them as the caller's, `Record.Local`); how much it keeps in all is its own
+to bound.
 
 The option covers the server-sent event streams of Messages, Chat
 Completions, Completions, Responses, transcriptions, Gemini

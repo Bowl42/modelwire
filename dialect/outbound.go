@@ -250,6 +250,44 @@ func readBody(resp *http.Response, max int64) ([]byte, error) {
 	return b, nil
 }
 
+// readBodyLarge reads a whole answer's body as readBody does, or, with large events (WithLargeEvents),
+// one over the event threshold as a skeleton (wire.ReadLargeBody), max then bounding the skeleton; the
+// Large is nil where no string was spilled. A body at most the threshold is read as readBody reads it.
+func readBodyLarge(resp *http.Response, max int64, lg *wire.LargeEvents) ([]byte, *wire.Large, error) {
+	if lg == nil {
+		b, err := readBody(resp, max)
+		return b, nil, err
+	}
+	at := int64(lg.Event)
+	if at <= 0 {
+		at = wire.DefaultLargeEvent
+	}
+	at = min(at, max) // a body over the bound is a skeleton or refused, never held whole
+	if n := resp.ContentLength; n >= 0 && n <= at {
+		b, err := readBody(resp, max)
+		return b, nil, err
+	}
+	defer resp.Body.Close()
+	var head []byte
+	if resp.ContentLength < 0 {
+		var err error
+		if head, err = io.ReadAll(io.LimitReader(resp.Body, at+1)); err != nil {
+			return nil, nil, err
+		}
+		if int64(len(head)) <= at {
+			if int64(len(head)) > max {
+				return nil, nil, fmt.Errorf("%w: over %d bytes", ErrBodyTooLarge, max)
+			}
+			return head, nil, nil
+		}
+	}
+	var r io.Reader = resp.Body
+	if n := resp.ContentLength; n >= 0 {
+		r = io.LimitReader(r, n) // what is past its length is not the body's, as readBody reads it
+	}
+	return wire.ReadLargeBody(head, r, resp.ContentLength, *lg, max)
+}
+
 func wireResponse(status int, h http.Header, body []byte) *wire.Response {
 	if h == nil {
 		h = http.Header{}

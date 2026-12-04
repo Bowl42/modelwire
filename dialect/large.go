@@ -54,6 +54,17 @@ const (
 // Interactions, MiniMax's, DashScope's): other streams (Volcano Engine's speech, AWS event streams, JSON
 // arrays and lines, raw audio) read every event whole, up to WithMaxEvent. AssembleRaw takes no stream
 // read with it.
+//
+// ReadRawResponse reads a whole answer's JSON body over event bytes the same way: as it arrives, the body
+// never held whole, its strings over str bytes in the store and placeholders in their place, the skeleton
+// bounded by WithMaxBody (ErrBodyTooLarge past it) rather than the body: a body over the bound, its
+// Content-Length too, is read until its skeleton is over it (the threshold is at most the bound). A body
+// that is not the dialect's is a BodyError whose Large writes it back. Its facts (usage, model, stop,
+// an error object) and WithPatch are the skeleton's, as for an event; RawResponse.Large tells such a body,
+// and its WriteTo writes it with the strings put back: its Body is the skeleton, never to be written as
+// it is. A body at most event bytes is read as without the option, at no cost; one ending short of its
+// Content-Length is io.ErrUnexpectedEOF either way. ScanResponse (a body the caller holds) is not read so.
+// The store's failures wrap ErrStore; how much it keeps in all is the store's to bound.
 func WithLargeEvents(store SpillStore, event, str int) ReadOption {
 	return &largeEvents{wire.LargeEvents{Store: store, Event: event, String: str}}
 }

@@ -649,7 +649,9 @@ func (s *Reader) release() {
 	s.lease.Return()
 	s.buf, s.canon, s.off, s.end, s.scan, s.cutN = nil, nil, 0, 0, 0, 0
 	if g := s.lg; g != nil { // a large event's skeleton too: the event is no longer valid
-		g.skel, g.pend, g.pieces, g.info.Pieces = nil, nil, nil, nil
+		g.skel, g.info.Pieces = nil, nil
+		g.sp.Abort() // a piece open when the stream is closed inside a large event
+		g.sp.Release()
 	}
 }
 

@@ -224,7 +224,7 @@ func TestLargeEventsLimits(t *testing.T) {
 			break
 		}
 	}
-	if g := re.r.lg; g.skel != nil || g.pend != nil || g.pieces != nil || re.r.Large() != nil {
+	if g := re.r.lg; g.skel != nil || g.sp.Pending() != 0 || g.sp.Pieces != nil || re.r.Large() != nil {
 		t.Errorf("the skeleton is held after the end: %d bytes", cap(g.skel))
 	}
 }
