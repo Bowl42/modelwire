@@ -609,6 +609,11 @@ func (codec) DecodeError(wr *wire.Response) *neutral.Error {
 	return apierror.DecodeResponse(Name, wr)
 }
 
+// DecodeErrorTo is DecodeError into e (wire.ErrorDecoderTo).
+func (codec) DecodeErrorTo(e *neutral.Error, wr *wire.Response) {
+	apierror.DecodeResponseTo(e, Name, wr)
+}
+
 // errorBody is the body of an error: {"error": {...}} with the members kept from this dialect.
 func errorBody(e *neutral.Error) []byte {
 	_, b := apierror.Encode(Name, e)

@@ -3,6 +3,7 @@ package attempt_test
 import (
 	"context"
 	"errors"
+	"io"
 	"net/http"
 	"testing"
 	"time"
@@ -81,5 +82,71 @@ func TestCancelThenClose(t *testing.T) {
 	a.Cancel(errLate)
 	if rec := a.Close(); rec.Outcome != attempt.Aborted || !errors.Is(rec.Cause, errLate) {
 		t.Fatalf("%s %v", rec.Outcome, rec.Cause)
+	}
+}
+
+// OnStart gives the cancel before the request is built: cancelled while it is built, while the headers
+// are awaited, or while an error's body is read, the attempt ends there, aborted, the caller's cause its
+// Cause, and its status what had come by then.
+func TestOnStartCancel(t *testing.T) {
+	wait := make(chan struct{})
+	t.Cleanup(func() { close(wait) })
+	tg := serve(t, chatName, func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Query().Get("k") {
+		case "headers":
+			select {
+			case <-r.Context().Done():
+			case <-wait:
+			}
+		case "body":
+			w.Header().Set("Content-Type", "application/json")
+			w.Header().Set("Retry-After", "73")
+			w.WriteHeader(429)
+			io.WriteString(w, `{"error":`)
+			w.(http.Flusher).Flush()
+			<-r.Context().Done()
+		}
+	})
+	late := func(cancel context.CancelCauseFunc) { time.AfterFunc(30*time.Millisecond, func() { cancel(errLate) }) }
+	for _, tc := range []struct {
+		name   string
+		r      attempt.Request
+		status int
+		phase  attempt.Phase
+	}{
+		{"build", attempt.Request{Stream: true, OnStart: late, Build: func(ctx context.Context) (*http.Request, error) {
+			<-ctx.Done()
+			return nil, ctx.Err()
+		}}, 0, attempt.PhaseBuild},
+		{"headers", attempt.Request{Path: "chat/completions?k=headers", Body: []byte(`{}`), Stream: true, OnStart: late}, 0, attempt.PhaseSend},
+		{"error body", attempt.Request{Path: "chat/completions?k=body", Body: []byte(`{}`), Stream: true, OnStart: late}, 429, attempt.PhaseRead},
+	} {
+		rec := drain(attempt.Send(context.Background(), tg, tc.r, attempt.Limits{}))
+		if rec.Outcome != attempt.Aborted || !errors.Is(rec.Cause, errLate) || rec.Status != tc.status || rec.Phase != tc.phase || rec.Local {
+			t.Errorf("%s: %s %v status %d phase %s local %v", tc.name, rec.Outcome, rec.Cause, rec.Status, rec.Phase, rec.Local)
+		}
+	}
+}
+
+// OnStart's cancel stays the cancel of its own attempt: called after the attempt was released and used
+// again, it cancels nothing of the attempt after.
+func TestOnStartCancelAfterRelease(t *testing.T) {
+	tg := serve(t, chatName, func(w http.ResponseWriter, r *http.Request) { sse(w, chatStream) })
+	var old context.CancelCauseFunc
+	r := streamReq
+	r.OnStart = func(c context.CancelCauseFunc) { old = c }
+	a := attempt.Send(context.Background(), tg, r, attempt.Limits{})
+	drain(a)
+	a.Release()
+	for range 20 {
+		b := attempt.Send(context.Background(), tg, streamReq, attempt.Limits{})
+		if !b.Next() {
+			t.Fatal(b.Record())
+		}
+		old(errLate)
+		if rec := drain(b); rec.Outcome != attempt.Completed {
+			t.Fatalf("%s %v", rec.Outcome, rec.Cause)
+		}
+		b.Release()
 	}
 }

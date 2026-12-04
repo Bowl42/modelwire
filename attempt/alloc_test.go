@@ -111,11 +111,11 @@ func TestAttemptAllocs(t *testing.T) {
 			t.Errorf("stream %v streamed %v released %v: %v allocs per attempt, more than %v", tc.stream, tc.streamed, tc.release, got, tc.max)
 		}
 	}
-	// an error status with a small body: read and decoded in three (the response, the error, its message)
+	// an error status with a small body: read and decoded in one (its message), the error the attempt's
 	for _, tc := range []struct {
 		release bool
 		max     float64
-	}{{false, 18}, {true, 14}} {
+	}{{false, 16}, {true, 12}} {
 		r := testing.Benchmark(func(b *testing.B) { benchError(b, tc.release) })
 		if got := float64(r.AllocsPerOp()); got > tc.max {
 			t.Errorf("error released %v: %v allocs per attempt, more than %v", tc.release, got, tc.max)

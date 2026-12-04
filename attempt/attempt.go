@@ -50,7 +50,7 @@ type API interface {
 	IsStream(h http.Header) bool
 	ReadRawTo(s *dialect.RawStream, resp *http.Response, opts ...dialect.ReadOption)
 	ReadRawResponseTo(r *dialect.RawResponse, resp *http.Response, opts ...dialect.ReadOption) error
-	ReadErrorTo(buf []byte, resp *http.Response, max int64) (*neutral.Error, []byte)
+	ReadErrorTo(e *neutral.Error, buf []byte, resp *http.Response, max int64) []byte
 }
 
 // Target is where an attempt goes.
@@ -148,6 +148,16 @@ type Request struct {
 	// (WithLargeEvents for a whole answer only), where ReadAs reads it otherwise than asked. Send's
 	// options remain those of an error status's body.
 	StreamOpts, WholeOpts []dialect.ReadOption
+	// OnStart, where set, is called once, on Send's goroutine, as soon as the attempt's context is made and
+	// its limits started, before the request is built (Build) or sent: with the cancel of the attempt's
+	// context, for a caller whose own deadline runs from the start (its first content late). cancel may
+	// be called from any goroutine, at any time, any number of times: the attempt ends at its next step
+	// (the build, the send, a read), aborted, its Cause the cause given (context.Canceled where nil),
+	// unless a limit ran out first or the caller's context ended; called once the attempt is over, even
+	// released (Release) and used again, it cancels only the context of the attempt it was given for,
+	// over: it does nothing. A caller's timer that calls it need not be stopped first. Where Build panics,
+	// Send panics on: cancel still does nothing harmful.
+	OnStart func(cancel context.CancelCauseFunc)
 	// OnHeaders, where set, is called once the final response's headers came (after any redirect
 	// followed), before any of its body is read, on Send's goroutine: an error status's and a refused
 	// redirect's alike (not one the client could not take as a response: a 3xx whose Location does not
@@ -320,8 +330,10 @@ type Attempt struct {
 	rawS     dialect.RawStream
 	wholeS   dialect.RawResponse
 	modelBuf [64]byte
-	// errBuf is the buffer an error status's body was read into (Record.Error.Raw), read into again
+	// errBuf is the buffer an error status's body was read into (Record.Error.Raw), read into again;
+	// errS, the error it was decoded into (Record.Error)
 	errBuf []byte
+	errS   neutral.Error
 }
 
 // state is what an attempt is of one request: all of it made anew for each (reset).
@@ -375,6 +387,9 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 	a.firstContent = a.clock(l.FirstContent, clockFirstContent)
 	a.firstEvent = a.clock(l.FirstEvent, clockFirstEvent)
 	a.wholeLimit = a.clock(l.Whole, clockWhole)
+	if r.OnStart != nil {
+		r.OnStart(a.cancel)
+	}
 	api, req, err := a.request(t, r, opts)
 	if err != nil {
 		if le, ok := err.(*localError); ok {
@@ -456,8 +471,8 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 		if max <= 0 {
 			max = defaultMaxErrorBody
 		}
-		var e *neutral.Error
-		e, a.errBuf = api.ReadErrorTo(a.errBuf, resp, max)
+		e := &a.errS
+		a.errBuf = api.ReadErrorTo(e, a.errBuf, resp, max)
 		if e.Meta.RequestID == "" {
 			e.Meta.RequestID = a.rec.Meta.RequestID
 		}
@@ -927,27 +942,17 @@ func (a *Attempt) Record() *Record { return &a.rec }
 // touches nothing else of it. The attempt ends at its next step (Next returns false, or Close), aborted,
 // its Cause cause (ErrCanceled where nil); a limit that ran out first is the attempt's end instead, and
 // the caller's context ended by then is, as ever. Nothing where the attempt is over. Not once the attempt
-// is released (Release): whatever may call Cancel is stopped before.
+// is released (Release): a caller's timer that may still run uses Request.OnStart's cancel instead, which
+// stays the cancel of this attempt's context.
 func (a *Attempt) Cancel(cause error) {
 	if cause == nil {
 		cause = ErrCanceled
 	}
-	a.cancel(&cancelled{cause})
+	a.cancel(cause)
 }
 
 // ErrCanceled is the Cause of an attempt its caller cancelled with no cause (Cancel).
 var ErrCanceled = errors.New("attempt: canceled by its caller")
-
-// cancelled is the cause the attempt's context is cancelled with by Cancel: the caller's.
-type cancelled struct{ err error }
-
-func (c *cancelled) Error() string { return c.err.Error() }
-func (c *cancelled) Unwrap() error { return c.err }
-
-func isCancelled(err error) bool {
-	_, ok := err.(*cancelled)
-	return ok
-}
 
 // Abort ends the attempt where the caller gives it up (its delivery failed: a write to its client, a
 // plugin), and gives its final record: a stream is aborted, its Cause err (ErrClosed where nil, kept as
@@ -1015,8 +1020,8 @@ func (a *Attempt) Close() *Record {
 		}
 		a.rec.Usage, a.rec.UsageStatus = a.raw.Usage(), a.raw.UsageStatus()
 		cause := ErrClosed
-		if c, ok := context.Cause(a.ctx).(*cancelled); ok {
-			cause = c.err // cancelled by its caller (Cancel) before
+		if c := a.callerCause(); c != nil {
+			cause = c // cancelled by its caller before
 		}
 		a.end(Aborted, aborted, cause)
 	}
@@ -1076,13 +1081,16 @@ var drainBufs = sync.Pool{New: func() any { return new([2048]byte) }}
 // endInterrupted ends an attempt whose sending or reading failed with err: aborted where the caller's
 // context ended, a timeout where a limit ran out, else o (with v).
 func (a *Attempt) endInterrupted(err error, o Outcome, v Verdict) {
-	switch cause := context.Cause(a.ctx); {
-	case a.parent.Err() != nil:
+	if a.parent.Err() != nil {
 		a.end(Aborted, aborted, context.Cause(a.parent))
-	case a.ctx.Err() == nil:
+		return
+	}
+	if a.ctx.Err() == nil {
 		a.end(o, v, err)
-	case isCancelled(cause):
-		a.end(Aborted, aborted, cause.(*cancelled).err)
+		return
+	}
+	// done: its cause is set, read only now (a limit may have run out since the read failed)
+	switch cause := context.Cause(a.ctx); {
 	case errors.Is(cause, ErrFirstByteTimeout):
 		a.end(FirstByteTimeout, timedOut, cause)
 	case errors.Is(cause, ErrFirstContentTimeout):
@@ -1094,8 +1102,26 @@ func (a *Attempt) endInterrupted(err error, o Outcome, v Verdict) {
 	case errors.Is(cause, ErrIdleTimeout):
 		a.end(IdleTimeout, timedOut, cause)
 	default:
-		a.end(o, v, err)
+		a.end(Aborted, aborted, cause) // cancelled by its caller (Cancel, Request.OnStart)
 	}
+}
+
+// callerCause is the cause the caller cancelled the attempt with (Cancel, Request.OnStart's cancel); nil
+// where it did not: its context is not done, or done by its parent, a limit, or its own end.
+func (a *Attempt) callerCause() error {
+	if a.ctx.Err() == nil || a.parent.Err() != nil {
+		return nil
+	}
+	c := context.Cause(a.ctx)
+	if c == errDone || c == errDrained {
+		return nil
+	}
+	for _, l := range clockCauses {
+		if errors.Is(c, l) {
+			return nil
+		}
+	}
+	return c
 }
 
 // The clocks of an attempt, by index in Attempt.clocks, and the cause each cancels it with.

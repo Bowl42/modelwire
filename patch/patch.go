@@ -501,9 +501,26 @@ func (b *builder) quote(s string) []byte {
 // that keeps the model. A nil p: a patch that only replaces the model.
 func (p *Patch) WithModel(id string) *Patch {
 	q, room := newPatch()
+	return p.bind(q, room, id)
+}
+
+// Bound is room for a patch bound to a model (BindModel), in a value of the caller's.
+type Bound struct{ a patchAlloc }
+
+// BindModel is WithModel made in b, a caller's room for it (one per request, kept with the request's
+// other state), which then allocates nothing for an id of up to 62 bytes: the patch returned is b's, valid
+// until b is bound again, which is not to be done while a request is patched or read with it.
+func (p *Patch) BindModel(b *Bound, id string) *Patch {
+	return p.bind(&b.a.p, b.a.q[:0], id)
+}
+
+// bind makes q the patch p with the model it writes replaced by id, room the room for id quoted.
+func (p *Patch) bind(q *Patch, room []byte, id string) *Patch {
+	var c patchcore.Compiled
 	if p != nil {
-		q.c = p.c
+		c = p.c // before q is written: p may be q (a patch bound again in its own room)
 	}
+	*q = Patch{c: c}
 	q.c.ModelName, q.c.Quoted = id, nil
 	if id != "" {
 		q.c.Quoted = patchcore.Quote(room, id)
