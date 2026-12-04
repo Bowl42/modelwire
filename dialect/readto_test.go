@@ -1,6 +1,7 @@
 package dialect_test
 
 import (
+	"bytes"
 	"io"
 	"net/http"
 	"strings"
@@ -8,6 +9,7 @@ import (
 
 	"github.com/Bowl42/modelwire/dialect"
 	"github.com/Bowl42/modelwire/dialect/openai/chat"
+	"github.com/Bowl42/modelwire/neutral"
 )
 
 type chatRaw struct{ r dialect.RawResponse }
@@ -90,19 +92,51 @@ func TestReadErrorTo(t *testing.T) {
 			r.StatusCode = 429
 			return r
 		}
-		e, buf := chat.Completions.ReadErrorTo(nil, resp(body), 0)
+		e := new(neutral.Error)
+		buf := chat.Completions.ReadErrorTo(e, nil, resp(body), 0)
 		if e.Message != "rate limit" || string(e.Raw) != body || e.Status != 429 {
 			t.Fatalf("%+v", e)
 		}
 		first := &buf[0]
-		e, buf = chat.Completions.ReadErrorTo(buf, resp(`{"error":{"message":"busy"}}`), 1<<10)
+		buf = chat.Completions.ReadErrorTo(e, buf, resp(`{"error":{"message":"busy"}}`), 1<<10)
 		if e.Message != "busy" || &buf[0] != first {
 			t.Fatalf("known %v: %+v, buffer reused %v", known, e, &buf[0] == first)
 		}
 		// over max: the head, truncated, as ReadError
-		e, _ = chat.Completions.ReadErrorTo(buf, resp(body), 10)
+		chat.Completions.ReadErrorTo(e, buf, resp(body), 10)
 		if !e.RawTruncated || len(e.Raw) != 10 {
 			t.Fatalf("known %v: %+v", known, e)
 		}
 	}
+}
+
+// LargeEventsOption makes WithLargeEvents's option in the caller's room, allocating nothing, read as it.
+func TestLargeEventsOption(t *testing.T) {
+	var o dialect.LargeEventsOption
+	if n := testing.AllocsPerRun(100, func() { o.Option(nil, 1<<20, 64<<10) }); n != 0 {
+		t.Errorf("%v allocations", n)
+	}
+	body := `{"id":"a","object":"chat.completion","created":1,"model":"m","choices":[{"index":0,"message":{"role":"assistant","content":"` + strings.Repeat("x", 4<<10) + `"},"finish_reason":"stop"}]}`
+	store := &memStore{}
+	r, err := chat.Completions.ReadRawResponse(wholeResp(body, false), o.Option(store, 1<<10, 1<<10))
+	if err != nil || r.Large() == nil || len(store.parts) != 1 {
+		t.Fatalf("%v large %v parts %d", err, r.Large() != nil, len(store.parts))
+	}
+}
+
+// memStore keeps spilled pieces in memory.
+type memStore struct{ parts []*bytes.Buffer }
+
+type memPiece struct{ *bytes.Buffer }
+
+func (memPiece) Close() error { return nil }
+
+func (s *memStore) Spill() (io.WriteCloser, uint64, error) {
+	b := new(bytes.Buffer)
+	s.parts = append(s.parts, b)
+	return memPiece{b}, uint64(len(s.parts) - 1), nil
+}
+
+func (s *memStore) Open(ref uint64) (io.ReadCloser, error) {
+	return io.NopCloser(bytes.NewReader(s.parts[ref].Bytes())), nil
 }

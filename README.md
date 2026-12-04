@@ -2973,7 +2973,9 @@ request only in its model is compiled once per route and bound to each
 request's model by `p.WithModel(id)`, in one small allocation (the other
 edits shared, not compiled again): `route.WithModel(served)` patches exactly
 as `patch.New(patch.Model(served), ...)` would; being immutable, a bound
-patch can be kept per model and reused. Patching a JSON request is one
+patch can be kept per model and reused, or bound in a room of the
+caller's per request (`p.BindModel(&bound, id)`, `patch.Bound`), which
+allocates nothing. Patching a JSON request is one
 allocation of at most 512 bytes, two where `Capture` captures (the walk is
 on the stack; `BenchmarkPatchConversation`, `BenchmarkPatchRequestReads`);
 `Spliced.Changes` is not kept by it but made by patching the body again,
@@ -3082,7 +3084,9 @@ events reads an event that grows past `event` bytes (1 MB by default) as a
 skeleton. The skeleton is the event's bytes as they came, except that each
 JSON string in its `data` lines longer than `str` bytes (64 KB by default)
 is written to `store` and a short placeholder is left in its place. The
-string goes to the store as written, escapes and all.
+string goes to the store as written, escapes and all. A caller with a store
+per request makes the option in a room of its own
+(`dialect.LargeEventsOption.Option`), which allocates nothing.
 
 The stream then holds only the skeleton and a buffer of the threshold's
 size, however long the strings are; `WithMaxEvent` bounds the skeleton
@@ -3312,7 +3316,11 @@ caller's error, never drained, even where the terminal event was read
 (`Record.Terminal` says so). A caller's own deadline (its first content
 late) cancels the attempt from any goroutine with `Attempt.Cancel(cause)`:
 only the attempt's context ends, and the attempt ends at its next step,
-`aborted` with that cause, unless a limit ran out first. `Record.BodyRead` is how many bytes of the
+`aborted` with that cause, unless a limit ran out first. A deadline that
+runs from before `Send` returns takes the cancel from `Request.OnStart`,
+called before the request is built: that cancel stays its own attempt's,
+harmless once the attempt is over or released, so a timer calling it needs
+no stopping first. `Record.BodyRead` is how many bytes of the
 body were read, a failed read's included, a drain's not. The
 caller's context ending is `aborted`, even where a limit ran out with it.
 A caller sending many can give each attempt back when done with it

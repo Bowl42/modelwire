@@ -73,6 +73,18 @@ func WithLargeEvents(store SpillStore, event, str int) ReadOption {
 // it is.
 type largeEvents struct{ l wire.LargeEvents }
 
+// LargeEventsOption is room for WithLargeEvents's option in a value of the caller's (Option), for a
+// caller that makes one per request (its own store each time), which then allocates nothing.
+type LargeEventsOption struct{ o largeEvents }
+
+// Option is WithLargeEvents(store, event, str) made in o: the option returned is o's, valid until Option
+// is called again, which is not to be done while anything is read with it (the readers keep its
+// configuration).
+func (o *LargeEventsOption) Option(store SpillStore, event, str int) ReadOption {
+	o.o = largeEvents{wire.LargeEvents{Store: store, Event: event, String: str}}
+	return &o.o
+}
+
 func (o *largeEvents) applyRead(c readConfig) readConfig {
 	if o.l.Store == nil {
 		c.large = nil

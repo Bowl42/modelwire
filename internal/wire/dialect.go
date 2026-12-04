@@ -156,6 +156,12 @@ type ErrorCodec interface {
 	EncodeError(e *neutral.Error) *Response
 }
 
+// ErrorDecoderTo is implemented by codecs that decode an error into one the caller gives
+// (dialect.API.DecodeErrorTo): what DecodeError would return, all e held before given up.
+type ErrorDecoderTo interface {
+	DecodeErrorTo(e *neutral.Error, w *Response)
+}
+
 // Response is a response as it goes over HTTP: the status, the headers (some APIs tell an error's
 // type or token counts there) and the body.
 type Response struct {

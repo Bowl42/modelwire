@@ -56,13 +56,19 @@ import (
 // DecodeResponse reads an error response: the body (Decode), then the retry delay its headers give
 // (Retry-After; for a rate limit, the x-ratelimit-reset-* header of the limit that ran out).
 func DecodeResponse(origin string, w *wire.Response) *neutral.Error {
-	e := decode(origin, w.Status, w.Body)
+	e := new(neutral.Error)
+	DecodeResponseTo(e, origin, w)
+	return e
+}
+
+// DecodeResponseTo is DecodeResponse into e (wire.ErrorDecoderTo), all e held before given up.
+func DecodeResponseTo(e *neutral.Error, origin string, w *wire.Response) {
+	decodeTo(e, origin, w.Status, w.Body)
 	if d := wire.RetryAfter(w.Headers); d > 0 {
 		e.RetryAfter = d
 	} else if e.Kind == neutral.ErrRateLimit && e.RetryAfter == 0 {
 		e.RetryAfter = resetHeaders(w.Headers)
 	}
-	return e
 }
 
 // resetHeaders reads OpenAI's x-ratelimit-reset-* headers: the reset of a limit whose remaining count is
@@ -96,10 +102,18 @@ func Event(origin string, data []byte) *neutral.Error { return decode(origin, 0,
 // ({"code", "message"} without the wrapper) and a FastAPI body ({"detail": "..."} or a list of
 // validation errors) read the same way.
 func decode(origin string, status int, body []byte) *neutral.Error {
-	e := &neutral.Error{Status: status, Origin: origin}
+	e := new(neutral.Error)
+	decodeTo(e, origin, status, body)
+	return e
+}
+
+// decodeTo is decode into e.
+func decodeTo(e *neutral.Error, origin string, status int, body []byte) {
+	*e = neutral.Error{Status: status, Origin: origin}
 	if !wire.IsObject(body) {
 		e.Message = string(body)
-		return Classify(e)
+		Classify(e)
+		return
 	}
 	// the members it reads, the last of a name as a decoder into a map takes it
 	var errV, detail []byte
@@ -134,7 +148,7 @@ func decode(origin string, status int, body []byte) *neutral.Error {
 	default:
 		e.Message = string(body)
 	}
-	return Classify(e)
+	Classify(e)
 }
 
 // str is a JSON string's value as encoding/json reads it (invalid UTF-8 as U+FFFD); ok is false for any

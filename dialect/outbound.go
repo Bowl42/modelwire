@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 
 	"github.com/Bowl42/modelwire/internal/wire"
 	"github.com/Bowl42/modelwire/neutral"
@@ -324,6 +325,9 @@ func readBodyLarge(resp *http.Response, max int64, lg *wire.LargeEvents, dst []b
 	return wire.ReadLargeBody(head, r, resp.ContentLength, *lg, max)
 }
 
+// errorResponses are the responses DecodeError gives codecs to read.
+var errorResponses = sync.Pool{New: func() any { return new(wire.Response) }}
+
 func wireResponse(status int, h http.Header, body []byte) *wire.Response {
 	if h == nil {
 		h = http.Header{}
@@ -368,41 +372,64 @@ func readHead(resp *http.Response, max int64, dst []byte) ([]byte, error) {
 // (errors.Is(err, ErrBodyTooLarge) holds for one over the bound) and whose Raw is the head read, marked
 // RawTruncated.
 func (a *API[Req, Resp, E]) ReadError(resp *http.Response, opts ...ReadOption) *neutral.Error {
-	e, _ := a.ReadErrorTo(nil, resp, readOptions(opts).maxBody)
+	e := new(neutral.Error)
+	a.ReadErrorTo(e, nil, resp, readOptions(opts).maxBody)
 	return e
 }
 
-// ReadErrorTo is ReadError reading at most max bytes of the body (DefaultMaxBody where max is not
-// positive) into buf's room where it is enough (a
-// buffer read into before, given again), for a caller that reads many: it returns the buffer read into,
-// for the next. The error's Raw is that buffer: not to be used once the buffer is read into again.
-func (a *API[Req, Resp, E]) ReadErrorTo(buf []byte, resp *http.Response, max int64) (*neutral.Error, []byte) {
+// ReadErrorTo is ReadError into e (all it held before given up), reading at most max bytes of the body
+// (DefaultMaxBody where max is not positive) into buf's room where it is enough (a buffer read into
+// before, given again), for a caller that reads many: it returns the buffer read into, for the next. The
+// error's Raw is that buffer: not to be used once the buffer is read into again.
+func (a *API[Req, Resp, E]) ReadErrorTo(e *neutral.Error, buf []byte, resp *http.Response, max int64) []byte {
 	if max <= 0 {
 		max = DefaultMaxBody
 	}
 	body, err := readHead(resp, max, buf)
 	if err != nil {
-		return &neutral.Error{Kind: wire.KindOfStatus(resp.StatusCode), Status: resp.StatusCode, Origin: a.info.name,
+		*e = neutral.Error{Kind: wire.KindOfStatus(resp.StatusCode), Status: resp.StatusCode, Origin: a.info.name,
 			Message: "reading the error response: " + err.Error(), Meta: a.Meta(resp.Header), Cause: err,
-			Raw: body, RawTruncated: true}, body
+			Raw: body, RawTruncated: true}
+		return body
 	}
-	return a.DecodeError(resp.StatusCode, resp.Header, body), body
+	a.DecodeErrorTo(e, resp.StatusCode, resp.Header, body)
+	return body
 }
 
 // DecodeError reads an error response the caller holds (status, headers, body) into the dialect's
 // neutral error, with Meta from the headers and Raw the body itself (not copied). The error is the
 // upstream's own, as it came: nothing in it is sanitised (see ErrorOf).
 func (a *API[Req, Resp, E]) DecodeError(status int, h http.Header, body []byte) *neutral.Error {
-	e := a.codec.DecodeError(wireResponse(status, h, body))
-	if e == nil {
-		e = &neutral.Error{Kind: wire.KindOfStatus(status), Message: string(body), Origin: a.info.name}
+	e := new(neutral.Error)
+	a.DecodeErrorTo(e, status, h, body)
+	return e
+}
+
+// DecodeErrorTo is DecodeError into e, all it held before given up: for a caller that keeps one, which
+// then allocates none where the dialect decodes into it (wire.ErrorDecoderTo; else the error decoded is
+// copied into e).
+func (a *API[Req, Resp, E]) DecodeErrorTo(e *neutral.Error, status int, h http.Header, body []byte) {
+	// the response the codec reads, from a pool: no codec keeps it past the call (it keeps its body's
+	// bytes and its headers, which are the caller's, not it)
+	w := errorResponses.Get().(*wire.Response)
+	if h == nil {
+		h = http.Header{}
 	}
+	*w = wire.Response{Status: status, Headers: h, Body: body}
+	if d, ok := a.codec.(wire.ErrorDecoderTo); ok {
+		d.DecodeErrorTo(e, w)
+	} else if got := a.codec.DecodeError(w); got != nil {
+		*e = *got
+	} else {
+		*e = neutral.Error{Kind: wire.KindOfStatus(status), Message: string(body), Origin: a.info.name}
+	}
+	*w = wire.Response{}
+	errorResponses.Put(w)
 	if e.Status == 0 {
 		e.Status = status
 	}
 	e.Meta = a.Meta(h)
 	e.Raw, e.RawTruncated = body, false
-	return e
 }
 
 // ReadResponse reads a whole answer (a response, or a job's state for a poll or result; WithMaxBody
