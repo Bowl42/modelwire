@@ -496,6 +496,9 @@ type Usage struct {
 	// the union.
 	Unread []UnreadCount `json:"unread,omitempty"`
 	Extra  Extra         `json:"extra,omitempty"`
+	// Marks are what the dialect the usage was read in noted of it that its counts cannot say (a member
+	// left out, not a count of 0), for its encoder to write it again as it came: see UsageMarks.
+	Marks UsageMarks `json:"marks,omitzero"`
 	// Raw is the usage object as the upstream sent it, the bytes the counts were read from, for a ledger
 	// to keep the upstream's own figures: set by decoders, never read by encoders, not serialised. Where
 	// a stream reports usage in several events, it is the object of the event the usage was last read

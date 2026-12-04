@@ -295,6 +295,10 @@ func decodeImages(name string, out wirejson.Object, r *neutral.ImageResponse) er
 	return nil
 }
 
+// UsageTokens is the mark (neutral.Usage.Marks, of the dialect) of a usage that came with token counts
+// (input_tokens or output_tokens), written again so.
+const UsageTokens uint32 = 1
+
 // DecodeUsage reads a usage object on its own as DecodeResponse reads an answer's: its counts (the size
 // it names is the answer's, ImageResponse.Size).
 func DecodeUsage(name string, raw []byte) (*neutral.Usage, error) {
@@ -326,7 +330,7 @@ func decodeUsage(name string, o wirejson.Object) (u *neutral.Usage, size string)
 		// Reported: each count whose member is present and not null
 		dsapi.ReadCount(u, o, "input_tokens", &u.InputTokens, neutral.CountOf(neutral.UsageInputTokens))
 		dsapi.ReadCount(u, o, "output_tokens", &u.OutputTokens, neutral.CountOf(neutral.UsageOutputTokens))
-		mediawire.SetMark(&u.Extra, name, "tokens", "true")
+		u.Marks.Set(name, UsageTokens)
 	}
 	mediawire.Keep(&u.Extra, name, o.Rest())
 	return u, size
@@ -465,7 +469,7 @@ func encodeUsage(name string, r *neutral.ImageResponse, b *wirejson.Builder) {
 	if r.Size != "" {
 		b.Set("size", strings.Replace(r.Size, "x", "*", 1))
 	}
-	if mediawire.Mark(u.Extra, name, "tokens") == "true" {
+	if u.Marks.Has(name, UsageTokens) {
 		// a count the usage does not state is never written (as 0): one that came (null, or no count) is
 		// written back as it came (Extra)
 		for _, c := range [...]struct {

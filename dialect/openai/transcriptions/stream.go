@@ -286,7 +286,7 @@ func (s *sink) Done(d *transcript.Done) error {
 				}
 				return total
 			}
-			if err := unstated(s.opt, kept, `"tokens"`, has); err != nil {
+			if err := unstated(s.opt, kept, u.Marks, Name, `"tokens"`, has); err != nil {
 				return err
 			}
 			b = append(b, `,"usage":{"type":"tokens"`...)

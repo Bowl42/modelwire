@@ -465,14 +465,14 @@ func readUsage(raw json.RawMessage, name string) (*neutral.Usage, error) {
 	u := &neutral.Usage{}
 	// a required member the usage leaves out is marked, so that it is not reported when the usage is
 	// written again (requiredUsage)
-	for _, m := range requiredUsage {
+	for i, m := range requiredUsage {
 		a, b, nested := strings.Cut(m, ".")
 		v, ok := o[a]
 		if ok && nested && len(v) > 0 && v[0] == '{' {
 			_, ok = jsonscan.Find(v, b)
 		}
 		if !ok && (!nested || o[a] != nil) {
-			u.Extra.Set(name, "@no_"+m, json.RawMessage("true"))
+			u.Marks.Set(name, usageNo(i))
 		}
 	}
 	// Reported: input_tokens and output_tokens where present (not null)
@@ -590,6 +590,10 @@ func modalities(u *neutral.Usage, name, field string, v []byte, dst *map[string]
 	return mediawire.JSON(map[string]json.RawMessage(o))
 }
 
+// usageNo is the mark (neutral.Usage.Marks) of requiredUsage[i] left out by the usage it was read from:
+// written again without it.
+func usageNo(i int) uint32 { return 1 << i }
+
 // requiredUsage are the members of a usage object the API's schema requires, as paths
 // (https://github.com/openai/openai-openapi, components.schemas.ImageGenUsage, the answer's usage, and
 // ImagesUsage, the completed events': input_tokens, output_tokens, total_tokens and input_tokens_details,
@@ -603,7 +607,7 @@ var requiredUsage = [...]string{"input_tokens", "output_tokens", "total_tokens",
 // (Unread, not stated since) is written as it came (kept in Extra), never as 0, and one nobody stated is
 // left out. The total is written only of counts both stated, nothing unread, else as it came. The
 // details objects' members it does not read are merged back. A required member (requiredUsage) it does
-// not write, that the usage it was read from did not leave out (its @no_ mark), is left out and reported
+// not write, that the usage it was read from did not leave out (its usageNo mark), is left out and reported
 // (wire.UsageUnstated): the error a stream encoder returns where the caller does not allow it.
 func writeUsage(u *neutral.Usage, name string, opt wire.ResponseOptions) (json.RawMessage, error) {
 	var b wirejson.Builder
@@ -631,8 +635,8 @@ func writeUsage(u *neutral.Usage, name string, opt wire.ResponseOptions) (json.R
 	b.Merge(extra)
 	w := b.Bytes()
 	var lost error
-	for _, m := range requiredUsage {
-		if !has(w, m) && extra["@no_"+m] == nil {
+	for i, m := range requiredUsage {
+		if !has(w, m) && !u.Marks.Has(name, usageNo(i)) {
 			if err := wire.UsageUnstated(opt, "usage."+m); err != nil && lost == nil {
 				lost = err
 			}

@@ -16,6 +16,14 @@ import (
 	"github.com/Bowl42/modelwire/neutral"
 )
 
+// The marks of a usage this dialect read (neutral.Usage.Marks, of Name): usageDetails, the usage came in
+// the details form (input_tokens_details); usageNoInputTokens, input_tokens left out, the input stated by
+// image_tokens alone (not written as 0).
+const (
+	usageDetails uint32 = 1 << iota
+	usageNoInputTokens
+)
+
 // NewEmbeddingBodyReader reads an answer as it arrives, one record at a time, each embedding decoded from
 // the read buffer into a []float32 the reader reuses.
 func (codec) NewEmbeddingBodyReader(r io.Reader, limits wire.BodyLimits) wire.EmbeddingBodyReader {
@@ -92,7 +100,7 @@ func decodeUsage(raw json.RawMessage) (*neutral.Usage, error) {
 				b, _ := json.Marshal(map[string]json.RawMessage(det))
 				u.Extra.Set(Name, "input_tokens_details", b)
 			}
-			mediawire.SetMark(&u.Extra, Name, "details", "true")
+			u.Marks.Set(Name, usageDetails)
 		}
 	} else {
 		// input_tokens counts text only: the input tokens are input_tokens + image_tokens, an unread part
@@ -116,7 +124,7 @@ func decodeUsage(raw json.RawMessage) (*neutral.Usage, error) {
 			if !textOK && imgOK {
 				// stated by image_tokens alone: the input tokens are the image's; input_tokens, which the
 				// answer left out, is not written as 0
-				mediawire.SetMark(&u.Extra, Name, "no_input_tokens", "true")
+				u.Marks.Set(Name, usageNoInputTokens)
 			}
 		}
 	}
@@ -144,7 +152,7 @@ func encodeUsage(b *wirejson.Builder, u *neutral.Usage) {
 	// member the usage does not state is left out, no loss raised
 	img, hasImg := u.InputByModality["image"]
 	text, hasText := u.InputByModality["text"]
-	details := hasText || mediawire.Mark(u.Extra, Name, "details") == "true"
+	details := hasText || u.Marks.Has(Name, usageDetails)
 	in := u.States(neutral.CountOf(neutral.UsageInputTokens))
 	switch {
 	case details:
@@ -166,7 +174,7 @@ func encodeUsage(b *wirejson.Builder, u *neutral.Usage) {
 		b.Set("input_tokens_details", json.RawMessage(d.Bytes()))
 	case hasImg:
 		// input_tokens is the text's: the input tokens less the image's, where both are stated
-		if t := u.InputTokens - img; in && t >= 0 && !(t == 0 && mediawire.Mark(u.Extra, Name, "no_input_tokens") == "true") {
+		if t := u.InputTokens - img; in && t >= 0 && !(t == 0 && u.Marks.Has(Name, usageNoInputTokens)) {
 			b.Set("input_tokens", t)
 		}
 		b.Set("image_tokens", img)

@@ -529,17 +529,18 @@ func (ms *usageMembers) counts(u *neutral.Usage) {
 		v    json.RawMessage
 		n    *int
 		f    neutral.UsageFields
-	}{{"prompt_tokens", ms.prompt, &u.InputTokens, neutral.UsageInputTokens},
-		{"completion_tokens", ms.completion, &u.OutputTokens, neutral.UsageOutputTokens}} {
+		no   uint32
+	}{{"prompt_tokens", ms.prompt, &u.InputTokens, neutral.UsageInputTokens, UsageNoPromptTokens},
+		{"completion_tokens", ms.completion, &u.OutputTokens, neutral.UsageOutputTokens, UsageNoCompletionTokens}} {
 		switch {
 		case c.v == nil:
-			keepRaw(&ms.kept, "@no_"+c.name, json.RawMessage("true"))
+			u.Marks.Set(Name, c.no)
 		case !wire.ReadCount(u, c.name, c.v, c.n, neutral.CountOf(c.f)):
 			keepRaw(&ms.kept, c.name, c.v)
 		}
 	}
 	if ms.total == nil {
-		keepRaw(&ms.kept, "@no_total_tokens", json.RawMessage("true"))
+		u.Marks.Set(Name, UsageNoTotalTokens)
 	} else if t, ok := intValue(ms.total); !ok || t != u.InputTokens+u.OutputTokens {
 		keepRaw(&ms.kept, "total_tokens", ms.total)
 	}
@@ -565,7 +566,7 @@ func (ms *usageMembers) rest(u *neutral.Usage) {
 	// read too, the two are read only where both are counts, the hit count is checked and they are equal:
 	// otherwise neither is (ms.unconfirmed), never one taken over the other.
 	if ms.cacheRead(u) {
-		keepRaw(&ms.kept, "@prompt_cache", json.RawMessage("true"))
+		u.Marks.Set(Name, UsagePromptCache)
 	} else {
 		if ms.hitRaw != nil {
 			keepRaw(&ms.kept, "prompt_cache_hit_tokens", ms.hitRaw)
@@ -576,10 +577,10 @@ func (ms *usageMembers) rest(u *neutral.Usage) {
 	}
 	// compatible APIs may leave the details objects out: they are left out again while they would be empty
 	if ms.pdet == nil {
-		keepRaw(&ms.kept, "@no_prompt_tokens_details", json.RawMessage("true"))
+		u.Marks.Set(Name, UsageNoPromptTokensDetails)
 	}
 	if ms.cdet == nil {
-		keepRaw(&ms.kept, "@no_completion_tokens_details", json.RawMessage("true"))
+		u.Marks.Set(Name, UsageNoCompletionTokensDetails)
 	}
 	switch cost := ms.cost; {
 	case cost == nil:
@@ -775,9 +776,29 @@ func number(raw json.RawMessage) bool {
 // 2026-11-22): prompt_tokens, completion_tokens and total_tokens, integers.
 var requiredUsage = [...]string{"prompt_tokens", "completion_tokens", "total_tokens"}
 
+// requiredUsageNo are the marks of requiredUsage's members left out.
+var requiredUsageNo = [...]uint32{UsageNoPromptTokens, UsageNoCompletionTokens, UsageNoTotalTokens}
+
+// The marks of a usage this dialect read (neutral.Usage.Marks, of Name): what the upstream left out of
+// it, written again so, and DeepSeek's cache counts that came and agree.
+const (
+	// UsageNoPromptTokens, UsageNoCompletionTokens, UsageNoTotalTokens: a compatible API left the count
+	// out (a count it did not state is not written again as 0).
+	UsageNoPromptTokens uint32 = 1 << iota
+	UsageNoCompletionTokens
+	UsageNoTotalTokens
+	// UsageNoPromptTokensDetails, UsageNoCompletionTokensDetails: the details object did not come (no
+	// details reported, which is not a report of 0).
+	UsageNoPromptTokensDetails
+	UsageNoCompletionTokensDetails
+	// UsagePromptCache: DeepSeek's prompt_cache_hit_tokens and prompt_cache_miss_tokens came and agree with
+	// the neutral counts, written again from them.
+	UsagePromptCache
+)
+
 // encodeUsage writes the usage object. A count is written where the usage states it
 // (neutral.Usage.States): one it does not state is no count of 0. One that came as no count, or as null,
-// is written as it came (kept in Extra); one the upstream left out stays out (its @no_ mark).
+// is written as it came (kept in Extra); one the upstream left out stays out (its UsageNo mark).
 // total_tokens is the sum where both are stated (whatever other count was unread: it holds none of
 // them); else as it came, or left out.
 // A required member the usage does not state, and that its own answer did not leave out or carry raw,
@@ -793,13 +814,13 @@ func encodeUsage(u *neutral.Usage, opt wire.ResponseOptions) (json.RawMessage, e
 	if out {
 		b.Set("completion_tokens", u.OutputTokens)
 	}
-	if _, ok := extra["total_tokens"]; !ok && mark(u.Extra, "@no_total_tokens") == nil && in && out {
+	if _, ok := extra["total_tokens"]; !ok && !u.Marks.Has(Name, UsageNoTotalTokens) && in && out {
 		b.Set("total_tokens", u.InputTokens+u.OutputTokens)
 	}
 	var lost error
-	for _, m := range requiredUsage {
+	for i, m := range requiredUsage {
 		_, kept := extra[m]
-		if !b.Has(m) && !kept && mark(u.Extra, "@no_"+m) == nil {
+		if !b.Has(m) && !kept && !u.Marks.Has(Name, requiredUsageNo[i]) {
 			if err := wire.UsageUnstated(opt, "usage."+m); err != nil && lost == nil {
 				lost = err
 			}
@@ -845,7 +866,7 @@ func encodeUsage(u *neutral.Usage, opt wire.ResponseOptions) (json.RawMessage, e
 	for mo, v := range u.InputByModality {
 		pd[mo+"_tokens"] = mustJSON(v)
 	}
-	if !b.Has("prompt_tokens_details") && (!fresh || len(pd) > 0 && mark(u.Extra, "@no_prompt_tokens_details") == nil || len(pd) > 1) {
+	if !b.Has("prompt_tokens_details") && (!fresh || len(pd) > 0 && !u.Marks.Has(Name, UsageNoPromptTokensDetails) || len(pd) > 1) {
 		b.Set("prompt_tokens_details", same(pd, extra["prompt_tokens_details"]))
 	}
 	cd, fresh := details(extra, "completion_tokens_details")
@@ -853,12 +874,12 @@ func encodeUsage(u *neutral.Usage, opt wire.ResponseOptions) (json.RawMessage, e
 		cd["reasoning_tokens"] = mustJSON(u.ReasoningTokens)
 	}
 	unreadAs(u, cd, "completion_tokens_details", "reasoning_tokens", neutral.CountOf(neutral.UsageReasoningTokens))
-	if !b.Has("completion_tokens_details") && (!fresh || len(cd) > 0 && mark(u.Extra, "@no_completion_tokens_details") == nil) {
+	if !b.Has("completion_tokens_details") && (!fresh || len(cd) > 0 && !u.Marks.Has(Name, UsageNoCompletionTokensDetails)) {
 		b.Set("completion_tokens_details", same(cd, extra["completion_tokens_details"]))
 	}
 	delete(extra, "prompt_tokens_details")
 	delete(extra, "completion_tokens_details")
-	if mark(u.Extra, "@prompt_cache") != nil && in && u.InputTokens >= u.CacheReadTokens &&
+	if u.Marks.Has(Name, UsagePromptCache) && in && u.InputTokens >= u.CacheReadTokens &&
 		u.States(neutral.CountOf(neutral.UsageCacheReadTokens)) {
 		b.Set("prompt_cache_hit_tokens", u.CacheReadTokens)
 		b.Set("prompt_cache_miss_tokens", u.InputTokens-u.CacheReadTokens) // never a negative count

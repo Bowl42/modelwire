@@ -65,7 +65,7 @@ next:
 // theirs). Reported is the intersection: a count is reported on the sum only where every call reported
 // it (a call that reported nothing, nil, reports nothing); Unread lists both calls' (each its own, a
 // name in both twice). Calls counts the calls added (a usage of one call counts 1). Raw and Extra are
-// nil: each call's usage keeps its own. The result is new; a and b are not changed. Sum(nil, nil) is
+// nil, Marks zero: each call's usage keeps its own. The result is new; a and b are not changed. Sum(nil, nil) is
 // nil.
 func Sum(a, b *Usage) *Usage {
 	if a == nil && b == nil {

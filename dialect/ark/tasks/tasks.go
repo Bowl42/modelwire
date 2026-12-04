@@ -36,7 +36,8 @@
 // formula"); tool_usage.web_search is the web_search tool use.
 //
 // codec bookkeeping in Extra (never sent): "@text" the index of the text item when it is not first;
-// "@total" "-" when usage had no total_tokens; "@content" "-" when the poll had no content object.
+// "@content" "-" when the poll had no content object. A usage whose total_tokens came as null is marked
+// in its Marks (usageNoTotalTokens).
 package tasks
 
 import (
@@ -79,6 +80,10 @@ var (
 	_ wire.VideoCodec = codec{}
 	_ wire.Jobs       = codec{}
 )
+
+// usageNoTotalTokens is the mark (neutral.Usage.Marks, of Name) of a usage whose total_tokens came as
+// null: not written again as a sum.
+const usageNoTotalTokens uint32 = 1
 
 func (codec) RequestIDHeader() string { return "" }
 
@@ -489,7 +494,7 @@ func readUsage(raw json.RawMessage) (*neutral.Usage, error) {
 	case !ok:
 	case !stated:
 		delete(o, "total_tokens")
-		mediawire.SetMark(&u.Extra, Name, "total", "-")
+		u.Marks.Set(Name, usageNoTotalTokens)
 	case t != u.InputTokens+video || len(u.Unread) > 0 || !hasVideo:
 		// kept where writeUsage would not make it again
 		delete(o, "total_tokens")
@@ -520,7 +525,7 @@ func writeUsage(u *neutral.Usage) json.RawMessage {
 	}
 	if t, ok := u.Extra.Of(Name)["total_tokens"]; ok {
 		b.Set("total_tokens", t)
-	} else if mediawire.Mark(u.Extra, Name, "total") != "-" && len(u.Unread) == 0 && hasOut && (hasIn || u.InputTokens == 0) {
+	} else if !u.Marks.Has(Name, usageNoTotalTokens) && len(u.Unread) == 0 && hasOut && (hasIn || u.InputTokens == 0) {
 		b.Set("total_tokens", in+out)
 	}
 	if t := arkusage.WriteTools(u.ToolUses, u.Extra.Of(Name)["@tool_usage"]); t != nil {

@@ -17,6 +17,10 @@ import (
 // ticksPerUSD: one US dollar is 10,000,000,000 ticks.
 const tickPlaces = 10
 
+// NoTotalTokens is the mark (neutral.Usage.Marks, of the dialect) of a usage whose total_tokens came as
+// null: not written again as a sum.
+const NoTotalTokens uint32 = 1
+
 // Read reads {"cost_in_usd_ticks", "input_tokens", "input_tokens_details", "output_tokens",
 // "output_tokens_details", "total_tokens"}: the cost becomes US dollars (an exact shift of the decimal
 // point), cached_tokens the cache reads, reasoning_tokens the reasoning, the details' other counts
@@ -52,7 +56,7 @@ func Read(raw json.RawMessage, dialect string) (*neutral.Usage, error) {
 	case !ok:
 	case !stated:
 		delete(o, "total_tokens")
-		mediawire.SetMark(&u.Extra, dialect, "total", "-")
+		u.Marks.Set(dialect, NoTotalTokens)
 	case t != u.InputTokens+u.OutputTokens || len(u.Unread) > 0 ||
 		!u.Reported.Has(neutral.UsageInputTokens) || !u.Reported.Has(neutral.UsageOutputTokens):
 		delete(o, "total_tokens")
@@ -154,7 +158,7 @@ func Write(u *neutral.Usage, dialect string) json.RawMessage {
 	if u.OutputByModality != nil || reasoning || outDetails != nil {
 		b.Set("output_tokens_details", detailsObject("reasoning_tokens", u.ReasoningTokens, reasoning, u.OutputByModality, outDetails))
 	}
-	if mediawire.Mark(u.Extra, dialect, "total") != "-" && in && out && len(u.Unread) == 0 {
+	if !u.Marks.Has(dialect, NoTotalTokens) && in && out && len(u.Unread) == 0 {
 		b.Set("total_tokens", u.InputTokens+u.OutputTokens)
 	}
 	b.Merge(x)
