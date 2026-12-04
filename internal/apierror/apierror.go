@@ -40,11 +40,14 @@
 package apierror
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"strings"
 	"time"
+	"unicode/utf8"
 
+	"github.com/Bowl42/modelwire/internal/jsonscan"
 	"github.com/Bowl42/modelwire/internal/wire"
 
 	"github.com/Bowl42/modelwire/neutral"
@@ -94,32 +97,57 @@ func Event(origin string, data []byte) *neutral.Error { return decode(origin, 0,
 // validation errors) read the same way.
 func decode(origin string, status int, body []byte) *neutral.Error {
 	e := &neutral.Error{Status: status, Origin: origin}
-	var top map[string]json.RawMessage
-	if json.Unmarshal(body, &top) != nil || top == nil {
+	if !wire.IsObject(body) {
 		e.Message = string(body)
 		return Classify(e)
 	}
-	switch raw := top["error"]; {
-	case len(raw) > 0 && raw[0] == '{':
+	// the members it reads, the last of a name as a decoder into a map takes it
+	var errV, detail []byte
+	var message bool
+	it := jsonscan.Open(body)
+	for m, ok := it.Next(); ok; m, ok = it.Next() {
+		switch v := body[m.Start:m.End]; {
+		case m.Is("error"):
+			errV = v
+		case m.Is("detail"):
+			detail = v
+		case m.Is("message"):
+			message = true
+		}
+	}
+	switch {
+	case len(errV) > 0 && errV[0] == '{':
 		wire.KeepMembers(e, body, wire.BodyMember, "error")
-		object(e, raw)
-	case len(raw) > 0 && raw[0] == '"':
+		object(e, errV)
+	case len(errV) > 0 && errV[0] == '"':
 		wire.KeepMembers(e, body, wire.BodyMember, "error")
-		_ = json.Unmarshal(raw, &e.Message)
-	case top["detail"] != nil:
+		e.Message, _ = str(errV)
+	case detail != nil:
 		wire.KeepMembers(e, body, wire.BodyMember)
-		var s string
-		if json.Unmarshal(top["detail"], &s) == nil {
+		if s, ok := str(detail); ok || jsonscan.IsNull(detail) {
 			e.Message = s
 		} else {
-			e.Message = string(top["detail"])
+			e.Message = string(detail)
 		}
-	case top["message"] != nil:
+	case message:
 		object(e, body)
 	default:
 		e.Message = string(body)
 	}
 	return Classify(e)
+}
+
+// str is a JSON string's value as encoding/json reads it (invalid UTF-8 as U+FFFD); ok is false for any
+// other value (null too).
+func str(v []byte) (string, bool) {
+	s, ok := jsonscan.String(v)
+	if ok && !utf8.ValidString(s) {
+		var t string
+		if json.Unmarshal(v, &t) == nil {
+			return t, true
+		}
+	}
+	return s, ok
 }
 
 // Object reads one error object ({"message", "type", "param", "code", ...}): an error inside a stream
@@ -131,40 +159,62 @@ func Object(origin string, status int, raw json.RawMessage) *neutral.Error {
 }
 
 func object(e *neutral.Error, raw json.RawMessage) {
-	var o map[string]json.RawMessage
-	if json.Unmarshal(raw, &o) != nil {
+	if string(bytes.TrimSpace(raw)) == "null" {
+		return // no object: nothing to read, nor its text as the message
+	}
+	if !wire.IsObject(raw) {
 		e.Message = string(raw)
 		return
 	}
-	_ = json.Unmarshal(o["message"], &e.Message)
-	_ = json.Unmarshal(o["type"], &e.Type)
-	known := []string{"message", "type"}
+	// the members it reads, the last of a name as a decoder into a map takes it
+	var message, typ, code, param []byte
+	it := jsonscan.Open(raw)
+	for m, ok := it.Next(); ok; m, ok = it.Next() {
+		switch v := raw[m.Start:m.End]; {
+		case m.Is("message"):
+			message = v
+		case m.Is("type"):
+			typ = v
+		case m.Is("code"):
+			code = v
+		case m.Is("param"):
+			param = v
+		}
+	}
+	if s, ok := str(message); ok {
+		e.Message = s
+	}
+	if s, ok := str(typ); ok {
+		e.Type = s
+	}
 	// code and param are modeled when they are strings (or null); another form (OpenRouter's numeric
 	// code) is kept as it came besides
-	for _, f := range []struct {
+	known := [4]string{"message", "type"}
+	n := 2
+	for _, f := range [...]struct {
 		name string
+		v    []byte
 		to   *string
-	}{{"code", &e.Code}, {"param", &e.Param}} {
-		v, ok := o[f.name]
-		if !ok {
+	}{{"code", code, &e.Code}, {"param", param, &e.Param}} {
+		if f.v == nil {
 			continue
 		}
-		*f.to = codeString(v)
-		if string(v) == "null" || len(v) > 0 && v[0] == '"' {
-			known = append(known, f.name)
+		*f.to = codeString(f.v)
+		if string(f.v) == "null" || f.v[0] == '"' {
+			known[n] = f.name
+			n++
 		}
 	}
-	wire.KeepMembers(e, raw, "", known...)
+	wire.KeepMembers(e, raw, "", known[:n]...)
 }
 
+// codeString is a code as a string: a string's value, a number's text; "" for any other value.
 func codeString(raw json.RawMessage) string {
-	var s string
-	if json.Unmarshal(raw, &s) == nil {
+	if s, ok := str(raw); ok {
 		return s
 	}
-	var n json.Number
-	if json.Unmarshal(raw, &n) == nil {
-		return n.String()
+	if len(raw) > 0 && (raw[0] == '-' || raw[0] >= '0' && raw[0] <= '9') {
+		return string(raw) // a number, valid where the object is
 	}
 	return ""
 }
@@ -279,7 +329,7 @@ func Classify(e *neutral.Error) *neutral.Error {
 	if e.Type == "usage_limit_reached" {
 		e.Reason = neutral.ReasonQuotaExhausted
 		var at int64
-		if json.Unmarshal(kept["resets_at"], &at) == nil && at > 0 {
+		if v := kept["resets_at"]; v != nil && json.Unmarshal(v, &at) == nil && at > 0 {
 			if d := time.Until(time.Unix(at, 0)); d > 0 {
 				e.RetryAfter = d
 			}
@@ -289,12 +339,27 @@ func Classify(e *neutral.Error) *neutral.Error {
 		var md struct {
 			Categories []string `json:"categories"`
 		}
-		if json.Unmarshal(kept["moderation_details"], &md) == nil {
+		if v := kept["moderation_details"]; v != nil && json.Unmarshal(v, &md) == nil {
 			e.Category = strings.Join(md.Categories, ",")
 		}
 	} else if e.Reason == neutral.ReasonModeration {
 		e.Category = e.Code
 	}
+	if v := kept["metadata"]; v != nil {
+		routerMetadata(e, v)
+	}
+	if relayed(e) {
+		e.Relayed = true
+		if e.Kind == neutral.ErrRateLimit && e.RateLimitSource == "" {
+			e.RateLimitSource = neutral.RateLimitUpstream
+		}
+	}
+	return e
+}
+
+// routerMetadata classifies an error by OpenRouter's error.metadata v. Apart from Classify, so that an
+// error without metadata does not pay for decoding it.
+func routerMetadata(e *neutral.Error, v json.RawMessage) {
 	var meta struct {
 		ErrorType    string   `json:"error_type"`
 		Reasons      []string `json:"reasons"`
@@ -303,7 +368,7 @@ func Classify(e *neutral.Error) *neutral.Error {
 		ResetsAt     string   `json:"resets_at"`
 		ProviderCode any      `json:"provider_code"`
 	}
-	if json.Unmarshal(kept["metadata"], &meta) == nil {
+	if json.Unmarshal(v, &meta) == nil {
 		if r, ok := routerReasons[meta.ErrorType]; ok {
 			e.Reason = r
 			if meta.ErrorType == "content_policy_violation" || meta.ErrorType == "refusal" {
@@ -329,13 +394,6 @@ func Classify(e *neutral.Error) *neutral.Error {
 			e.RateLimitSource = neutral.RateLimitUpstream
 		}
 	}
-	if relayed(e) {
-		e.Relayed = true
-		if e.Kind == neutral.ErrRateLimit && e.RateLimitSource == "" {
-			e.RateLimitSource = neutral.RateLimitUpstream
-		}
-	}
-	return e
 }
 
 var types = map[neutral.ErrorKind]string{

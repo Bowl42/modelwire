@@ -50,6 +50,7 @@ type API interface {
 	IsStream(h http.Header) bool
 	ReadRawTo(s *dialect.RawStream, resp *http.Response, opts ...dialect.ReadOption)
 	ReadRawResponseTo(r *dialect.RawResponse, resp *http.Response, opts ...dialect.ReadOption) error
+	ReadErrorTo(buf []byte, resp *http.Response, max int64) (*neutral.Error, []byte)
 }
 
 // Target is where an attempt goes.
@@ -319,6 +320,8 @@ type Attempt struct {
 	rawS     dialect.RawStream
 	wholeS   dialect.RawResponse
 	modelBuf [64]byte
+	// errBuf is the buffer an error status's body was read into (Record.Error.Raw), read into again
+	errBuf []byte
 }
 
 // state is what an attempt is of one request: all of it made anew for each (reset).
@@ -453,7 +456,8 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 		if max <= 0 {
 			max = defaultMaxErrorBody
 		}
-		e := api.ReadError(resp, append(opts[:len(opts):len(opts)], dialect.WithMaxBody(max))...)
+		var e *neutral.Error
+		e, a.errBuf = api.ReadErrorTo(a.errBuf, resp, max)
 		if e.Meta.RequestID == "" {
 			e.Meta.RequestID = a.rec.Meta.RequestID
 		}
@@ -918,6 +922,33 @@ func (a *Attempt) Response() *dialect.RawResponse { return a.whole }
 // Record is the attempt's record so far: final once Next returned false, or Close was called.
 func (a *Attempt) Record() *Record { return &a.rec }
 
+// Cancel cancels the attempt with cause, from any goroutine (a caller's own deadline running out: its
+// first content late): it only ends the attempt's context, which stops the request and its read, and
+// touches nothing else of it. The attempt ends at its next step (Next returns false, or Close), aborted,
+// its Cause cause (ErrCanceled where nil); a limit that ran out first is the attempt's end instead, and
+// the caller's context ended by then is, as ever. Nothing where the attempt is over. Not once the attempt
+// is released (Release): whatever may call Cancel is stopped before.
+func (a *Attempt) Cancel(cause error) {
+	if cause == nil {
+		cause = ErrCanceled
+	}
+	a.cancel(&cancelled{cause})
+}
+
+// ErrCanceled is the Cause of an attempt its caller cancelled with no cause (Cancel).
+var ErrCanceled = errors.New("attempt: canceled by its caller")
+
+// cancelled is the cause the attempt's context is cancelled with by Cancel: the caller's.
+type cancelled struct{ err error }
+
+func (c *cancelled) Error() string { return c.err.Error() }
+func (c *cancelled) Unwrap() error { return c.err }
+
+func isCancelled(err error) bool {
+	_, ok := err.(*cancelled)
+	return ok
+}
+
 // Abort ends the attempt where the caller gives it up (its delivery failed: a write to its client, a
 // plugin), and gives its final record: a stream is aborted, its Cause err (ErrClosed where nil, kept as
 // it is for errors.Is and errors.As), even where its terminal event was read (Record.Terminal tells),
@@ -983,7 +1014,11 @@ func (a *Attempt) Close() *Record {
 			return &a.rec
 		}
 		a.rec.Usage, a.rec.UsageStatus = a.raw.Usage(), a.raw.UsageStatus()
-		a.end(Aborted, aborted, ErrClosed)
+		cause := ErrClosed
+		if c, ok := context.Cause(a.ctx).(*cancelled); ok {
+			cause = c.err // cancelled by its caller (Cancel) before
+		}
+		a.end(Aborted, aborted, cause)
 	}
 	return &a.rec
 }
@@ -1046,6 +1081,8 @@ func (a *Attempt) endInterrupted(err error, o Outcome, v Verdict) {
 		a.end(Aborted, aborted, context.Cause(a.parent))
 	case a.ctx.Err() == nil:
 		a.end(o, v, err)
+	case isCancelled(cause):
+		a.end(Aborted, aborted, cause.(*cancelled).err)
 	case errors.Is(cause, ErrFirstByteTimeout):
 		a.end(FirstByteTimeout, timedOut, cause)
 	case errors.Is(cause, ErrFirstContentTimeout):
