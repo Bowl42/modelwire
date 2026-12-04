@@ -130,9 +130,12 @@ const (
 	// ConnectError: no response headers came: DNS, connecting, TLS (a certificate refused too), the
 	// connection reset before them, or the client failing to send (Class network, Cause its error).
 	ConnectError Outcome = "connect_error"
-	// FirstByteTimeout, FirstContentTimeout and IdleTimeout: the Limits ran out.
+	// FirstByteTimeout, FirstEventTimeout, FirstContentTimeout, WholeTimeout and IdleTimeout (Think
+	// too): the Limits ran out.
 	FirstByteTimeout    Outcome = "first_byte_timeout"
+	FirstEventTimeout   Outcome = "first_event_timeout"
 	FirstContentTimeout Outcome = "first_content_timeout"
+	WholeTimeout        Outcome = "whole_timeout"
 	IdleTimeout         Outcome = "idle_timeout"
 	// Aborted: the caller's context was cancelled (even where a timer ran out at the same time), or the
 	// caller closed a stream before its end.

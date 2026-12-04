@@ -148,9 +148,11 @@ const (
 	ReadByContentType
 )
 
-// Limits bound an attempt's waits; zero is no bound. Each runs apart from the others. FirstContent and
-// Idle count only the attempt's own waits: they stand still while the caller holds an event (between
-// Next returning it and the next call to Next), so a slow client is not counted against the upstream.
+// Limits bound an attempt's waits; zero is no bound. Each runs apart from the others, and those from
+// the start run from Send's call: building, patching and signing the request are within them. FirstContent,
+// Think and Idle count only the attempt's own waits unless HeldCounts: they stand still while the
+// caller holds an event (between Next returning it and the next call to Next), so a slow client is not
+// counted against the upstream.
 //
 // A limit runs out by cancelling the attempt's requests; one that runs out at the very moment it is met
 // still ends the attempt, and the times then show both.
@@ -158,6 +160,13 @@ type Limits struct {
 	// FirstByte runs from the start to the response headers (connecting, TLS, sending the body, the
 	// upstream's queue).
 	FirstByte time.Duration
+	// FirstEvent runs from the start to a stream's first event, a heartbeat included; an answer read
+	// whole, or an error status, stops it at its headers.
+	FirstEvent time.Duration
+	// Whole runs from the start to a whole answer read in full, never renewed (Idle renewing on the
+	// body's bytes does not lengthen it): the total of an answer read whole. A stream's headers stop it,
+	// as do an error status's.
+	Whole time.Duration
 	// FirstContent runs from the start to the first content: a stream's first content event (see
 	// ContentArgs), a whole answer's body read in full. It may run out before the headers come;
 	// heartbeats do not count. An error status's headers stop it.
@@ -166,6 +175,16 @@ type Limits struct {
 	// answer or an error status's body, between the reads of the body that bring bytes.
 	Idle   time.Duration
 	IdleOn IdleBasis
+	// Think is a stream's idle limit before its answer starts, Idle the one after (zero: Idle
+	// throughout). The answer starts at the first event with Facts.Answer, or, with ManualAnswer, only
+	// where the caller says (Attempt.Answered); either way once, never back.
+	Think        time.Duration
+	ManualAnswer bool
+	// HeldCounts counts the time the caller holds an event against FirstContent, Think and Idle, as
+	// against the others: the clocks never stand still.
+	HeldCounts bool
+	// Clock is the attempt's time: the record's times and the limits' timers. Nil is the time package's.
+	Clock Clock
 	// ContentArgs makes a tool call content only once its arguments begin (its name alone is not), for
 	// FirstContent and IdleOn Content. Record.Visible counts the name all the same.
 	ContentArgs bool
@@ -173,6 +192,24 @@ type Limits struct {
 	// kept as its head, Error.RawTruncated set.
 	MaxErrorBody int64
 }
+
+// Clock is a source of time and timers (Limits.Clock), for a caller that keeps its own (a test's).
+type Clock interface {
+	Now() time.Time
+	AfterFunc(d time.Duration, f func()) Timer
+}
+
+// Timer is a Clock's timer, as time.Timer's Stop and Reset.
+type Timer interface {
+	Stop() bool
+	Reset(d time.Duration) bool
+}
+
+// realClock is the time package's.
+type realClock struct{}
+
+func (realClock) Now() time.Time                            { return time.Now() }
+func (realClock) AfterFunc(d time.Duration, f func()) Timer { return time.AfterFunc(d, f) }
 
 // IdleBasis is what renews Limits.Idle.
 type IdleBasis uint8
@@ -190,6 +227,8 @@ const defaultMaxErrorBody = 16 << 10
 // The causes of the attempt's own endings (Record.Cause).
 var (
 	ErrFirstByteTimeout    = errors.New("attempt: no response headers within the first-byte limit")
+	ErrFirstEventTimeout   = errors.New("attempt: no event within the first-event limit")
+	ErrWholeTimeout        = errors.New("attempt: the answer not read whole within its limit")
 	ErrFirstContentTimeout = errors.New("attempt: no content within the first-content limit")
 	ErrIdleTimeout         = errors.New("attempt: idle past the limit")
 	// ErrClosed: the caller closed a stream before its end.
@@ -205,15 +244,17 @@ type Attempt struct {
 	parent context.Context
 	ctx    context.Context
 	cancel context.CancelCauseFunc
+	clk    Clock
 	// the limits' clocks, nil where the limit is zero or done with
-	firstByte, firstContent, idle *clock
-	body                          *watched
-	raw                           *dialect.RawStream
-	whole                         *dialect.RawResponse
-	failed                        *neutral.Error // a stream's error event
-	terminal                      bool           // the stream's last event was its terminal one
-	over                          bool
-	phase                         Phase
+	firstByte, firstContent, idle, firstEvent, wholeLimit *clock
+	answered                                              bool // the answer has started (Think done)
+	body                                                  *watched
+	raw                                                   *dialect.RawStream
+	whole                                                 *dialect.RawResponse
+	failed                                                *neutral.Error // a stream's error event
+	terminal                                              bool           // the stream's last event was its terminal one
+	over                                                  bool
+	phase                                                 Phase
 	// sourceErr is the first error of the caller's body source (BodyAt, an *http.Request's body), read
 	// by the transport's goroutines too
 	sourceErr atomic.Pointer[error]
@@ -224,11 +265,16 @@ type Attempt struct {
 // opts are the dialect's read options (WithPatch for the answer, WithMaxEvent, WithMaxBody,
 // WithLargeEvents, ...). Close the attempt when done with it.
 func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.ReadOption) *Attempt {
-	a := &Attempt{lim: l, parent: ctx, phase: PhaseBuild}
-	a.rec.Start = time.Now()
+	a := &Attempt{lim: l, parent: ctx, phase: PhaseBuild, clk: l.Clock}
+	if a.clk == nil {
+		a.clk = realClock{}
+	}
+	a.rec.Start = a.clk.Now()
 	a.ctx, a.cancel = context.WithCancelCause(ctx)
 	a.firstByte = a.clock(l.FirstByte, ErrFirstByteTimeout)
 	a.firstContent = a.clock(l.FirstContent, ErrFirstContentTimeout)
+	a.firstEvent = a.clock(l.FirstEvent, ErrFirstEventTimeout)
+	a.wholeLimit = a.clock(l.Whole, ErrWholeTimeout)
 	api, req, err := a.request(t, r, opts)
 	if err != nil {
 		if le, ok := err.(*localError); ok {
@@ -255,7 +301,7 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 	}
 	if err != nil && resp != nil {
 		// a redirect the client's CheckRedirect refused: the response came, its body closed
-		a.rec.Headers = time.Now()
+		a.rec.Headers = a.clk.Now()
 		a.rec.Status = resp.StatusCode
 		a.rec.Response = &ResponseInfo{Status: resp.StatusCode, Header: resp.Header, ContentLength: resp.ContentLength}
 		a.end(RequestError, redirected, err)
@@ -266,7 +312,7 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 		return a
 	}
 	a.phase = PhaseRead
-	a.rec.Headers = time.Now()
+	a.rec.Headers = a.clk.Now()
 	a.rec.Status = resp.StatusCode
 	a.rec.Response = &ResponseInfo{Status: resp.StatusCode, Header: resp.Header, ContentLength: resp.ContentLength}
 	a.rec.Meta = api.Meta(resp.Header)
@@ -292,8 +338,9 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 		resp.Body.Close()
 		a.end(RequestError, redirected, nil)
 	case !ok(s):
-		a.firstContent.stop()
-		a.firstContent = nil
+		a.stopClock(&a.firstContent)
+		a.stopClock(&a.firstEvent)
+		a.stopClock(&a.wholeLimit)
 		a.watchBody()
 		max := l.MaxErrorBody
 		if max <= 0 {
@@ -323,10 +370,16 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 		}
 		a.rec.Streamed = stream
 		if stream {
-			a.idle = a.clock(l.Idle, ErrIdleTimeout)
+			a.stopClock(&a.wholeLimit)
+			d := l.Idle
+			if l.Think > 0 {
+				d = l.Think
+			}
+			a.idle = a.clock(d, ErrIdleTimeout)
 			a.raw = api.ReadRaw(resp, opts...)
 			a.hold() // until Next
 		} else {
+			a.stopClock(&a.firstEvent)
 			a.watchBody()
 			a.readWhole(api, resp, opts)
 		}
@@ -490,7 +543,7 @@ func client(c *http.Client, p RedirectPolicy) *http.Client {
 func (a *Attempt) readWhole(api API, resp *http.Response, opts []dialect.ReadOption) {
 	r, err := api.ReadRawResponse(resp, opts...)
 	if err == nil {
-		a.rec.FirstContent = time.Now()
+		a.rec.FirstContent = a.clk.Now()
 		a.whole = r
 		a.rec.Usage, a.rec.UsageStatus = r.Usage(), r.UsageStatus()
 		a.rec.Stop, a.rec.Model = r.Stop(), r.Model()
@@ -531,6 +584,10 @@ func (a *Attempt) Next() bool {
 	}
 	if a.failed == nil {
 		a.resume()
+		if !a.terminal && a.ctx.Err() != nil {
+			a.heldOut()
+			return false
+		}
 		if a.raw.Next() {
 			a.saw()
 			return true
@@ -540,15 +597,27 @@ func (a *Attempt) Next() bool {
 	return false
 }
 
+// heldOut ends a stream whose limit ran out, or whose caller's context ended, while the caller held an
+// event (HeldCounts): events already buffered are not given after it. A stream whose terminal event was
+// read is complete, however long it was held. Apart from Next, whose frame is under a stream's.
+//
+//go:noinline
+func (a *Attempt) heldOut() {
+	a.rec.Usage, a.rec.UsageStatus = a.raw.Usage(), a.raw.UsageStatus()
+	a.endInterrupted(context.Cause(a.ctx), Aborted, aborted)
+	a.raw.Close()
+}
+
 // saw records the event Next read, and holds the clocks while the caller has it.
 //
 //go:noinline
 func (a *Attempt) saw() {
 	f := a.raw.Facts()
 	a.rec.Events++
-	now := time.Now()
+	now := a.clk.Now()
 	if a.rec.Events == 1 {
 		a.rec.FirstEvent = now
+		a.stopClock(&a.firstEvent)
 	}
 	content := f.Visible && !(a.lim.ContentArgs && f.NameOnly)
 	if f.Visible {
@@ -559,10 +628,18 @@ func (a *Attempt) saw() {
 		a.firstContent.stop()
 		a.firstContent = nil
 	}
-	a.firstContent.pause(now)
-	a.idle.pause(now)
+	if !a.lim.HeldCounts {
+		a.firstContent.pause(now)
+		a.idle.pause(now)
+	}
 	if a.lim.IdleOn == AnyEvent || content {
 		a.idle.full()
+		if a.lim.HeldCounts {
+			a.idle.renew() // never held: renewed at once
+		}
+	}
+	if f.Answer && !a.lim.ManualAnswer {
+		a.answer() // after the renewal: Idle in full from the answer's first event
 	}
 	if f.Stop != "" {
 		a.rec.Stop = f.Stop
@@ -576,21 +653,58 @@ func (a *Attempt) saw() {
 	}
 }
 
-// hold stops the clocks while the caller has the attempt; resume starts them again.
+// hold stops the clocks while the caller has the attempt; resume starts them again. Neither does
+// anything where the caller's time counts (HeldCounts).
 func (a *Attempt) hold() {
-	if a.firstContent != nil || a.idle != nil {
-		now := time.Now()
+	if (a.firstContent != nil || a.idle != nil) && !a.lim.HeldCounts {
+		now := a.clk.Now()
 		a.firstContent.pause(now)
 		a.idle.pause(now)
 	}
 }
 
 func (a *Attempt) resume() {
-	if a.firstContent != nil || a.idle != nil {
-		now := time.Now()
+	if (a.firstContent != nil || a.idle != nil) && !a.lim.HeldCounts {
+		now := a.clk.Now()
 		a.firstContent.resume(now)
 		a.idle.resume(now)
 	}
+}
+
+// Answered says a stream's answer has started, where the caller decides it (Limits.ManualAnswer): from
+// now on the idle limit is Idle, not Think. Once is enough; it is never undone, and it does nothing after
+// the first time, where the answer started already, or for an answer read whole.
+func (a *Attempt) Answered() {
+	if a.raw != nil {
+		a.answer()
+	}
+}
+
+// answer ends the stream's Think: Idle bounds it from here, its whole limit left (none where Idle is
+// zero).
+func (a *Attempt) answer() {
+	if a.answered {
+		return
+	}
+	a.answered = true
+	if a.lim.Think <= 0 || a.idle == nil {
+		return
+	}
+	if a.lim.Idle <= 0 {
+		a.stopClock(&a.idle)
+		return
+	}
+	a.idle.d = a.lim.Idle
+	a.idle.full()
+	if a.idle.running {
+		a.idle.renew()
+	}
+}
+
+// stopClock stops a limit's clock and drops it.
+func (a *Attempt) stopClock(c **clock) {
+	(*c).stop()
+	*c = nil
 }
 
 // finish ends a stream once Next has nothing more.
@@ -651,14 +765,13 @@ func (a *Attempt) Close() *Record {
 // caller's, whatever the read made of it.
 func (a *Attempt) end(o Outcome, v Verdict, cause error) {
 	a.over = true
-	a.rec.End = time.Now()
+	a.rec.End = a.clk.Now()
 	if o != Completed && o != Aborted && cause != nil && errors.Is(cause, dialect.ErrStore) {
 		v, a.rec.Local = local, true
 	}
 	a.rec.Outcome, a.rec.Verdict, a.rec.Cause, a.rec.Phase = o, v, cause, a.phase
-	for _, c := range []**clock{&a.firstByte, &a.firstContent, &a.idle} {
-		(*c).stop()
-		*c = nil
+	for _, c := range []**clock{&a.firstByte, &a.firstContent, &a.idle, &a.firstEvent, &a.wholeLimit} {
+		a.stopClock(c)
 	}
 	if a.body != nil {
 		a.body.idle = nil
@@ -678,6 +791,10 @@ func (a *Attempt) endInterrupted(err error, o Outcome, v Verdict) {
 		a.end(FirstByteTimeout, timedOut, cause)
 	case errors.Is(cause, ErrFirstContentTimeout):
 		a.end(FirstContentTimeout, timedOut, cause)
+	case errors.Is(cause, ErrFirstEventTimeout):
+		a.end(FirstEventTimeout, timedOut, cause)
+	case errors.Is(cause, ErrWholeTimeout):
+		a.end(WholeTimeout, timedOut, cause)
 	case errors.Is(cause, ErrIdleTimeout):
 		a.end(IdleTimeout, timedOut, cause)
 	default:
@@ -688,7 +805,8 @@ func (a *Attempt) endInterrupted(err error, o Outcome, v Verdict) {
 // clock is a limit's timer, which cancels the attempt when it runs out; it can be held (pause) and
 // started again with what was left (resume). Its methods take a nil clock (no limit) as doing nothing.
 type clock struct {
-	t       *time.Timer
+	clk     Clock
+	t       Timer
 	d, left time.Duration
 	due     time.Time
 	running bool
@@ -700,7 +818,7 @@ func (a *Attempt) clock(d time.Duration, cause error) *clock {
 		return nil
 	}
 	cancel := a.cancel
-	return &clock{t: time.AfterFunc(d, func() { cancel(cause) }), d: d, due: time.Now().Add(d), running: true}
+	return &clock{clk: a.clk, t: a.clk.AfterFunc(d, func() { cancel(cause) }), d: d, due: a.clk.Now().Add(d), running: true}
 }
 
 func (c *clock) stop() {
@@ -734,7 +852,7 @@ func (c *clock) resume(now time.Time) {
 func (c *clock) renew() {
 	if c != nil {
 		c.t.Reset(c.d)
-		c.due = time.Now().Add(c.d)
+		c.due = c.clk.Now().Add(c.d)
 	}
 }
 

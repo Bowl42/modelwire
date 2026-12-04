@@ -3237,15 +3237,25 @@ the dialect's request id header, else the first of
 that speak other publishers' dialects (OpenRouter's `X-Generation-Id`,
 new-api's and one-api's `X-Oneapi-Request-Id`).
 
-`Limits` are each optional and run apart: `FirstByte` from the start to the
-headers; `FirstContent` from the start (connecting and sending included) to
-the first content event, which may run out before the headers; `Idle`
-between events, renewed by any event or, with `IdleOn: Content`, by content
-only, so heartbeats alone run out. Content is `Facts.Visible`; with
+`Limits` are each optional and run apart; those from the start run from
+`Send`'s call, building, patching and signing the request included:
+`FirstByte` to the headers; `FirstEvent` to a stream's first event, a
+heartbeat included; `FirstContent` to the first content event, which may
+run out before the headers; `Whole` to a whole answer read in full, never
+renewed (a stream's headers stop it); `Idle` between events, renewed by any
+event or, with `IdleOn: Content`, by content only, so heartbeats alone run
+out. `Think` is the idle limit before the answer starts and `Idle` the one
+after: the answer starts at the first event with `Facts.Answer`, or, with
+`ManualAnswer`, where the caller says (`Attempt.Answered`), once and for
+good. `Clock` gives the attempt its time (the record's times and the
+timers), for a test's fixed clock. Content is `Facts.Visible`; with
 `ContentArgs` a tool call counts only once its arguments begin.
 `Record.Visible` counts the name either way. `FirstContent` and `Idle` stand
 still while the caller holds an event (from `Next` returning it to the next
-`Next`), so a slow client is not counted against the upstream. An error
+`Next`), so a slow client is not counted against the upstream, unless
+`HeldCounts`: then they run on, and a limit that runs out while the caller
+holds an event ends the attempt at the next `Next`, events already read
+not given. An error
 status's headers stop `FirstContent`; `Idle` then bounds its body. The
 caller's context ending is `aborted`, even where a limit ran out with it.
 
@@ -3258,7 +3268,7 @@ caller's context ending is `aborted`, even where a limit ran out with it.
 | `response_error` | a 2xx whole answer whose body is the dialect's error object; `Status` stays the 2xx |
 | `bad_response` | a 2xx answer that is not the dialect's: not its framing or JSON, no event at all, an unreadable event, a body over the read bound |
 | `connect_error` | no headers: DNS, connecting, TLS, a reset |
-| `first_byte_timeout`, `first_content_timeout`, `idle_timeout` | a limit ran out |
+| `first_byte_timeout`, `first_event_timeout`, `first_content_timeout`, `whole_timeout`, `idle_timeout` | a limit ran out (`Think` is an `idle_timeout`) |
 | `aborted` | the caller's context ended, or the caller closed a stream before its end |
 | `request_error` | nothing could be sent (the patch, signing, the dialect), or a redirect was refused |
 
