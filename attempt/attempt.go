@@ -3,9 +3,13 @@
 // request id and model, and what the request patch changed (Record).
 //
 // It records facts and decides nothing: whether to send again, switch targets, mark a line unhealthy,
-// bill or deliver is the caller's. It sends with the caller's http.Client (refusing redirects) and reads
-// with the dialect's raw readers (dialect.RawStream, dialect.RawResponse), so that what is forwarded is
-// the upstream's bytes, patched.
+// bill or deliver is the caller's. It sends with the caller's http.Client (refusing redirects unless
+// Target.Redirects says otherwise) and reads with the dialect's raw readers (dialect.RawStream,
+// dialect.RawResponse), so that what is forwarded is the upstream's bytes, patched.
+//
+// A stream's usage as it goes is its reader's: after each Next, Stream().Usage() and UsageStatus() are
+// the usage up to that event, and Stream().Facts() what the event itself carries (RawUsage, FinalUsage,
+// UsageErr); Record.Usage is the last of them, set when the attempt ends.
 //
 //	a := attempt.Send(ctx, target, req, attempt.Limits{FirstContent: 2 * time.Minute, Idle: time.Minute})
 //	defer a.Close()
@@ -21,6 +25,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"mime"
 	"net/http"
 	"slices"
 	"strings"
@@ -47,7 +52,8 @@ type API interface {
 // Target is where an attempt goes.
 type Target struct {
 	// Client sends the request; nil is http.DefaultClient. It is not changed: the attempt sends with a
-	// shallow copy that refuses redirects (its Transport, and so its connections, shared).
+	// shallow copy that refuses redirects (its Transport, and so its connections, shared), or with it as
+	// it is where Redirects is ClientRedirects.
 	Client *http.Client
 	// Dialect is the upstream's dialect there: its name, base URL and headers (upstream.Resolve).
 	Dialect *upstream.Dialect
@@ -66,7 +72,29 @@ type Target struct {
 	// own header (dialect.API.Meta) has none: those of the router or relay in front of the upstream. Nil
 	// is RouterRequestIDHeaders; an empty list reads none.
 	RequestIDHeaders []string
+	// OK says which statuses are an answer to read; the others are an HTTPError, their body read as an
+	// error's. Nil is every 2xx.
+	OK func(status int) bool
+	// Redirects says what a redirect does: refused by default (RefuseRedirects), the redirect then
+	// being the attempt's answer; or followed as Client's CheckRedirect says (ClientRedirects).
+	Redirects RedirectPolicy
 }
+
+// RedirectPolicy says what an attempt does with a redirect (Target.Redirects).
+type RedirectPolicy uint8
+
+const (
+	// RefuseRedirects: a 301, 302, 303, 307 or 308 is not followed, and ends the attempt as a
+	// RequestError (Class redirect_refused): a request forwarded with credentials goes nowhere else.
+	RefuseRedirects RedirectPolicy = iota
+	// ClientRedirects: the Client follows redirects as its CheckRedirect says (http.Client's default:
+	// up to ten); a redirect it does not follow is answered as Target.OK says of its status, and one its
+	// CheckRedirect refuses with an error ends the attempt as a RequestError (Class redirect_refused,
+	// Cause that error). Note that http.Client drops only Authorization, WWW-Authenticate and Cookie
+	// headers on a redirect to another host: the dialect's other credential headers (X-Api-Key,
+	// X-Goog-Api-Key, ...) go with the request wherever the redirect leads.
+	ClientRedirects
+)
 
 // RouterRequestIDHeaders are the request-id headers of routers and relays that speak other publishers'
 // dialects: OpenRouter's X-Generation-Id (https://openrouter.ai/docs/api_reference/streaming: "The
@@ -98,9 +126,25 @@ type Request struct {
 	// Record.Changes().
 	Patch *patch.Patch
 
-	// Stream reads the answer as a stream (the caller asked for one); else as a whole answer.
+	// Stream reads the answer as a stream (the caller asked for one); else as a whole answer. ReadAs
+	// may decide by the answer instead.
 	Stream bool
+	ReadAs ReadMode
 }
+
+// ReadMode says how an attempt decides to read its answer as a stream or whole (Request.ReadAs).
+type ReadMode uint8
+
+const (
+	// ReadAsAsked reads it as Request.Stream says.
+	ReadAsAsked ReadMode = iota
+	// ReadByContentType reads it as the answer's Content-Type says, whatever Request.Stream asked: a
+	// stream where it is the dialect's stream framing (text/event-stream, or AWS's
+	// application/vnd.amazon.eventstream), else whole (an upstream that ignored the stream flag). A
+	// stream framed as one JSON array (Gemini's streamGenerateContent without alt=sse) is
+	// application/json, and so read whole: ask for server-sent events. Record.Streamed tells which.
+	ReadByContentType
+)
 
 // Limits bound an attempt's waits; zero is no bound. Each runs apart from the others. FirstContent and
 // Idle count only the attempt's own waits: they stand still while the caller holds an event (between
@@ -184,15 +228,24 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 		a.end(RequestError, notBuilt, err)
 		return a
 	}
-	resp, err := client(t.Client).Do(req)
+	resp, err := client(t.Client, t.Redirects).Do(req)
 	a.firstByte.stop()
 	a.firstByte = nil
+	if err != nil && resp != nil {
+		// a redirect the client's CheckRedirect refused: the response came, its body closed
+		a.rec.Headers = time.Now()
+		a.rec.Status = resp.StatusCode
+		a.rec.Response = &ResponseInfo{Status: resp.StatusCode, Header: resp.Header, ContentLength: resp.ContentLength}
+		a.end(RequestError, redirected, err)
+		return a
+	}
 	if err != nil {
 		a.endInterrupted(err, ConnectError, network)
 		return a
 	}
 	a.rec.Headers = time.Now()
 	a.rec.Status = resp.StatusCode
+	a.rec.Response = &ResponseInfo{Status: resp.StatusCode, Header: resp.Header, ContentLength: resp.ContentLength}
 	a.rec.Meta = api.Meta(resp.Header)
 	if a.rec.Meta.RequestID == "" {
 		hs := t.RequestIDHeaders
@@ -207,11 +260,15 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 	}
 	a.body = &watched{r: resp.Body}
 	resp.Body = a.body
+	ok := t.OK
+	if ok == nil {
+		ok = is2xx
+	}
 	switch s := resp.StatusCode; {
-	case s == 301 || s == 302 || s == 303 || s == 307 || s == 308:
+	case t.Redirects == RefuseRedirects && (s == 301 || s == 302 || s == 303 || s == 307 || s == 308):
 		resp.Body.Close()
 		a.end(RequestError, redirected, nil)
-	case s < 200 || s > 299:
+	case !ok(s):
 		a.firstContent.stop()
 		a.firstContent = nil
 		a.watchBody()
@@ -229,15 +286,37 @@ func Send(ctx context.Context, t Target, r Request, l Limits, opts ...dialect.Re
 			return a
 		}
 		a.end(HTTPError, Classify(e), nil)
-	case r.Stream:
-		a.idle = a.clock(l.Idle, ErrIdleTimeout)
-		a.raw = api.ReadRaw(resp, opts...)
-		a.hold() // until Next
 	default:
-		a.watchBody()
-		a.readWhole(api, resp, opts)
+		stream := r.Stream
+		if r.ReadAs == ReadByContentType {
+			stream = streamed(resp.Header)
+			if stream != r.Stream {
+				if err := api.CheckForward(stream, opts...); err != nil {
+					resp.Body.Close()
+					a.end(BadResponse, badAnswer, err)
+					return a
+				}
+			}
+		}
+		a.rec.Streamed = stream
+		if stream {
+			a.idle = a.clock(l.Idle, ErrIdleTimeout)
+			a.raw = api.ReadRaw(resp, opts...)
+			a.hold() // until Next
+		} else {
+			a.watchBody()
+			a.readWhole(api, resp, opts)
+		}
 	}
 	return a
+}
+
+func is2xx(s int) bool { return s >= 200 && s <= 299 }
+
+// streamed reports whether the answer's Content-Type is a stream framing a dialect reads (ReadByContentType).
+func streamed(h http.Header) bool {
+	mt, _, _ := mime.ParseMediaType(h.Get("Content-Type"))
+	return mt == "text/event-stream" || mt == "application/vnd.amazon.eventstream"
 }
 
 // watchBody runs the idle limit over the reads of a body read whole.
@@ -363,10 +442,14 @@ func connectionNamed(h http.Header) map[string]bool {
 
 var noPatch = patch.New()
 
-// client is c, or http.DefaultClient, refusing redirects: a 3xx is the attempt's answer.
-func client(c *http.Client) *http.Client {
+// client is c, or http.DefaultClient, refusing redirects (a 3xx is the attempt's answer) unless p
+// follows them as c does.
+func client(c *http.Client, p RedirectPolicy) *http.Client {
 	if c == nil {
 		c = http.DefaultClient
+	}
+	if p == ClientRedirects {
+		return c
 	}
 	cc := *c
 	cc.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
@@ -505,11 +588,12 @@ func (a *Attempt) finish() {
 }
 
 // Stream is the streamed answer's reader, for the current event (Event, Facts, Original, AddUsage) and
-// Ready; nil where the answer is not a 2xx stream. Its Next is the attempt's to call (Attempt.Next),
+// Ready; nil where the answer is not a stream read (Target.OK, Record.Streamed). Its Next is the attempt's to call (Attempt.Next),
 // which times it.
 func (a *Attempt) Stream() *dialect.RawStream { return a.raw }
 
-// Response is the whole answer, read; nil where the answer is not a 2xx whole answer of the dialect.
+// Response is the whole answer, read; nil where the answer is not a whole answer of the dialect read
+// (Target.OK, Record.Streamed).
 func (a *Attempt) Response() *dialect.RawResponse { return a.whole }
 
 // Record is the attempt's record so far: final once Next returned false, or Close was called.
