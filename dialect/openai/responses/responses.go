@@ -325,6 +325,9 @@ func (codec) DecodeRequest(w *wire.Inbound) (*neutral.Request, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := additionalTools(o); err != nil {
+		return nil, err
+	}
 	r := &neutral.Request{Model: str(o, "model"), Thinking: wire.DecodeThinking(Name, "", o)}
 	x := map[string]json.RawMessage{}
 	var s string
