@@ -51,7 +51,8 @@ func codecs(e catalog.Endpoint) []string {
 // Every catalog endpoint resolves for every dialect it serves with a codec: at its base URL with the
 // region and variables filled in, with the site's auth for it, and with no doubled segment. Looked up by its
 // base URL (and by an operation's URL under it), it is among the targets Lookup gives, region and variables
-// read back; given as a manual target's base, it is refused as an official endpoint naming that target.
+// read back; given as a manual target's base, it is refused as an official endpoint naming that target. An
+// endpoint none of whose dialects has a codec (a WebSocket API) is refused as not served.
 func TestCatalogEndpointsResolve(t *testing.T) {
 	cat := load(t)
 	n := 0
@@ -73,6 +74,13 @@ func TestCatalogEndpointsResolve(t *testing.T) {
 				}
 				u, err := upstream.Resolve(cat, upstream.CatalogTarget{Provider: p.Key, Site: s.Key, Region: region,
 					Endpoint: e.Key, Variables: vars, Dialects: codecs(e)})
+				if len(codecs(e)) == 0 {
+					if !errors.Is(err, upstream.ErrDialectNotServed) {
+						t.Errorf("%s/%s/%s, no dialect with a codec: %v, want %v", p.Key, s.Key, e.Key, err,
+							upstream.ErrDialectNotServed)
+					}
+					continue
+				}
 				if err != nil {
 					t.Errorf("%s/%s/%s: %v", p.Key, s.Key, e.Key, err)
 					continue

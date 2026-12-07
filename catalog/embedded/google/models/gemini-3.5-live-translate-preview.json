@@ -1,0 +1,129 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemini-3.5-live-translate-preview",
+  "family": "gemini-3.5",
+  "tasks": ["speech_to_speech", "speech_translation"],
+  "display_name": "Gemini 3.5 Live Translate",
+  "description": "A low-latency, audio-to-audio model optimized for real-time translation of spoken conversations, with bidirectional translation and natural voice output.",
+  "source": {"ref": "gemini-3.5-live-translate-preview"},
+  "sources": [{"ref": "live-api-capabilities"}, {"ref": "pricing"}, {"ref": "deprecations"}],
+  "lifecycle": "preview",
+  "released_at": "2026-06",
+  "migration": {
+    "suggested": ["gemini-4-live-translate"],
+    "note": "Gemini 4 Live Translate is a drop-in upgrade: replace the model string; token pricing is unchanged.",
+    "sources": [
+      {"ref": "deprecations"},
+      {"ref": "gemini-3.5-live-translate-preview"},
+      {"ref": "gemini-4-live-translate"}
+    ]
+  },
+  "dialects": ["google.live"],
+  "modes": [
+    {
+      "name": "batch",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-3.5-live-translate-preview"}]
+    },
+    {
+      "name": "flex",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-3.5-live-translate-preview"}]
+    },
+    {
+      "name": "priority",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-3.5-live-translate-preview"}]
+    }
+  ],
+  "text": {"max_input_tokens": 131072, "max_output_tokens": 65536, "reasoning": false},
+  "modalities": {"input": ["audio"], "output": ["audio", "text"]},
+  "audio": {
+    "input_formats": [
+      {
+        "value": "audio/pcm",
+        "format": "pcm_s16le",
+        "note": "Raw little-endian 16-bit PCM, natively 16 kHz; the API resamples other rates, given in the MIME type (audio/pcm;rate=16000)."
+      }
+    ],
+    "output_formats": [{"value": "audio/pcm", "format": "pcm_s16le", "sample_rate": 24000}],
+    "output_sample_rates": [24000],
+    "tokens_per_second": "25",
+    "sources": [{"ref": "live-api-capabilities"}, {"ref": "pricing"}]
+  },
+  "tools": {"function": false, "server": [], "sources": [{"ref": "gemini-3.5-live-translate-preview"}]},
+  "structured_output": {"available": false, "sources": [{"ref": "gemini-3.5-live-translate-preview"}]},
+  "cache": {"available": false, "sources": [{"ref": "gemini-3.5-live-translate-preview"}]},
+  "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "live-api"}]},
+  "conflicts": [
+    {
+      "about": "text.reasoning",
+      "detail": "Whether the model thinks.",
+      "statements": [
+        {"says": "Capabilities: Thinking Not supported.", "source": {"ref": "gemini-3.5-live-translate-preview"}},
+        {
+          "says": "Output price (including thinking tokens): $21.00 or $0.0315/min (audio).",
+          "source": {"ref": "gemini-3.5-live-translate-preview"}
+        },
+        {
+          "says": "Output price (including thinking tokens): $21.00 or $0.0315/min (audio).",
+          "source": {"ref": "pricing"}
+        }
+      ],
+      "written": "The model page's capabilities table, which states it directly; the price label is kept in the price book's note."
+    }
+  ],
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "rules": [
+        {"meter": "audio_in", "price": "3.50", "per": 1000000},
+        {"meter": "audio_out", "price": "21.00", "per": 1000000},
+        {
+          "meter": ["audio_in", "audio_out"],
+          "price": "0",
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {
+          "meter": "text_out",
+          "unpriced": true,
+          "per": 1000000,
+          "note": "The pricing page prints only audio prices; the text transcript output has none."
+        }
+      ],
+      "equivalents": [
+        {
+          "label": "audio_in_per_minute",
+          "price": "0.0053",
+          "per": "PT1M",
+          "meter": "audio_in_duration",
+          "kind": "conversion",
+          "note": "$3.50 or $0.0053/min (audio), at 25 tokens per second of audio."
+        },
+        {
+          "label": "audio_out_per_minute",
+          "price": "0.0315",
+          "per": "PT1M",
+          "meter": "audio_out_duration",
+          "kind": "conversion",
+          "note": "$21.00 or $0.0315/min (audio), at 25 tokens per second of audio."
+        },
+        {
+          "label": "effective_per_minute",
+          "price": "0.0368",
+          "per": "PT1M",
+          "meter": "audio_in_duration",
+          "kind": "estimate",
+          "note": "Billing is based on total input and output audio token consumption, equating to an effective price of approximately $0.0368 per minute."
+        }
+      ],
+      "note": "Paid Tier prices per 1M tokens (Standard); the output price label includes thinking tokens. Free Tier: input and output free of charge."
+    }
+  ]
+}

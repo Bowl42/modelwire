@@ -1,0 +1,218 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemini-4-live",
+  "family": "gemini-4",
+  "tasks": ["chat", "speech_to_speech"],
+  "display_name": "Gemini 4 Live",
+  "description": "A unified real-time audio model on the Gemini Live API: fast voice conversations by default, with deeper background reasoning on the same endpoint when thinking_level is set.",
+  "source": {"ref": "gemini-4-live"},
+  "sources": [
+    {"ref": "live-api"},
+    {"ref": "live-api-capabilities"},
+    {"ref": "live-api-thinking"},
+    {"ref": "live-api-session-management"},
+    {"ref": "pricing"},
+    {"ref": "deprecations"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2026-12-02",
+  "dialects": ["google.live"],
+  "modes": [
+    {
+      "name": "batch",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-4-live"}]
+    },
+    {
+      "name": "flex",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-4-live"}]
+    },
+    {
+      "name": "priority",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-4-live"}]
+    }
+  ],
+  "text": {"max_input_tokens": 131072, "max_output_tokens": 65536, "reasoning": true},
+  "thinking": {
+    "control": "gemini_thinking_level",
+    "levels": [
+      {
+        "name": "minimal",
+        "value": "MINIMAL",
+        "anchor": "minimal",
+        "default": true,
+        "note": "Fast default mode, also when thinking_level is omitted: supports NON_BLOCKING and BLOCKING function calls and function response scheduling."
+      },
+      {"name": "low", "value": "LOW", "anchor": "low"},
+      {"name": "medium", "value": "MEDIUM", "anchor": "medium"},
+      {"name": "high", "value": "HIGH", "anchor": "high"}
+    ],
+    "display": [
+      {
+        "name": "include_thoughts",
+        "shows": "summary",
+        "note": "includeThoughts true in thinkingConfig returns thought summaries (with LOW, MEDIUM or HIGH)."
+      }
+    ],
+    "note": "LOW, MEDIUM and HIGH run background reasoning while the model speaks updates: function declarations must be NON_BLOCKING (BLOCKING calls and function response scheduling return an error), and server_content.interaction_status (IN_PROGRESS, IDLE) rather than turnComplete marks when the session is idle.",
+    "source": {"ref": "live-api-thinking"}
+  },
+  "modalities": {"input": ["text", "image", "audio", "video"], "output": ["text", "audio"]},
+  "audio": {
+    "input_formats": [
+      {
+        "value": "audio/pcm",
+        "format": "pcm_s16le",
+        "note": "Raw little-endian 16-bit PCM, natively 16 kHz; the API resamples other rates, given in the MIME type (audio/pcm;rate=16000)."
+      }
+    ],
+    "output_formats": [{"value": "audio/pcm", "format": "pcm_s16le", "sample_rate": 24000}],
+    "output_sample_rates": [24000],
+    "voices_listed_by": {
+      "note": "The extended voice library (over 2,000 preset voices), listed by GET /v1beta/voices?type=prebuilt (client.voices.list(type_=[\"prebuilt\"])) and browsable in Google AI Studio.",
+      "source": {"ref": "live-api-capabilities"}
+    },
+    "custom_voices": {
+      "from_prompt": false,
+      "from_recording": true,
+      "id_patterns": ["^voice_", "^voicekey_"],
+      "note": "Voice replication voices (Tier 3 projects): a replicated voice_... id or a stateless voicekey_... in speech_config.voice_config.voice. Designed voices are not supported."
+    },
+    "note": "A preset name goes in speech_config.voice_config.prebuilt_voice_config or speech_config.voice_config.voice. language_code (a BCP-47 locale) sets voice language and accent conditioning; omitted, prebuilt voices default to en-US conditioning; language_code without voice_config uses the default voice (Zephyr).",
+    "sources": [{"ref": "live-api-capabilities"}, {"ref": "gemini-4-live"}]
+  },
+  "parameters": [
+    {
+      "name": "language_code",
+      "input": "text",
+      "note": "speech_config.language_code: a BCP-47 locale (including en-US, en-GB, en-AU, en-IN, en-NG, en-SG) for voice language and accent conditioning."
+    },
+    {
+      "name": "proactive_audio",
+      "values": ["true", "false"],
+      "default": "true",
+      "note": "proactivity.proactive_audio: permanently enabled on this model."
+    },
+    {
+      "name": "proactive_video",
+      "values": ["true", "false"],
+      "default": "false",
+      "note": "proactivity.proactive_video: the model speaks unprompted when a camera or screen feed changes. Requires proactive_audio and turn_coverage TURN_INCLUDES_AUDIO_ACTIVITY_AND_ALL_VIDEO (the default) or TURN_INCLUDES_ALL_INPUT; generation frequency scales with the frame rate and increases token usage."
+    }
+  ],
+  "tools": {
+    "function": true,
+    "async": true,
+    "server": [{"name": "web_search", "types": ["googleSearch"]}],
+    "sources": [{"ref": "gemini-4-live"}, {"ref": "live-api-capabilities"}]
+  },
+  "structured_output": {"available": false, "sources": [{"ref": "gemini-4-live"}]},
+  "cache": {"available": false, "sources": [{"ref": "gemini-4-live"}]},
+  "conversation": {
+    "system": true,
+    "mid_system": true,
+    "mid_tool_changes": true,
+    "sources": [{"ref": "live-api-session-management"}]
+  },
+  "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "live-api"}]},
+  "constraints": [
+    {
+      "target": "request_fields.thinking_budget",
+      "effect": "unavailable",
+      "note": "thinking_budget and XHIGH are not supported.",
+      "sources": [{"ref": "gemini-4-live"}, {"ref": "live-api-thinking"}]
+    },
+    {
+      "target": "parameters.proactive_audio",
+      "effect": "not_value",
+      "value": "false",
+      "note": "Setting proactive_audio: false returns an error.",
+      "sources": [{"ref": "live-api-capabilities"}]
+    },
+    {
+      "target": "audio.custom_voices",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "in", "strings": ["free", "tier_1", "tier_2"]}],
+      "note": "Custom voice replication is for Tier 3 projects.",
+      "sources": [{"ref": "gemini-4-live"}, {"ref": "live-api-capabilities"}]
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "modalities.output",
+      "detail": "Whether the model gives text.",
+      "statements": [
+        {"says": "Output: Text and audio.", "source": {"ref": "gemini-4-live"}},
+        {"says": "Output price: $4.50 (text), $12.00 (audio).", "source": {"ref": "pricing"}},
+        {
+          "says": "The native audio models only support AUDIO response modality; for text, use output audio transcription. Gemini 4 Live features native audio output.",
+          "source": {"ref": "live-api-capabilities"}
+        }
+      ],
+      "written": "The model page, which the pricing page's text output price agrees with."
+    }
+  ],
+  "note": "Affective dialog is removed (omit enable_affective_dialog). Without context window compression, audio-only sessions last 15 minutes and audio-video sessions 2 minutes; a connection lasts around 10 minutes.",
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "rules": [
+        {"meter": "text_in", "price": "0.75", "per": 1000000},
+        {"meter": "audio_in", "price": "3.00", "per": 1000000},
+        {"meter": ["image_in", "video_in"], "price": "1.00", "per": 1000000},
+        {"meter": "text_out", "price": "4.50", "per": 1000000},
+        {"meter": "audio_out", "price": "12.00", "per": 1000000},
+        {
+          "meter": ["text_in", "audio_in", "image_in", "video_in", "text_out", "audio_out"],
+          "price": "0",
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {"meter": "google_search_queries", "price": "14", "per": 1000},
+        {
+          "meter": "google_search_queries",
+          "unpriced": true,
+          "per": 1000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        }
+      ],
+      "allowances": [
+        {"meter": "google_search_queries", "quantity": 5000, "period": "month", "shared_with": "gemini-3-and-newer"}
+      ],
+      "equivalents": [
+        {
+          "label": "audio_in_per_minute",
+          "price": "0.005",
+          "per": "PT1M",
+          "meter": "audio_in_duration",
+          "kind": "estimate",
+          "note": "$3.00 or $0.005/min (audio)."
+        },
+        {
+          "label": "image_video_in_per_minute",
+          "price": "0.002",
+          "per": 60,
+          "meter": "video_in_seconds",
+          "kind": "estimate",
+          "note": "$1.00 or $0.002/min (image/video)."
+        },
+        {
+          "label": "audio_out_per_minute",
+          "price": "0.018",
+          "per": "PT1M",
+          "meter": "audio_out_duration",
+          "kind": "estimate",
+          "note": "$12.00 or $0.018/min (audio)."
+        }
+      ],
+      "note": "Paid Tier prices per 1M tokens; output prices include thinking tokens. Free Tier: input and output free of charge; Grounding with Google Search marked Supported with no price. A grounded request may run several search queries, each charged; Google Search grounding has a daily cap of 1,500 requests per day."
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemini-3.1-flash-live-preview",
+  "family": "gemini-3.1",
+  "tasks": ["chat", "speech_to_speech"],
+  "display_name": "Gemini 3.1 Flash Live Preview",
+  "description": "A legacy preview audio-to-audio model for real-time dialogue and voice-first AI applications.",
+  "source": {"ref": "gemini-3.1-flash-live-preview"},
+  "sources": [
+    {"ref": "live-api"},
+    {"ref": "live-api-capabilities"},
+    {"ref": "live-api-tools"},
+    {"ref": "pricing"},
+    {"ref": "deprecations"},
+    {"ref": "live-api-thinking"}
+  ],
+  "lifecycle": "preview",
+  "released_at": "2026-03-11",
+  "migration": {
+    "suggested": ["gemini-4-live", "gemini-3.8-live", "gemini-3.8-live-extended-thinking"],
+    "sources": [{"ref": "deprecations"}, {"ref": "gemini-3.1-flash-live-preview"}, {"ref": "live-api-thinking"}]
+  },
+  "dialects": ["google.live"],
+  "modes": [
+    {
+      "name": "batch",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-3.1-flash-live-preview"}]
+    },
+    {
+      "name": "flex",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-3.1-flash-live-preview"}]
+    },
+    {
+      "name": "priority",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-3.1-flash-live-preview"}]
+    }
+  ],
+  "text": {"max_input_tokens": 131072, "max_output_tokens": 65536, "reasoning": true},
+  "thinking": {
+    "control": "gemini_thinking_level",
+    "levels": [
+      {"name": "minimal", "anchor": "minimal", "default": true},
+      {"name": "low", "anchor": "low"},
+      {"name": "medium", "anchor": "medium"},
+      {"name": "high", "anchor": "high"}
+    ],
+    "note": "thinkingLevel, not thinkingBudget; the default minimal optimizes for lowest latency.",
+    "source": {"ref": "gemini-3.1-flash-live-preview"}
+  },
+  "modalities": {"input": ["text", "image", "audio"], "output": ["text", "audio"]},
+  "audio": {
+    "input_formats": [
+      {
+        "value": "audio/pcm",
+        "format": "pcm_s16le",
+        "note": "Raw 16-bit little-endian PCM; the Blob MIME type carries the rate (audio/pcm;rate=16000). Input is natively 16 kHz; other rates are resampled."
+      }
+    ],
+    "output_formats": [
+      {
+        "value": "audio/pcm",
+        "format": "pcm_s16le",
+        "sample_rate": 24000,
+        "note": "Raw 16-bit little-endian PCM, always 24 kHz."
+      }
+    ],
+    "note": "30 preset voices.",
+    "sources": [{"ref": "live-api"}, {"ref": "live-api-capabilities"}]
+  },
+  "tools": {
+    "function": true,
+    "async": false,
+    "server": [{"name": "web_search", "types": ["googleSearch"]}],
+    "sources": [{"ref": "live-api-tools"}]
+  },
+  "structured_output": {"available": false},
+  "cache": {"available": false},
+  "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "live-api"}]},
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "rules": [
+        {"meter": "text_in", "price": "0.75", "per": 1000000},
+        {"meter": "audio_in", "price": "3.00", "per": 1000000},
+        {"meter": ["image_in", "video_in"], "price": "1.00", "per": 1000000},
+        {"meter": "text_out", "price": "4.50", "per": 1000000},
+        {"meter": "audio_out", "price": "12.00", "per": 1000000},
+        {
+          "meter": ["text_in", "audio_in", "image_in", "video_in", "text_out", "audio_out"],
+          "price": "0",
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {"meter": "google_search_queries", "price": "14", "per": 1000},
+        {
+          "meter": "google_search_queries",
+          "unpriced": true,
+          "per": 1000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+          "note": "The Free Tier column prints Supported, with no price."
+        }
+      ],
+      "allowances": [
+        {"meter": "google_search_queries", "quantity": 5000, "period": "month", "shared_with": "gemini-3-and-newer"}
+      ],
+      "equivalents": [
+        {
+          "label": "audio_in_per_minute",
+          "price": "0.005",
+          "per": "PT1M",
+          "meter": "audio_in_duration",
+          "kind": "estimate",
+          "note": "$3.00 or $0.005/min (audio)."
+        },
+        {
+          "label": "image_video_in_per_minute",
+          "price": "0.002",
+          "per": 60,
+          "meter": "video_in_seconds",
+          "kind": "estimate",
+          "note": "$1.00 or $0.002/min (image/video)."
+        },
+        {
+          "label": "audio_out_per_minute",
+          "price": "0.018",
+          "per": "PT1M",
+          "meter": "audio_out_duration",
+          "kind": "estimate",
+          "note": "$12.00 or $0.018/min (audio)."
+        }
+      ],
+      "note": "Paid Tier prices per 1M tokens; output prices include thinking tokens. Grounding on Gemini 3 and newer is billed per search query: one request may run several, each charged. Google Search grounding is subject to a daily cap of 1,500 requests per day."
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "migration.suggested",
+      "statements": [
+        {
+          "says": "gemini-3.1-flash-live-preview: Recommended replacement gemini-4-live.",
+          "source": {"ref": "deprecations"}
+        },
+        {
+          "says": "We recommend migrating to Gemini 3.8 Live (gemini-3.8-live) or Gemini 3.8 Live Extended Thinking (gemini-3.8-live-extended-thinking).",
+          "source": {"ref": "gemini-3.1-flash-live-preview"}
+        }
+      ],
+      "written": "Both: suggested lists the deprecations page's replacement and the model page's two."
+    }
+  ]
+}

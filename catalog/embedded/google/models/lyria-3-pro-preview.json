@@ -1,0 +1,89 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "lyria-3-pro-preview",
+  "family": "lyria-3",
+  "display_name": "Lyria 3 Pro Preview",
+  "description": "Google's flagship music generation model (preview), optimized for generating full-length songs with complex structural coherence, including multiple verses, choruses, and bridges, as 48 kHz stereo audio from text prompts or image inputs.",
+  "source": {"ref": "lyria-3-pro-preview"},
+  "sources": [{"ref": "music-generation"}, {"ref": "pricing"}, {"ref": "deprecations"}],
+  "lifecycle": "preview",
+  "released_at": "2026-03-25",
+  "dialects": ["google.interactions"],
+  "modes": [
+    {
+      "name": "batch",
+      "available": false,
+      "note": "The model page marks the consumption option Not supported.",
+      "sources": [{"ref": "lyria-3-pro-preview"}]
+    },
+    {
+      "name": "flex",
+      "available": false,
+      "note": "The model page marks the consumption option Not supported.",
+      "sources": [{"ref": "lyria-3-pro-preview"}]
+    },
+    {
+      "name": "priority",
+      "available": false,
+      "note": "The model page marks the consumption option Not supported.",
+      "sources": [{"ref": "lyria-3-pro-preview"}]
+    }
+  ],
+  "text": {"max_input_tokens": 131072, "reasoning": false},
+  "modalities": {"input": ["text", "image"], "output": ["audio", "text"]},
+  "audio": {
+    "output_formats": [{"value": "MP3", "format": "mp3", "sample_rate": 48000, "channels": 2}],
+    "note": "Text output carries lyrics.",
+    "sources": [{"ref": "lyria-3-pro-preview"}]
+  },
+  "tools": {"function": false, "server": []},
+  "structured_output": {"available": false},
+  "cache": {"available": false},
+  "constraints": [
+    {
+      "target": "model",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+      "note": "The pricing page marks the model Not available on the free tier.",
+      "sources": [{"ref": "pricing"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "rules": [
+        {
+          "meter": "requests",
+          "price": "0.08",
+          "per": 1,
+          "note": "Lyria 3 Pro Preview (Full Song): \"$0.08 per song\", Paid Tier, per request."
+        },
+        {
+          "meter": "requests",
+          "unpriced": true,
+          "per": 1,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        }
+      ]
+    }
+  ],
+  "note": "Legacy preview; the deprecations page recommends lyria-3.5 as its replacement and announces no shutdown date.",
+  "migration": {"suggested": ["lyria-3.5"], "sources": [{"ref": "deprecations"}]},
+  "conflicts": [
+    {
+      "about": "id",
+      "detail": "The model code.",
+      "statements": [
+        {
+          "says": "Title Lyria 3 Pro preview, section lyria-3-pro-preview; Model code row: lyria-3-clip-preview.",
+          "source": {"ref": "lyria-3-pro-preview"}
+        },
+        {"says": "Lyria 3 Pro Preview (Full Song) is lyria-3-pro-preview.", "source": {"ref": "pricing"}},
+        {"says": "Preview model lyria-3-pro-preview, released March 25, 2026.", "source": {"ref": "deprecations"}}
+      ],
+      "written": "lyria-3-pro-preview, as the page's own title, URL and section, the pricing page and the deprecations page name it; the Model code row repeats the Clip model's code."
+    }
+  ]
+}

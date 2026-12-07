@@ -1,0 +1,147 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "genie-4",
+  "family": "genie-4",
+  "tasks": ["video_generation"],
+  "display_name": "Genie 4",
+  "description": "A real-time interactive world generation model on the Interactions API: seed a world from a text prompt, a 16:9 reference image, or both, then explore and steer the live 24 fps video and 48 kHz stereo audio stream in real time with keyboard movement controls and mid-session text events.",
+  "source": {"ref": "genie-4"},
+  "sources": [{"ref": "genie"}, {"ref": "pricing"}, {"ref": "deprecations"}],
+  "lifecycle": "stable",
+  "released_at": "2026-11-19",
+  "dialects": ["google.interactions_connect"],
+  "modes": [
+    {
+      "name": "batch",
+      "available": false,
+      "note": "The model page marks the consumption option Not supported.",
+      "sources": [{"ref": "genie-4"}]
+    },
+    {
+      "name": "flex",
+      "available": false,
+      "note": "The model page marks the consumption option Not supported.",
+      "sources": [{"ref": "genie-4"}]
+    },
+    {
+      "name": "priority",
+      "available": false,
+      "note": "The model page marks the consumption option Not supported.",
+      "sources": [{"ref": "genie-4"}]
+    }
+  ],
+  "modalities": {"input": ["text", "image"], "output": ["video", "audio"]},
+  "image": {
+    "max_input_images": 1,
+    "note": "A single 16:9 reference image, the top-level reference_image field of the world_setup event. On WebRTC keep it a compressed JPEG under 48 KB so the base64 JSON event stays within the 64 KB SCTP data channel limit; connect over WebSocket for larger lossless PNG seeds.",
+    "sources": [{"ref": "genie-4"}, {"ref": "genie"}]
+  },
+  "video": {
+    "output_modes": [
+      {
+        "input_type": "text",
+        "operation": "generate",
+        "aspect_ratio": "16:9",
+        "resolution": "720p",
+        "size": "1280x720",
+        "fps": [24],
+        "seconds_range": {"max": "120"}
+      },
+      {
+        "input_type": "image",
+        "operation": "generate",
+        "aspect_ratio": "16:9",
+        "resolution": "720p",
+        "size": "1280x720",
+        "fps": [24],
+        "seconds_range": {"max": "120"}
+      }
+    ],
+    "output_tokens_per_second": {"720p": 5760},
+    "generates_audio": true,
+    "note": "A live stream for the length of the session, up to 120 seconds (hard cap). 240 video output tokens per frame. Steered by user_action keyboard and camera events (WASD and arrow keys) and mid-session text input events. Over WebSocket each video delta carries one base64 image/jpeg frame; over WebRTC video arrives as an RTP track. Portrait (9:16) and configurable frame rates are not supported.",
+    "sources": [{"ref": "genie-4"}, {"ref": "genie"}]
+  },
+  "audio": {
+    "output_formats": [
+      {
+        "value": "audio/l16",
+        "format": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 2,
+        "note": "WebSocket transport: base64 raw signed 16-bit little-endian stereo PCM in audio step.delta events, channels interleaved."
+      },
+      {
+        "value": "Opus",
+        "format": "opus",
+        "sample_rate": 48000,
+        "channels": 2,
+        "note": "WebRTC transport: an Opus audio track."
+      }
+    ],
+    "note": "Synchronized 48 kHz stereo audio (Foley and speech), bundled into the video output tokens.",
+    "sources": [{"ref": "genie-4"}, {"ref": "genie"}]
+  },
+  "tools": {"function": false, "server": [], "sources": [{"ref": "genie-4"}, {"ref": "genie"}]},
+  "structured_output": {"available": false},
+  "cache": {"available": false},
+  "constraints": [
+    {
+      "target": "model",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+      "note": "The pricing page marks the model Not available on the free tier; it requires a paid-tier Gemini API key.",
+      "sources": [{"ref": "pricing"}, {"ref": "genie"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "rules": [
+        {"meter": ["text_in", "image_in"], "price": "1.50", "per": 1000000},
+        {"meter": "text_out", "price": "9.00", "per": 1000000},
+        {"meter": "video_out", "price": "17.50", "per": 1000000},
+        {
+          "meter": ["text_in", "image_in", "text_out", "video_out"],
+          "unpriced": true,
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        }
+      ],
+      "equivalents": [
+        {
+          "label": "video_second",
+          "price": "0.10",
+          "per": "PT1S",
+          "kind": "estimate",
+          "note": "Approximately; at 240 tokens per frame (5,760 tokens per second at 24 fps), audio included."
+        },
+        {
+          "label": "video_minute",
+          "price": "6.05",
+          "per": "PT1M",
+          "kind": "estimate",
+          "note": "Approximately (~$6.05 per minute)."
+        }
+      ],
+      "note": "Input is text or reference image; output is text, or video with 48 kHz stereo audio bundled into the video token rate. Billing runs until the session is completed (complete()) or cancelled; detaching does not stop it. Context caching: Not available."
+    }
+  ],
+  "note": "Serving regions: United States, Western Europe and Japan (< 150 ms RTT in North America, Western/Central Europe and East Asia; elsewhere higher latency delays steering and can reduce frame rate). No live microphone or webcam input, and no session resumption across completed interactions.",
+  "conflicts": [
+    {
+      "about": "modalities.output",
+      "detail": "Whether the model gives text.",
+      "statements": [
+        {
+          "says": "Output: Streaming Video (16:9, 24 fps) with synchronized 48 kHz stereo Audio.",
+          "source": {"ref": "genie-4"}
+        },
+        {"says": "Output price: $9.00 (text), $17.50 (video, audio included).", "source": {"ref": "pricing"}}
+      ],
+      "written": "The model page's data types; the text output price is copied as published."
+    }
+  ]
+}

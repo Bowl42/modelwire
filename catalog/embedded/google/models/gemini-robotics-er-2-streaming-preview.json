@@ -1,0 +1,126 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemini-robotics-er-2-streaming-preview",
+  "family": "gemini-robotics-er",
+  "tasks": ["chat"],
+  "display_name": "Gemini Robotics ER 2 Streaming",
+  "description": "Gemini Robotics ER 2 Streaming is a vision-language model (VLM) for robotics optimized for real-time text streaming using the Live API. It accepts text, image, video, and audio input and supports bidirectional streaming with function calling.",
+  "source": {"ref": "gemini-robotics-er-2-streaming-preview"},
+  "sources": [{"ref": "robotics-streaming"}, {"ref": "pricing"}, {"ref": "deprecations"}],
+  "lifecycle": "preview",
+  "released_at": "2026-07-30",
+  "dialects": ["google.live"],
+  "modes": [
+    {
+      "name": "batch",
+      "available": false,
+      "note": "The model page marks the consumption option Not supported.",
+      "sources": [{"ref": "gemini-robotics-er-2-streaming-preview"}]
+    },
+    {
+      "name": "flex",
+      "available": false,
+      "note": "The model page marks the consumption option Not supported.",
+      "sources": [{"ref": "gemini-robotics-er-2-streaming-preview"}]
+    },
+    {
+      "name": "priority",
+      "available": false,
+      "note": "The model page marks the consumption option Not supported.",
+      "sources": [{"ref": "gemini-robotics-er-2-streaming-preview"}]
+    }
+  ],
+  "text": {
+    "max_input_tokens": 131072,
+    "max_output_tokens": 65536,
+    "reasoning": true,
+    "sources": [{"ref": "gemini-robotics-er-2-streaming-preview"}]
+  },
+  "modalities": {
+    "input": ["text", "image", "video", "audio"],
+    "output": ["text"],
+    "sources": [{"ref": "gemini-robotics-er-2-streaming-preview"}, {"ref": "robotics-streaming"}]
+  },
+  "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "robotics-streaming"}]},
+  "audio": {
+    "input_formats": [
+      {
+        "value": "audio/pcm;rate=16000",
+        "codec": "pcm",
+        "sample_rate": 16000,
+        "channels": 1,
+        "note": "Raw 16-bit PCM audio, 16kHz, little-endian (mono in the page's example); the page does not state the sample encoding."
+      }
+    ],
+    "bit_depths": [16],
+    "sources": [{"ref": "robotics-streaming"}]
+  },
+  "image": {
+    "input_formats": ["image/jpeg"],
+    "note": "Images (JPEG <= 1FPS). Video input is rate-limited to one frame per second, and video frames alone do not trigger a model response: they must be accompanied by a text or audio prompt.",
+    "sources": [{"ref": "robotics-streaming"}]
+  },
+  "tools": {
+    "function": true,
+    "async": false,
+    "server": [{"name": "web_search", "types": ["googleSearch"]}],
+    "client": [],
+    "sources": [{"ref": "gemini-robotics-er-2-streaming-preview"}, {"ref": "robotics-streaming"}, {"ref": "tools"}]
+  },
+  "cache": {"available": false, "sources": [{"ref": "gemini-robotics-er-2-streaming-preview"}]},
+  "note": "Only blocking function calls (\"behavior\": \"BLOCKING\") are supported when using the Live API for robotics. Robotics with streaming requires this model; it is not available on the standard gemini-robotics-er-2-preview endpoint. The model page marks code execution, computer use, file search, Grounding with Google Maps, structured outputs and URL context Not supported.",
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "rules": [
+        {
+          "meter": ["text_in", "image_in", "video_in", "audio_in"],
+          "price": "1.00",
+          "per": 1000000,
+          "effective_until": "2026-12-31"
+        },
+        {
+          "meter": ["text_in", "image_in", "video_in", "audio_in"],
+          "price": "2.00",
+          "per": 1000000,
+          "effective_from": "2027-01-01"
+        },
+        {
+          "meter": ["text_in", "image_in", "video_in", "audio_in"],
+          "price": "0",
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {"meter": "text_out", "price": "5.00", "per": 1000000, "effective_until": "2026-12-31"},
+        {"meter": "text_out", "price": "10.00", "per": 1000000, "effective_from": "2027-01-01"},
+        {
+          "meter": "text_out",
+          "price": "0",
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {"meter": "google_search_queries", "price": "14", "per": 1000},
+        {
+          "meter": "google_search_queries",
+          "unpriced": true,
+          "per": 1000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        }
+      ],
+      "allowances": [
+        {"meter": "google_search_queries", "quantity": 5000, "period": "month", "shared_with": "gemini-3-and-newer"}
+      ],
+      "caps": [
+        {
+          "meter": "google_search_queries",
+          "quantity": 1500,
+          "period": "day",
+          "note": "Subject to a daily cap of 1,500 requests per day."
+        }
+      ],
+      "note": "Standard tab only. Grounding with Google Search: Not available on the free tier. Paid-tier content is not used to improve Google's products."
+    }
+  ]
+}

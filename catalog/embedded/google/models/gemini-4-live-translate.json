@@ -1,0 +1,138 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemini-4-live-translate",
+  "family": "gemini-4",
+  "tasks": ["speech_to_speech", "speech_translation"],
+  "display_name": "Gemini 4 Live Translate",
+  "description": "A real-time speech-to-speech translation model on the Gemini Live API, translating spoken conversations across more than 70 languages (4,900+ language pairs) and starting in under two seconds.",
+  "source": {"ref": "gemini-4-live-translate"},
+  "sources": [
+    {"ref": "live-api-live-translate"},
+    {"ref": "live-api-capabilities"},
+    {"ref": "pricing"},
+    {"ref": "deprecations"}
+  ],
+  "lifecycle": "stable",
+  "released_at": "2026-12-02",
+  "dialects": ["google.live"],
+  "modes": [
+    {
+      "name": "batch",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-4-live-translate"}]
+    },
+    {
+      "name": "flex",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-4-live-translate"}]
+    },
+    {
+      "name": "priority",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-4-live-translate"}]
+    }
+  ],
+  "text": {"max_input_tokens": 16384, "max_output_tokens": 32768, "reasoning": false},
+  "modalities": {"input": ["audio"], "output": ["audio", "text"]},
+  "audio": {
+    "input_formats": [
+      {
+        "value": "audio/pcm",
+        "format": "pcm_s16le",
+        "sample_rate": 16000,
+        "channels": 1,
+        "note": "Raw 16-bit PCM at 16 kHz (mono, little-endian), sent in chunks of 100 ms."
+      }
+    ],
+    "output_formats": [{"value": "audio/pcm", "format": "pcm_s16le", "sample_rate": 24000, "channels": 1}],
+    "output_sample_rates": [24000],
+    "voices_listed_by": {
+      "note": "By default the model uses instant voice replication to mirror each speaker's tone, pacing and pitch; a preset voice from the extended voice library (over 2,000 preset voices, listed by GET /v1beta/voices?type=prebuilt) in speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName is used for every speaker in the session and cannot change mid-stream.",
+      "source": {"ref": "live-api-live-translate"}
+    },
+    "custom_voices": {
+      "from_prompt": false,
+      "from_recording": false,
+      "note": "Voices created via the Voices API (POST /v1beta/voices) are not supported: a voice_... id or voicekey_... fails at session setup with 400 INVALID_ARGUMENT."
+    },
+    "tokens_per_second": "25",
+    "sources": [{"ref": "live-api-live-translate"}, {"ref": "gemini-4-live-translate"}, {"ref": "pricing"}]
+  },
+  "parameters": [
+    {
+      "name": "target_language_code",
+      "values": ["af", "ak", "sq", "am", "ar", "hy", "az", "eu", "be", "bn", "bg", "my", "ca", "zh-Hans", "zh-Hant", "hr", "cs", "da", "nl", "en", "et", "fil", "fi", "fr", "gl", "ka", "de", "el", "gu", "ha", "he", "hi", "hu", "is", "id", "it", "ja", "jv", "kn", "kk", "km", "rw", "ko", "lo", "lv", "lt", "mk", "ms", "ml", "mr", "mn", "ne", "no", "nb", "fa", "pl", "pt-BR", "pt-PT", "pa", "ro", "ru", "sr", "sd", "si", "sk", "sl", "es", "su", "sw", "sv", "ta", "te", "th", "tr", "uk", "ur", "uz", "vi", "zu"],
+      "default": "en",
+      "note": "generationConfig.translationConfig.targetLanguageCode: the BCP-47 code of the language to translate into, from the guide's supported languages."
+    },
+    {
+      "name": "echo_target_language",
+      "values": ["true", "false"],
+      "default": "false",
+      "note": "generationConfig.translationConfig.echoTargetLanguage: true echoes input already in the target language; false stays silent for it."
+    }
+  ],
+  "tools": {
+    "function": false,
+    "server": [],
+    "sources": [{"ref": "gemini-4-live-translate"}, {"ref": "live-api-live-translate"}]
+  },
+  "structured_output": {"available": false, "sources": [{"ref": "gemini-4-live-translate"}]},
+  "cache": {"available": false, "sources": [{"ref": "gemini-4-live-translate"}]},
+  "conversation": {"system": true, "mid_system": false, "sources": [{"ref": "live-api-live-translate"}]},
+  "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "live-api"}]},
+  "note": "Input is audio only; text input is not supported. System instructions are set only in the setup message and should only guide translation (glossaries, register, speaker context). inputAudioTranscription and outputAudioTranscription enable transcripts of the input and translated audio.",
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "rules": [
+        {"meter": "audio_in", "price": "3.50", "per": 1000000},
+        {"meter": "audio_out", "price": "21.00", "per": 1000000},
+        {
+          "meter": ["audio_in", "audio_out"],
+          "price": "0",
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        },
+        {
+          "meter": "text_out",
+          "unpriced": true,
+          "per": 1000000,
+          "note": "The pricing page prints only audio prices; the text transcript output has none."
+        }
+      ],
+      "equivalents": [
+        {
+          "label": "audio_in_per_minute",
+          "price": "0.0053",
+          "per": "PT1M",
+          "meter": "audio_in_duration",
+          "kind": "conversion",
+          "note": "$3.50 or $0.0053/min (audio), at 25 tokens per second of audio."
+        },
+        {
+          "label": "audio_out_per_minute",
+          "price": "0.0315",
+          "per": "PT1M",
+          "meter": "audio_out_duration",
+          "kind": "conversion",
+          "note": "$21.00 or $0.0315/min (audio), at 25 tokens per second of audio."
+        },
+        {
+          "label": "effective_per_minute",
+          "price": "0.0368",
+          "per": "PT1M",
+          "meter": "audio_in_duration",
+          "kind": "estimate",
+          "note": "Billing is based on total input and output audio token consumption, equating to an effective price of approximately $0.0368 per minute."
+        }
+      ],
+      "note": "Paid Tier prices per 1M tokens (Standard). Free Tier: input and output free of charge."
+    }
+  ]
+}

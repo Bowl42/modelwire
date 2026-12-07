@@ -7,11 +7,7 @@
   "source": {"ref": "gemini-4-argon"},
   "sources": [{"ref": "pricing"}, {"ref": "deprecations"}, {"ref": "changelog"}],
   "lifecycle": "deprecated",
-  "migration": {
-    "suggested": ["gemini-4-carbon", "gemini-4-neon"],
-    "automatic": [{"to": "gemini-4-carbon"}],
-    "uncatalogued": ["gemini-4-neon"]
-  },
+  "migration": {"suggested": ["gemini-4-carbon", "gemini-4-neon"], "automatic": [{"to": "gemini-4-carbon"}]},
   "released_at": "2026-10-13",
   "dates": {"retires_at": "2026-12-15"},
   "dialects": ["google.interactions", "google.generate_content", "openai.chat_completions"],

@@ -268,7 +268,7 @@
       "sources": [{"ref": "transcribe"}, {"ref": "transcribe-generate-content-true"}]
     }
   ],
-  "note": "Real-time streaming transcription over WebSockets is the Live API model gemini-3.5-transcribe-live, which is not catalogued.",
+  "note": "Real-time streaming transcription over WebSockets is the Live API model gemini-3.5-transcribe-live, catalogued on its own.",
   "prices": [
     {
       "site": "api",

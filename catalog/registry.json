@@ -429,6 +429,7 @@
       "google_search": {"tool": "web_search", "runs": "server"},
       "url_context": {"tool": "url_context", "runs": "server"}
     },
+    "google.live": {"googleSearch": {"tool": "web_search", "runs": "server"}},
     "minimax.chatcompletion_v2": {
       "web_search": {"tool": "web_search", "runs": "server"},
       "web_search_20250305": {"tool": "web_search", "runs": "server"}
@@ -504,6 +505,36 @@
       "publisher": "google"
     },
     "google.interactions": {"description": "Gemini Interactions API.", "kind": "chat", "publisher": "google"},
+    "google.live": {
+      "description": "Gemini Live API: a stateful WebSocket session (WSS /ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent) exchanging text, audio and video with the model.",
+      "kind": "chat",
+      "publisher": "google",
+      "no_codec": {
+        "reason": "transport_unsupported",
+        "note": "The session runs over WebSocket; the module's codecs carry HTTP requests and answers only.",
+        "sources": [{"ref": "gemini-live-api-reference"}]
+      }
+    },
+    "google.interactions_connect": {
+      "description": "Gemini Interactions API live sessions (interactions.connect): an interaction created with POST v1beta/interactions, then driven by JSON messages over WebRTC or WebSocket (Genie 4).",
+      "kind": "videos",
+      "publisher": "google",
+      "no_codec": {
+        "reason": "transport_unsupported",
+        "note": "The session runs over WebRTC or WebSocket; the module's codecs carry HTTP requests and answers only.",
+        "sources": [{"ref": "gemini-genie"}]
+      }
+    },
+    "google.decisions": {
+      "description": "Gemini Decisions API (POST v1beta/decisions): typed questions evaluated over text, images, audio and video.",
+      "kind": "chat",
+      "publisher": "google",
+      "no_codec": {
+        "reason": "not_written",
+        "note": "The guide documents the request and answer; no codec is written for them yet.",
+        "sources": [{"ref": "gemini-decisions-api"}]
+      }
+    },
     "google.predict_long_running": {
       "description": "Gemini Enterprise Agent Platform long-running predict for Veo (base .../v1/projects/{project}/locations/{region}: POST publishers/google/models/{model}:predictLongRunning; poll POST publishers/google/models/{model}:fetchPredictOperation with the operation name).",
       "kind": "videos",
@@ -1953,6 +1984,15 @@
     "newapi-createvideogeneration": {
       "url": "https://docs.newapi.ai/en/docs/api/ai-model/videos/createvideogeneration",
       "verified_at": "2026-11-20T12:00:00Z"
+    },
+    "gemini-decisions-api": {
+      "url": "https://aistudio.google.com/docs/decisions-api",
+      "verified_at": "2026-12-07T13:08:22Z"
+    },
+    "gemini-genie": {"url": "https://aistudio.google.com/docs/genie", "verified_at": "2026-12-07T13:08:22Z"},
+    "gemini-live-api-reference": {
+      "url": "https://aistudio.google.com/api-reference/live",
+      "verified_at": "2026-12-07T13:08:22Z"
     }
   },
   "voice_kinds": {
