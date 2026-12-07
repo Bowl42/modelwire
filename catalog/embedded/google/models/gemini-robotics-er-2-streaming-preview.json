@@ -42,6 +42,15 @@
     "sources": [{"ref": "gemini-robotics-er-2-streaming-preview"}, {"ref": "robotics-streaming"}]
   },
   "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "robotics-streaming"}]},
+  "session": {
+    "max_duration": "PT15M",
+    "max_duration_with_video": "PT2M",
+    "unlimited_with_compression": true,
+    "connection_duration": "PT10M",
+    "connection_duration_approximate": true,
+    "resumption": true,
+    "sources": [{"ref": "live-api-session-management"}]
+  },
   "audio": {
     "input_formats": [
       {
@@ -62,13 +71,14 @@
   },
   "tools": {
     "function": true,
-    "async": false,
     "server": [{"name": "web_search", "types": ["googleSearch"]}],
     "client": [],
+    "async": false,
+    "blocking": true,
     "sources": [{"ref": "gemini-robotics-er-2-streaming-preview"}, {"ref": "robotics-streaming"}, {"ref": "tools"}]
   },
   "cache": {"available": false, "sources": [{"ref": "gemini-robotics-er-2-streaming-preview"}]},
-  "note": "Only blocking function calls (\"behavior\": \"BLOCKING\") are supported when using the Live API for robotics. Robotics with streaming requires this model; it is not available on the standard gemini-robotics-er-2-preview endpoint. The model page marks code execution, computer use, file search, Grounding with Google Maps, structured outputs and URL context Not supported.",
+  "note": "Robotics with streaming requires this model; it is not available on the standard gemini-robotics-er-2-preview endpoint. The model page marks code execution, computer use, file search, Grounding with Google Maps, structured outputs and URL context Not supported.",
   "prices": [
     {
       "site": "api",

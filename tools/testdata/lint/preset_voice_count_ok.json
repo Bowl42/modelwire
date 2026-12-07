@@ -1,0 +1,37 @@
+{
+  "description": "A default voice among preset voices the page counts without naming them; the same default with neither a count nor a list, or outside a list beside a count, is still refused.",
+  "files": {
+    "acme/models/live-1.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "live-1",
+      "family": "f",
+      "display_name": "live-1",
+      "source": {"ref": "docs"},
+      "tasks": ["text_to_speech"],
+      "dialects": ["test.speech"],
+      "audio": {"default_voice": "Zephyr", "preset_voice_count": {"min": "30", "max": "30"}}
+    },
+    "acme/models/live-2.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "live-2",
+      "family": "f",
+      "display_name": "live-2",
+      "source": {"ref": "docs"},
+      "tasks": ["text_to_speech"],
+      "dialects": ["test.speech"],
+      "audio": {"default_voice": "Zephyr"}
+    },
+    "acme/models/live-3.json": {
+      "$schema": "../../../../schema/model.schema.json",
+      "id": "live-3",
+      "family": "f",
+      "display_name": "live-3",
+      "source": {"ref": "docs"},
+      "tasks": ["text_to_speech"],
+      "dialects": ["test.speech"],
+      "audio": {"voices": ["Puck"], "default_voice": "Kore", "preset_voice_count": {"min": "30", "max": "30"}}
+    }
+  },
+  "schema_valid": true,
+  "lint": ["default voice Zephyr is neither one of its voices", "default voice Kore is neither one of its voices"]
+}

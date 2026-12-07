@@ -1239,7 +1239,9 @@ func (r *ruleRun) checkMedia(where string, d obj, ctx *lctx) {
 	if truthy(au["no_preset_voices"]) && truthy(au["voices"]) {
 		r.add("%s: no_preset_voices beside a list of voices", where)
 	}
-	if dv := asStr(va["default_voice"]); dv != "" && (has(au, "default_voice") || has(au, "voices") || has(au, "custom_voices")) && !in(voices, dv) {
+	// presets counted but not named: a default voice that is no custom id can be any of them
+	unnamed := has(va, "preset_voice_count") && len(voices) == 0
+	if dv := asStr(va["default_voice"]); dv != "" && (has(au, "default_voice") || has(au, "voices") || has(au, "custom_voices")) && !in(voices, dv) && !unnamed {
 		matched := false
 		for _, p := range patterns {
 			if p.MatchString(dv) {

@@ -488,8 +488,10 @@ def check_media(where, d, ctx):
     if au.get("no_preset_voices") and au.get("voices"):
         errs.append(f"{where}: no_preset_voices beside a list of voices")
     dv = va.get("default_voice")
+    # presets counted but not named: a default voice that is no custom id can be any of them
+    unnamed = "preset_voice_count" in va and not voices
     if dv and {"default_voice", "voices", "custom_voices"} & set(au) and dv not in voices \
-            and not any(p.search(dv) for p in patterns):
+            and not any(p.search(dv) for p in patterns) and not unnamed:
         errs.append(f"{where}: default voice {dv} is neither one of its voices nor matched by a custom voice id pattern")
     if {"voice_languages", "voices"} & set(au):
         for v in va.get("voice_languages", {}):

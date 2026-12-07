@@ -110,14 +110,20 @@
       {"name": "google_maps", "types": ["google_maps"]},
       {"name": "code_interpreter", "types": ["code_execution"]},
       {"name": "url_context", "types": ["url_context"]},
-      {"name": "file_search", "types": ["file_search"]}
+      {"name": "file_search", "types": ["file_search"]},
+      {"name": "tool_search", "types": ["tool_search"], "lifecycle": "preview"}
     ],
-    "client": [{"name": "computer", "types": ["computer_use"]}],
+    "client": [
+      {"name": "computer", "types": ["computer_use"]},
+      {"name": "tool_search", "types": ["tool_search"], "lifecycle": "preview"}
+    ],
     "sources": [
       {"ref": "tools"},
       {"ref": "function-calling"},
       {"ref": "function-calling-generate-content-true"},
-      {"ref": "computer-use"}
+      {"ref": "computer-use"},
+      {"ref": "tool-retrieval"},
+      {"ref": "gemini-3.6-flash"}
     ]
   },
   "structured_output": {
@@ -450,7 +456,15 @@
         {"meter": "google_search_queries", "quantity": 5000, "period": "month", "shared_with": "gemini-3-and-newer"},
         {"meter": "google_maps_queries", "quantity": 5000, "period": "month", "shared_with": "gemini-3-and-newer"}
       ],
-      "note": "Output prices include thinking tokens. PDF pages are billed as image tokens. Grounding on Gemini 3 and newer is billed per search query: one prompt may run several, each charged. Google Search grounding has a default cap of 1,500 requests per day per project across all paid tiers, reset daily at midnight Pacific Time."
+      "caps": [
+        {
+          "meter": "google_search_queries",
+          "quantity": 1500,
+          "period": "day",
+          "note": "A default cap of 1,500 requests per day per project across all paid tiers, reset daily at midnight Pacific Time."
+        }
+      ],
+      "note": "Output prices include thinking tokens. PDF pages are billed as image tokens. Grounding on Gemini 3 and newer is billed per search query: one prompt may run several, each charged."
     }
   ],
   "apis": [

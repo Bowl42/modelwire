@@ -59,7 +59,8 @@
     ],
     "output_tokens_per_second": {"720p": 5760},
     "generates_audio": true,
-    "note": "A live stream for the length of the session, up to 120 seconds (hard cap). 240 video output tokens per frame. Steered by user_action keyboard and camera events (WASD and arrow keys) and mid-session text input events. Over WebSocket each video delta carries one base64 image/jpeg frame; over WebRTC video arrives as an RTP track. Portrait (9:16) and configurable frame rates are not supported.",
+    "interactive_inputs": ["keyboard", "text"],
+    "note": "Keyboard input is user_action key events: WASD to move, arrow keys to look (camera); text input events can be sent mid-session. 240 video output tokens per frame. Over WebSocket each video delta carries one base64 image/jpeg frame; over WebRTC video arrives as an RTP track. Portrait (9:16) and configurable frame rates are not supported.",
     "sources": [{"ref": "genie-4"}, {"ref": "genie"}]
   },
   "audio": {
@@ -129,7 +130,8 @@
       "note": "Input is text or reference image; output is text, or video with 48 kHz stereo audio bundled into the video token rate. Billing runs until the session is completed (complete()) or cancelled; detaching does not stop it. Context caching: Not available."
     }
   ],
-  "note": "Serving regions: United States, Western Europe and Japan (< 150 ms RTT in North America, Western/Central Europe and East Asia; elsewhere higher latency delays steering and can reduce frame rate). No live microphone or webcam input, and no session resumption across completed interactions.",
+  "session": {"max_duration": "PT120S", "resumption": false, "sources": [{"ref": "genie"}, {"ref": "genie-4"}]},
+  "note": "Serving regions: United States, Western Europe and Japan (< 150 ms RTT in North America, Western/Central Europe and East Asia; elsewhere higher latency delays steering and can reduce frame rate). No live microphone or webcam input.",
   "conflicts": [
     {
       "about": "modalities.output",

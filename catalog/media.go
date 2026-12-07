@@ -261,8 +261,11 @@ type SizeRule struct {
 
 // Video is what a video model makes, and what it reads of input video.
 type Video struct {
-	OutputModes  []VideoMode `json:"output_modes,omitempty"`
-	AutoDuration *bool       `json:"auto_duration,omitempty"`
+	OutputModes []VideoMode `json:"output_modes,omitempty"`
+	// InteractiveInputs are what a client sends while the video is generated live to steer it: keyboard
+	// (key events, movement and camera look alike) and text.
+	InteractiveInputs []string `json:"interactive_inputs,omitempty"`
+	AutoDuration      *bool    `json:"auto_duration,omitempty"`
 	// PromptOptional: a request with an input image or video may leave the prompt out.
 	PromptOptional    *bool `json:"prompt_optional,omitempty"`
 	SourceVideo       *bool `json:"source_video,omitempty"`

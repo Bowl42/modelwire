@@ -244,6 +244,8 @@ type Tools struct {
 	Client              []BuiltinTool `json:"client,omitempty"`
 	ProgrammaticCalling *bool         `json:"programmatic_calling,omitempty"`
 	Async               *bool         `json:"async,omitempty"`
+	// Blocking: a client tool call can block the model until its result comes; false: asynchronous calls only.
+	Blocking *bool `json:"blocking,omitempty"`
 	// StrictDefault is true, false or "when_compatible"; nil: unknown.
 	StrictDefault any `json:"strict_default,omitempty"`
 	// TokenEfficient: tool calls can use the publisher's token-efficient encoding.
@@ -438,6 +440,7 @@ type Conversation struct {
 	AssistantDocuments *bool    `json:"assistant_documents,omitempty"`
 	UserCitations      *bool    `json:"user_citations,omitempty"`
 	Sources            []Source `json:"sources,omitempty"`
+	Note               string   `json:"note,omitempty"`
 }
 
 type Delivery struct {
@@ -560,4 +563,35 @@ func (p *Provider) SourceKey(url string) (string, bool) {
 func (r *Registry) Page(s Source) (Page, bool) {
 	x, ok := r.Sources[s.Ref]
 	return x, ok
+}
+
+// Session is a live session, streamed over one or more WebSocket or WebRTC connections: how long it lasts
+// and how the model takes part in it. Durations are ISO 8601; MaxDuration and MaxDurationWithVideo (with
+// video input) are the limits without context window compression where UnlimitedWithCompression; a
+// session outlives ConnectionDuration only with Resumption. ProactiveAudio (the model may
+// leave input that is not relevant unanswered) is always, optional or unavailable; ProactiveVideo: the
+// model can speak unprompted when the video input changes.
+type Session struct {
+	MaxDuration                   string   `json:"max_duration,omitempty"`
+	MaxDurationWithVideo          string   `json:"max_duration_with_video,omitempty"`
+	UnlimitedWithCompression      *bool    `json:"unlimited_with_compression,omitempty"`
+	ConnectionDuration            string   `json:"connection_duration,omitempty"`
+	ConnectionDurationApproximate bool     `json:"connection_duration_approximate,omitempty"`
+	Resumption                    *bool    `json:"resumption,omitempty"`
+	ProactiveAudio                string   `json:"proactive_audio,omitempty"`
+	ProactiveVideo                *bool    `json:"proactive_video,omitempty"`
+	AffectiveDialogue             *bool    `json:"affective_dialogue,omitempty"`
+	Note                          string   `json:"note,omitempty"`
+	Sources                       []Source `json:"sources,omitempty"`
+}
+
+// Decision is what one request of a decision model asks: up to MaxQuestions typed questions over shared
+// input, choice questions with ChoiceOptions options, score questions with ScoreLevels levels.
+type Decision struct {
+	MaxQuestions  *int     `json:"max_questions,omitempty"`
+	QuestionTypes []string `json:"question_types,omitempty"`
+	ChoiceOptions *Range   `json:"choice_options,omitempty"`
+	ScoreLevels   *Range   `json:"score_levels,omitempty"`
+	Note          string   `json:"note,omitempty"`
+	Sources       []Source `json:"sources,omitempty"`
 }

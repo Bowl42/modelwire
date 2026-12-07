@@ -16,6 +16,13 @@
     "sources": [{"ref": "gemini-3.5-transcribe"}, {"ref": "live-transcribe"}]
   },
   "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "live-transcribe"}]},
+  "session": {
+    "max_duration": "PT10M",
+    "connection_duration": "PT10M",
+    "connection_duration_approximate": true,
+    "resumption": true,
+    "sources": [{"ref": "live-transcribe"}, {"ref": "live-api-session-management"}]
+  },
   "audio": {
     "input_formats": [
       {
@@ -28,18 +35,18 @@
     ],
     "bit_depths": [16],
     "max_input_duration": "PT10M",
-    "note": "Live transcription sessions support continuous streaming for up to 10 minutes per session.",
     "sources": [{"ref": "live-transcribe"}, {"ref": "gemini-3.5-transcribe"}]
   },
   "transcription": {
     "language_detection": true,
     "languages": ["af-ZA", "ja-JP", "am-ET", "jv-ID", "ar-EG", "kea-CV", "hy-AM", "kn-IN", "as-IN", "kk-KZ", "az-AZ", "ko-KR", "be-BY", "ky-KG", "bn-BD", "lv-LV", "bn-IN", "ln-CD", "bs-BA", "lt-LT", "bg-BG", "mk-MK", "rup-BG", "ms-MY", "my-MM", "ml-IN", "yue-Hant-HK", "mt-MT", "ca-ES", "cmn-Hans-CN", "ceb", "mr-IN", "km-KH", "mn-MN", "hr-HR", "ne-NP", "cs-CZ", "nb-NO", "da-DK", "or-IN", "nl-NL", "pl-PL", "en-GB", "pt-BR", "en-IN", "pt-PT", "en-US", "pa-IN", "et-EE", "pa-Guru-IN", "fa-IR", "ro-RO", "fil-PH", "ru-RU", "fi-FI", "sr-RS", "fr-FR", "sd-Arab-IN", "gl-ES", "sk-SK", "ka-GE", "sl-SI", "de-DE", "es-419", "el-GR", "es-US", "gu-IN", "sw-KE", "ha-NG", "sv-SE", "he-IL", "tg-TJ", "hi-IN", "te-IN", "hu-HU", "th-TH", "is-IS", "tr-TR", "uk-UA", "id-ID", "uz-UZ", "it-IT", "vi-VN"],
     "languages_as_published": "85+ languages",
+    "timestamps": ["utterance"],
     "keywords": {
       "max_items": 1000,
       "note": "custom_vocabulary: terms, acronyms, brand names or proper nouns to bias recognition; best results are typically achieved with up to 100 terms."
     },
-    "note": "Settings go in input_audio_transcription; language_codes takes BCP-47 codes, and omitted or empty the model detects the language, including code-switching. The server emits interim_input_transcription (speculative partials while the speaker talks) and input_transcription (finalized when speech is finalized); in SMART mode input_transcription carries the cumulative transcript of the session so far. Speaker diarization and word-level timestamps are not supported in live sessions; the Live API emits utterance-level transcriptions.",
+    "note": "Settings go in input_audio_transcription; language_codes takes BCP-47 codes, and omitted or empty the model detects the language, including code-switching. The server emits interim_input_transcription (speculative partials while the speaker talks) and input_transcription (finalized when speech is finalized); in SMART mode input_transcription carries the cumulative transcript of the session so far. Speaker diarization and word-level timestamps are not supported in live sessions.",
     "sources": [{"ref": "live-transcribe"}, {"ref": "gemini-3.5-transcribe"}]
   },
   "parameters": [
@@ -120,6 +127,22 @@
         }
       ],
       "note": "Paid Tier prices per 1M tokens; the per-minute figures are the page's estimates. Grounding with Google Search: Not Supported (free tier)."
+    }
+  ],
+  "conflicts": [
+    {
+      "about": "session.max_duration",
+      "statements": [
+        {
+          "says": "Live transcription sessions support continuous streaming for up to 10 minutes.",
+          "source": {"ref": "live-transcribe"}
+        },
+        {
+          "says": "Without compression, audio-only sessions are limited to 15 minutes, and audio-video sessions are limited to 2 minutes.",
+          "source": {"ref": "live-api-session-management"}
+        }
+      ],
+      "written": "The live transcription page, which speaks of this model; the session page's connection and resumption facts, which it does not contradict, are kept."
     }
   ]
 }

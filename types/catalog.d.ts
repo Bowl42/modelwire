@@ -167,6 +167,10 @@ export interface Audio {
    * Longest input audio one request may carry.
    */
   max_input_duration?: Duration;
+  /**
+   * The length of every audio output, where the source fixes it.
+   */
+  output_duration?: Duration;
   max_input_bytes?: Count;
   /**
    * Audio formats the model reads, each an entry for one value the page names (audioFormatEntry).
@@ -208,6 +212,10 @@ export interface Audio {
    * The voice a request that names none gets: a built-in voice, or an id custom_voices.id_patterns match.
    */
   default_voice?: string;
+  /**
+   * How many preset voices there are, where the source counts them without naming them: a range (30 voices: min 30, max 30; over 2,000: min 2000 with min_exclusive).
+   */
+  preset_voice_count?: Range;
   /**
    * Languages a built-in voice speaks, by voice, where the page states them per voice.
    */
@@ -716,6 +724,7 @@ export interface Conversation {
    * User text (also inside a search result) can carry citations.
    */
   user_citations?: boolean;
+  note?: Text;
 }
 
 export type Count = number;
@@ -731,6 +740,30 @@ export type Date = string;
  * An exact decimal number as a string, so no reader parses it through a float.
  */
 export type Decimal = string;
+
+/**
+ * Typed questions one request asks the model to decide over shared input.
+ */
+export interface Decision {
+  /**
+   * Most questions one request asks.
+   */
+  max_questions?: Count;
+  /**
+   * The question types, as the API names them.
+   */
+  question_types?: string[];
+  /**
+   * How many options a choice question takes.
+   */
+  choice_options?: Range;
+  /**
+   * How many levels a score question takes.
+   */
+  score_levels?: Range;
+  note?: Text;
+  sources?: Sources;
+}
 
 /**
  * How a response can be delivered.
@@ -1791,7 +1824,7 @@ export type Model = {
   /**
    * What the model does.
    */
-  tasks?: ("chat" | "image_generation" | "image_edit" | "video_generation" | "video_edit" | "text_to_speech" | "speech_to_text" | "speech_to_speech" | "speech_translation" | "embedding" | "layer_decomposition")[];
+  tasks?: ("chat" | "image_generation" | "image_edit" | "video_generation" | "video_edit" | "text_to_speech" | "speech_to_text" | "speech_to_speech" | "speech_translation" | "embedding" | "layer_decomposition" | "music_generation" | "decision")[];
   /**
    * Where another request uses this model inside it: a built-in tool's model field (Responses image_generation tools[].model).
    */
@@ -2024,6 +2057,7 @@ export type Model = {
   speech?: Speech;
   transcription?: Transcription;
   embedding?: Embedding;
+  decision?: Decision;
   parameters?: Parameters;
   recommended_sampling?: RecommendedSampling;
   request_field_defaults?: RequestFieldDefaults;
@@ -2037,6 +2071,7 @@ export type Model = {
   tools?: Tools;
   conversation?: Conversation;
   delivery?: Delivery;
+  session?: Session;
   request_fields?: RequestFields;
   structured_output?: StructuredOutput;
   constraints?: Constraints;
@@ -2075,7 +2110,10 @@ export type ModelSize = string;
 export interface ModelText {
   context_window?: Count;
   max_input_tokens?: Count;
-  max_output_tokens?: Count;
+  /**
+   * Most tokens a response may have; 0 for a model that gives no output tokens.
+   */
+  max_output_tokens?: number;
   /**
    * true: the source says the output has no token limit (a request that sets none gets default_output_tokens).
    */
@@ -3600,6 +3638,50 @@ export interface Service {
   models?: Id[];
 }
 
+/**
+ * A live session: what the model and client stream to each other over one or more WebSocket or WebRTC connections, how long it lasts and how the model takes part in it.
+ */
+export interface Session {
+  /**
+   * Longest a session runs; where unlimited_with_compression, the limit without context window compression. With video input, max_duration_with_video applies where stated.
+   */
+  max_duration?: Duration;
+  /**
+   * Longest a session with video input runs; where unlimited_with_compression, the limit without context window compression.
+   */
+  max_duration_with_video?: Duration;
+  /**
+   * true: context window compression extends a session without limit.
+   */
+  unlimited_with_compression?: boolean;
+  /**
+   * How long one connection lasts; a session outlives it only with resumption.
+   */
+  connection_duration?: Duration;
+  /**
+   * true: the source gives connection_duration as about that long.
+   */
+  connection_duration_approximate?: boolean;
+  /**
+   * A session can continue over a new connection (session resumption).
+   */
+  resumption?: boolean;
+  /**
+   * Proactive audio: the model can decide not to respond to input that is not relevant. always (cannot be turned off), optional (a request turns it on), unavailable.
+   */
+  proactive_audio?: "always" | "optional" | "unavailable";
+  /**
+   * Proactive video: the model can speak unprompted when the video input changes.
+   */
+  proactive_video?: boolean;
+  /**
+   * The model can adapt its responses to the emotion in the user's voice.
+   */
+  affective_dialogue?: boolean;
+  note?: Text;
+  sources?: Sources;
+}
+
 export type SignedDecimal = string;
 
 /**
@@ -4534,6 +4616,10 @@ export interface Tools {
    */
   async?: boolean;
   /**
+   * A client tool call can be blocking: the model waits for its result before it goes on. false: only asynchronous calls.
+   */
+  blocking?: boolean;
+  /**
    * The pages these facts were read from, when not the page of the entity itself.
    */
   sources?: Sources;
@@ -4570,7 +4656,7 @@ export interface Transcription {
   /**
    * Timestamp granularities a response can carry.
    */
-  timestamps?: ("character" | "word" | "segment")[];
+  timestamps?: ("character" | "word" | "segment" | "utterance")[];
   /**
    * Telling speakers apart: at most max_speakers; known_speakers: reference clips of speakers to name (at most max, each clip_seconds long).
    */
@@ -4707,6 +4793,10 @@ export interface Video {
       };
     };
   }[];
+  /**
+   * Inputs a client sends while the video is generated live to steer it: keyboard (key events, movement and camera look alike), text (prompts).
+   */
+  interactive_inputs?: ("keyboard" | "text")[];
   /**
    * The model can choose the duration itself.
    */

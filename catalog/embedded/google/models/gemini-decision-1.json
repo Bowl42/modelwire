@@ -2,7 +2,7 @@
   "$schema": "../../../../schema/model.schema.json",
   "id": "gemini-decision-1",
   "family": "gemini-decision",
-  "tasks": ["chat"],
+  "tasks": ["decision"],
   "display_name": "Gemini Decision 1",
   "description": "A specialized multimodal model built for the Decisions API. It evaluates typed questions (yes/no, choice, and score) over text, images, video, audio, and PDFs in a single prefill pass and returns calibrated outcome probabilities with zero output tokens.",
   "source": {"ref": "gemini-decision-1"},
@@ -33,6 +33,7 @@
   "text": {
     "context_window": 262144,
     "max_input_tokens": 262144,
+    "max_output_tokens": 0,
     "reasoning": false,
     "sources": [{"ref": "gemini-decision-1"}, {"ref": "decisions-api"}]
   },
@@ -80,7 +81,15 @@
   },
   "tools": {"function": false, "server": [], "client": [], "sources": [{"ref": "gemini-decision-1"}]},
   "cache": {"available": false, "sources": [{"ref": "gemini-decision-1"}, {"ref": "decisions-api"}]},
-  "note": "Output is calibrated probabilities with 0 output tokens; only input tokens are billed. A request carries 1 to 1,000 questions (noul, choice with 2 to 255 options, or score with 2 to 255 levels) over shared input; the 262,144-token context window spans the shared input and all questions. Inline data is up to 100 MB per request (50 MB for PDFs); external URLs up to 15 MB each. YouTube URLs and gs:// URIs are not supported.",
+  "decision": {
+    "max_questions": 1000,
+    "question_types": ["noul", "choice", "score"],
+    "choice_options": {"min": "2", "max": "255"},
+    "score_levels": {"min": "2", "max": "255"},
+    "note": "Score questions take 2 to 255 non-empty levels (2 to 10 recommended for most rubrics). Question keys are 1 to 64 ASCII characters matching [A-Za-z0-9_-]+; option keys 1 to 128 characters (up to 512 UTF-8 bytes). The number of questions is also bounded by the 262,144-token context window, which spans the shared input and all questions.",
+    "sources": [{"ref": "decisions-api"}]
+  },
+  "note": "Output is calibrated probabilities with 0 output tokens; only input tokens are billed. Inline data is up to 100 MB per request (50 MB for PDFs). YouTube URLs and gs:// URIs are not supported.",
   "prices": [
     {
       "site": "api",

@@ -2,6 +2,7 @@
   "$schema": "../../../../schema/model.schema.json",
   "id": "lyria-3-clip-preview",
   "family": "lyria-3",
+  "tasks": ["music_generation"],
   "display_name": "Lyria 3 Clip Preview",
   "description": "Google's model optimized for generating short musical clips, loops, and previews: 30-second 48 kHz stereo audio from text prompts or image inputs.",
   "source": {"ref": "lyria-3-clip-preview"},
@@ -38,7 +39,8 @@
   "modalities": {"input": ["text", "image"], "output": ["audio", "text"]},
   "audio": {
     "output_formats": [{"value": "MP3", "format": "mp3", "sample_rate": 48000, "channels": 2}],
-    "note": "Always a 30-second clip. Text output carries the generated lyrics and song structure.",
+    "output_duration": "PT30S",
+    "note": "Text output carries the generated lyrics and song structure.",
     "sources": [{"ref": "lyria-3-clip-preview"}, {"ref": "music-generation"}]
   },
   "tools": {"function": false, "server": []},
