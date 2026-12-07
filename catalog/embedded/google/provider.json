@@ -15,6 +15,10 @@
     {"key": "nano-banana", "display_name": "Nano Banana"},
     {"key": "gemini-omni", "display_name": "Gemini Omni"},
     {"key": "gemini-robotics-er", "display_name": "Gemini Robotics ER"},
+    {"key": "gemini-decision", "display_name": "Gemini Decision"},
+    {"key": "genie-4", "display_name": "Genie 4"},
+    {"key": "lyria-3.5", "display_name": "Lyria 3.5"},
+    {"key": "lyria-3", "display_name": "Lyria 3"},
     {"key": "gemma-4", "display_name": "Gemma 4"},
     {"key": "gemma-3", "display_name": "Gemma 3"},
     {"key": "veo-3.1", "display_name": "Veo 3.1"},
@@ -30,7 +34,7 @@
         {
           "key": "api",
           "base_url": "https://generativelanguage.googleapis.com",
-          "dialects": ["google.generate_content", "google.interactions", "google.models", "google.speech", "google.transcribe", "google.embed_content", "google.async_batch_embed_content"],
+          "dialects": ["google.generate_content", "google.interactions", "google.models", "google.speech", "google.transcribe", "google.embed_content", "google.async_batch_embed_content", "google.interactions_connect", "google.decisions"],
           "note": "The API version (v1, v1beta) is the first segment of the request path.",
           "sources": [{"ref": "batch-api"}, {"ref": "async-batch-embed-content"}],
           "dialect_behavior": [
@@ -41,6 +45,31 @@
               "source": {"ref": "api-key"}
             }
           ]
+        },
+        {
+          "key": "live",
+          "base_url": "wss://generativelanguage.googleapis.com",
+          "dialects": ["google.live"],
+          "auth": [
+            {
+              "kind": "query",
+              "name": "key",
+              "note": "The API key as ?key=, as the WebSocket tutorial's URL carries it."
+            },
+            {
+              "kind": "query",
+              "name": "access_token",
+              "note": "An ephemeral token (POST v1beta/auth_tokens) on BidiGenerateContentConstrained, as access_token or in Authorization with the Token scheme."
+            },
+            {
+              "kind": "header",
+              "name": "Authorization",
+              "scheme": "Token",
+              "note": "An ephemeral token on BidiGenerateContentConstrained: Authorization: Token <token>."
+            }
+          ],
+          "note": "WSS /ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent after the base; with an ephemeral token, .../BidiGenerateContentConstrained. The Live API is in preview.",
+          "sources": [{"ref": "live-api-reference"}, {"ref": "live-api-websocket"}, {"ref": "ephemeral-tokens"}]
         },
         {
           "key": "openai_compat",
@@ -73,7 +102,7 @@
         },
         {"kind": "bearer", "note": "An OAuth access token, sent with x-goog-user-project."}
       ],
-      "note": "The version is the first segment of the request path (/v1/..., /v1beta/...). The Google Gen AI SDKs call v1 by default from their November 2026 major releases, v1beta before. The Live API (WebSocket, not catalogued) also takes an ephemeral token (POST v1beta/auth_tokens) in the access_token query parameter.",
+      "note": "The version is the first segment of the request path (/v1/..., /v1beta/...). The Google Gen AI SDKs call v1 by default from their November 2026 major releases, v1beta before.",
       "source": {"ref": "api-reference"},
       "sources": [
         {"ref": "api-key"},

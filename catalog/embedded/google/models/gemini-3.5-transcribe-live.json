@@ -1,0 +1,125 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemini-3.5-transcribe-live",
+  "family": "gemini-3.5",
+  "tasks": ["speech_to_text"],
+  "display_name": "Gemini 3.5 Transcribe Live",
+  "description": "A low-latency, real-time speech-to-text model for bidirectional streaming audio transcription over WebSockets on the Live API.",
+  "source": {"ref": "gemini-3.5-transcribe"},
+  "sources": [{"ref": "live-transcribe"}, {"ref": "pricing"}, {"ref": "deprecations"}],
+  "lifecycle": "stable",
+  "released_at": "2026-08",
+  "dialects": ["google.live"],
+  "modalities": {
+    "input": ["audio"],
+    "output": ["text"],
+    "sources": [{"ref": "gemini-3.5-transcribe"}, {"ref": "live-transcribe"}]
+  },
+  "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "live-transcribe"}]},
+  "audio": {
+    "input_formats": [
+      {
+        "value": "audio/pcm;rate=16000",
+        "codec": "pcm",
+        "sample_rate": 16000,
+        "channels": 1,
+        "note": "Raw 16-bit PCM at 16kHz, mono, little-endian, sent in chunks of 100ms (1,024 to 2,048 frames); the MIME type is audio/pcm;rate=16000 or the matching sample rate. The page does not state the sample encoding."
+      }
+    ],
+    "bit_depths": [16],
+    "max_input_duration": "PT10M",
+    "note": "Live transcription sessions support continuous streaming for up to 10 minutes per session.",
+    "sources": [{"ref": "live-transcribe"}, {"ref": "gemini-3.5-transcribe"}]
+  },
+  "transcription": {
+    "language_detection": true,
+    "languages": ["af-ZA", "ja-JP", "am-ET", "jv-ID", "ar-EG", "kea-CV", "hy-AM", "kn-IN", "as-IN", "kk-KZ", "az-AZ", "ko-KR", "be-BY", "ky-KG", "bn-BD", "lv-LV", "bn-IN", "ln-CD", "bs-BA", "lt-LT", "bg-BG", "mk-MK", "rup-BG", "ms-MY", "my-MM", "ml-IN", "yue-Hant-HK", "mt-MT", "ca-ES", "cmn-Hans-CN", "ceb", "mr-IN", "km-KH", "mn-MN", "hr-HR", "ne-NP", "cs-CZ", "nb-NO", "da-DK", "or-IN", "nl-NL", "pl-PL", "en-GB", "pt-BR", "en-IN", "pt-PT", "en-US", "pa-IN", "et-EE", "pa-Guru-IN", "fa-IR", "ro-RO", "fil-PH", "ru-RU", "fi-FI", "sr-RS", "fr-FR", "sd-Arab-IN", "gl-ES", "sk-SK", "ka-GE", "sl-SI", "de-DE", "es-419", "el-GR", "es-US", "gu-IN", "sw-KE", "ha-NG", "sv-SE", "he-IL", "tg-TJ", "hi-IN", "te-IN", "hu-HU", "th-TH", "is-IS", "tr-TR", "uk-UA", "id-ID", "uz-UZ", "it-IT", "vi-VN"],
+    "languages_as_published": "85+ languages",
+    "keywords": {
+      "max_items": 1000,
+      "note": "custom_vocabulary: terms, acronyms, brand names or proper nouns to bias recognition; best results are typically achieved with up to 100 terms."
+    },
+    "note": "Settings go in input_audio_transcription; language_codes takes BCP-47 codes, and omitted or empty the model detects the language, including code-switching. The server emits interim_input_transcription (speculative partials while the speaker talks) and input_transcription (finalized when speech is finalized); in SMART mode input_transcription carries the cumulative transcript of the session so far. Speaker diarization and word-level timestamps are not supported in live sessions; the Live API emits utterance-level transcriptions.",
+    "sources": [{"ref": "live-transcribe"}, {"ref": "gemini-3.5-transcribe"}]
+  },
+  "parameters": [
+    {
+      "name": "mode",
+      "values": ["VERBATIM", "SMART"],
+      "default": "VERBATIM",
+      "note": "input_audio_transcription.mode: SMART removes filler words, formats lists, corrects disfluencies, and enables voice editing across turns by default."
+    },
+    {
+      "name": "source_text",
+      "input": "text",
+      "max_bytes": 65536,
+      "note": "input_audio_transcription.source_text (SMART mode only): initial reference text to edit with spoken instructions, accepted only during session setup."
+    },
+    {
+      "name": "automatic_activity_detection.disabled",
+      "values": ["true", "false"],
+      "note": "realtime_input_config.automatic_activity_detection.disabled: true disables automatic voice activity detection; the client then sends activityStart and activityEnd signals."
+    }
+  ],
+  "constraints": [
+    {
+      "target": "parameters.source_text",
+      "effect": "unavailable",
+      "when": [{"attr": "parameters.mode", "op": "is_not", "string": "SMART"}],
+      "note": "source_text requires mode to be set to SMART.",
+      "sources": [{"ref": "live-transcribe"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "tables": [
+        {
+          "keys": ["billing_tier"],
+          "columns": [
+            {"meter": "audio_in", "per": 1000000, "label": "Input price (audio)"},
+            {"meter": "text_out", "per": 1000000, "label": "Output price (including thinking tokens) (text)"}
+          ],
+          "rows": [{"billing_tier": null, "cells": ["3.50", "21.00"]}, {"billing_tier": "free", "cells": ["0", "0"]}]
+        }
+      ],
+      "rules": [
+        {
+          "meter": "text_in",
+          "unpriced": true,
+          "per": 1000000,
+          "note": "The pricing page prints only an audio input price; text input (source_text, custom vocabulary) has none."
+        }
+      ],
+      "equivalents": [
+        {
+          "label": "audio_in_per_minute",
+          "price": "0.005",
+          "per": "PT1M",
+          "meter": "audio_in_duration",
+          "kind": "estimate",
+          "note": "$0.005/min (audio): estimated at 25 audio tokens per second for input."
+        },
+        {
+          "label": "text_out_per_audio_minute",
+          "price": "0.004",
+          "per": "PT1M",
+          "meter": "audio_in_duration",
+          "kind": "estimate",
+          "note": "$0.004/min (text): estimated at 175 text tokens per minute for output."
+        },
+        {
+          "label": "blended_per_audio_minute",
+          "price": "0.009",
+          "per": "PT1M",
+          "meter": "audio_in_duration",
+          "kind": "estimate",
+          "note": "An effective blended rate of ~$0.009 per min for Live Transcribe."
+        }
+      ],
+      "note": "Paid Tier prices per 1M tokens; the per-minute figures are the page's estimates. Grounding with Google Search: Not Supported (free tier)."
+    }
+  ]
+}

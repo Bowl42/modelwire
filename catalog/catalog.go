@@ -159,8 +159,10 @@ type BasePath struct {
 }
 
 // NoCodec is why a catalogued dialect has no codec: Reason NoCodecWireUndocumented (the official pages
-// leave its request or answer shape unstated, so a codec would be a guess) or NoCodecDocsUnreachable (the
-// pages could not be read), with a note and the pages.
+// leave its request or answer shape unstated, so a codec would be a guess), NoCodecDocsUnreachable (the
+// pages could not be read), NoCodecTransportUnsupported (the dialect runs over a transport the codecs do
+// not carry: WebSocket, WebRTC) or NoCodecNotWritten (the pages document the wire, but no codec is
+// written yet), with a note and the pages.
 type NoCodec struct {
 	Reason  string   `json:"reason"`
 	Note    string   `json:"note"`
@@ -169,8 +171,10 @@ type NoCodec struct {
 
 // The reasons a dialect has no codec.
 const (
-	NoCodecWireUndocumented = "wire_undocumented"
-	NoCodecDocsUnreachable  = "docs_unreachable"
+	NoCodecWireUndocumented     = "wire_undocumented"
+	NoCodecDocsUnreachable      = "docs_unreachable"
+	NoCodecTransportUnsupported = "transport_unsupported"
+	NoCodecNotWritten           = "not_written"
 )
 
 // FieldDefault is what a request field a request leaves out means, as a dialect's definition (registry) or

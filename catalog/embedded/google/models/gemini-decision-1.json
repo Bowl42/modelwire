@@ -1,0 +1,101 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "gemini-decision-1",
+  "family": "gemini-decision",
+  "tasks": ["chat"],
+  "display_name": "Gemini Decision 1",
+  "description": "A specialized multimodal model built for the Decisions API. It evaluates typed questions (yes/no, choice, and score) over text, images, video, audio, and PDFs in a single prefill pass and returns calibrated outcome probabilities with zero output tokens.",
+  "source": {"ref": "gemini-decision-1"},
+  "sources": [{"ref": "decisions-api"}, {"ref": "pricing"}, {"ref": "deprecations"}],
+  "lifecycle": "stable",
+  "released_at": "2026-11-11",
+  "dialects": ["google.decisions"],
+  "modes": [
+    {
+      "name": "batch",
+      "available": false,
+      "note": "The model page marks the Batch API Not supported; the guide and the pricing page say it isn't supported.",
+      "sources": [{"ref": "gemini-decision-1"}, {"ref": "decisions-api"}]
+    },
+    {
+      "name": "flex",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-decision-1"}, {"ref": "decisions-api"}]
+    },
+    {
+      "name": "priority",
+      "available": false,
+      "note": "The model page marks it Not supported.",
+      "sources": [{"ref": "gemini-decision-1"}, {"ref": "decisions-api"}]
+    }
+  ],
+  "text": {
+    "context_window": 262144,
+    "max_input_tokens": 262144,
+    "reasoning": false,
+    "sources": [{"ref": "gemini-decision-1"}, {"ref": "decisions-api"}]
+  },
+  "modalities": {
+    "input": ["text", "image", "video", "audio"],
+    "sources": [{"ref": "gemini-decision-1"}, {"ref": "decisions-api"}]
+  },
+  "image": {
+    "input_forms": ["base64", "url", "file_id"],
+    "input_formats": ["image/png", "image/jpeg", "image/webp", "image/heic", "image/heif", "image/gif", "image/bmp", "image/tiff"],
+    "max_input_sizes": {"url": "15 MB"},
+    "sources": [{"ref": "decisions-api"}]
+  },
+  "video": {
+    "input_forms": ["base64", "url", "file_id"],
+    "input_formats": ["video/mp4", "video/mpeg", "video/mov", "video/avi", "video/webm", "video/wmv", "video/x-flv", "video/3gpp"],
+    "max_input_sizes": {"url": "15 MB"},
+    "sources": [{"ref": "decisions-api"}]
+  },
+  "audio": {
+    "input_formats": [
+      {"value": "audio/wav", "format": "wav"},
+      {"value": "audio/mp3", "format": "mp3"},
+      {"value": "audio/mpeg", "format": "mpeg"},
+      {"value": "audio/aiff", "format": "aiff"},
+      {"value": "audio/aac", "format": "aac"},
+      {"value": "audio/ogg", "format": "ogg"},
+      {"value": "audio/flac", "format": "flac"},
+      {"value": "audio/m4a", "format": "m4a"},
+      {"value": "audio/opus", "format": "opus"},
+      {"value": "audio/webm", "format": "webm"},
+      {"value": "audio/l16", "codec": "pcm", "note": "L16; the page states no sample layout beyond the name."},
+      {"value": "audio/alaw", "format": "g711_alaw"},
+      {"value": "audio/mulaw", "format": "g711_ulaw"}
+    ],
+    "input_forms": ["base64", "url", "file_id"],
+    "max_input_sizes": {"url": "15 MB"},
+    "sources": [{"ref": "decisions-api"}]
+  },
+  "pdf": {
+    "available": true,
+    "input_forms": ["base64", "url", "file_id"],
+    "max_size": "50 MB",
+    "sources": [{"ref": "decisions-api"}]
+  },
+  "tools": {"function": false, "server": [], "client": [], "sources": [{"ref": "gemini-decision-1"}]},
+  "cache": {"available": false, "sources": [{"ref": "gemini-decision-1"}, {"ref": "decisions-api"}]},
+  "note": "Output is calibrated probabilities with 0 output tokens; only input tokens are billed. A request carries 1 to 1,000 questions (noul, choice with 2 to 255 options, or score with 2 to 255 levels) over shared input; the 262,144-token context window spans the shared input and all questions. Inline data is up to 100 MB per request (50 MB for PDFs); external URLs up to 15 MB each. YouTube URLs and gs:// URIs are not supported.",
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "rules": [
+        {"meter": ["text_in", "image_in", "video_in", "audio_in", "document_in"], "price": "0.10", "per": 1000000},
+        {
+          "meter": ["text_in", "image_in", "video_in", "audio_in", "document_in"],
+          "price": "0",
+          "per": 1000000,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        }
+      ],
+      "note": "Input price (text, image, video, audio, PDF). Output price: Not applicable (0 output tokens). Context caching price: Not available. Each request bills shared input tokens once, regardless of question count; each question adds tokens for its own instructions, criteria, and formatting. Paid-tier content is not used to improve Google's products."
+    }
+  ]
+}

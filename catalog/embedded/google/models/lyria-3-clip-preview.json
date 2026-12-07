@@ -1,0 +1,92 @@
+{
+  "$schema": "../../../../schema/model.schema.json",
+  "id": "lyria-3-clip-preview",
+  "family": "lyria-3",
+  "display_name": "Lyria 3 Clip Preview",
+  "description": "Google's model optimized for generating short musical clips, loops, and previews: 30-second 48 kHz stereo audio from text prompts or image inputs.",
+  "source": {"ref": "lyria-3-clip-preview"},
+  "sources": [{"ref": "music-generation"}, {"ref": "pricing"}, {"ref": "deprecations"}],
+  "lifecycle": "preview",
+  "released_at": "2026-03-25",
+  "dialects": ["google.interactions"],
+  "modes": [
+    {
+      "name": "batch",
+      "available": false,
+      "note": "The model page marks the consumption option Not supported.",
+      "sources": [{"ref": "lyria-3-clip-preview"}]
+    },
+    {
+      "name": "flex",
+      "available": false,
+      "note": "The model page marks the consumption option Not supported.",
+      "sources": [{"ref": "lyria-3-clip-preview"}]
+    },
+    {
+      "name": "priority",
+      "available": false,
+      "note": "The model page marks the consumption option Not supported.",
+      "sources": [{"ref": "lyria-3-clip-preview"}]
+    }
+  ],
+  "watermark": {
+    "marks": [{"kind": "invisible", "name": "SynthID", "default": true}],
+    "note": "All generated audio includes an imperceptible SynthID audio watermark.",
+    "sources": [{"ref": "music-generation"}]
+  },
+  "text": {"max_input_tokens": 131072, "reasoning": false},
+  "modalities": {"input": ["text", "image"], "output": ["audio", "text"]},
+  "audio": {
+    "output_formats": [{"value": "MP3", "format": "mp3", "sample_rate": 48000, "channels": 2}],
+    "note": "Always a 30-second clip. Text output carries the generated lyrics and song structure.",
+    "sources": [{"ref": "lyria-3-clip-preview"}, {"ref": "music-generation"}]
+  },
+  "tools": {"function": false, "server": []},
+  "structured_output": {"available": false},
+  "cache": {"available": false},
+  "constraints": [
+    {
+      "target": "model",
+      "effect": "unavailable",
+      "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],
+      "note": "The pricing page marks the model Not available on the free tier.",
+      "sources": [{"ref": "pricing"}]
+    }
+  ],
+  "prices": [
+    {
+      "site": "api",
+      "currency": "USD",
+      "source": {"ref": "pricing"},
+      "rules": [
+        {
+          "meter": "requests",
+          "price": "0.04",
+          "per": 1,
+          "note": "Lyria 3 Clip Preview (30s): \"$0.04 per song\", Paid Tier, per request."
+        },
+        {
+          "meter": "requests",
+          "unpriced": true,
+          "per": 1,
+          "when": [{"attr": "billing_tier", "op": "is", "string": "free"}]
+        }
+      ]
+    }
+  ],
+  "note": "Optimized for short musical clips, loops and previews.",
+  "conflicts": [
+    {
+      "about": "audio.output_formats",
+      "detail": "Sample rate of the output audio.",
+      "statements": [
+        {"says": "Generates 30-second high-quality, 48kHz stereo audio.", "source": {"ref": "lyria-3-clip-preview"}},
+        {
+          "says": "Both models (Lyria 3 Clip and Lyria 3.5) produce 44.1 kHz high-fidelity stereo audio.",
+          "source": {"ref": "music-generation"}
+        }
+      ],
+      "written": "The model page's 48 kHz, as the page of the model itself."
+    }
+  ]
+}

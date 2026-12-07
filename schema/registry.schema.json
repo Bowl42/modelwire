@@ -262,7 +262,7 @@
   },
   "$defs": {
     "dialect": {
-      "description": "An API dialect. kind: the kind of request it carries (chat, images, image_prompts, videos, speech, transcriptions, embeddings, files, batches, models, token_counts), one per dialect. publisher: the provider (a provider key) whose pages define the dialect, absent where no catalogued provider does; base_path: the path a server's root carries before its paths, where no publisher endpoint shows it; its endpoints serving the dialect, else its sites, say how the dialect authenticates and what its base URL carries where no catalog endpoint is used (a relay). siblings_of: the dialect whose wire this one shares, read as another view of the same requests (google.speech of google.generate_content). field_defaults: what the dialect's own definition says an omitted request field means. embedding_purpose_values: on an embeddings dialect, the wire value of each registry embedding_purposes word the dialect itself defines, for models that state none of their own. no_codec: the dialect is catalogued (its endpoints, models and prices are facts) while the module has no codec for it, and why: wire_undocumented (the official pages leave its request or answer shape unstated, so a codec would be a guess) or docs_unreachable (the official pages could not be read).",
+      "description": "An API dialect. kind: the kind of request it carries (chat, images, image_prompts, videos, speech, transcriptions, embeddings, files, batches, models, token_counts), one per dialect. publisher: the provider (a provider key) whose pages define the dialect, absent where no catalogued provider does; base_path: the path a server's root carries before its paths, where no publisher endpoint shows it; its endpoints serving the dialect, else its sites, say how the dialect authenticates and what its base URL carries where no catalog endpoint is used (a relay). siblings_of: the dialect whose wire this one shares, read as another view of the same requests (google.speech of google.generate_content). field_defaults: what the dialect's own definition says an omitted request field means. embedding_purpose_values: on an embeddings dialect, the wire value of each registry embedding_purposes word the dialect itself defines, for models that state none of their own. no_codec: the dialect is catalogued (its endpoints, models and prices are facts) while the module has no codec for it, and why: wire_undocumented (the official pages leave its request or answer shape unstated, so a codec would be a guess), docs_unreachable (the official pages could not be read), transport_unsupported (the dialect runs over a transport the module's codecs do not carry: WebSocket, WebRTC) or not_written (the pages document the wire, but no codec is written yet).",
       "type": "object",
       "additionalProperties": false,
       "required": ["description", "kind"],
@@ -305,7 +305,7 @@
           "additionalProperties": false,
           "required": ["reason", "note", "sources"],
           "properties": {
-            "reason": {"enum": ["wire_undocumented", "docs_unreachable"]},
+            "reason": {"enum": ["wire_undocumented", "docs_unreachable", "transport_unsupported", "not_written"]},
             "note": {"$ref": "common.schema.json#/$defs/text"},
             "sources": {"type": "array", "minItems": 1, "items": {"$ref": "common.schema.json#/$defs/source"}}
           }
