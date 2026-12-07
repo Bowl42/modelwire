@@ -2,6 +2,7 @@
   "$schema": "../../../../schema/model.schema.json",
   "id": "lyria-3-pro-preview",
   "family": "lyria-3",
+  "tasks": ["music_generation"],
   "display_name": "Lyria 3 Pro Preview",
   "description": "Google's flagship music generation model (preview), optimized for generating full-length songs with complex structural coherence, including multiple verses, choruses, and bridges, as 48 kHz stereo audio from text prompts or image inputs.",
   "source": {"ref": "lyria-3-pro-preview"},

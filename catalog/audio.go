@@ -36,6 +36,9 @@ type Audio struct {
 	// names none gets (a built-in voice, or an id CustomVoices.IDPatterns match).
 	Voices       []string `json:"voices,omitempty"`
 	DefaultVoice string   `json:"default_voice,omitempty"`
+	// PresetVoiceCount is how many preset voices there are where the page counts them without naming them
+	// (over 2,000: Min 2000, MinExclusive).
+	PresetVoiceCount *Range `json:"preset_voice_count,omitempty"`
 	// VoiceLanguages are the languages each built-in voice speaks, where the page states them per voice.
 	VoiceLanguages map[string][]string `json:"voice_languages,omitempty"`
 	// VoicesListedBy is where the page says the voices are listed instead of naming them.
@@ -48,6 +51,8 @@ type Audio struct {
 	// largest size in bytes.
 	MaxInputDuration string `json:"max_input_duration,omitempty"`
 	MaxInputBytes    *int   `json:"max_input_bytes,omitempty"`
+	// OutputDuration is the length of every audio output where the page fixes it (an ISO 8601 duration).
+	OutputDuration string `json:"output_duration,omitempty"`
 	// TokensPerSecond is an exact decimal (12.5); TokensRounding how the count is rounded (ceil, floor, unstated).
 	TokensPerSecond string `json:"tokens_per_second,omitempty"`
 	TokensRounding  string `json:"tokens_rounding,omitempty"`
@@ -440,7 +445,7 @@ type Transcription struct {
 type TranscriptionLimits struct {
 	// ResponseFormats are the values of the dialect's response format field (json, text, srt, ...).
 	ResponseFormats []string `json:"response_formats,omitempty"`
-	// Timestamps are the granularities (character, word, segment) a response can carry.
+	// Timestamps are the granularities (character, word, segment, utterance) a response can carry.
 	Timestamps  []string     `json:"timestamps,omitempty"`
 	Diarization *Diarization `json:"diarization,omitempty"`
 	// MaxLanguages is the most languages a request may name; Languages those the model transcribes;

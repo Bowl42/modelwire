@@ -83,7 +83,7 @@
       "url": "https://aistudio.google.com/docs/caching?generate-content=true",
       "verified_at": "2026-11-18T11:06:06Z"
     },
-    "changelog": {"url": "https://aistudio.google.com/docs/changelog", "verified_at": "2026-11-19T12:10:00Z"},
+    "changelog": {"url": "https://aistudio.google.com/docs/changelog", "verified_at": "2026-12-07T17:28:51Z"},
     "computer-use": {"url": "https://aistudio.google.com/docs/computer-use", "verified_at": "2026-11-18T11:28:51Z"},
     "create-interaction": {
       "url": "https://aistudio.google.com/api-reference/interactions-api/create-interaction",
@@ -199,7 +199,7 @@
     },
     "gemini-3.6-flash": {
       "url": "https://aistudio.google.com/docs/models/gemini-3.6-flash",
-      "verified_at": "2026-11-18T11:06:06Z"
+      "verified_at": "2026-12-07T17:37:45Z"
     },
     "gemini-3.7-flash": {
       "url": "https://aistudio.google.com/docs/models/gemini-3.7-flash",
@@ -207,7 +207,7 @@
     },
     "gemini-3.8-flash": {
       "url": "https://aistudio.google.com/docs/models/gemini-3.8-flash",
-      "verified_at": "2026-11-19T12:10:00Z"
+      "verified_at": "2026-12-07T17:37:45Z"
     },
     "gemini-3.8-flash-lite-tts": {
       "url": "https://aistudio.google.com/docs/models/gemini-3.8-flash-lite-tts.md",
@@ -227,15 +227,15 @@
     },
     "gemini-4-argon": {
       "url": "https://aistudio.google.com/docs/models/gemini-4-argon",
-      "verified_at": "2026-11-18T11:06:06Z"
+      "verified_at": "2026-12-07T17:37:45Z"
     },
     "gemini-4-carbon": {
       "url": "https://aistudio.google.com/docs/models/gemini-4-carbon",
-      "verified_at": "2026-11-18T11:06:06Z"
+      "verified_at": "2026-12-07T17:37:45Z"
     },
     "gemini-4-hydrogen": {
       "url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
-      "verified_at": "2026-11-18T11:06:06Z"
+      "verified_at": "2026-12-07T17:37:45Z"
     },
     "gemini-4-live": {
       "url": "https://aistudio.google.com/docs/models/gemini-4-live",
@@ -364,6 +364,10 @@
       "verified_at": "2026-12-07T13:08:44Z"
     },
     "lyria-3.5": {"url": "https://aistudio.google.com/docs/models/lyria-3.5", "verified_at": "2026-12-07T13:08:44Z"},
+    "mid-conversation-instructions": {
+      "url": "https://aistudio.google.com/docs/mid-conversation-instructions",
+      "verified_at": "2026-12-07T17:28:51Z"
+    },
     "model-card.md.txt": {
       "url": "https://gemma.ai/models/gemma-4/model-card.md.txt",
       "verified_at": "2026-11-18T14:41:30Z"
@@ -435,6 +439,7 @@
       "verified_at": "2026-11-18T11:06:06Z"
     },
     "tokens": {"url": "https://aistudio.google.com/docs/tokens", "verified_at": "2026-11-19T12:10:00Z"},
+    "tool-retrieval": {"url": "https://aistudio.google.com/docs/tool-retrieval", "verified_at": "2026-12-07T17:28:51Z"},
     "tools": {"url": "https://aistudio.google.com/docs/tools", "verified_at": "2026-11-18T11:24:46Z"},
     "tools-generate-content-true": {
       "url": "https://aistudio.google.com/docs/tools?generate-content=true",

@@ -20,7 +20,7 @@
       "minItems": 1,
       "uniqueItems": true,
       "items": {
-        "enum": ["chat", "image_generation", "image_edit", "video_generation", "video_edit", "text_to_speech", "speech_to_text", "speech_to_speech", "speech_translation", "embedding", "layer_decomposition"]
+        "enum": ["chat", "image_generation", "image_edit", "video_generation", "video_edit", "text_to_speech", "speech_to_text", "speech_to_speech", "speech_translation", "embedding", "layer_decomposition", "music_generation", "decision"]
       }
     },
     "served_via": {
@@ -329,6 +329,7 @@
     "speech": {"$ref": "#/$defs/speech"},
     "transcription": {"$ref": "#/$defs/transcription"},
     "embedding": {"$ref": "#/$defs/embedding"},
+    "decision": {"$ref": "#/$defs/decision"},
     "parameters": {"$ref": "#/$defs/parameters"},
     "recommended_sampling": {"$ref": "#/$defs/recommendedSampling"},
     "request_field_defaults": {"$ref": "#/$defs/requestFieldDefaults"},
@@ -342,6 +343,7 @@
     "tools": {"$ref": "#/$defs/tools"},
     "conversation": {"$ref": "#/$defs/conversation"},
     "delivery": {"$ref": "#/$defs/delivery"},
+    "session": {"$ref": "#/$defs/session"},
     "request_fields": {"$ref": "#/$defs/requestFields"},
     "structured_output": {"$ref": "#/$defs/structuredOutput"},
     "constraints": {"$ref": "common.schema.json#/$defs/constraints"},
@@ -388,7 +390,11 @@
       "properties": {
         "context_window": {"$ref": "common.schema.json#/$defs/count"},
         "max_input_tokens": {"$ref": "common.schema.json#/$defs/count"},
-        "max_output_tokens": {"$ref": "common.schema.json#/$defs/count"},
+        "max_output_tokens": {
+          "description": "Most tokens a response may have; 0 for a model that gives no output tokens.",
+          "type": "integer",
+          "minimum": 0
+        },
         "output_unlimited": {
           "description": "true: the source says the output has no token limit (a request that sets none gets default_output_tokens).",
           "const": true
@@ -1310,6 +1316,13 @@
             "dependentRequired": {"follows_input_tolerance": ["follows_input"]}
           }
         },
+        "interactive_inputs": {
+          "description": "Inputs a client sends while the video is generated live to steer it: keyboard (key events, movement and camera look alike), text (prompts).",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"enum": ["keyboard", "text"]}
+        },
         "auto_duration": {"description": "The model can choose the duration itself.", "type": "boolean"},
         "prompt_optional": {"description": "A request may omit the prompt (e.g. lip sync).", "type": "boolean"},
         "source_video": {
@@ -1612,6 +1625,10 @@
           "description": "Longest input audio one request may carry.",
           "$ref": "common.schema.json#/$defs/duration"
         },
+        "output_duration": {
+          "description": "The length of every audio output, where the source fixes it.",
+          "$ref": "common.schema.json#/$defs/duration"
+        },
         "max_input_bytes": {"$ref": "common.schema.json#/$defs/count"},
         "input_formats": {
           "description": "Audio formats the model reads, each an entry for one value the page names (audioFormatEntry).",
@@ -1661,6 +1678,10 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 64
+        },
+        "preset_voice_count": {
+          "description": "How many preset voices there are, where the source counts them without naming them: a range (30 voices: min 30, max 30; over 2,000: min 2000 with min_exclusive).",
+          "$ref": "common.schema.json#/$defs/range"
         },
         "voice_languages": {
           "description": "Languages a built-in voice speaks, by voice, where the page states them per voice.",
@@ -1939,7 +1960,7 @@
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "items": {"enum": ["character", "word", "segment"]}
+          "items": {"enum": ["character", "word", "segment", "utterance"]}
         },
         "diarization": {
           "description": "Telling speakers apart: at most max_speakers; known_speakers: reference clips of speakers to name (at most max, each clip_seconds long).",
@@ -2495,6 +2516,10 @@
           "description": "A client tool can be marked asynchronous: the model keeps working while the client runs it and takes the result later.",
           "type": "boolean"
         },
+        "blocking": {
+          "description": "A client tool call can be blocking: the model waits for its result before it goes on. false: only asynchronous calls.",
+          "type": "boolean"
+        },
         "sources": {
           "description": "The pages these facts were read from, when not the page of the entity itself.",
           "$ref": "common.schema.json#/$defs/sources"
@@ -2554,7 +2579,8 @@
         "user_citations": {
           "description": "User text (also inside a search result) can carry citations.",
           "type": "boolean"
-        }
+        },
+        "note": {"$ref": "common.schema.json#/$defs/text"}
       }
     },
     "requestFields": {
@@ -4411,6 +4437,78 @@
           "$ref": "common.schema.json#/$defs/count",
           "description": "Smallest width or height of a custom output size."
         }
+      }
+    },
+    "session": {
+      "description": "A live session: what the model and client stream to each other over one or more WebSocket or WebRTC connections, how long it lasts and how the model takes part in it.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "max_duration": {
+          "description": "Longest a session runs; where unlimited_with_compression, the limit without context window compression. With video input, max_duration_with_video applies where stated.",
+          "$ref": "common.schema.json#/$defs/duration"
+        },
+        "max_duration_with_video": {
+          "description": "Longest a session with video input runs; where unlimited_with_compression, the limit without context window compression.",
+          "$ref": "common.schema.json#/$defs/duration"
+        },
+        "unlimited_with_compression": {
+          "description": "true: context window compression extends a session without limit.",
+          "type": "boolean"
+        },
+        "connection_duration": {
+          "description": "How long one connection lasts; a session outlives it only with resumption.",
+          "$ref": "common.schema.json#/$defs/duration"
+        },
+        "connection_duration_approximate": {
+          "description": "true: the source gives connection_duration as about that long.",
+          "type": "boolean"
+        },
+        "resumption": {
+          "description": "A session can continue over a new connection (session resumption).",
+          "type": "boolean"
+        },
+        "proactive_audio": {
+          "description": "Proactive audio: the model can decide not to respond to input that is not relevant. always (cannot be turned off), optional (a request turns it on), unavailable.",
+          "enum": ["always", "optional", "unavailable"]
+        },
+        "proactive_video": {
+          "description": "Proactive video: the model can speak unprompted when the video input changes.",
+          "type": "boolean"
+        },
+        "affective_dialogue": {
+          "description": "The model can adapt its responses to the emotion in the user's voice.",
+          "type": "boolean"
+        },
+        "note": {"$ref": "common.schema.json#/$defs/text"},
+        "sources": {"$ref": "common.schema.json#/$defs/sources"}
+      }
+    },
+    "decision": {
+      "description": "Typed questions one request asks the model to decide over shared input.",
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "max_questions": {"description": "Most questions one request asks.", "$ref": "common.schema.json#/$defs/count"},
+        "question_types": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^[a-z_]+$"},
+          "description": "The question types, as the API names them."
+        },
+        "choice_options": {
+          "description": "How many options a choice question takes.",
+          "$ref": "common.schema.json#/$defs/range"
+        },
+        "score_levels": {
+          "description": "How many levels a score question takes.",
+          "$ref": "common.schema.json#/$defs/range"
+        },
+        "note": {"$ref": "common.schema.json#/$defs/text"},
+        "sources": {"$ref": "common.schema.json#/$defs/sources"}
       }
     }
   }

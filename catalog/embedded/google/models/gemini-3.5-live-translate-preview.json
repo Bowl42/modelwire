@@ -58,6 +58,14 @@
   "structured_output": {"available": false, "sources": [{"ref": "gemini-3.5-live-translate-preview"}]},
   "cache": {"available": false, "sources": [{"ref": "gemini-3.5-live-translate-preview"}]},
   "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "live-api"}]},
+  "session": {
+    "max_duration": "PT15M",
+    "unlimited_with_compression": true,
+    "connection_duration": "PT10M",
+    "connection_duration_approximate": true,
+    "resumption": true,
+    "sources": [{"ref": "live-api-session-management"}]
+  },
   "conflicts": [
     {
       "about": "text.reasoning",

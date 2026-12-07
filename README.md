@@ -77,13 +77,15 @@ These kinds of model, the HTTP APIs that serve them and their list prices:
 6. **Embeddings**: text and multimodal, synchronous, in batches and as
    jobs.
 
-Nothing else is catalogued: no realtime or live sessions and no WebSocket
-or bidirectional-stream APIs (a model served only that way is left out; a
-model also served over WebSocket says so in `delivery.websocket`), no
+Live sessions over WebSocket or WebRTC (Gemini's Live API, Genie 4's
+`interactions.connect`) are catalogued as facts only: their models, prices
+and `session` limits, under dialects marked `no_codec`
+(`transport_unsupported`), which no codec sends; a model also served over
+WebSocket says so in `delivery.websocket`. Nothing else is catalogued: no
 rerank, no voice-management codecs (cloning, designing, listing or
 deleting voices are priced as services, with no codec), no Google Cloud
 Text-to-Speech or Speech-to-Text (voice-catalog and recognizer APIs that
-take no model id), and no music, moderation, OCR or document parsing,
+take no model id), and no moderation, OCR or document parsing,
 search, 3D, detection, fine-tuning, or other niche services. A model
 whose primary API is a chat API stays, whatever it reads (a chat model
 that also takes audio input is a chat model); a model documented both as
@@ -644,7 +646,16 @@ regions, modes, cache, prices, lifecycle); `schema/offer.schema.json`
   terminal, body: task, retries, retry_states, ack_timeout}`, `states`,
   `cancel_states`, `delete_states`, `expiry` `{field, from, state}`: a
   task unfinished the time a request field sets after creation ends
-  `expired`), `request_fields`,
+  `expired`), `session` (a live session, streamed over one or more
+  WebSocket or WebRTC connections: `max_duration` and
+  `max_duration_with_video`, the limits without context window compression
+  where `unlimited_with_compression`; `connection_duration`, with
+  `connection_duration_approximate` where the page says about; `resumption`;
+  `proactive_audio`: `always`, `optional` or `unavailable` (the model may
+  leave input that is not relevant unanswered); `proactive_video`;
+  `affective_dialogue`), `decision` (`{max_questions, question_types,
+  choice_options, score_levels}`: what one request of a decision model
+  asks; ranges), `request_fields`,
   `request_field_defaults` (`{field, value, when}`: defaults the API
   applies to dialect fields a request leaves out, the most specific that
   holds; `Model.FieldDefault`), `recommended_sampling` (sampling values
@@ -662,7 +673,7 @@ regions, modes, cache, prices, lifecycle); `schema/offer.schema.json`
 - **Media**: `tasks` (`chat`, `image_generation`, `image_edit`,
   `layer_decomposition`, `video_generation`, `video_edit`,
   `text_to_speech`, `speech_to_text`, `speech_to_speech`,
-  `speech_translation`, `embedding`; lint requires a model with a speech,
+  `speech_translation`, `embedding`, `music_generation`, `decision`; lint requires a model with a speech,
   transcription or embedding task to be served by dialects of that kind,
   or for speech by a chat dialect with audio out or in), `image`, `video`,
   `audio` (audio in and out: formats, voices, custom voices, token rate;
@@ -776,7 +787,9 @@ Also: `watermark.available: false` where the source says the output
 carries no mark; `rejected_headers` (`{name, value}`: header values the
 API rejects, a beta flag returning 400); `tools.result_images` (whether a
 tool result may carry images) and `tools.result_media` (audio, video and
-documents); constraint targets under `request_fields.`
+documents); `tools.async` (a client tool call can run asynchronously) and
+`tools.blocking` (it can block the model until its result comes; `false`:
+asynchronous calls only); `conversation.note`; constraint targets under `request_fields.`
 may name camelCase request paths as written.
 
 ### Structured output
@@ -843,7 +856,9 @@ of the mode's own; `follows_input_tolerance` (`{duration: {below,
 above}}`): how far the output may fall short of or exceed it, as an edit
 up to 0.4 s shorter than its source), `output_encodings` (`{when, container,
 video_codecs, audio_codecs, pixel_format, bit_depth, audio_channels}`),
-`last_frame` (`{formats, size, field, watermarked}`), `auto_duration` (the
+`last_frame` (`{formats, size, field, watermarked}`), `interactive_inputs`
+(`keyboard`, `text`: what a client sends to steer a video generated live),
+`auto_duration` (the
 model may choose the length itself: a request's `AutoSeconds`, sent as
 `duration` -1 where the API takes it, OpenRouter's and Ark's, and refused by
 the others)) and `audio`
@@ -879,7 +894,8 @@ facts, never taken from the model file.
   bounds printed in another unit go as printed in its `as_published`,
   `{"min": "6 kbps", "max": "510 kbps"}`, never converted),
   `output_channels`, `input_forms`, `max_input_size`, `max_input_sizes`,
-  `max_input_duration`, `max_input_bytes`, `bit_depths`,
+  `max_input_duration`, `max_input_bytes`, `output_duration` (the length
+  of every output where the page fixes it), `bit_depths`,
   `tokens_per_second`, `tokens_rounding`.
 - `when` (`{when, max_input_duration, max_input_size, max_input_sizes,
   input_sample_rates, output_sample_rates, output_bitrates,
@@ -887,8 +903,11 @@ facts, never taken from the model file.
   the most specific replacing the block's (`Audio.Under`): 30 minutes with
   diarization, other sample rates for `parameters.format is opus`, the
   async operation's longer input (`operation is async_invoke`).
-- `voices` (built-in, as a request names them), `default_voice` (one of
-  `voices` or matched by an `id_patterns` entry; lint), `voice_languages`
+- `voices` (built-in, as a request names them), `preset_voice_count` (a
+  range: how many preset voices there are where the page counts them
+  without naming them; over 2,000 is `min` 2000 with `min_exclusive`),
+  `default_voice` (one of `voices` or matched by an `id_patterns` entry, or
+  any name where presets are only counted; lint), `voice_languages`
   (`{voice: [languages]}`, keys among `voices`), `voices_listed_by`
   (`{dialect, note, source}`: where the page says the list is).
 - `custom_voices`: `{from_prompt, from_recording, max_per_organization,
@@ -932,7 +951,7 @@ script, unlisted scripts weighing 1: "1 汉字 = 2 characters" is `{"script":
 has no quantity, never a guessed one.
 
 `transcription`: `response_formats`, `timestamps` (`word`, `segment`,
-`character`), `diarization` (`{max_speakers, known_speakers: {max,
+`character`, `utterance`), `diarization` (`{max_speakers, known_speakers: {max,
 clip_seconds}}`), `max_languages`, `languages`, `languages_as_published`,
 `language_detection`, `prompt` (`{max_tokens, max_characters}`),
 `keywords` (`{max_items, weights, extra_weights, over_limit}`:

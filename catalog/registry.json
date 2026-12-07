@@ -427,6 +427,7 @@
       "file_search": {"tool": "file_search", "runs": "server"},
       "google_maps": {"tool": "google_maps", "runs": "server"},
       "google_search": {"tool": "web_search", "runs": "server"},
+      "tool_search": {"tool": "tool_search"},
       "url_context": {"tool": "url_context", "runs": "server"}
     },
     "google.live": {"googleSearch": {"tool": "web_search", "runs": "server"}},
@@ -1402,7 +1403,20 @@
           "flag": {"on": true, "off": false}
         },
         {"dialect": "google.interactions", "path": "generation_config.thinking_level", "role": "depth"},
-        {"dialect": "google.interactions", "path": "generation_config.thinking_summaries", "role": "display"}
+        {"dialect": "google.interactions", "path": "generation_config.thinking_summaries", "role": "display"},
+        {"dialect": "google.live", "path": "setup.generationConfig.thinkingConfig.thinkingLevel", "role": "depth"},
+        {
+          "dialect": "google.live",
+          "path": "setup.generationConfig.thinkingConfig.thinkingBudget",
+          "role": "budget",
+          "selects": {"dynamic": -1, "off": 0}
+        },
+        {
+          "dialect": "google.live",
+          "path": "setup.generationConfig.thinkingConfig.includeThoughts",
+          "role": "display",
+          "flag": {"on": true, "off": false}
+        }
       ]
     },
     "gemini_thinking_budget": {
@@ -1417,6 +1431,18 @@
         {
           "dialect": "google.generate_content",
           "path": "generationConfig.thinkingConfig.includeThoughts",
+          "role": "display",
+          "flag": {"on": true, "off": false}
+        },
+        {
+          "dialect": "google.live",
+          "path": "setup.generationConfig.thinkingConfig.thinkingBudget",
+          "role": "budget",
+          "selects": {"dynamic": -1, "off": 0}
+        },
+        {
+          "dialect": "google.live",
+          "path": "setup.generationConfig.thinkingConfig.includeThoughts",
           "role": "display",
           "flag": {"on": true, "off": false}
         }

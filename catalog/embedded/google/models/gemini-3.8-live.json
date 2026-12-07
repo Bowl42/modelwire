@@ -60,18 +60,33 @@
         "note": "Raw 16-bit little-endian PCM, always 24 kHz."
       }
     ],
-    "note": "30 preset voices; a request that names none gets Zephyr. speech_config.language_code takes a BCP-47 locale (en-GB, en-AU, ...) for voice language and accent; without it prebuilt voices are conditioned on en-US.",
+    "default_voice": "Zephyr",
+    "preset_voice_count": {"min": "30", "max": "30"},
+    "note": "speech_config.language_code takes a BCP-47 locale (en-GB, en-AU, ...) for voice language and accent; without it prebuilt voices are conditioned on en-US.",
     "sources": [{"ref": "live-api"}, {"ref": "live-api-capabilities"}, {"ref": "gemini-3.8-live"}]
   },
   "tools": {
     "function": true,
-    "async": true,
     "server": [{"name": "web_search", "types": ["googleSearch"]}],
-    "sources": [{"ref": "live-api-tools"}]
+    "async": true,
+    "blocking": true,
+    "sources": [{"ref": "live-api-tools"}, {"ref": "live-api-capabilities"}]
   },
   "structured_output": {"available": false},
   "cache": {"available": false},
   "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "live-api"}]},
+  "session": {
+    "max_duration": "PT15M",
+    "max_duration_with_video": "PT2M",
+    "unlimited_with_compression": true,
+    "connection_duration": "PT10M",
+    "connection_duration_approximate": true,
+    "resumption": true,
+    "proactive_audio": "always",
+    "proactive_video": false,
+    "affective_dialogue": false,
+    "sources": [{"ref": "live-api-session-management"}, {"ref": "live-api-capabilities"}]
+  },
   "conflicts": [
     {
       "about": "modalities.output",
@@ -141,7 +156,8 @@
           "note": "$12.00 or $0.018/min (audio)."
         }
       ],
-      "note": "Paid Tier prices per 1M tokens; output prices include thinking tokens. Grounding on Gemini 3 and newer is billed per search query: one request may run several, each charged. Google Search grounding is subject to a daily cap of 1,500 requests per day."
+      "caps": [{"meter": "google_search_queries", "quantity": 1500, "period": "day"}],
+      "note": "Paid Tier prices per 1M tokens; output prices include thinking tokens. Grounding on Gemini 3 and newer is billed per search query: one request may run several, each charged."
     }
   ]
 }

@@ -75,6 +75,8 @@ type Model struct {
 	Speech        *Speech        `json:"speech,omitempty"`
 	Transcription *Transcription `json:"transcription,omitempty"`
 	Embedding     *Embedding     `json:"embedding,omitempty"`
+	// Decision is what one request of a decision model asks (google.decisions).
+	Decision *Decision `json:"decision,omitempty"`
 	// Parameters are request fields beyond the dialect's vocabulary, with the values they take.
 	Parameters []Parameter `json:"parameters,omitempty"`
 	// RecommendedSampling are sampling values the publisher recommends; RequestFieldDefaults the defaults the
@@ -88,6 +90,7 @@ type Model struct {
 	Tools                *Tools                `json:"tools,omitempty"`
 	Conversation         *Conversation         `json:"conversation,omitempty"`
 	Delivery             *Delivery             `json:"delivery,omitempty"`
+	Session              *Session              `json:"session,omitempty"`
 	RequestFields        map[string]bool       `json:"request_fields,omitempty"`
 	StructuredOutput     *StructuredOutput     `json:"structured_output,omitempty"`
 	FallbackCredit       *FallbackCredit       `json:"fallback_credit,omitempty"`

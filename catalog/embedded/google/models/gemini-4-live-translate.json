@@ -84,6 +84,14 @@
   "cache": {"available": false, "sources": [{"ref": "gemini-4-live-translate"}]},
   "conversation": {"system": true, "mid_system": false, "sources": [{"ref": "live-api-live-translate"}]},
   "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "live-api"}]},
+  "session": {
+    "max_duration": "PT15M",
+    "unlimited_with_compression": true,
+    "connection_duration": "PT10M",
+    "connection_duration_approximate": true,
+    "resumption": true,
+    "sources": [{"ref": "live-api-session-management"}]
+  },
   "note": "Input is audio only; text input is not supported. System instructions are set only in the setup message and should only guide translation (glossaries, register, speaker context). inputAudioTranscription and outputAudioTranscription enable transcripts of the input and translated audio.",
   "prices": [
     {

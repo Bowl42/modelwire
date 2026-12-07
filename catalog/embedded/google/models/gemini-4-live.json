@@ -72,6 +72,8 @@
       }
     ],
     "output_formats": [{"value": "audio/pcm", "format": "pcm_s16le", "sample_rate": 24000}],
+    "default_voice": "Zephyr",
+    "preset_voice_count": {"min": "2000", "min_exclusive": true},
     "output_sample_rates": [24000],
     "voices_listed_by": {
       "note": "The extended voice library (over 2,000 preset voices), listed by GET /v1beta/voices?type=prebuilt (client.voices.list(type_=[\"prebuilt\"])) and browsable in Google AI Studio.",
@@ -83,7 +85,7 @@
       "id_patterns": ["^voice_", "^voicekey_"],
       "note": "Voice replication voices (Tier 3 projects): a replicated voice_... id or a stateless voicekey_... in speech_config.voice_config.voice. Designed voices are not supported."
     },
-    "note": "A preset name goes in speech_config.voice_config.prebuilt_voice_config or speech_config.voice_config.voice. language_code (a BCP-47 locale) sets voice language and accent conditioning; omitted, prebuilt voices default to en-US conditioning; language_code without voice_config uses the default voice (Zephyr).",
+    "note": "A preset name goes in speech_config.voice_config.prebuilt_voice_config or speech_config.voice_config.voice. language_code (a BCP-47 locale) sets voice language and accent conditioning; omitted, prebuilt voices default to en-US conditioning.",
     "sources": [{"ref": "live-api-capabilities"}, {"ref": "gemini-4-live"}]
   },
   "parameters": [
@@ -107,8 +109,9 @@
   ],
   "tools": {
     "function": true,
-    "async": true,
     "server": [{"name": "web_search", "types": ["googleSearch"]}],
+    "async": true,
+    "blocking": true,
     "sources": [{"ref": "gemini-4-live"}, {"ref": "live-api-capabilities"}]
   },
   "structured_output": {"available": false, "sources": [{"ref": "gemini-4-live"}]},
@@ -120,6 +123,18 @@
     "sources": [{"ref": "live-api-session-management"}]
   },
   "delivery": {"streaming": true, "websocket": true, "sources": [{"ref": "live-api"}]},
+  "session": {
+    "max_duration": "PT15M",
+    "max_duration_with_video": "PT2M",
+    "unlimited_with_compression": true,
+    "connection_duration": "PT10M",
+    "connection_duration_approximate": true,
+    "resumption": true,
+    "proactive_audio": "always",
+    "proactive_video": true,
+    "affective_dialogue": false,
+    "sources": [{"ref": "live-api-session-management"}, {"ref": "live-api-capabilities"}]
+  },
   "constraints": [
     {
       "target": "request_fields.thinking_budget",
@@ -140,6 +155,13 @@
       "when": [{"attr": "billing_tier", "op": "in", "strings": ["free", "tier_1", "tier_2"]}],
       "note": "Custom voice replication is for Tier 3 projects.",
       "sources": [{"ref": "gemini-4-live"}, {"ref": "live-api-capabilities"}]
+    },
+    {
+      "target": "tools.blocking",
+      "effect": "unavailable",
+      "when": [{"attr": "thinking_level", "op": "in", "strings": ["low", "medium", "high"]}],
+      "note": "In LOW, MEDIUM and HIGH only NON_BLOCKING function calls are supported; BLOCKING calls and function response scheduling return an error.",
+      "sources": [{"ref": "live-api-capabilities"}, {"ref": "live-api-thinking"}]
     }
   ],
   "conflicts": [
@@ -157,7 +179,6 @@
       "written": "The model page, which the pricing page's text output price agrees with."
     }
   ],
-  "note": "Affective dialog is removed (omit enable_affective_dialog). Without context window compression, audio-only sessions last 15 minutes and audio-video sessions 2 minutes; a connection lasts around 10 minutes.",
   "prices": [
     {
       "site": "api",
@@ -212,7 +233,8 @@
           "note": "$12.00 or $0.018/min (audio)."
         }
       ],
-      "note": "Paid Tier prices per 1M tokens; output prices include thinking tokens. Free Tier: input and output free of charge; Grounding with Google Search marked Supported with no price. A grounded request may run several search queries, each charged; Google Search grounding has a daily cap of 1,500 requests per day."
+      "caps": [{"meter": "google_search_queries", "quantity": 1500, "period": "day"}],
+      "note": "Paid Tier prices per 1M tokens; output prices include thinking tokens. Free Tier: input and output free of charge; Grounding with Google Search marked Supported with no price. A grounded request may run several search queries, each charged."
     }
   ]
 }
