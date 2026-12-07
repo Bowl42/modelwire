@@ -241,7 +241,7 @@
           "kind": "estimate"
         }
       ],
-      "note": "The pricing page prints standard prices only (no Batch table) and an input price for text and image only. Output text prices include thinking tokens. A grounded request may run several search queries, each charged."
+      "note": "The pricing page prints standard prices only (no Batch table) and an input price for text and image only. Output text prices include thinking tokens. A grounded request may run several search queries, each charged. Retrieved context (text or images) provided by Grounding with Google Search is not charged as input tokens."
     }
   ],
   "apis": [

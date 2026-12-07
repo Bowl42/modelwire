@@ -144,6 +144,16 @@
           "per": 1,
           "when": [{"attr": "parameters.image_size", "op": "is", "string": "1K"}],
           "kind": "estimate"
+        },
+        {
+          "label": "image_out_per_image",
+          "price": "0.0168",
+          "per": 1,
+          "when": [
+            {"attr": "parameters.image_size", "op": "is", "string": "1K"},
+            {"attr": "mode", "op": "is", "string": "batch"}
+          ],
+          "kind": "estimate"
         }
       ],
       "note": "Output text prices include thinking tokens."

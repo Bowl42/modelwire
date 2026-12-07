@@ -155,14 +155,11 @@
       "tables": [
         {
           "keys": ["mode"],
-          "columns": [
-            {"meter": "input_count", "per": 1000, "label": "Input, Price / 1,000 count (USD)"},
-            {"meter": "output_count", "per": 1000, "label": "Output, Price / 1,000 count (USD)"}
-          ],
-          "rows": [{"mode": null, "cells": ["0.00015", "0"]}, {"mode": "batch", "cells": ["0.00012", "0"]}]
+          "columns": [{"meter": "text_in", "per": 1000, "label": "Input, price/1,000 token"}],
+          "rows": [{"mode": null, "cells": ["0.00015"]}, {"mode": "batch", "cells": ["0.00012"]}]
         }
       ],
-      "note": "The Embedding costs table, Gemini Embedding, Region Global: Online requests and Batch requests; output No charge. The page does not say what a count is."
+      "note": "The Embedding costs table, Gemini Embedding (price/1,000 token), Region Global: Online requests and Batch requests; output No charge. Gemini Embedding models are billed per 1,000 tokens."
     },
     {
       "site": "api",

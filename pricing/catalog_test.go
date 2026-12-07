@@ -101,30 +101,30 @@ func TestCatalogModels(t *testing.T) {
 			want: "cache_write!unknown_lifetime text_in=0.008 text_out=0.002 total USD 0.01",
 		},
 		{
-			// google/models/gemini-2.5-flash.json, site api: text_in, image_in, video_in 0.30; cache_read 0.03;
-			// text_out 2.50 per 1M ("Output prices include thinking tokens": no reasoning_out rule). 5000 input of
-			// which 1258 image and 2000 read from cache (all text): image 1258x0.3 = 0.0003774, text 1742x0.3 =
-			// 0.0005226, cache 2000x0.03 = 0.00006; output 300 + 600 thoughts = 900x2.5 = 0.00225. Total 0.00321.
-			name: "gemini 2.5 flash by modality", model: "gemini-2.5-flash",
+			// google/models/gemini-2.5-flash-lite.json, site api: text_in, image_in, video_in 0.10; cache_read 0.01;
+			// text_out 0.40 per 1M ("Output prices include thinking tokens": no reasoning_out rule). 5000 input of
+			// which 1258 image and 2000 read from cache (all text): image 1258x0.1 = 0.0001258, text 1742x0.1 =
+			// 0.0001742, cache 2000x0.01 = 0.00002; output 300 + 600 thoughts = 900x0.4 = 0.00036. Total 0.00068.
+			name: "gemini 2.5 flash-lite by modality", model: "gemini-2.5-flash-lite",
 			u: neutral.Usage{Reported: neutral.UsageCacheReadTokens | neutral.UsageInputTokens | neutral.UsageOutputTokens | neutral.UsageReasoningTokens, InputTokens: 5000, CacheReadTokens: 2000, InputByModality: map[string]int{"text": 3742, "image": 1258},
 				CacheReadByModality: map[string]int{"text": 2000}, OutputTokens: 900, ReasoningTokens: 600},
 			a:    attrs("site", "api"),
-			want: "cache_read=0.00006 image_in=0.0003774 text_in=0.0005226 text_out=0.00225(+reasoning_out) total USD 0.00321",
+			want: "cache_read=0.00002 image_in=0.0001258 text_in=0.0001742 text_out=0.00036(+reasoning_out) total USD 0.00068",
 		},
 		{
 			// The book's allowance: 1500 grounded prompts a day free; without period totals the prompt is missing.
-			name: "gemini 2.5 flash grounding allowance", model: "gemini-2.5-flash",
+			name: "gemini 2.5 flash-lite grounding allowance", model: "gemini-2.5-flash-lite",
 			u:    neutral.Usage{Reported: neutral.UsageInputTokens | neutral.UsageOutputTokens, InputTokens: 1000, OutputTokens: 100, ToolUses: map[string]int{"google_search_grounded_prompts": 1}},
 			a:    attrs("site", "api"),
-			want: "google_search_grounded_prompts!needs_period_totals text_in=0.0003 text_out=0.00025 total USD 0.00055",
+			want: "google_search_grounded_prompts!needs_period_totals text_in=0.0001 text_out=0.00004 total USD 0.00014",
 		},
 		{
 			// With the day's allowance used up: 35 per 1000 grounded prompts = 0.035.
-			name: "gemini 2.5 flash grounding beyond allowance", model: "gemini-2.5-flash",
+			name: "gemini 2.5 flash-lite grounding beyond allowance", model: "gemini-2.5-flash-lite",
 			u:    neutral.Usage{Reported: neutral.UsageInputTokens | neutral.UsageOutputTokens, InputTokens: 1000, OutputTokens: 100, ToolUses: map[string]int{"google_search_grounded_prompts": 1}},
 			a:    attrs("site", "api"),
 			opts: []Option{WithAllowances(func(catalog.Allowance) (*big.Rat, bool) { return new(big.Rat), true })},
-			want: "google_search_grounded_prompts=0.035 text_in=0.0003 text_out=0.00025 total USD 0.03555",
+			want: "google_search_grounded_prompts=0.035 text_in=0.0001 text_out=0.00004 total USD 0.03514",
 		},
 		{
 			// openai/models/gpt-5.5-2026-04-23.json: input_tokens > 272000 takes text_in 10, cache_read 1.00,

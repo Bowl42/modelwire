@@ -45,9 +45,8 @@
   "cache": {"available": false, "sources": [{"ref": "gemini-3.1-flash-tts-preview"}]},
   "note": "A legacy preview model; Google recommends migrating to gemini-3.8-flash-tts or gemini-3.8-flash-lite-tts. The deprecations page gives December 18, 2026 as its earliest possible shutdown date.",
   "audio": {
-    "note": "The 3.8 TTS model pages say this earlier model returned headerless raw PCM (audio/l16) by default, where the 3.8 models return WAV on unary requests. Audio tokens correspond to 25 tokens per second of audio (pricing page).",
-    "sources": [{"ref": "gemini-3.8-flash-tts"}, {"ref": "pricing"}],
-    "tokens_per_second": "25"
+    "note": "The 3.8 TTS model pages say this earlier model returned headerless raw PCM (audio/l16) by default, where the 3.8 models return WAV on unary requests.",
+    "sources": [{"ref": "gemini-3.8-flash-tts"}]
   },
   "speech": {
     "multi_speaker": {
@@ -88,7 +87,7 @@
           "rows": [{"mode": null, "cells": ["0", "0"]}, {"mode": "batch", "cells": [null, null]}]
         }
       ],
-      "note": "Paid Tier prices per 1M tokens: input is text, output is audio. Audio tokens correspond to 25 tokens per second of audio."
+      "note": "Paid Tier prices per 1M tokens: input is text, output is audio."
     }
   ]
 }

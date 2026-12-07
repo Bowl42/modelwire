@@ -110,6 +110,7 @@
       "source": {"ref": "pricing"},
       "rules": [
         {"meter": ["text_in", "image_in"], "price": "0.30", "per": 1000000},
+        {"meter": "text_out", "price": "2.50", "per": 1000000},
         {"meter": "image_out", "price": "30", "per": 1000000},
         {
           "meter": ["text_in", "image_in", "text_out", "image_out"],
@@ -148,11 +149,15 @@
       "tables": [
         {
           "keys": ["mode"],
-          "columns": [{"meter": ["text_in", "image_in"], "per": 1000000}, {"meter": "image_out", "per": 1000000}],
+          "columns": [
+            {"meter": ["text_in", "image_in"], "per": 1000000},
+            {"meter": "text_out", "per": 1000000},
+            {"meter": "image_out", "per": 1000000}
+          ],
           "rows": [
-            {"mode": "batch", "cells": ["0.15", null]},
-            {"mode": "flex", "cells": ["0.15", null]},
-            {"mode": "priority", "cells": ["0.54", null]}
+            {"mode": "batch", "cells": ["0.15", "1.25", null]},
+            {"mode": "flex", "cells": ["0.15", "1.25", null]},
+            {"mode": "priority", "cells": ["0.54", "4.50", null]}
           ]
         }
       ],
@@ -180,7 +185,7 @@
           "kind": "estimate"
         }
       ],
-      "note": "Text output is not priced here: the section says only \"Text input and output is priced the same as 2.5 Flash\" and prints no text output price for this model, so text_out is unknown. The Batch, Flex and Priority tables print image output only per image; the footnote prices image output at $30 per 1M tokens, 1290 tokens per image up to 1024x1024."
+      "note": "Text output is priced at $2.50 per 1M tokens ($1.25 for Batch and Flex, $4.50 for Priority), as the section's text prints it. The Batch, Flex and Priority tables print image output only per image; the footnote prices image output at $30 per 1M tokens, 1290 tokens per image up to 1024x1024."
     }
   ],
   "apis": [

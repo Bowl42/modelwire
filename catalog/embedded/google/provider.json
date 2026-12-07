@@ -155,7 +155,7 @@
       "source": {"ref": "billing"}
     }
   ],
-  "note": "Gemini Developer API. Two dialects: the Interactions API (google.interactions), the default in the docs, and generateContent (google.generate_content). Accounts without the free tier are paid; content of paid accounts is not used to improve Google's products. Code execution is billed at the model's token rates, with no charge for runtime: generated code and results as output tokens when created and as input tokens when the model reads them. URL context is charged as input tokens and computer use as regular tokens; File Search indexing at the embedding model's price, with retrieved tokens as tokens. An OpenAI-compatible endpoint (beta) is at /v1beta/openai/.",
+  "note": "Gemini Developer API. Two dialects: the Interactions API (google.interactions), the default in the docs, and generateContent (google.generate_content). Accounts without the free tier are paid; content of paid accounts is not used to improve Google's products. Code execution is billed at the model's token rates, with no charge for runtime: generated code and results as output tokens when created and as input tokens when the model reads them. URL context is charged as input tokens and computer use as regular tokens; File Search indexing at the embedding model's price, with retrieved tokens as tokens. Tool retrieval has no separate charge: the deferred tool list, the tool search instructions and loaded tool schemas are input tokens, and each server-side tool search runs an extra model call whose prompt is reported as tool-use tokens at the input rate. An OpenAI-compatible endpoint (beta) is at /v1beta/openai/.",
   "services": [
     {
       "key": "voices",
