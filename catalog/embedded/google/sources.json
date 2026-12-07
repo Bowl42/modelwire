@@ -37,7 +37,7 @@
       "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/multimodal-embeddings-api",
       "verified_at": "2026-11-20T03:06:51Z"
     },
-    "ap-pricing": {"url": "https://cloud.google.com/model-garden/pricing", "verified_at": "2026-11-20T03:06:51Z"},
+    "ap-pricing": {"url": "https://cloud.google.com/model-garden/pricing", "verified_at": "2026-12-07T11:12:56Z"},
     "ap-references": {
       "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/video/generate-videos-from-references",
       "verified_at": "2026-11-18T20:18:23Z"
@@ -89,7 +89,7 @@
       "url": "https://aistudio.google.com/api-reference/interactions-api/create-interaction",
       "verified_at": "2026-11-19T12:10:00Z"
     },
-    "deprecations": {"url": "https://aistudio.google.com/docs/deprecations", "verified_at": "2026-11-20T03:03:06Z"},
+    "deprecations": {"url": "https://aistudio.google.com/docs/deprecations", "verified_at": "2026-12-07T11:12:56Z"},
     "document-processing": {
       "url": "https://aistudio.google.com/docs/document-processing",
       "verified_at": "2026-11-18T11:06:06Z"
@@ -290,7 +290,7 @@
     "oauth.md": {"url": "https://aistudio.google.com/docs/oauth.md", "verified_at": "2026-11-18T14:00:00Z"},
     "omni": {"url": "https://aistudio.google.com/docs/omni", "verified_at": "2026-11-19T12:10:00Z"},
     "openai.md": {"url": "https://aistudio.google.com/docs/openai.md", "verified_at": "2026-11-20T12:00:00Z"},
-    "pricing": {"url": "https://aistudio.google.com/docs/pricing", "verified_at": "2026-11-20T03:03:06Z"},
+    "pricing": {"url": "https://aistudio.google.com/docs/pricing", "verified_at": "2026-12-07T11:12:56Z"},
     "priority-inference": {
       "url": "https://aistudio.google.com/docs/priority-inference",
       "verified_at": "2026-11-20T03:09:56Z"

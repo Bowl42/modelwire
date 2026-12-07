@@ -300,31 +300,12 @@
       "currency": "USD",
       "source": {"ref": "pricing"},
       "rules": [
-        {
-          "meter": ["text_in", "image_in", "video_in", "audio_in"],
-          "price": "2.00",
-          "per": 1000000,
-          "effective_until": "2026-11-30"
-        },
-        {"meter": "text_out", "price": "10.00", "per": 1000000, "effective_until": "2026-11-30"},
-        {
-          "meter": ["cache_read", "cache_read_image", "cache_read_video", "cache_read_audio"],
-          "price": "0.10",
-          "per": 1000000,
-          "effective_until": "2026-11-30"
-        },
-        {
-          "meter": ["text_in", "image_in", "video_in", "audio_in"],
-          "price": "4.00",
-          "per": 1000000,
-          "effective_from": "2026-12-01"
-        },
-        {"meter": "text_out", "price": "20.00", "per": 1000000, "effective_from": "2026-12-01"},
+        {"meter": ["text_in", "image_in", "video_in", "audio_in"], "price": "4.00", "per": 1000000},
+        {"meter": "text_out", "price": "20.00", "per": 1000000},
         {
           "meter": ["cache_read", "cache_read_image", "cache_read_video", "cache_read_audio"],
           "price": "0.20",
-          "per": 1000000,
-          "effective_from": "2026-12-01"
+          "per": 1000000
         },
         {
           "meter": ["text_in", "image_in", "video_in", "audio_in", "text_out", "cache_read", "cache_read_image", "cache_read_video", "cache_read_audio"],
@@ -367,25 +348,10 @@
             {"meter": ["cache_read", "cache_read_image", "cache_read_video", "cache_read_audio"], "per": 1000000}
           ],
           "rows": [
-            {"mode": "batch", "cells": ["1.00", "5.00", "0.05"]},
-            {"mode": "flex", "cells": ["1.00", "5.00", "0.05"]},
-            {"mode": "priority", "cells": ["3.60", "18.00", "0.18"]}
-          ],
-          "effective_until": "2026-11-30"
-        },
-        {
-          "keys": ["mode"],
-          "columns": [
-            {"meter": ["text_in", "image_in", "video_in", "audio_in"], "per": 1000000},
-            {"meter": "text_out", "per": 1000000},
-            {"meter": ["cache_read", "cache_read_image", "cache_read_video", "cache_read_audio"], "per": 1000000}
-          ],
-          "rows": [
             {"mode": "batch", "cells": ["2.00", "10.00", "0.10"]},
             {"mode": "flex", "cells": ["2.00", "10.00", "0.10"]},
             {"mode": "priority", "cells": ["7.20", "36.00", "0.36"]}
-          ],
-          "effective_from": "2026-12-01"
+          ]
         },
         {
           "when": [{"attr": "billing_tier", "op": "is", "string": "free"}],

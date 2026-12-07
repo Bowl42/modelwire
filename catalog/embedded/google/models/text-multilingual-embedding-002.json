@@ -46,5 +46,5 @@
       "written": "Neither: max_inputs is not written."
     }
   ],
-  "note": "On the Agent Platform the Text embeddings API (publishers/google/models/{model}:predict) takes instances {content, task_type, title} and parameters {autoTruncate, outputDimensionality}; each prediction carries embeddings.values and statistics (token_count, truncated). The model versions page lists it as generally available with April 1, 2027 as a retirement date that may be extended but not moved earlier.  The pricing page prices Embeddings for Text (Excluding Gemini Embedding) input at $0.000025 (online) and $0.00002 (batch) per 1,000 count, Global, output no charge; that row names no model, so no price is written for this one."
+  "note": "On the Agent Platform the Text embeddings API (publishers/google/models/{model}:predict) takes instances {content, task_type, title} and parameters {autoTruncate, outputDimensionality}; each prediction carries embeddings.values and statistics (token_count, truncated). The model versions page lists it as generally available with April 1, 2027 as a retirement date that may be extended but not moved earlier.  The pricing page prices Embeddings for Text (Excluding Gemini Embedding) input at $0.000025 (online) and $0.00002 (batch) per 1,000 characters, Global, output no charge; that row names no model, so no price is written for this one."
 }
