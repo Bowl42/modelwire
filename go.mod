@@ -1,3 +1,3 @@
 module github.com/Bowl42/modelwire
 
-go 1.24
+go 1.27.5
