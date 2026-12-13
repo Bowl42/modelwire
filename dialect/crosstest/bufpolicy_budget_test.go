@@ -2,6 +2,7 @@ package crosstest
 
 import (
 	"math"
+	rdebug "runtime/debug"
 	"strings"
 	"testing"
 )
@@ -22,6 +23,11 @@ func TestBufferPolicyBudgets(t *testing.T) {
 		return []byte(strings.ReplaceAll(string(s), strings.Repeat("x", large), "x"))
 	}
 	allocs := func(s []byte, closeAfter int) float64 {
+		// A GC can clear sync.Pool caches after warm-up. Forcing one there raised both
+		// steady and alternating counts from 6 to 8 allocations per run (18, 6, 6, 6, 6):
+		// the pools rebuilt their state. The read buffer never shrank and regrew.
+		// SetGCPercent is process-wide. Keep this test sequential and restore the setting on return.
+		defer rdebug.SetGCPercent(rdebug.SetGCPercent(-1))
 		return testing.AllocsPerRun(5, func() { policyRun(a, s, closeAfter, false) })
 	}
 	growths := func(l int) float64 { return math.Ceil(math.Log2(float64(l) / float64(1<<10))) }
