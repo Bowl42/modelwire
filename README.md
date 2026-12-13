@@ -1,5 +1,7 @@
 # modelwire
 
+> All earlier versions are obsolete. Please use v0.5.0 or later.
+
 A public catalog of AI models: what each model can do, how its publisher's
 API and the platforms that resell it serve it, and at what price. The
 catalog is JSON, defined by JSON Schema in `schema/`. It aims to say more
